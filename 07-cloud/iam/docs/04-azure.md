@@ -132,7 +132,7 @@ graph TB
 
 **Table 2:** Entra Enterprise App SAML configuration for GCP WIF.
 
-> **Source**: These URLs are constructed from GCP Workforce Pool ID (`entra-workforce-pool`) and Provider ID (`entra-saml-provider`). See [Gcp](03-gcp.md) for GCP-side configuration.
+> **Source**: These URLs are constructed from GCP Workforce Pool ID (`entra-workforce-pool`) and Provider ID (`entra-saml-provider`). See [GCP](03-gcp.md) for GCP-side configuration.
 
 **[CV] Cross-Verification Notes:**
 - **Entity ID / Audience**: GCP WIF SP Entity ID constructed from GCP workforce pool ID and provider ID. [CV: Confirmed — GCP WIF SP Entity ID = `https://iam.googleapis.com/locations/global/workforcePools/{pool}/providers/{provider}`.]
@@ -203,9 +203,11 @@ graph TB
 2. Select `GCP-Security-Admins` group
 3. Assign
 
-> **Key Point** (from [Gcp](03-gcp.md)): Entra app assignment controls **who can authenticate** (Gate 1). GCP IAM controls **what they can do** (Gate 2). Both are required.
+> **Key Point** (from [GCP](03-gcp.md)): Entra app assignment controls **who can authenticate** (Gate 1). GCP IAM controls **what they can do** (Gate 2). Both are required.
 
-## 2.4 GCP WIF Provider Creation (Recap from [Gcp](03-gcp.md))
+## 2.4 GCP WIF provider creation {#24-gcp-wif-provider-creation-recap-from-03-iam03-gcpmd}
+
+See the [GCP identity guide](03-gcp.md).
 
 ```bash
 # In GCP Console or gcloud:
@@ -218,7 +220,7 @@ attribute.department = assertion.attributes['department']
 assertion.attributes['tid'] == 'acmecorp-tenant-id'
 ```
 
-**Listing 1:** GCP WIF attribute mapping for Entra SAML (recap from [Gcp](03-gcp.md)).
+**Listing 1:** GCP WIF attribute mapping for Entra SAML (recap from [GCP](03-gcp.md)).
 
 **[CV] Cross-Verification Notes:**
 - **Attribute Mapping**: SAML uses `assertion.attributes['<claim-uri>']` syntax. [CV: Confirmed — SAML attribute mapping uses `assertion.attributes['<claim-uri>']` syntax.]

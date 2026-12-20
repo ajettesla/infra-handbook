@@ -4,6 +4,10 @@ Use one Ubuntu Server VM and one RHEL-family VM. Give each a console, a test dis
 
 Record `cat /etc/os-release`, `uname -r`, local time, affected interfaces, old settings and the expected observation before each exercise. Capture the actual result, the first failure and a second reading after cleanup. On a VM without a GPU, stop at hardware discovery.
 
+## Guides
+
+Start in order or jump to [packages](#packages-and-repositories), [access controls and logs](#access-policy-and-logs), [networking](#networking-and-gns3) or [hardware](#gpu-virtualization-and-performance).
+
 ## Core administration
 
 - [Start from a clean Linux installation](../../basics/docs/01-first-login.md)
@@ -70,6 +74,29 @@ Record `cat /etc/os-release`, `uname -r`, local time, affected interfaces, old s
 - [Assess whether direct GPU assignment is safe](../../virtualization/docs/02-passthrough.md)
 - [Locate a bottleneck before tuning](../../performance/docs/01-baselines.md)
 
-## Continue
+## Files in this category
+
+| Lab | Files |
+|---|---|
+| Storage | [LVM helpers](https://github.com/ajettesla/infra-handbook/tree/main/01-linux/storage/scripts) |
+| systemd | [Units](https://github.com/ajettesla/infra-handbook/tree/main/01-linux/systemd/config) and [report timer](https://github.com/ajettesla/infra-handbook/tree/main/01-linux/automation/config) |
+| APT and DNF | [Repository templates](https://github.com/ajettesla/infra-handbook/tree/main/01-linux/packages/config) |
+| SELinux | [Local web sample](https://github.com/ajettesla/infra-handbook/blob/main/01-linux/selinux/config/handbook.conf) |
+| Networking | [Router, DNS, DHCP and firewall files](https://github.com/ajettesla/infra-handbook/tree/main/01-linux/networking/config) and [isolated bridge script](https://github.com/ajettesla/infra-handbook/blob/main/01-linux/networking/scripts/bridge-lab.sh) |
+
+## Lab report
+
+Keep a private copy of this table for each system. Do not commit raw host or identity data.
+
+| Record | Fill in during your lab |
+|---|---|
+| Target | Distribution, kernel, tool versions, VM or hardware and required permissions |
+| Baseline | UTC start, network topology, the original setting and recovery path |
+| Expected | Exact command, expected response and source log |
+| Observed | Exit code, timestamp and redacted log fields |
+| Failure | One controlled change, first failing layer and supporting evidence |
+| Recovery | Reversal steps, actual retest and comparison with the baseline |
+
+## Related
 
 [Ansible](../../../05-infrastructure-automation/ansible/docs/00-index.md) · [Windows](../../../02-windows/overview/docs/00-index.md) · [Security monitoring](../../../08-security/siem/docs/00-index.md)

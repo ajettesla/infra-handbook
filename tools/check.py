@@ -1,4 +1,5 @@
 """Check topic layout, navigation coverage and local examples before MkDocs runs."""
+import configparser
 import json
 from pathlib import Path
 import re
@@ -47,6 +48,21 @@ def check():
                 errors.append(f"Choose a topic and file type for {p}")
             if p.suffix == ".xml":
                 ET.parse(p)
+            if p.suffix in (".repo", ".sources"):
+                parser = configparser.ConfigParser(interpolation=None)
+                if p.suffix == ".repo":
+                    parser.read_string(read(p))
+                    if not all(parser.getboolean("handbook", k) for k in ("gpgcheck", "repo_gpgcheck", "sslverify")):
+                        errors.append(f"Unverified RPM source in {p}")
+                else:
+                    # A single deb822 stanza with one value line per field.
+                    parser.read_string("[source]" + chr(10) + read(p))
+                    if not parser.get("source", "Signed-By", fallback=""):
+                        errors.append(f"Missing APT signing key path in {p}")
+            if p.name == "kea-dhcp4.conf":
+                source = json.loads(read(p))["Dhcp4"]
+                if source["interfaces-config"]["interfaces"] != ["br-lab"]:
+                    errors.append(f"DHCP sample must bind only the lab interface: {p}")
             if p.suffix == ".json":
                 json.loads(read(p))
             if p.suffix in (".yaml", ".yml") and "templates" not in parts and "{{" not in read(p):

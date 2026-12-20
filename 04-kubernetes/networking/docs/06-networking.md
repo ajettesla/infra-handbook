@@ -5,6 +5,8 @@
 
 ## Goal
 
+Practice the [Linux namespace](../../../01-linux/networking/docs/05-namespaces.md) and [software bridge](../../../01-linux/networking/docs/06-bridges.md) exercises before tracing a Pod connection.
+
 Understand how packets move between Pods: the Linux primitives (namespaces, bridges,
 veth pairs) that Pod networking is built from, then the Kubernetes layer — Pod IPs,
 Services, CNI, CoreDNS, kube-proxy, Endpoints/EndpointSlices and NetworkPolicies.

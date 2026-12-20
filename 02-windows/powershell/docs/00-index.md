@@ -2,6 +2,8 @@
 
 Begin with [the existing walkthrough](03-powershell.md) for a quick example, or follow all twelve labs below. Use Windows PowerShell 5.1 for older role modules and compare results in PowerShell 7. Start with an ordinary account. Elevate only for the named action. Save reports in a restricted folder and never check them into Git.
 
+[PowerShell helpers and tests](https://github.com/ajettesla/infra-handbook/tree/main/02-windows/powershell/scripts) · [Storage inventory](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/storage/scripts/Get-StorageInventory.ps1)
+
 - [01 · Choose the shell and find commands](01-shell.md)
 - [02 · Keep objects through the pipeline](02-objects.md)
 - [03 · Build structured results with functions](03-language.md)

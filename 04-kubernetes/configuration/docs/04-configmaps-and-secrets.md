@@ -519,7 +519,7 @@ Pods may not see the new data predictably, so prefer a new name plus a rollout.
 **Expected result:** The patch fails with an error stating that the ConfigMap is
 immutable. Deleting it succeeds.
 
-### 9. Supply two files from outside the repository
+### 9. Create a Secret without leaking it into shell history
 
 Use a disposable namespace. Create two private files containing non-sensitive training text in a restricted directory. Set `LAB_INPUT` to its absolute path. Use plain files without a trailing newline when the consumer expects an exact value.
 
@@ -532,7 +532,7 @@ kubectl describe secret app-secret
 
 Expect type Opaque and two nonzero sizes. Review key names and sizes locally. Keep both raw output and decoded content out of logs. For TLS, the corresponding type uses a matching certificate and private key. Store those outside the checkout as well.
 
-### 10. Consume a Secret as environment variables
+### 10. Consume a Secret as env and as a volume
 
 `04-kubernetes/configuration/config/secret-example.yaml` illustrates the shape with empty fields. Leave it unapplied. Use the object from step 9.
 
@@ -557,7 +557,7 @@ with non-root containers unless you plan for it.
 ```bash
 kubectl apply -f 04-kubernetes/configuration/config/pod-secret-volume.yaml
 kubectl get pod secret-volume-pod
-kubectl exec secret-volume-pod -- ls -l /etc/app-secret
+kubectl exec secret-volume-pod -- ls -lL /etc/app-secret
 kubectl exec secret-volume-pod -- test -r /etc/app-secret/password
 ```
 
@@ -593,7 +593,7 @@ kubectl exec secret-nonroot -- test -r /etc/app-secret/password
 ```
 
 **Expected result:** The first listing shows `-r--------` for each file and the value is
-readable by root. The non-root `cat` fails with `Permission denied`, because the files
+readable by root. The non-root `test -r` should return a nonzero status because the files
 are owned by root with no group or other bits.
 
 The fix is to match the mode to the runtime: use `0440` with `fsGroup`, or `0444` when

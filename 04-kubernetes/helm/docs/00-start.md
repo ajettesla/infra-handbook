@@ -6,6 +6,8 @@ A chart [package of Kubernetes templates and default values] describes an applic
 
 Open Bash at the repository root. Set these variables again whenever you start a shell. The early file exercises work without a cluster. Use a separate disposable Minikube profile for every command that changes cluster state.
 
+[Open the demo chart](https://github.com/ajettesla/infra-handbook/tree/main/04-kubernetes/helm/config/demo-app) · [Read the lab helper](https://github.com/ajettesla/infra-handbook/blob/main/04-kubernetes/helm/scripts/helm-lab.sh)
+
 ## Lab
 
 ```bash

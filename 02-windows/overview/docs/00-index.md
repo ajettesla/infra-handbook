@@ -4,7 +4,7 @@ Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sig
 
 ## Reading order
 
-- **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell](../../powershell/docs/03-powershell.md) and [event logging](../../logging/docs/04-event-logs.md). The first Registry and task exercises also work on one machine.
+- **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell basics](../../powershell/docs/03-powershell.md), [the PowerShell course](../../powershell/docs/00-index.md) and [event logging](../../logging/docs/04-event-logs.md). The first Registry and task exercises also work on one machine.
 - **Domain lab** — assign the [server address](../../networking/docs/08-dns-dhcp-and-networking.md), [create the forest](../../active-directory/docs/09-active-directory.md), then return to DHCP authorization and client enrollment. Add FS01 before testing group permissions on a share.
 - **Security monitoring** — choose the [audit settings](../../logging/docs/14-audit-settings.md) that match your server role. Compare [raw events](../../logging/docs/15-event-xml.md) with their [forwarded copies](../../collection/docs/16-sysmon-and-forwarding.md).
 - **Investigation practice** — use the [workbook](../../labs/docs/19-investigation-workbook.md) to distinguish failed authentication, denied access and missing logs.
