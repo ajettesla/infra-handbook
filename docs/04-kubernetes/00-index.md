@@ -4,15 +4,17 @@ From cluster architecture to day-two operations.
 
 ## Guides
 
-| # | Guide | Status |
-|---|---|---|
-| 01 | Architecture — control plane, nodes, etcd, CNI/CSI | planned |
-| 02 | Installation — kubeadm, k3s, managed clusters | planned |
-| 03 | Workloads — pods, deployments, services, config | planned |
-| 04 | Networking and ingress — CNI, services, ingress controllers | planned |
-| 05 | Storage — PV/PVC, StorageClasses | planned |
-| 06 | Helm — charts, values, repos | planned |
-| 07 | Troubleshooting — pods, DNS, networking, nodes | planned |
+| # | Guide | Focus | Status |
+|---|---|---|---|
+| 01 | [Architecture](01-architecture.md) | What Kubernetes is, desired vs actual state, Pod/ReplicaSet/Deployment | done |
+| 02 | [Installation and kubectl](02-installation-minikube.md) | Minikube, kubectl, YAML workflow, imperative vs declarative | done |
+| 03 | [Workloads](03-workloads.md) | Pods, inspection and debugging, deployments and services | done |
+| 04 | [Networking and Ingress](04-networking-ingress.md) | namespaces/veth, Services, CNI, CoreDNS, kube-proxy, NetworkPolicy, Ingress | done |
+| 05 | [Storage](05-storage.md) | Volumes, PV/PVC, access modes, reclaim policies | done |
+| 06 | [RBAC and Service Accounts](06-rbac-service-accounts.md) | Users, ServiceAccounts, tokens, RBAC, kubeconfig | done |
+| 07 | [Scheduling](07-scheduling.md) | Scheduler, taints/tolerations, nodeSelector, nodeAffinity | done |
+| 08 | Helm | charts, values, repos | planned |
+| 09 | Troubleshooting | pods, DNS, networking, nodes | planned |
 
 ## Related
 

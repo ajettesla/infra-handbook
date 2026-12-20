@@ -59,6 +59,14 @@ nav:
   - Monitoring: 09-monitoring/00-index.md
   - Virtualization: 10-virtualization/00-index.md
   - Scripting: 11-scripting/00-index.md
+  - Databases:
+      - Overview: 12-databases/00-index.md
+      - DBMS Basics: 12-databases/01-dbms-basics.md
+      - SQL Basics: 12-databases/02-sql-basics.md
+  - Version Control:
+      - Overview: 13-version-control/00-index.md
+      - Git and GitHub: 13-version-control/01-git-and-github.md
+      - Git Internals: 13-version-control/02-git-internals.md
   - Reference:
       - Overview: 99-reference/00-index.md
       - Cheatsheets: 99-reference/cheatsheets/00-index.md

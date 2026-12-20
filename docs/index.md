@@ -18,6 +18,8 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 | [Monitoring](09-monitoring/00-index.md) | Prometheus/Grafana, Zabbix, logging |
 | [Virtualization](10-virtualization/00-index.md) | Proxmox, VMware, Hyper-V |
 | [Scripting](11-scripting/00-index.md) | Bash, Python, PowerShell |
+| [Databases](12-databases/00-index.md) | DBMS basics, SQL |
+| [Version Control](13-version-control/00-index.md) | Git and GitHub, Git internals |
 | [Reference](99-reference/00-index.md) | Cheatsheets, command index, glossary |
 
 ## How to use this

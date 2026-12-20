@@ -6,7 +6,7 @@ Declarative provisioning for cloud and on-prem.
 
 | # | Guide | Status |
 |---|---|---|
-| 01 | Basics — providers, resources, state, plan/apply | planned |
+| 01 | [Terraform Basics — Installation and AWS CLI](01-basics.md) | done |
 | 02 | Modules — inputs, outputs, composition, registries | planned |
 | 03 | Cloud — AWS, Azure, GCP patterns | planned |
 

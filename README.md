@@ -40,6 +40,8 @@ infra-handbook/
 │   ├── 09-monitoring/
 │   ├── 10-virtualization/
 │   ├── 11-scripting/
+│   ├── 12-databases/
+│   ├── 13-version-control/
 │   └── 99-reference/
 │       └── cheatsheets/
 ├── templates/                      # guide / runbook / cheatsheet templates
