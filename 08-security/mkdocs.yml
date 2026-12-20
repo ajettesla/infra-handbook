@@ -1,9 +1,9 @@
 site_name: 08-security
 nav:
-  - Overview: 00-index.md
-  - SIEM and Detection:
-      - Overview: 01-siem/00-index.md
-      - Bindplane field guide: 01-siem/01-bindplane-field-guide.md
-      - YARA-L 2.0: 01-siem/02-yara-l.md
-      - Splunk SPL + SPL2: 01-siem/03-splunk.md
-      - CrowdStrike CQL: 01-siem/04-crowdstrike-cql.md
+- Overview: overview/docs/00-index.md
+- SIEM and Detection:
+  - Overview: siem/docs/00-index.md
+  - Bindplane field guide: siem/bindplane/docs/01-bindplane-field-guide.md
+  - YARA-L 2.0: siem/yara-l/docs/02-yara-l.md
+  - Splunk SPL + SPL2: siem/splunk/docs/03-splunk.md
+  - CrowdStrike CQL: siem/crowdstrike-cql/docs/04-crowdstrike-cql.md

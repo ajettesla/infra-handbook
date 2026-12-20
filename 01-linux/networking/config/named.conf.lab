@@ -1,0 +1,21 @@
+// Standalone practice instance. Do not merge a second options block.
+acl lab { 127.0.0.1; 10.77.0.0/24; 10.78.0.0/24; };
+options {
+    directory "/var/cache/bind";
+    listen-on { 127.0.0.1; 10.77.0.1; };
+    listen-on-v6 { none; };
+    allow-query { lab; };
+    allow-recursion { lab; };
+    allow-query-cache { lab; };
+    allow-transfer { none; };
+    recursion yes;
+    dnssec-validation auto;
+};
+zone "lab.test" {
+    type primary;
+    file "/etc/bind/db.lab.test";
+};
+zone "0.77.10.in-addr.arpa" {
+    type primary;
+    file "/etc/bind/db.10.77.0";
+};

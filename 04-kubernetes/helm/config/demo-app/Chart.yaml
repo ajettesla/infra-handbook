@@ -1,0 +1,9 @@
+apiVersion: v2
+name: demo-app
+description: Minimal nginx chart used by the Helm lab in 04-kubernetes/helm/docs/12-helm-and-kustomize.md
+type: application
+version: 0.1.0
+appVersion: "1.27"
+keywords:
+  - lab
+  - nginx

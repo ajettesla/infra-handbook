@@ -29,7 +29,9 @@ jobs:
       - name: Check PowerShell script syntax
         shell: pwsh
         run: |
-          foreach ($file in Get-ChildItem -Path 02-windows/scripts -Filter '*.ps1') {
+          $scripts = @(Get-ChildItem -Path 02-windows -Recurse -File -Filter '*.ps1')
+          if ($scripts.Count -lt 3) { throw 'Expected at least three Windows helpers' }
+          foreach ($file in $scripts) {
             $tokens = $null
             $parseErrors = $null
             $null = [System.Management.Automation.Language.Parser]::ParseFile(
@@ -39,6 +41,61 @@ jobs:
               throw "$($file.Name) failed syntax validation: $parseErrors"
             }
           }
+
+      - name: Check shell scripts and repository paths
+        run: |
+          find . -type f -path "*/scripts/*.sh" -print0 | xargs -0 -n1 bash -n
+          python tools/check.py
+
+      - name: Install pinned Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.3.3
+
+      - name: Render the demo chart and both Kustomize environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          h=04-kubernetes/helm
+          helm version
+          helm lint "$h/config/demo-app" --strict
+          helm lint "$h/config/demo-app" --strict -f "$h/config/demo-app/values-prod.yaml"
+          helm template demo-app "$h/config/demo-app" > "$RUNNER_TEMP/demo.yaml"
+          grep -q 'replicas: 2' "$RUNNER_TEMP/demo.yaml"
+          helm template demo-app "$h/config/demo-app" -f "$h/config/demo-app/values-prod.yaml" > "$RUNNER_TEMP/prod.yaml"
+          grep -q 'replicas: 3' "$RUNNER_TEMP/prod.yaml"
+          if helm template invalid "$h/config/demo-app" --set service.port=70000 >/dev/null 2>&1; then
+            echo "Chart must reject invalid ports"
+            exit 1
+          fi
+          for env in dev prod; do
+            kubectl kustomize "04-kubernetes/kustomize/config/kustomize-demo/overlays/$env" > "$RUNNER_TEMP/$env-overlay.yaml"
+          done
+          grep -q 'replicas: 1' "$RUNNER_TEMP/dev-overlay.yaml"
+          grep -q 'replicas: 3' "$RUNNER_TEMP/prod-overlay.yaml"
+
+      - name: Test the isolated bridge and validate network examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          n=01-linux/networking
+          sudo bash "$n/scripts/bridge-lab.sh"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bind9-utils nftables
+          named-checkconf "$n/config/named.conf.lab"
+          named-checkzone lab.test "$n/config/db.lab.test"
+          named-checkzone 0.77.10.in-addr.arpa "$n/config/db.10.77.0"
+          sudo unshare --net nft --check --file "$n/config/handbook.nft"
+
+      - name: Test synthetic event parsing
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable Pester | Where-Object Version -ge ([version]'5.5.0'))) {
+            Install-Module Pester -Scope CurrentUser -RequiredVersion 5.7.1 -Force
+          }
+          Import-Module Pester -MinimumVersion 5.5.0
+          $result = Invoke-Pester -Path ./02-windows/powershell/scripts/AuditXml.Tests.ps1 -PassThru
+          if ($result.FailedCount -or $result.PassedCount -lt 2) { throw 'Event XML tests failed' }
 
       - name: Build (strict)
         run: mkdocs build --strict
@@ -63,8 +120,33 @@ jobs:
           esac
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check lesson examples in Windows PowerShell
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = '02-windows'
+          foreach ($file in Get-ChildItem -Path $root -Recurse -Filter '*.md') {
+            $blocks = [regex]::Matches((Get-Content -Raw -LiteralPath $file.FullName), '(?ms)^```powershell\r?\n(.*?)^```')
+            foreach ($block in $blocks) {
+              $tokens = $null
+              $errors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseInput($block.Groups[1].Value,[ref]$tokens,[ref]$errors)
+              if ($errors.Count) { throw "$($file.Name): $errors" }
+            }
+          }
+          $storage = @(./02-windows/storage/scripts/Get-StorageInventory.ps1)
+          if (!$storage.Count) { throw 'No Windows storage rows returned' }
+          $report = @(./02-windows/powershell/scripts/Get-AuditReadiness.ps1 -Role Member)
+          if ($report.Count -ne 6) { throw 'Incomplete local readiness report' }
+          if (!(($report | Where-Object Check -eq 'System').State -in @('Observed','NoEvents'))) { throw 'System log query failed' }
+          ./02-windows/powershell/scripts/ChannelHealth.ps1 -OutputDirectory $env:RUNNER_TEMP
+
   deploy:
-    needs: build
+    needs: [build, windows]
     if: needs.build.outputs.pages_enabled == 'true'
     runs-on: ubuntu-latest
     permissions:

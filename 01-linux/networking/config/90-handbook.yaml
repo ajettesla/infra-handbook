@@ -1,0 +1,19 @@
+# Dedicated, otherwise unused lab Ethernet device only. Replace ens8.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens8:
+      dhcp4: false
+      dhcp6: false
+      accept-ra: false
+      optional: true
+  bridges:
+    br-lab:
+      interfaces: [ens8]
+      addresses: [10.77.0.1/24]
+      dhcp4: false
+      dhcp6: false
+      accept-ra: false
+      parameters:
+        stp: true

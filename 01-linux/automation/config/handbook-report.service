@@ -1,0 +1,7 @@
+[Unit]
+Description=Record root file system usage
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flock -n %t/handbook-report.lock /usr/bin/df -h /
+TimeoutStartSec=30

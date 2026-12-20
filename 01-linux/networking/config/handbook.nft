@@ -1,0 +1,17 @@
+# Dedicated IPv4 lab gateway only. Review other firewall managers first.
+define lab_if = "br-lab"
+define uplink = "wlo1"
+define lab_nets = { 10.77.0.0/24, 10.78.0.0/24 }
+table ip handbook {
+  chain forward {
+    type filter hook forward priority filter; policy accept;
+    iifname $lab_if oifname $uplink ip saddr $lab_nets ct state { new, established, related } counter accept
+    iifname $uplink oifname $lab_if ip daddr $lab_nets ct state { established, related } counter accept
+    iifname $lab_if counter drop
+    oifname $lab_if counter drop
+  }
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    iifname $lab_if oifname $uplink ip saddr $lab_nets counter masquerade
+  }
+}

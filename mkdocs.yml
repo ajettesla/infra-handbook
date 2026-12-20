@@ -8,6 +8,7 @@ theme:
   name: material
   features:
     - navigation.sections
+    - content.action.edit
     - navigation.top
     - content.code.copy
     - search.highlight
@@ -28,7 +29,9 @@ theme:
 
 plugins:
   - search
-  - monorepo
+
+hooks:
+  - tools/topics.py
 
 markdown_extensions:
   - admonition

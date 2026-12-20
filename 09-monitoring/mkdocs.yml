@@ -1,3 +1,3 @@
 site_name: 09-monitoring
 nav:
-  - Overview: 00-index.md
+- Overview: overview/docs/00-index.md

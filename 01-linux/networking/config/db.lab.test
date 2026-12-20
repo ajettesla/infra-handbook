@@ -1,0 +1,6 @@
+$TTL 300
+@ IN SOA ns.lab.test. hostmaster.lab.test. ( 2026010101 3600 900 604800 300 )
+@ IN NS ns.lab.test.
+ns IN A 10.77.0.1
+router IN A 10.77.0.2
+web IN CNAME ns

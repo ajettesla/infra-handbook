@@ -1,4 +1,4 @@
 site_name: 06-containers
 nav:
-  - Overview: 00-index.md
-  - Docker Networking: 01-docker-networking.md
+- Overview: overview/docs/00-index.md
+- Docker Networking: docker-networking/docs/01-docker-networking.md

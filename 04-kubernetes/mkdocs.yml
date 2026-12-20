@@ -1,17 +1,42 @@
 site_name: 04-kubernetes
 nav:
-  - Overview: 00-index.md
-  - Source coverage map: 00-source-map.md
-  - Architecture: 01-architecture.md
-  - Installation and cluster lifecycle: 02-installation-and-cluster-lifecycle.md
-  - Workloads and controllers: 03-workloads-and-controllers.md
-  - ConfigMaps and Secrets: 04-configmaps-and-secrets.md
-  - Health, lifecycle and rollouts: 05-health-lifecycle-and-rollouts.md
-  - Networking: 06-networking.md
-  - Services and load balancing: 07-services-and-load-balancing.md
-  - Ingress, TLS and Gateway API: 08-ingress-tls-gateway.md
-  - Storage: 09-storage.md
-  - RBAC, service accounts and certificates: 10-rbac-service-accounts-certificates.md
-  - Scheduling, scaling and availability: 11-scheduling-scaling-availability.md
-  - Helm and Kustomize: 12-helm-and-kustomize.md
-  - Troubleshooting and operations: 13-troubleshooting-and-operations.md
+- Overview: overview/docs/00-index.md
+- Source coverage map: overview/docs/00-source-map.md
+- Architecture: architecture/docs/01-architecture.md
+- Installation and cluster lifecycle: installation/docs/02-installation-and-cluster-lifecycle.md
+- Workloads and controllers: workloads/docs/03-workloads-and-controllers.md
+- ConfigMaps and Secrets: configuration/docs/04-configmaps-and-secrets.md
+- Health, lifecycle and rollouts: lifecycle/docs/05-health-lifecycle-and-rollouts.md
+- Networking: networking/docs/06-networking.md
+- Services and load balancing: services/docs/07-services-and-load-balancing.md
+- Ingress, TLS and Gateway API: ingress/docs/08-ingress-tls-gateway.md
+- Storage: storage/docs/09-storage.md
+- RBAC, service accounts and certificates: rbac/docs/10-rbac-service-accounts-certificates.md
+- Scheduling, scaling and availability: scheduling/docs/11-scheduling-scaling-availability.md
+- Helm from scratch:
+  - 00 · From chart to running application: helm/docs/00-start.md
+  - 01 · Install Helm and select Minikube: helm/docs/01-setup.md
+  - 02 · Find repository indexes, cache and downloads: helm/docs/02-local-state.md
+  - 03 · Search, inspect and pull a version: helm/docs/03-repositories.md
+  - 04 · Read a chart like a project: helm/docs/04-anatomy.md
+  - 05 · Render and validate before install: helm/docs/05-rendering.md
+  - 06 · Install two independent releases: helm/docs/06-first-release.md
+  - 07 · Predict merged values and validate types: helm/docs/07-values.md
+  - 08 · Practice Go template scope and whitespace: helm/docs/08-templates.md
+  - 09 · Design names, labels and stable selectors: helm/docs/09-helpers.md
+  - 10 · Build and test a minimal application chart: helm/docs/10-author.md
+  - 11 · Lock a local subchart and rebuild: helm/docs/11-dependencies.md
+  - 12 · Upgrade and account for every change: helm/docs/12-upgrade.md
+  - 13 · Recover a failed revision and remove a release: helm/docs/13-rollback.md
+  - 14 · Run tests and manage hooks and CRDs: helm/docs/14-hooks.md
+  - 15 · Package, sign and distribute charts: helm/docs/15-distribute.md
+  - 16 · Prepare a repeatable offline installation: helm/docs/16-offline.md
+  - 17 · Separate deployment and runtime permissions: helm/docs/17-permissions.md
+  - 18 · Automate checks and release promotion: helm/docs/18-delivery.md
+  - 19 · Move a Helm 3 workflow to Helm 4: helm/docs/19-helm-versions.md
+  - 20 · Trace a release from CLI to container logs: helm/docs/20-diagnostics.md
+  - 21 · Deploy and verify a single Bindplane server: helm/docs/21-bindplane.md
+- Kustomize:
+  - Render a base and two overlays: kustomize/docs/01-overlays.md
+- Helm 3 and Kustomize reference: helm/docs/12-helm-and-kustomize.md
+- Troubleshooting and operations: operations/docs/13-troubleshooting-and-operations.md

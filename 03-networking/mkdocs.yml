@@ -1,20 +1,20 @@
 site_name: 03-networking
 nav:
-  - Overview: 00-index.md
-  - Cisco IOS:
-      - Overview: 02-cisco-ios/00-index.md
-      - AAA: 02-cisco-ios/01-aaa.md
-      - NTP: 02-cisco-ios/02-ntp.md
-      - SNMP: 02-cisco-ios/03-snmp.md
-      - QoS: 02-cisco-ios/04-qos.md
-      - NAT: 02-cisco-ios/05-nat.md
-      - DHCP Snooping: 02-cisco-ios/06-dhcp-snooping.md
-      - GRE Tunnel: 02-cisco-ios/07-gre-tunnel.md
-      - HSRP: 02-cisco-ios/08-hsrp.md
-      - GLBP: 02-cisco-ios/09-glbp.md
-      - SPAN: 02-cisco-ios/10-span.md
-  - Firewalls: 03-firewalls/00-index.md
-  - VPN:
-      - Overview: 04-vpn/00-index.md
-      - Site-to-Site IPsec: 04-vpn/01-site-to-site-ipsec.md
-      - IPsec over GRE: 04-vpn/02-ipsec-over-gre.md
+- Overview: overview/docs/00-index.md
+- Cisco IOS:
+  - Overview: cisco-ios/docs/00-index.md
+  - AAA: cisco-ios/aaa/docs/01-aaa.md
+  - NTP: cisco-ios/ntp/docs/02-ntp.md
+  - SNMP: cisco-ios/snmp/docs/03-snmp.md
+  - QoS: cisco-ios/qos/docs/04-qos.md
+  - NAT: cisco-ios/nat/docs/05-nat.md
+  - DHCP Snooping: cisco-ios/dhcp-snooping/docs/06-dhcp-snooping.md
+  - GRE Tunnel: cisco-ios/gre-tunnel/docs/07-gre-tunnel.md
+  - HSRP: cisco-ios/hsrp/docs/08-hsrp.md
+  - GLBP: cisco-ios/glbp/docs/09-glbp.md
+  - SPAN: cisco-ios/span/docs/10-span.md
+- Firewalls: firewalls/docs/00-index.md
+- VPN:
+  - Overview: vpn/docs/00-index.md
+  - Site-to-Site IPsec: vpn/site-to-site-ipsec/docs/01-site-to-site-ipsec.md
+  - IPsec over GRE: vpn/ipsec-over-gre/docs/02-ipsec-over-gre.md
