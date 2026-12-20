@@ -7,35 +7,73 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
+          python-version: "3.12"
 
       - name: Install MkDocs
-        run: pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt
+
+      - name: Check PowerShell script syntax
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem -Path 02-windows/scripts -Filter '*.ps1') {
+            $tokens = $null
+            $parseErrors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$tokens, [ref]$parseErrors
+            )
+            if ($parseErrors.Count) {
+              throw "$($file.Name) failed syntax validation: $parseErrors"
+            }
+          }
 
       - name: Build (strict)
         run: mkdocs build --strict
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
+      - name: Check GitHub Pages availability
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
+          case "$enabled" in
+            true) ;;
+            false)
+              echo "::warning::GitHub Pages is disabled. The site was built but has not been published."
+              echo "To publish, choose **GitHub Actions** in [Settings → Pages]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/pages), then run the docs workflow again." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) echo "::error::Unknown Pages status" && exit 1 ;;
+          esac
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages_enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

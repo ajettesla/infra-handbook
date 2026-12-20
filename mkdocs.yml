@@ -42,6 +42,10 @@ markdown_extensions:
   - pymdownx.tabbed:
       alternate_style: true
 
+validation:
+  links:
+    anchors: warn
+
 nav:
   - Home: index.md
   - Getting Started: '!include 00-getting-started/mkdocs.yml'

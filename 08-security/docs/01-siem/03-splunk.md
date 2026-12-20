@@ -10,33 +10,33 @@
 ## Table of Contents
 
 ### Part I — Foundations
-- [Chapter 1 — Foundations: Events, Fields, Data Model & Search Fundamentals](#chapter-1--foundations-events-fields-data-model--search-fundamentals) — **Concept**
+- [Chapter 1 — Foundations: Events, Fields, Data Model & Search Fundamentals](#chapter-1-foundations-events-fields-data-model-search-fundamentals) — **Concept**
 
 ### Part II — Language & Command Taxonomy
-- [Chapter 2 — Command Classification Taxonomy](#chapter-2--command-classification-taxonomy) — **Reference**
-- [Chapter 3 — SPL vs SPL2 Deep Comparison](#chapter-3--spl-vs-spl2-deep-comparison) — **Reference**
+- [Chapter 2 — Command Classification Taxonomy](#chapter-2-command-classification-taxonomy) — **Reference**
+- [Chapter 3 — SPL vs SPL2 Deep Comparison](#chapter-3-spl-vs-spl2-deep-comparison) — **Reference**
 
 ### Part III — Command Reference
-- [Chapter 4 — Search Commands Reference & Time-Based Analysis](#chapter-4--search-commands-reference-classified--time-based-analysis) — **Reference**
-- [Chapter 8 — Eval and Conversion Functions](#chapter-8--eval-and-conversion-functions-reference) — **Reference**
+- [Chapter 4 — Search Commands Reference & Time-Based Analysis](#chapter-4-search-commands-reference-classified-time-based-analysis) — **Reference**
+- [Chapter 8 — Eval and Conversion Functions](#chapter-8-eval-and-conversion-functions-reference) — **Reference**
 
 ### Part IV — Detection Patterns & Hunting
-- [Chapter 5 — Sequence & Correlation + SOC Detection Patterns](#chapter-5--sequence--correlation-analysis--soc-detection-patterns) — **Worked Example**
-- [Chapter 9 — Getting Data In (props, transforms, sourcetypes)](#chapter-9--getting-data-in-props-transforms-sourcetypes) — **Procedure**
-- [Chapter 10 — Normalization and Knowledge Objects](#chapter-10--normalization-and-knowledge-objects) — **Procedure**
-- [Chapter 11 — Alerting and Scheduling](#chapter-11--alerting-and-scheduling) — **Procedure**
-- [Chapter 12 — Detection Operations (ES and Beyond)](#chapter-12--detection-operations-es-and-beyond) — **Procedure**
+- [Chapter 5 — Sequence & Correlation + SOC Detection Patterns](#chapter-5-sequence-correlation-analysis-soc-detection-patterns) — **Worked Example**
+- [Chapter 9 — Getting Data In (props, transforms, sourcetypes)](#chapter-9-getting-data-in-props-transforms-sourcetypes) — **Procedure**
+- [Chapter 10 — Normalization and Knowledge Objects](#chapter-10-normalization-and-knowledge-objects) — **Procedure**
+- [Chapter 11 — Alerting and Scheduling](#chapter-11-alerting-and-scheduling) — **Procedure**
+- [Chapter 12 — Detection Operations (ES and Beyond)](#chapter-12-detection-operations-es-and-beyond) — **Procedure**
 ### Part VI — Performance & Optimization
-- [Chapter 7 — Performance, Reference & Cheat Sheets](#chapter-7--performance-reference--cheat-sheets) — **Reference**
-- [Chapter 13 — Performance, Reference & Cheat Sheets Additions](#chapter-13--performance-reference--cheat-sheets-additions) — **Reference**
-- [Chapter 14 — SPL2 Deep Dive](#chapter-14--spl2-deep-dive-reference) — **Reference**
+- [Chapter 7 — Performance, Reference & Cheat Sheets](#chapter-7-performance-reference-cheat-sheets) — **Reference**
+- [Chapter 13 — Performance, Reference & Cheat Sheets Additions](#chapter-13-performance-reference-cheat-sheets-additions) — **Reference**
+- [Chapter 14 — SPL2 Deep Dive](#chapter-14-spl2-deep-dive-reference) — **Reference**
 
 ### Part VII — Practice
-- [Chapter 15 — Cross-Platform Detection Scenarios](#chapter-15--cross-platform-detection-scenarios-appendix) — **Reference**
-- [Chapter 16 — Practice Exercises](#chapter-16--practice-exercises) — **Practice**
+- [Chapter 15 — Cross-Platform Detection Scenarios](#chapter-15-cross-platform-detection-scenarios-appendix) — **Reference**
+- [Chapter 16 — Practice Exercises](#chapter-16-practice-exercises) — **Practice**
 
 ### Appendix
-- [Appendix A — SPL2 Edge Processor Deep Dive (official-doc-cited)](#appendix-a--spl2-edge-processor-deep-dive) — **Reference**
+- [Appendix A — SPL2 Edge Processor Deep Dive (official-doc-cited)](#appendix-a-spl2-edge-processor-deep-dive) — **Reference**
 
 ---
 
@@ -766,6 +766,8 @@ labs/
 - **Chapter 6**: Edge/Ingest Processor Pipeline Design — custom commands
 - **Chapter 7**: Performance, Reference & Cheat Sheets
 ---
+
+# Chapter 2 — Command Classification Taxonomy
 
 **Part:** II — Language & Command Taxonomy  
 **Type:** Reference
@@ -9330,6 +9332,14 @@ $click.name2$ — Click event token
 
 ---
 
+# Chapter 15 — Cross-Platform Detection Scenarios (Appendix)
+
+See [Common detection patterns](#common-detection-patterns-cross-platform) for the earlier comparisons.
+
+### IP location and network checks
+
+| Platform | Query |
+|---|---|
 | **CQL** | `ipLocation(RemoteAddressIP4)` + `not(cidr(...))` |
 | **YARA-L** | `net.ip_in_range_cidr($e.principal.ip, "10.0.0.0/8")` + reference list |
 

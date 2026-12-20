@@ -13,7 +13,10 @@ mkdocs serve          # http://127.0.0.1:8000
 mkdocs build --strict # production build into site/
 ```
 
-Pushing to `main` builds and deploys the site to GitHub Pages via `.github/workflows/docs.yml`.
+The [Windows section](02-windows/docs/00-index.md) includes a staged lab and separate guides for PowerShell, identity and security logging.
+
+Pushing to `main` runs the strict documentation build in `.github/workflows/docs.yml`.
+For deployment, open **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source, then run **Actions → docs → Run workflow** on `main`. A successful build alone does not publish the site.
 
 ## Structure
 
@@ -34,6 +37,11 @@ infra-handbook/
 │   ├── docs/
 │   ├── configs/systemd/            # sample unit files
 │   └── scripts/                    # LVM helper scripts
+├── 02-windows/
+│   ├── mkdocs.yml
+│   ├── docs/                       # administration, AD DS, AD FS, PKI, audit labs
+│   ├── configs/                    # Sysmon, WEF, Splunk
+│   └── scripts/                    # PowerShell lab helpers
 ├── 03-networking/
 │   ├── mkdocs.yml
 │   ├── configs/cisco-ios/          # per-guide device configs
@@ -75,7 +83,7 @@ infra-handbook/
 │   └── docs/
 ├── 99-reference/
 │   └── docs/{cheatsheets,command-index.md,glossary.md}
-├── 02-windows/ 09-monitoring/ 10-virtualization/ 11-scripting/
+├── 09-monitoring/ 10-virtualization/ 11-scripting/
 └── .github/workflows/docs.yml      # build + deploy to GitHub Pages
 ```
 

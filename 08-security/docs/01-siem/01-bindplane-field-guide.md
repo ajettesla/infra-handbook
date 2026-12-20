@@ -17,86 +17,97 @@
 # Table of Contents
 
 ## Part I: Fundamentals & Architecture
-1. [Why Bindplane Exists](#chapter-1-why-bindplane-exists)
-2. [OpenTelemetry Fundamentals](#chapter-2-opentelemetry-fundamentals)
-3. [Bindplane Architecture](#chapter-3-bindplane-architecture)
-4. [OpAMP Protocol](#chapter-4-opamp-protocol)
+
+- [Chapter 1. Why Bindplane Exists](#chapter-1-why-bindplane-exists)
+- [Chapter 2. OpenTelemetry Fundamentals](#chapter-2-opentelemetry-fundamentals)
+- [Chapter 3. Bindplane Architecture](#chapter-3-bindplane-architecture)
+- [Chapter 4. OpAMP (Open Agent Management Protocol)](#chapter-4-opamp-open-agent-management-protocol)
 
 ## Part II: Internal Components & Deployment
-5. [Bindplane Server](#chapter-5-bindplane-server)
-6. [PostgreSQL](#chapter-6-postgresql)
-7. [Event Bus](#chapter-7-event-bus)
-8. [Prometheus](#chapter-8-prometheus)
-9. [Transform Agent](#chapter-9-transform-agent)
-10. [Server Configuration Reference](#chapter-10-server-configuration-reference)
-11. [Standalone Deployment](#chapter-11-standalone-deployment)
-12. [Docker Deployment](#chapter-12-docker-deployment)
-13. [Kubernetes Deployment](#chapter-13-kubernetes-deployment)
-14. [High Availability Deployment](#chapter-14-high-availability-deployment)
+
+- [Chapter 5. Bindplane Server](#chapter-5-bindplane-server)
+- [Chapter 6. PostgreSQL](#chapter-6-postgresql)
+- [Chapter 7. Event Bus](#chapter-7-event-bus)
+- [Chapter 8. Prometheus](#chapter-8-prometheus)
+- [Chapter 9. Transform Agent](#chapter-9-transform-agent)
+- [Chapter 10. Complete Server Configuration Reference](#chapter-10-complete-server-configuration-reference)
+- [Chapter 18. Standalone Deployment](#chapter-18-standalone-deployment)
+- [Chapter 19. Docker Deployment](#chapter-19-docker-deployment)
+- [Chapter 20. Kubernetes Deployment](#chapter-20-kubernetes-deployment)
+- [Chapter 21. High Availability Deployment](#chapter-21-high-availability-deployment)
 
 ## Part III: Identity, Access & Administration
-15. [Organizations & Projects](#chapter-15-organizations-projects)
-16. [Authentication Mechanisms](#chapter-16-authentication-mechanisms)
-17. [Users, Roles & Permissions](#chapter-17-users-roles-permissions)
-18. [RBAC Permission Matrix](#chapter-18-rbac-permission-matrix)
-19. [CLI Profiles & Credentials](#chapter-19-cli-profiles-credentials)
-20. [API Keys](#chapter-20-api-keys)
-21. [Collector Secret Keys](#chapter-21-collector-secret-keys)
+
+- [Chapter 11. Organizations and Projects](#chapter-11-organizations-and-projects)
+- [Chapter 12. Authentication Mechanisms](#chapter-12-authentication-mechanisms)
+- [Chapter 13. Users, Roles, and Memberships](#chapter-13-users-roles-and-memberships)
+- [Chapter 14. RBAC Permission Matrix](#chapter-14-rbac-permission-matrix)
+- [Chapter 15. CLI Profiles](#chapter-15-cli-profiles)
+- [Chapter 16. API Keys](#chapter-16-api-keys)
+- [Chapter 17. Collector Secret Keys](#chapter-17-collector-secret-keys)
 
 ## Part IV: Collector & Telemetry Engineering
-22. [Collector Architecture](#chapter-22-collector-architecture)
-23. [Sources](#chapter-23-sources)
-24. [Processors](#chapter-24-processors)
-25. [Destinations](#chapter-25-destinations)
-26. [Network Protocols & Listeners](#chapter-26-network-protocols-listeners)
-27. [Syslog & Vendor-Specific Sources](#chapter-27-syslog-vendor-sources)
-28. [Telemetry Gateway](#chapter-28-telemetry-gateway)
-29. [OpAMP Gateway](#chapter-29-opamp-gateway)
+
+- [Chapter 22. Collector Architecture](#chapter-22-collector-architecture)
+- [Chapter 23. Sources](#chapter-23-sources)
+- [Chapter 24. Processors](#chapter-24-processors)
+- [Chapter 25. Destinations](#chapter-25-destinations)
+- [Chapter 26. Network Protocols and Listeners](#chapter-26-network-protocols-and-listeners)
+- [Chapter 27. Syslog and Vendor-Specific Sources](#chapter-27-syslog-and-vendor-specific-sources)
+- [Chapter 28. Telemetry Gateway](#chapter-28-telemetry-gateway)
+- [Chapter 29. OpAMP Gateway](#chapter-29-opamp-gateway)
 
 ## Part V: Google SecOps Integration
-30. [SecOps Integration Architecture](#chapter-30-secops-integration-architecture)
-31. [Legacy vs Chronicle API](#chapter-31-legacy-vs-chronicle-api)
-32. [Chronicle API Details](#chapter-32-chronicle-api-details)
-33. [Service Account Authentication](#chapter-33-service-account-authentication)
-34. [Workload Identity Federation](#chapter-34-workload-identity-federation)
+
+- [Chapter 30. Google SecOps Integration](#chapter-30-google-secops-integration)
+- [Chapter 31. Legacy Ingestion vs Chronicle API](#chapter-31-legacy-ingestion-vs-chronicle-api)
+- [Chapter 32. Chronicle API Ingestion](#chapter-32-chronicle-api-ingestion)
+- [Chapter 33. Service Account Authentication](#chapter-33-service-account-authentication)
+- [Chapter 34. Workload Identity Federation (WIF)](#chapter-34-workload-identity-federation-wif)
 
 ## Part VI: Offline Deployment & Operations
-35. [Offline Architecture](#chapter-35-offline-architecture)
-36. [Artifact Lifecycle](#chapter-36-artifact-lifecycle)
-37. [Offline Server Installation](#chapter-37-offline-server-installation)
-38. [Linux Collector Installation](#chapter-38-linux-collector-installation)
-39. [Windows Collector Installation](#chapter-39-windows-collector-installation)
-40. [Package Hosting & Upgrades](#chapter-40-package-hosting-upgrades)
+
+- [Chapter 35. Offline Deployment Architecture](#chapter-35-offline-deployment-architecture)
+- [Chapter 36. Artifact Lifecycle](#chapter-36-artifact-lifecycle)
+- [Chapter 37. Offline Server Installation](#chapter-37-offline-server-installation)
+- [Chapter 38. Linux Collector Installation (Offline)](#chapter-38-linux-collector-installation-offline)
+- [Chapter 39. Windows Collector Installation (Offline)](#chapter-39-windows-collector-installation-offline)
+- [Chapter 40. Package Hosting and Upgrades](#chapter-40-package-hosting-and-upgrades)
 
 ## Part VII: Operations
-41. [Configuration Lifecycle](#chapter-41-configuration-lifecycle)
-42. [Rollouts](#chapter-42-rollouts)
-43. [Audit Logs](#chapter-43-audit-logs)
-44. [Monitoring](#chapter-44-monitoring)
-45. [Maintenance](#chapter-45-maintenance)
-46. [Backup & Recovery](#chapter-46-backup-recovery)
+
+- [Chapter 41. Configuration Lifecycle and Rollbacks](#chapter-41-configuration-lifecycle-and-rollbacks)
+- [Chapter 42. Rollouts](#chapter-42-rollouts)
+- [Chapter 43. Audit Logs](#chapter-43-audit-logs)
+- [Chapter 44. Monitoring](#chapter-44-monitoring)
+- [Chapter 45. Maintenance](#chapter-45-maintenance)
+- [Chapter 46. Backup and Recovery](#chapter-46-backup-and-recovery)
 
 ## Part VIII: Troubleshooting
-47. [Communication Matrix](#chapter-47-communication-matrix)
-48. [Authentication Errors](#chapter-48-authentication-errors)
-49. [Collector Errors](#chapter-49-collector-errors)
-50. [Offline Upload Errors](#chapter-50-offline-upload-errors)
-51. [Dependency Failures](#chapter-51-dependency-failures)
-52. [Practical Labs](#chapter-52-practical-labs)
-53. [Security & Production Checklist](#chapter-53-security-production-checklist)
+
+- [Chapter 47. Complete Communication Matrix](#chapter-47-complete-communication-matrix)
+- [Chapter 48. Authentication Errors](#chapter-48-authentication-errors)
+- [Chapter 49. Collector Errors](#chapter-49-collector-errors)
+- [Chapter 50. Offline Upload Errors](#chapter-50-offline-upload-errors)
+- [Chapter 51. Dependency Failures](#chapter-51-dependency-failures)
+- [Chapter 52. Practical Labs](#chapter-52-practical-labs)
+- [Chapter 53. Security and Production Checklist](#chapter-53-security-and-production-checklist)
 
 ## Reference Library
-- [CLI Reference](#cli-reference)
-- [API Reference](#api-reference)
-- [RBAC Matrix](#rbac-matrix)
-- [Server Settings](#server-settings)
-- [Port Matrix](#port-matrix)
-- [Version Compatibility](#version-compatibility)
-- [References](#references)
+
+- [CLI Reference](#bindplane-cli-complete-reference)
+- [API Reference](#bindplane-api-reference)
+- [RBAC Matrix](#bindplane-rbac-permission-matrix)
+- [Server Settings](#bindplane-server-configuration-reference)
+- [Port Matrix](#bindplane-communication-matrix-port-reference)
+- [Version Compatibility](#bindplane-version-compatibility-matrix)
+- [References](#bindplane-reference-library)
 
 ---
 
-*Generated for Bindplane lab use. Not official Bindplane/Google documentation.*# Chapter 1: Why Bindplane Exists
+*Generated for Bindplane lab use. Not official Bindplane/Google documentation.*
+
+# Chapter 1: Why Bindplane Exists
 
 ## 1.1 Introduction
 
@@ -247,7 +258,9 @@ Control Plane can be down WITHOUT stopping data
 - [Bindplane Architecture](https://docs.bindplane.com/)
 - [Core Concepts](https://docs.bindplane.com/core-concepts)
 - [Production Checklist](https://docs.bindplane.com/production-checklist/bindplane/single-instance)
-- [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/)# Chapter 2: OpenTelemetry Fundamentals
+- [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/)
+
+# Chapter 2: OpenTelemetry Fundamentals
 
 ## 2.1 Introduction
 
@@ -642,7 +655,9 @@ service:
 - [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/)
 - [OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
 - [OTel Collector Configuration](https://opentelemetry.io/docs/collector/configuration/)
-- [Bindplane Collector Components](https://github.com/observIQ/bindplane-otel-collector)# Chapter 3: Bindplane Architecture
+- [Bindplane Collector Components](https://github.com/observIQ/bindplane-otel-collector)
+
+# Chapter 3: Bindplane Architecture
 
 ## 3.1 Introduction
 
@@ -987,7 +1002,9 @@ DATA STATE (Ephemeral/External)
 - [High Availability](https://docs.bindplane.com/production-checklist/bindplane/high-availability)
 - [Event Bus](https://docs.bindplane.com/production-checklist/bindplane/high-availability/event-bus)
 - [Server Configuration](https://docs.bindplane.com/configuration/bindplane)
-- [OpAMP Specification](https://opentelemetry.io/docs/specs/opamp/)# Chapter 4: OpAMP (Open Agent Management Protocol)
+- [OpAMP Specification](https://opentelemetry.io/docs/specs/opamp/)
+
+# Chapter 4: OpAMP (Open Agent Management Protocol)
 
 ## 4.1 Introduction
 
@@ -1327,7 +1344,9 @@ extensions:
 - [OpAMP Connection Retries](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp/connection-retries)
 - [OpAMP Connection States](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp/connection-states)
 - [OpAMP Heartbeats](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp/heartbeats)
-- [Collector Resilience](https://docs.bindplane.com/production-checklist/bindplane-otel-collector/resilience)# Chapter 5: Bindplane Server
+- [Collector Resilience](https://docs.bindplane.com/production-checklist/bindplane-otel-collector/resilience)
+
+# Chapter 5: Bindplane Server
 
 ## 5.1 Introduction
 
@@ -1546,7 +1565,9 @@ Collected via Prometheus from collectors, aggregated by server:
 - [Single Instance Deployment](https://docs.bindplane.com/production-checklist/bindplane/single-instance)
 - [High Availability](https://docs.bindplane.com/production-checklist/bindplane/high-availability)
 - [Server Components](https://docs.bindplane.com/deployment/kubernetes/server/components)
-- Evidence: `evidence/cli-help/serve-full.txt` (LAB, v1.105.1)# Chapter 6: PostgreSQL
+- Evidence: `evidence/cli-help/serve-full.txt` (LAB, v1.105.1)
+
+# Chapter 6: PostgreSQL
 
 ## 6.1 Introduction
 
@@ -1895,7 +1916,9 @@ ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [Production Checklist](https://docs.bindplane.com/production-checklist/bindplane/single-instance)
 - [Kubernetes Server Components](https://docs.bindplane.com/deployment/kubernetes/server/components)
-- Evidence: `evidence/cli-help/serve-full.txt` (PostgreSQL flags)# Chapter 7: Event Bus
+- Evidence: `evidence/cli-help/serve-full.txt` (PostgreSQL flags)
+
+# Chapter 7: Event Bus
 
 ## 7.1 Introduction
 
@@ -2290,7 +2313,9 @@ SUBSCRIPTION BEHAVIOR
 - [Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [NATS Documentation](https://docs.nats.io/)
 - [Google Pub/Sub](https://cloud.google.com/pubsub/docs)
-- Evidence: `evidence/cli-help/serve-full.txt` (NATS flags)# Chapter 8: Prometheus
+- Evidence: `evidence/cli-help/serve-full.txt` (NATS flags)
+
+# Chapter 8: Prometheus
 
 ## 8.1 Introduction
 
@@ -2553,7 +2578,9 @@ store:
 - [Prometheus Documentation](https://prometheus.io/docs/)
 - [Bindplane Server Components](https://docs.bindplane.com/deployment/kubernetes/server/components)
 - [Collector Resilience](https://docs.bindplane.com/production-checklist/bindplane-otel-collector/resilience)
-- Evidence: `evidence/cli-help/serve-full.txt` (Prometheus flags)# Chapter 9: Transform Agent
+- Evidence: `evidence/cli-help/serve-full.txt` (Prometheus flags)
+
+# Chapter 9: Transform Agent
 
 ## 9.1 Introduction
 
@@ -2789,7 +2816,9 @@ transformAgent:
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [OpenTelemetry Collector Processors](https://opentelemetry.io/docs/collector/configuration/#processors)
 - [OTTL (OpenTelemetry Transformation Language)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/pkg/ottl)
-- Evidence: `evidence/cli-help/serve-full.txt` (Transform Agent flags)# Chapter 10: Complete Server Configuration Reference
+- Evidence: `evidence/cli-help/serve-full.txt` (Transform Agent flags)
+
+# Chapter 10: Complete Server Configuration Reference
 
 ## 10.1 Introduction
 
@@ -3228,7 +3257,9 @@ cat /etc/bindplane/license
 - [OIDC Authentication](https://docs.bindplane.com/configuration/bindplane/authentication/openid-connect-authentication)
 - [LDAP Authentication](https://docs.bindplane.com/configuration/bindplane/authentication)
 - [High Availability](https://docs.bindplane.com/production-checklist/bindplane/high-availability)
-- All flags from `evidence/cli-help/serve-full.txt` (LAB, v1.105.1)# Chapter 18: Standalone Deployment
+- All flags from `evidence/cli-help/serve-full.txt` (LAB, v1.105.1)
+
+# Chapter 18: Standalone Deployment
 
 ## 18.1 Introduction
 
@@ -3603,7 +3634,9 @@ tail -f /var/log/postgresql/postgresql-15-main.log
 - [Single Instance Deployment](https://docs.bindplane.com/production-checklist/bindplane/single-instance)
 - [Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [Production Checklist](https://docs.bindplane.com/production-checklist/bindplane/single-instance)
-- Evidence: `evidence/cli-help/serve-full.txt`, `evidence/cli-help/init-help.txt`# Chapter 19: Docker Deployment
+- Evidence: `evidence/cli-help/serve-full.txt`, `evidence/cli-help/init-help.txt`
+
+# Chapter 19: Docker Deployment
 
 ## 19.1 Introduction
 
@@ -3941,7 +3974,9 @@ docker run --rm -v bindplane_data:/data -v $(pwd)/backup:/backup \
 
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [Docker Documentation](https://docs.docker.com/)
-- Evidence: `evidence/cli-help/serve-full.txt`# Chapter 20: Kubernetes Deployment
+- Evidence: `evidence/cli-help/serve-full.txt`
+
+# Chapter 20: Kubernetes Deployment
 
 ## 20.1 Introduction
 
@@ -4391,7 +4426,9 @@ velero backup create bindplane-backup \
 - [Helm Chart](https://github.com/observIQ/bindplane-helm)
 - [Server Components](https://docs.bindplane.com/deployment/kubernetes/server/components)
 - [Event Bus](https://docs.bindplane.com/deployment/kubernetes/server/components/event-bus)
-- Evidence: `evidence/cli-help/serve-full.txt`# Chapter 21: High Availability Deployment
+- Evidence: `evidence/cli-help/serve-full.txt`
+
+# Chapter 21: High Availability Deployment
 
 ## 21.1 Introduction
 
@@ -4747,7 +4784,9 @@ SERVER FAILURE
 - [NATS as Event Bus](https://docs.bindplane.com/configuration/bindplane/nats-as-event-bus)
 - [Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [Kubernetes HA](https://docs.bindplane.com/deployment/kubernetes/server/components/event-bus)
-- Evidence: `evidence/cli-help/serve-full.txt`# Chapter 11: Organizations and Projects
+- Evidence: `evidence/cli-help/serve-full.txt`
+
+# Chapter 11: Organizations and Projects
 
 ## 11.1 Introduction
 
@@ -5001,7 +5040,9 @@ bindplane profile get my-profile
 - [Core Concepts](https://docs.bindplane.com/core-concepts)
 - [Multi-Project Migration](https://docs.bindplane.com/configuration/bindplane/migration/multi-project-migration)
 - [RBAC Reference](https://docs.bindplane.com/feature-guides/security-and-governance/role-based-access-control-rbac)
-- [CLI Profiles](https://docs.bindplane.com/cli-and-api/configuration)# Chapter 12: Authentication Mechanisms
+- [CLI Profiles](https://docs.bindplane.com/cli-and-api/configuration)
+
+# Chapter 12: Authentication Mechanisms
 
 ## 12.1 Introduction
 
@@ -5388,7 +5429,9 @@ exporters:
 - [Collector Management](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp)
 - [Google SecOps Authentication](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
 - [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation)
-- Evidence: `evidence/cli-help/serve-full.txt` (Auth flags)# Chapter 13: Users, Roles, and Memberships
+- Evidence: `evidence/cli-help/serve-full.txt` (Auth flags)
+
+# Chapter 13: Users, Roles, and Memberships
 
 ## 13.1 Introduction
 
@@ -5656,7 +5699,9 @@ PROJECT VIEWER
 - [RBAC Reference](https://docs.bindplane.com/feature-guides/security-and-governance/role-based-access-control-rbac)
 - [Users API](https://docs.bindplane.com/cli-and-api/api/users)
 - [CLI User Commands](https://docs.bindplane.com/cli-and-api/cli/reference)
-- Evidence: `evidence/cli-help/user-help.txt`, `evidence/cli-help/add-help.txt`# Chapter 14: RBAC Permission Matrix
+- Evidence: `evidence/cli-help/user-help.txt`, `evidence/cli-help/add-help.txt`
+
+# Chapter 14: RBAC Permission Matrix
 
 ## 14.1 Introduction
 
@@ -5830,7 +5875,9 @@ CLI Profile (client file)
 - [API Keys](https://docs.bindplane.com/cli-and-api/api-keys)
 - [RBAC Reference](https://docs.bindplane.com/feature-guides/security-and-governance/role-based-access-control-rbac)
 - [Users API](https://docs.bindplane.com/cli-and-api/api/users)
-- Evidence: `evidence/cli-help/` (all CLI help)# Chapter 15: CLI Profiles
+- Evidence: `evidence/cli-help/` (all CLI help)
+
+# Chapter 15: CLI Profiles
 
 ## 15.1 Introduction
 
@@ -6089,7 +6136,9 @@ bindplane get agents --profile lab-inventory --project prod     # 401 (key not s
 - [CLI Profiles](https://docs.bindplane.com/cli-and-api/configuration)
 - [Scoped API Keys](https://docs.bindplane.com/cli-and-api/scoped-api-keys)
 - [API Keys](https://docs.bindplane.com/cli-and-api/api-keys)
-- Evidence: `evidence/cli-help/profile-help.txt`, `evidence/cli-help/bindplane-help.txt`# Chapter 16: API Keys
+- Evidence: `evidence/cli-help/profile-help.txt`, `evidence/cli-help/bindplane-help.txt`
+
+# Chapter 16: API Keys
 
 ## 16.1 Introduction
 
@@ -6349,7 +6398,9 @@ If classic key gets 403 on write:
 - [API Keys](https://docs.bindplane.com/cli-and-api/api-keys)
 - [v1.105.0 Release Notes](https://docs.bindplane.com/changelog/nov-2026/readme)
 - [CLI Profiles](https://docs.bindplane.com/cli-and-api/configuration)
-- Evidence: `evidence/cli-help/bindplane-help.txt`# Chapter 17: Collector Secret Keys
+- Evidence: `evidence/cli-help/bindplane-help.txt`
+
+# Chapter 17: Collector Secret Keys
 
 ## 17.1 Introduction
 
@@ -6604,7 +6655,9 @@ credentials:
 - [Collector Management](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp)
 - [OpAMP Connection States](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp/connection-states)
 - [OpAMP Heartbeats](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp/heartbeats)
-- Evidence: `evidence/cli-help/secret-help.txt`, `evidence/cli-help/install-help.txt`# Chapter 22: Collector Architecture
+- Evidence: `evidence/cli-help/secret-help.txt`, `evidence/cli-help/install-help.txt`
+
+# Chapter 22: Collector Architecture
 
 ## 22.1 Introduction
 
@@ -6903,7 +6956,9 @@ Defaults (lowest)
 - [Collector Resilience](https://docs.bindplane.com/production-checklist/bindplane-otel-collector/resilience)
 - [OpAMP](https://opentelemetry.io/docs/specs/opamp/)
 - [Bindplane Collector Releases](https://github.com/observIQ/bindplane-otel-collector/releases)
-- Evidence: `evidence/cli-help/install-help.txt`, `evidence/cli-help/update-help.txt`# Chapter 23: Sources
+- Evidence: `evidence/cli-help/install-help.txt`, `evidence/cli-help/update-help.txt`
+
+# Chapter 23: Sources
 
 ## 23.1 Introduction
 
@@ -7173,7 +7228,9 @@ bindplane get source windows-security --profile admin
 - [Windows Event Log](https://opentelemetry.io/docs/collector/configuration/#windows-event-log)
 - [File Receiver](https://opentelemetry.io/docs/collector/configuration/#file)
 - [Syslog Receiver](https://opentelemetry.io/docs/collector/configuration/#syslog)
-- Evidence: `evidence/cli-help/get-help.txt` (source-types, sources)# Chapter 24: Processors
+- Evidence: `evidence/cli-help/get-help.txt` (source-types, sources)
+
+# Chapter 24: Processors
 
 ## 24.1 Introduction
 
@@ -7356,7 +7413,9 @@ RECOMMENDED ORDER
 - [OpenTelemetry Processors](https://opentelemetry.io/docs/collector/configuration/#processors)
 - [OTTL (OpenTelemetry Transformation Language)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/pkg/ottl)
 - [Bindplane Live Preview](https://docs.bindplane.com/)
-- Evidence: `evidence/cli-help/get-help.txt` (processor-types, processors)# Chapter 25: Destinations
+- Evidence: `evidence/cli-help/get-help.txt` (processor-types, processors)
+
+# Chapter 25: Destinations
 
 ## 25.1 Introduction
 
@@ -7593,7 +7652,9 @@ bindplane get destination secops-prod --profile admin
 - [OpenTelemetry Exporters](https://opentelemetry.io/docs/collector/configuration/#exporters)
 - [Google SecOps Exporter](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
 - [Bindplane Destinations](https://docs.bindplane.com/integrations/destinations/)
-- Evidence: `evidence/cli-help/get-help.txt` (destination-types, destinations)# Chapter 26: Network Protocols and Listeners
+- Evidence: `evidence/cli-help/get-help.txt` (destination-types, destinations)
+
+# Chapter 26: Network Protocols and Listeners
 
 ## 26.1 Introduction
 
@@ -7943,7 +8004,9 @@ tcpdump -i eth0 'tcp port 3001'
 - [RFC 6587](https://www.rfc-editor.org/rfc/rfc6587) - Syslog over TCP
 - [OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
 - [gRPC Documentation](https://grpc.io/docs/)
-- Evidence: `evidence/cli-help/get-help.txt` (source-types for syslog, tcp, udp, otlp)# Chapter 27: Syslog and Vendor-Specific Sources
+- Evidence: `evidence/cli-help/get-help.txt` (source-types for syslog, tcp, udp, otlp)
+
+# Chapter 27: Syslog and Vendor-Specific Sources
 
 ## 27.1 Introduction
 
@@ -8264,7 +8327,9 @@ Example: local4 (20) × 8 + info (6) = 166
 - [Cisco ASA Logging](https://www.cisco.com/c/en/us/support/docs/security/asa-5500-x-series-next-generation-firewalls/119141-configure-asa-logging.html)
 - [Bindplane Syslog Source](https://docs.bindplane.com/integrations/sources/syslog)
 - [Bindplane Cisco ASA Source](https://docs.bindplane.com/integrations/sources/cisco-asa)
-- Evidence: `evidence/cli-help/get-help.txt` (source-types)# Chapter 28: Telemetry Gateway
+- Evidence: `evidence/cli-help/get-help.txt` (source-types)
+
+# Chapter 28: Telemetry Gateway
 
 ## 28.1 Introduction
 
@@ -8552,7 +8617,9 @@ exporters:
 - [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/)
 - [Collector Resilience](https://docs.bindplane.com/production-checklist/bindplane-otel-collector/resilience)
 - [OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
-- Evidence: `evidence/cli-help/get-help.txt` (destination-types for google_chronicle, splunk_hec, otlp)# Chapter 29: OpAMP Gateway
+- Evidence: `evidence/cli-help/get-help.txt` (destination-types for google_chronicle, splunk_hec, otlp)
+
+# Chapter 29: OpAMP Gateway
 
 ## 29.1 Introduction
 
@@ -8825,7 +8892,9 @@ stream {
 - [Bindplane Collector OpAMP](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp)
 - [OpAMP Specification](https://opentelemetry.io/docs/specs/opamp/)
 - [Collector Resilience](https://docs.bindplane.com/production-checklist/bindplane-otel-collector/resilience)
-- Evidence: `evidence/cli-help/get-help.txt` (extension-types for opamp_gateway)# Chapter 30: Google SecOps Integration
+- Evidence: `evidence/cli-help/get-help.txt` (extension-types for opamp_gateway)
+
+# Chapter 30: Google SecOps Integration
 
 ## 30.1 Introduction
 
@@ -9063,7 +9132,9 @@ service:
 - [Google Collector Deployment](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
 - [Google SecOps Data Processing](https://docs.cloud.google.com/chronicle/docs/ingestion/data-processing-pipeline)
 - [SecOps Editions](https://cloud.google.com/chronicle/docs/editions)
-- Evidence: `evidence/cli-help/get-help.txt` (destination-types for google_chronicle)# Chapter 31: Legacy Ingestion vs Chronicle API
+- Evidence: `evidence/cli-help/get-help.txt` (destination-types for google_chronicle)
+
+# Chapter 31: Legacy Ingestion vs Chronicle API
 
 ## 31.1 Introduction
 
@@ -9249,7 +9320,9 @@ MIGRATION STEPS
 - [Google SecOps Data Processing](https://docs.cloud.google.com/chronicle/docs/ingestion/data-processing-pipeline)
 - [Chronicle API](https://cloud.google.com/chronicle/docs/reference/rest)
 - [Bindplane Google Collector](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
-- Evidence: `evidence/cli-help/get-help.txt` (destination-types for google_chronicle)# Chapter 32: Chronicle API Ingestion
+- Evidence: `evidence/cli-help/get-help.txt` (destination-types for google_chronicle)
+
+# Chapter 32: Chronicle API Ingestion
 
 ## 32.1 Introduction
 
@@ -9532,7 +9605,9 @@ In SecOps UI:
 - [OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
 - [Google SecOps Ingestion](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
 - [Google Cloud Quotas](https://cloud.google.com/quotas)
-- Evidence: `evidence/cli-help/get-help.txt` (google_chronicle destination)# Chapter 33: Service Account Authentication
+- Evidence: `evidence/cli-help/get-help.txt` (google_chronicle destination)
+
+# Chapter 33: Service Account Authentication
 
 ## 33.1 Introduction
 
@@ -9765,7 +9840,9 @@ rm "$NEW_KEY"
 - [Service Account Keys](https://cloud.google.com/iam/docs/creating-managing-service-account-keys)
 - [Chronicle Permissions](https://cloud.google.com/chronicle/docs/access-control)
 - [Bindplane Google Collector](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
-- Evidence: `evidence/cli-help/get-help.txt` (google_chronicle destination)# Chapter 34: Workload Identity Federation (WIF)
+- Evidence: `evidence/cli-help/get-help.txt` (google_chronicle destination)
+
+# Chapter 34: Workload Identity Federation (WIF)
 
 ## 34.1 Introduction
 
@@ -10126,7 +10203,9 @@ WIF TOKEN FLOW
 - [Google STS](https://cloud.google.com/iam/docs/reference/sts/rest/v1/TopLevel/token)
 - [Service Account Impersonation](https://cloud.google.com/iam/docs/impersonating-service-accounts)
 - [Google SecOps Authentication](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
-- Evidence: `evidence/cli-help/get-help.txt` (google_chronicle destination)# Chapter 35: Offline Deployment Architecture
+- Evidence: `evidence/cli-help/get-help.txt` (google_chronicle destination)
+
+# Chapter 35: Offline Deployment Architecture
 
 ## 35.1 Introduction
 
@@ -10234,7 +10313,9 @@ agentVersions:
 
 - [Offline Package Hosting](https://docs.bindplane.com/configuration/bindplane/offline-collector-package-installation-and-upgrades)
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
-- Evidence: `evidence/cli-help/serve-full.txt` (offline flag), `evidence/cli-help/upload-help.txt`# Chapter 36: Artifact Lifecycle
+- Evidence: `evidence/cli-help/serve-full.txt` (offline flag), `evidence/cli-help/upload-help.txt`
+
+# Chapter 36: Artifact Lifecycle
 
 ## 36.1 Introduction
 
@@ -10477,7 +10558,9 @@ bindplane delete agent-version 1.112.0 --profile admin
 - [Offline Package Hosting](https://docs.bindplane.com/configuration/bindplane/offline-collector-package-installation-and-upgrades)
 - [Upload API](https://docs.bindplane.com/cli-and-api/api/offline-agent-version)
 - [Collector Releases](https://github.com/observIQ/bindplane-otel-collector/releases)
-- Evidence: `evidence/cli-help/upload-help.txt`, `evidence/cli-help/serve-full.txt`# Chapter 37: Offline Server Installation
+- Evidence: `evidence/cli-help/upload-help.txt`, `evidence/cli-help/serve-full.txt`
+
+# Chapter 37: Offline Server Installation
 
 ## 37.1 Introduction
 
@@ -10690,7 +10773,9 @@ sudo ufw enable
 
 - [Offline Package Hosting](https://docs.bindplane.com/configuration/bindplane/offline-collector-package-installation-and-upgrades)
 - [Single Instance Deployment](https://docs.bindplane.com/production-checklist/bindplane/single-instance)
-- Evidence: `evidence/cli-help/serve-full.txt`, `evidence/cli-help/upload-help.txt`# Chapter 38: Linux Collector Installation (Offline)
+- Evidence: `evidence/cli-help/serve-full.txt`, `evidence/cli-help/upload-help.txt`
+
+# Chapter 38: Linux Collector Installation (Offline)
 
 ## 38.1 Introduction
 
@@ -10905,7 +10990,9 @@ sudo systemctl restart otelcol-contrib
 
 - [Collector Installation](https://docs.bindplane.com/readme/install-your-first-collector)
 - [Collector Releases](https://github.com/observIQ/bindplane-otel-collector/releases)
-- Evidence: `evidence/cli-help/install-help.txt`, `evidence/cli-help/update-help.txt`# Chapter 39: Windows Collector Installation (Offline)
+- Evidence: `evidence/cli-help/install-help.txt`, `evidence/cli-help/update-help.txt`
+
+# Chapter 39: Windows Collector Installation (Offline)
 
 ## 39.1 Introduction
 
@@ -11106,7 +11193,9 @@ Restart-Service "ObservIQ OpenTelemetry Collector"
 
 - [Collector Installation](https://docs.bindplane.com/readme/install-your-first-collector)
 - [Collector Releases](https://github.com/observIQ/bindplane-otel-collector/releases)
-- Evidence: `evidence/cli-help/install-help.txt`, `evidence/cli-help/update-help.txt`# Chapter 40: Package Hosting and Upgrades
+- Evidence: `evidence/cli-help/install-help.txt`, `evidence/cli-help/update-help.txt`
+
+# Chapter 40: Package Hosting and Upgrades
 
 ## 40.1 Introduction
 
@@ -11379,7 +11468,9 @@ bindplane get agents --profile admin -o json | \
 - [Offline Package Hosting](https://docs.bindplane.com/configuration/bindplane/offline-collector-package-installation-and-upgrades)
 - [Upload API](https://docs.bindplane.com/cli-and-api/api/offline-agent-version)
 - [Collector Releases](https://github.com/observIQ/bindplane-otel-collector/releases)
-- Evidence: `evidence/cli-help/upload-help.txt`, `evidence/cli-help/update-help.txt`# Chapter 41: Configuration Lifecycle and Rollbacks
+- Evidence: `evidence/cli-help/upload-help.txt`, `evidence/cli-help/update-help.txt`
+
+# Chapter 41: Configuration Lifecycle and Rollbacks
 
 ## 41.1 Introduction
 
@@ -11603,7 +11694,9 @@ bindplane get agents --profile admin -o yaml > actual.yaml
 - [Core Concepts](https://docs.bindplane.com/core-concepts)
 - [Rollouts](https://docs.bindplane.com/cli-and-api/cli/reference)
 - [Configuration](https://docs.bindplane.com/core-concepts/configurations)
-- Evidence: `evidence/cli-help/rollout-help.txt`, `evidence/cli-help/copy-help.txt`# Chapter 42: Rollouts
+- Evidence: `evidence/cli-help/rollout-help.txt`, `evidence/cli-help/copy-help.txt`
+
+# Chapter 42: Rollouts
 
 ## 42.1 Introduction
 
@@ -11823,7 +11916,9 @@ bindplane rollout resume my-config --profile admin
 - [CLI Reference](https://docs.bindplane.com/cli-and-api/cli/reference)
 - [Core Concepts](https://docs.bindplane.com/core-concepts)
 - [Rollouts](https://docs.bindplane.com/cli-and-api/cli/reference)
-- Evidence: `evidence/cli-help/rollout-help.txt`# Chapter 43: Audit Logs
+- Evidence: `evidence/cli-help/rollout-help.txt`
+
+# Chapter 43: Audit Logs
 
 ## 43.1 Introduction
 
@@ -12062,7 +12157,9 @@ WHERE action IN ("secret.added", "secret.deleted", "secret.rotated")
 - [Bindplane Source](https://docs.bindplane.com/integrations/sources/bindplane)
 - [Bindplane Collector Source](https://docs.bindplane.com/integrations/sources/bindplane-collector)
 - [Google SecOps Data Processing](https://docs.cloud.google.com/chronicle/docs/ingestion/data-processing-pipeline)
-- Evidence: `evidence/cli-help/get-help.txt` (audit-events source)# Chapter 44: Monitoring
+- Evidence: `evidence/cli-help/get-help.txt` (audit-events source)
+
+# Chapter 44: Monitoring
 
 ## 44.1 Introduction
 
@@ -12328,7 +12425,9 @@ groups:
 - [Bindplane Server Components](https://docs.bindplane.com/deployment/kubernetes/server/components)
 - [Collector Resilience](https://docs.bindplane.com/production-checklist/bindplane-otel-collector/resilience)
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
-- Evidence: `evidence/cli-help/serve-full.txt` (Prometheus flags)# Chapter 45: Maintenance
+- Evidence: `evidence/cli-help/serve-full.txt` (Prometheus flags)
+
+# Chapter 45: Maintenance
 
 ## 45.1 Introduction
 
@@ -12583,7 +12682,9 @@ auditTrailRetentionDays: 30  # Default
 - [PostgreSQL Maintenance](https://www.postgresql.org/docs/current/maintenance.html)
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [CLI Reference](https://docs.bindplane.com/cli-and-api/cli/reference)
-- Evidence: `evidence/cli-help/admin-help.txt`, `evidence/cli-help/secret-help.txt`# Chapter 46: Backup and Recovery
+- Evidence: `evidence/cli-help/admin-help.txt`, `evidence/cli-help/secret-help.txt`
+
+# Chapter 46: Backup and Recovery
 
 ## 46.1 Introduction
 
@@ -12900,7 +13001,9 @@ echo "Restore test passed"
 - [PostgreSQL Backup](https://www.postgresql.org/docs/current/backup.html)
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [CLI Reference](https://docs.bindplane.com/cli-and-api/cli/reference)
-- Evidence: `evidence/cli-help/admin-help.txt`, `evidence/cli-help/get-help.txt`# Chapter 47: Complete Communication Matrix
+- Evidence: `evidence/cli-help/admin-help.txt`, `evidence/cli-help/get-help.txt`
+
+# Chapter 47: Complete Communication Matrix
 
 ## 47.1 Introduction
 
@@ -13023,7 +13126,9 @@ This matrix documents every network communication path in a Bindplane deployment
 | 4320 | WSS | OpAMP Gateway Downstream | Gateway config | DOCS |
 | 3001 | WSS | OpAMP Gateway Upstream | Gateway config | DOCS |
 
-> **Correction:** Port 601 is standard Syslog TCP (NOT TLS). TLS Syslog uses port 6514 (RFC 5425).# Chapter 48: Authentication Errors
+> **Correction:** Port 601 is standard Syslog TCP (NOT TLS). TLS Syslog uses port 6514 (RFC 5425).
+
+# Chapter 48: Authentication Errors
 
 ## 48.1 Introduction
 
@@ -13276,7 +13381,9 @@ bindplane get users --profile admin
 - [API Keys](https://docs.bindplane.com/cli-and-api/api-keys)
 - [CLI Profiles](https://docs.bindplane.com/cli-and-api/configuration)
 - [RBAC](https://docs.bindplane.com/feature-guides/security-and-governance/role-based-access-control-rbac)
-- Evidence: `evidence/cli-help/profile-help.txt`, `evidence/cli-help/secret-help.txt`# Chapter 49: Collector Errors
+- Evidence: `evidence/cli-help/profile-help.txt`, `evidence/cli-help/secret-help.txt`
+
+# Chapter 49: Collector Errors
 
 ## 49.1 Introduction
 
@@ -13620,7 +13727,9 @@ Invoke-WebRequest "http://localhost:8888/metrics" | Select-String "collector_"
 - [OpAMP Connection States](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp/connection-states)
 - [OpAMP Connection Retries](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp/connection-retries)
 - [Collector Management](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp)
-- Evidence: `evidence/cli-help/get-help.txt`, `evidence/cli-help/update-help.txt`# Chapter 50: Offline Upload Errors
+- Evidence: `evidence/cli-help/get-help.txt`, `evidence/cli-help/update-help.txt`
+
+# Chapter 50: Offline Upload Errors
 
 ## 50.1 Introduction
 
@@ -13857,7 +13966,9 @@ windows_arm64/*.msi, install.ps1, upgrade.tar.gz
 - [Offline Package Hosting](https://docs.bindplane.com/configuration/bindplane/offline-collector-package-installation-and-upgrades)
 - [Upload API](https://docs.bindplane.com/cli-and-api/api/offline-agent-version)
 - [v1.105.0 Release Notes](https://docs.bindplane.com/changelog/nov-2026/readme)
-- Evidence: `evidence/cli-help/upload-help.txt`, `evidence/cli-help/serve-full.txt`# Chapter 51: Dependency Failures
+- Evidence: `evidence/cli-help/upload-help.txt`, `evidence/cli-help/serve-full.txt`
+
+# Chapter 51: Dependency Failures
 
 ## 51.1 Introduction
 
@@ -14265,7 +14376,9 @@ RECOVERY:
 - [Google Pub/Sub](https://cloud.google.com/pubsub/docs)
 - [Prometheus Documentation](https://prometheus.io/docs/)
 - [Google Cloud IAM](https://cloud.google.com/iam/docs)
-- Evidence: `evidence/cli-help/serve-full.txt`# Chapter 52: Practical Labs
+- Evidence: `evidence/cli-help/serve-full.txt`
+
+# Chapter 52: Practical Labs
 
 ## 52.1 Introduction
 
@@ -15498,7 +15611,9 @@ After completing all labs, you should be able to:
 
 **Total Lab Time**: ~40 hours  
 **Recommended Pace**: 2-3 labs per day over 2-3 weeks  
-**Prerequisites**: Linux/Windows admin, basic networking, YAML, CLI comfort# Chapter 53: Security and Production Checklist
+**Prerequisites**: Linux/Windows admin, basic networking, YAML, CLI comfort
+
+# Chapter 53: Security and Production Checklist
 
 ## 53.1 Introduction
 
@@ -15759,7 +15874,9 @@ bindplane secret get --profile admin
 - [Security](https://docs.bindplane.com/feature-guides/security-and-governance/role-based-access-control-rbac)
 - [Google Cloud Security](https://cloud.google.com/security)
 - [OpenTelemetry Security](https://opentelemetry.io/docs/security/)
-- Evidence: `evidence/cli-help/serve-full.txt`# Bindplane CLI Complete Reference
+- Evidence: `evidence/cli-help/serve-full.txt`
+
+# Bindplane CLI Complete Reference
 
 **Version:** v1.105.1  
 **Evidence:** LAB - captured from `bindplane <command> --help`  
@@ -16178,7 +16295,9 @@ server: v1.105.0 (commit) - date  # if authenticated
 
 - [Bindplane CLI Reference](https://docs.bindplane.com/cli-and-api/cli/reference)
 - [Bindplane API Reference](https://docs.bindplane.com/cli-and-api/api)
-- All evidence files in `evidence/cli-help/` (LAB, v1.105.1, 2026-12-03)# Bindplane API Reference
+- All evidence files in `evidence/cli-help/` (LAB, v1.105.1, 2026-12-03)
+
+# Bindplane API Reference
 
 **Version:** v1.105.0  
 **Evidence:** DOCS + SPEC (inferred from CLI)  
@@ -16564,7 +16683,9 @@ query {
 - [Bindplane API Reference](https://docs.bindplane.com/cli-and-api/api)
 - [OpenTelemetry OpAMP Specification](https://opentelemetry.io/docs/specs/opamp/)
 - [OpenTelemetry OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
-- All CLI help evidence in `evidence/cli-help/` (LAB, v1.105.1, 2026-12-03)# Bindplane RBAC Permission Matrix
+- All CLI help evidence in `evidence/cli-help/` (LAB, v1.105.1, 2026-12-03)
+
+# Bindplane RBAC Permission Matrix
 
 **Version:** v1.105.0  
 **Evidence:** DOCS + LAB (partial)  
@@ -16788,7 +16909,9 @@ CLI Profile (client file)
 - [API Keys](https://docs.bindplane.com/cli-and-api/api-keys)
 - [RBAC Reference](https://docs.bindplane.com/feature-guides/security-and-governance/role-based-access-control-rbac)
 - [Users API](https://docs.bindplane.com/cli-and-api/api/users)
-- Evidence: `evidence/cli-help/` (all CLI help)# Bindplane Server Configuration Reference
+- Evidence: `evidence/cli-help/` (all CLI help)
+
+# Bindplane Server Configuration Reference
 
 **Source:** `bindplane serve --help` output (v1.105.1)  
 **Evidence:** LAB - captured from installed CLI  
@@ -17146,7 +17269,9 @@ ls -la /var/lib/bindplane/agent-upgrades/
 
 - [Bindplane Server Configuration](https://docs.bindplane.com/configuration/bindplane)
 - [Bindplane CLI Reference](https://docs.bindplane.com/cli-and-api/cli/reference)
-- Evidence: `evidence/cli-help/serve-full.txt` (LAB, v1.105.1, 2026-12-03)# Bindplane Communication Matrix & Port Reference
+- Evidence: `evidence/cli-help/serve-full.txt` (LAB, v1.105.1, 2026-12-03)
+
+# Bindplane Communication Matrix & Port Reference
 
 **Baseline:** Bindplane v1.105.1 (lab tested) / Collector v1.113.1  
 **Evidence:** DOCS + SPEC + LAB (partial)  
@@ -17381,7 +17506,9 @@ ls -la /var/lib/bindplane/agent-upgrades/
 - [Bindplane Production Checklist](https://docs.bindplane.com/production-checklist/bindplane/high-availability)
 - [Collector Management (OpAMP)](https://docs.bindplane.com/configuration/bindplane-otel-collector/opamp)
 - [Google Collector Deployment](https://docs.cloud.google.com/chronicle/docs/ingestion/use-bindplane-agent)
-- All evidence files in `evidence/cli-help/` (LAB, v1.105.1, 2026-12-03)# Bindplane Version Compatibility Matrix
+- All evidence files in `evidence/cli-help/` (LAB, v1.105.1, 2026-12-03)
+
+# Bindplane Version Compatibility Matrix
 
 **Baseline:** Server/CLI v1.105.1 (lab tested), Collector v1.113.1  
 **Evidence:** DOCS + LAB  
@@ -17590,7 +17717,9 @@ bindplane get organization --profile admin  # Shows edition in output
 - [Bindplane Changelog](https://docs.bindplane.com/changelog/nov-2026/readme) - v1.105.0 notes
 - [Collector Releases](https://github.com/observIQ/bindplane-otel-collector/releases) - v1.113.1
 - [Server Configuration](https://docs.bindplane.com/configuration/bindplane)
-- Evidence: `evidence/cli-help/version.txt`, `evidence/cli-help/get-help.txt` (LAB, v1.105.1)# Bindplane Reference Library
+- Evidence: `evidence/cli-help/version.txt`, `evidence/cli-help/get-help.txt` (LAB, v1.105.1)
+
+# Bindplane Reference Library
 
 **Curated primary sources for all technical claims in this guide.**
 

@@ -8,7 +8,7 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 |---|---|
 | [Getting Started](00-getting-started/00-index.md) | How this handbook is organized, conventions, templates |
 | [Linux](01-linux/00-index.md) | Users, storage, systemd, networking, hardening, troubleshooting |
-| [Windows](02-windows/00-index.md) | Server basics, Active Directory, PowerShell, Group Policy |
+| [Windows](02-windows/00-index.md) | Server basics, [PowerShell](02-windows/03-powershell.md), [AD and Group Policy](02-windows/09-active-directory.md), AD FS, certificates, [auditing](02-windows/14-audit-settings.md) and log collection |
 | [Networking](03-networking/00-index.md) | Fundamentals, [Cisco IOS](03-networking/02-cisco-ios/00-index.md), firewalls, VPN |
 | [Kubernetes](04-kubernetes/00-index.md) | Architecture, install, workloads, ingress, storage, Helm |
 | [Infrastructure Automation](05-infrastructure-automation/00-index.md) | [Terraform (provisioning/IaC)](05-infrastructure-automation/01-provisioning/00-index.md), [Ansible (configuration management)](05-infrastructure-automation/02-configuration-management/00-index.md) |

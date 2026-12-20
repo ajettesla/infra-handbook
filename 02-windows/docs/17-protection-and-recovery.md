@@ -1,0 +1,122 @@
+# Host protection and recovery
+
+> **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
+
+## Goal
+
+Pilot endpoint controls, preserve investigation evidence and test an independent restore.
+
+## Prerequisites
+
+- A disposable endpoint, an approved management path and separate recovery storage.
+- [Windows lab overview](00-index.md) and [Sysmon, forwarding and SIEM](16-sysmon-and-forwarding.md).
+
+## Steps
+
+A protection plan starts with an inventory. A kiosk, a developer workstation, a DC and a certification authority have different software and recovery requirements. A control that blocks unapproved applications can also stop a required backup agent. Pilot on representative systems and keep an independent console and recovery path.
+
+### 1. Establish a baseline
+
+A baseline [reviewed starting configuration] includes build and update revision, installed roles, local administrators, interactive and service logon rights, listening services, effective audit settings, firewall profile, approved software and recovery status. Download the matching Microsoft security baseline and compare with the current GPOs. Use separate role policies. Record the owner and reason for every exception, a review date and a way to reverse the change.
+
+```powershell
+Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, LogBlocked, LogAllowed
+Get-MpComputerStatus | Select-Object AMRunningMode, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated
+Get-MpPreference | Select-Object EnableControlledFolderAccess, AttackSurfaceReductionRules_Ids, AttackSurfaceReductionRules_Actions
+Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard |
+    Select-Object VirtualizationBasedSecurityStatus, SecurityServicesConfigured, SecurityServicesRunning
+```
+
+Feature availability varies. Missing Defender cmdlets can reflect an absent role or another product. “Configured” and “running” may differ when the VM lacks virtualization extensions or firmware support. Never treat an empty result as a compliant host.
+
+#### Credentials and local administration
+
+- Use separate ordinary and administration accounts. Do routine work as an ordinary user. Keep directory and CA administrators off general workstations. A privileged access workstation limits where powerful credentials are exposed.
+- Windows LAPS [Local Administrator Password Solution] gives managed devices different rotating local recovery passwords. Choose an AD or Entra destination consistent with device join and policy. Do not allow broad password read access.
+- For an AD-backed lab, patch supported machines, confirm the Windows LAPS tools, review the forest-wide schema extension `Update-LapsADSchema` with a recovery plan, and grant computer self-permission on the test OU with `Set-LapsADComputerSelfPermission`. Delegate password read and reset rights separately to named recovery groups. Inspect `Find-LapsADExtendedRights` for unintended access.
+- In Computer Configuration → Administrative Templates → System → LAPS configure backup directory, managed account, rotation policy and supported encryption. For AD password encryption confirm at least 2016 domain functional level and chosen decryptor. Older client builds may require a custom local account to exist beforehand. Target one workstation. Run `Invoke-LapsPolicyProcessing` and review LAPS/Operational. Confirm directory backup success such as 10018 for AD and verify authorized retrieval without putting the password into a log, transcript or screenshot. Test an unauthorized reader as well.
+- LSA protection restricts untrusted code loading into LSASS. Credential Guard isolates supported secrets with virtualization-based security. Memory Integrity applies virtualization-backed code integrity to kernel code. These controls solve different problems. Test driver and authentication compatibility before enforcement. Do not disable protections merely to make an old lab tool run.
+
+#### Defender and application controls
+
+Defender Antivirus scans files and behavior. Cloud-delivered protection can add service-side decisions. ASR [attack surface reduction] rules target risky behaviors. Controlled Folder Access limits unauthorized changes in protected folders. SmartScreen provides reputation checks. Exploit Protection applies process protections. Defender for Endpoint adds investigation and response capabilities when licensed and onboarded. A local antivirus event can exist without a cloud EDR record.
+
+On an approved test VM run `Start-MpScan -ScanType QuickScan`. Check Windows Defender/Operational for start and completion such as 1000 and 1001. A clean scan should not produce a threat detection. Compare historical 1116 detection, 1117 action and 5007 configuration change. A configuration record can result from policy refresh or updates. Read the changed property and compare with the management timeline. Never use a broad antivirus exclusion as a troubleshooting shortcut.
+
+AppLocker organizes rules into executable, installer, script, packaged application and DLL collections. Publisher rules can survive updates but depend on signing. Path rules are only as trustworthy as the folder's write permissions. Hash rules tightly identify a file and change with versions. App Control for Business uses a different machine-wide policy model and Code Integrity events.
+
+1. On a supported disposable client open a test GPO → Computer Configuration → Policies → Windows Settings → Security Settings → Application Control Policies → AppLocker. Check Application Identity service prerequisites.
+2. In Properties set the selected collection to **Audit only**. Create and review appropriate test rules. Use a known approved application and a separate harmless executable outside the intended allow rules. Run both as the same nonadministrator.
+3. In AppLocker → EXE and DLL compare allowed 8002, would-block 8003 and an actual block 8004 where enforced. For App Control check CodeIntegrity/Operational 3076 audit and 3077 enforcement. Inspect path, signer, rule and user. Absence of a would-block does not prove enforcement.
+4. Review a representative usage period, including updates, support tools, log agents and recovery applications. Change to enforcement only after testing rollback and out-of-band management.
+
+#### Disk protection and updates
+
+Before enabling BitLocker confirm supported edition, TPM or alternative protector, boot compatibility, backup and recovery-key storage. In Manage BitLocker select the test volume, configure an approved unlock method, store recovery material outside the guest and verify an authorized operator can locate it. Check `manage-bde.exe -status` for encryption percentage and protection state. A disk can be encrypted while protection is temporarily suspended. Do not include protector secrets in screenshots or report files. EFS uses per-user keys inside an unlocked volume and has separate recovery requirements.
+
+Patch in rings [successive groups of machines]. Record current build, pending restarts, update source, maintenance window and post-restart checks. Update a disposable client, then a member, then one redundant server at a time. Check WindowsUpdateClient, Setup, CBS and application tests after restart. `Get-HotFix` does not inventory every update. WSUS remains relevant to existing deployments but is deprecated [no longer receiving new feature development]. Include current cloud or enterprise management alternatives in a new design.
+
+### 2. Investigate a suspicious process without overclaiming
+
+Start with the original record, source host, time in UTC, user SID and process creation. Retrieve nearby events before restarting the endpoint. For an archive utility launching a script interpreter, compare signed image path, parent process, command arguments, user's session, archive origin, extracted file location and any subsequent DNS or network connection. An ordinary script opened by a developer can resemble the same pattern. Check process lifetime and actual result. A string match alone cannot establish intent.
+
+| Additional evidence | Useful inference | Limitation |
+|---|---|---|
+| Prefetch, Amcache, application compatibility cache | Application activity or presence, depending on artifact and OS | An inventory entry alone cannot prove execution. Prefetch can be absent. |
+| UserAssist, recent links, Jump Lists, ShellBags | User interface interaction, paths and folder history | Artifacts may outlive files and do not cover every command-line action. |
+| NTFS MFT and USN journal | File identity, rename, create and delete sequence | Journal wraps and usually lacks the actor. |
+| Zone.Identifier, browser history | Possible download origin | Transfer between file systems can remove metadata. |
+| PowerShell history and transcripts | Commands or output in covered sessions | Incomplete for unattended commands. Contains private data. |
+| SRUM [resource usage database], firewall and DNS logs | Resource and network context | Traffic volume and queries do not prove what data moved. |
+| Service definitions, task XML, Registry and Sysmon | Registration, configuration and possible later execution | A registered action may never run. |
+| Memory, crash and paging artifacts | Time-sensitive process and system state | Highly sensitive, require approved collection and handling. |
+
+Process Explorer helps inspect trees and signatures. Process Monitor records live file, Registry and process operations. Narrow filters before collecting. Autoruns inventories startup locations. TCPView maps live sockets. For historical investigations retain EVTX, a protected evidence manifest, time offsets and original versions. An EDR [endpoint detection and response system] may map DeviceProcessEvents, DeviceNetworkEvents, DeviceLogonEvents, DeviceFileEvents and DeviceRegistryEvents to a sensor device identifier. Prefer stable identifiers and creation time when names repeat.
+
+### 3. Recovery is a testable outcome
+
+Define RPO [maximum acceptable lost changes] and RTO [maximum acceptable outage]. Keep independent protected copies and record restore prerequisites. Use Windows Server Backup or an approved role-aware product. On a test server install the Windows Server Backup feature, open Local Backup → Backup Once → Custom and select the appropriate volumes or System State. Use a separate supported target. Verify the backup catalogue with `wbadmin.exe get versions` and perform an isolated restore.
+
+| Component | Preserve | Validate after recovery |
+|---|---|---|
+| Files | Content, ACLs, ownership, required encryption keys | Hash and read test as a normal user |
+| AD DS | Supported system-state or full-server backups, DSRM recovery and forest plan | DNS, SYSVOL, DC advertising, replication and a fresh sign-in |
+| DHCP | Configuration, leases, reservations and options | Correct authorization and one isolated test renewal |
+| DNS | AD-backed partitions or separate zone files and server configuration | SRV lookup, dynamic update and forwarding |
+| CA | CA signing key under controlled backup, database, settings, templates, publication plan | Chain, CRL access, historical request lookup and controlled issuance |
+| AD FS | Configuration database, account dependencies, certificates, keys, RP trust inventory | HTTPS, sign-in, token acceptance and 1200 evidence |
+| SIEM collector | Subscriptions, channel sizes, agent settings and checkpoints | Known marker received once with correct host |
+
+A nonauthoritative DC restore accepts newer directory state from healthy partners. An authoritative restore deliberately makes selected restored data take precedence. A forest-wide incident requires a coordinated recovery sequence. Never improvise one by reverting individual live DC snapshots. Test recovery in an isolated network, verify security controls before reconnecting and document remaining gaps.
+
+## Verify
+
+Compare configured and running controls, then restore a sample file and test content and access.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Protected feature configured but inactive | Guest lacks required hardware support | Check virtual TPM, firmware, virtualization extensions and actual running status. |
+| Restored file cannot be opened | Key or permissions missing | Compare owner, ACL and encryption requirements. |
+
+## References
+
+- Continue with [Additional server roles and cloud identity](18-server-roles.md).
+- [Configure Policy Settings for Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings) · Microsoft
+- [Microsoft Defender Antivirus event IDs and error codes - Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus?view=o365-worldwide) · Microsoft
+- [Understanding App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations) · Microsoft
+- [Configure added LSA protection](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection) · Microsoft
+- [BitLocker recovery overview](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview) · Microsoft
+- [Windows Server Update Services (WSUS) Overview](https://learn.microsoft.com/en-us/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus) · Microsoft
+- [Microsoft Security Compliance Toolkit Guide](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/security-compliance-toolkit-10) · Microsoft
+- [Active Directory Forest Recovery - Procedures](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-procedures) · Microsoft
+- [DeviceProcessEvents table in the advanced hunting schema - Microsoft Defender XDR](https://learn.microsoft.com/en-us/microsoft-365/security/defender/advanced-hunting-deviceprocessevents-table?view=o365-worldwide) · Microsoft
+- [Use Windows LAPS event logs](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-event-log) · Microsoft
+- [Configure an AppLocker policy for audit only](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/configure-an-applocker-policy-for-audit-only) · Microsoft
+- [BitLocker FAQ](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/faq?adhoc_referrer=5643158014) · Microsoft
+- [Troubleshooting with the Windows Sysinternals Tools - Sysinternals](https://learn.microsoft.com/en-us/sysinternals/resources/troubleshooting-book) · Microsoft
+- [Windows LAPS Overview: Manage Admin Passwords](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview) · Microsoft
+- [AD Forest Recovery - Backing up the System State data](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-backing-up-system-state) · Microsoft
+- [wbadmin get versions](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-get-versions) · Microsoft
+- [Attack surface reduction events in Windows Event Viewer - Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events) · Microsoft

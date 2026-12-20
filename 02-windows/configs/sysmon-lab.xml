@@ -1,0 +1,8 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <EventFiltering>
+    <ProcessCreate onmatch="include">
+      <Image condition="end with">\cmd.exe</Image>
+    </ProcessCreate>
+  </EventFiltering>
+</Sysmon>

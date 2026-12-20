@@ -14,49 +14,49 @@
 ### Part I — Foundations
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 1](#chapter-1--foundations-events-repositories-tagged-fields--data-model) | Foundations | **Concept** | Events, repositories, tagged fields, parsers, data model |
+| [Ch 1](#chapter-1-foundations-events-repositories-tagged-fields-data-model) | Foundations | **Concept** | Events, repositories, tagged fields, parsers, data model |
 
 ### Part II — Syntax & Language Fundamentals
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 2](#chapter-2--query-syntax-fundamentals--statement-ordering) | Query Syntax | **Procedure** | Pipeline model, CQL vs SPL, filtering, transformations, aggregation, statement ordering |
+| [Ch 2](#chapter-2-query-syntax-fundamentals-statement-ordering) | Query Syntax | **Procedure** | Pipeline model, CQL vs SPL, filtering, transformations, aggregation, statement ordering |
 
 ### Part III — Functions & Data Reference
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 3](#chapter-3--cql-functions-reference-classified-by-role) | Functions Reference | **Reference** | 60+ functions classified by role (🔍🔄📊📝🌐📈) |
-| [Ch 8](#chapter-8--arrays--nested-data) | Arrays & Nested Data | **Reference** | array:*, objectArray:*, flat vs nested, reduce family |
+| [Ch 3](#chapter-3-cql-functions-reference-classified-by-role) | Functions Reference | **Reference** | 60+ functions classified by role (🔍🔄📊📝🌐📈) |
+| [Ch 8](#chapter-8-arrays-nested-data) | Arrays & Nested Data | **Reference** | array:*, objectArray:*, flat vs nested, reduce family |
 
 ### Part IV — Detection & Hunting Patterns
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 4](#chapter-4--threat-hunting-patterns--mitre-attck-mapping) | Threat Hunting | **Procedure** | MITRE ATT&CK mapped patterns: process, network, auth, persistence, evasion, exfil |
+| [Ch 4](#chapter-4-threat-hunting-patterns-mitre-attck-mapping) | Threat Hunting | **Procedure** | MITRE ATT&CK mapped patterns: process, network, auth, persistence, evasion, exfil |
 
 ### Part V — Correlation & Joins
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 5](#chapter-5--joins-lookups--multi-event-correlation) | Joins & Lookups | **Procedure** | join, selfJoin, defineTable+match, readFile — decision guide with 200k limit |
-| [Ch 9](#chapter-9--correlating-events-joins-self-joins-lookups) | Correlating Events | **Worked Example** | join, selfJoin, defineTable+match, readFile, process trees, sessionization |
+| [Ch 5](#chapter-5-joins-lookups-multi-event-correlation) | Joins & Lookups | **Procedure** | join, selfJoin, defineTable+match, readFile — decision guide with 200k limit |
+| [Ch 9](#chapter-9-correlating-events-joins-self-joins-lookups) | Correlating Events | **Worked Example** | join, selfJoin, defineTable+match, readFile, process trees, sessionization |
 
 ### Part VI — Dashboards & Visualization
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 6](#chapter-6--dashboards-widgets--visualization) | Dashboards | **Procedure** | 11 widget types, parameters, sharing, best practices |
+| [Ch 6](#chapter-6-dashboards-widgets-visualization) | Dashboards | **Procedure** | 11 widget types, parameters, sharing, best practices |
 
 ### Part VII — Performance & Optimization
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 7](#chapter-7--performance-optimization--reference) | Performance | **Reference** | Segment files, cardinality, join limits, optimization checklist, decision tables |
+| [Ch 7](#chapter-7-performance-optimization-reference) | Performance | **Reference** | Segment files, cardinality, join limits, optimization checklist, decision tables |
 
 ### Part VIII — Falcon Platform Context
 | Chapter | Title | Type | Key Topics |
 |---------|-------|------|------------|
-| [Ch 10](#chapter-10--falcon-platform-context) | Falcon Platform Context | **Concept** | Sensor to LogScale data flow, Falcon Data Replicator, Fusion correlation |
-| [Ch 11](#chapter-11--falcon-event-catalog) | Falcon Event Catalog | **Reference** | ProcessRollup2, NetworkConnectIP4, DnsRequest, UserLogon, Registry, File, ASEP events |
-| [Ch 12](#chapter-12--getting-data-in-and-parsing) | Getting Data In and Parsing | **Procedure** | Ingestion options, parser structure, timestamp handling, field naming |
-| [Ch 13](#chapter-13--alerts-and-scheduled-searches) | Alerts and Scheduled Searches | **Procedure** | Trigger design, throttling, alert actions, scheduled search limits |
-| [Ch 14](#chapter-14--detection-quality) | Detection Quality | **Procedure** | False-positive tuning, allowlists, createEvents() testing, ATT&CK mappings |
-| [Ch 15](#chapter-15--cross-platform-detection-scenarios) | Cross-Platform Detection Scenarios | **Reference** | 10 patterns in CQL, YARA-L, and SPL |
+| [Ch 10](#chapter-10-falcon-platform-context) | Falcon Platform Context | **Concept** | Sensor to LogScale data flow, Falcon Data Replicator, Fusion correlation |
+| [Ch 11](#chapter-11-falcon-event-catalog) | Falcon Event Catalog | **Reference** | ProcessRollup2, NetworkConnectIP4, DnsRequest, UserLogon, Registry, File, ASEP events |
+| [Ch 12](#chapter-12-getting-data-in-and-parsing) | Getting Data In and Parsing | **Procedure** | Ingestion options, parser structure, timestamp handling, field naming |
+| [Ch 13](#chapter-13-alerts-and-scheduled-searches) | Alerts and Scheduled Searches | **Procedure** | Trigger design, throttling, alert actions, scheduled search limits |
+| [Ch 14](#chapter-14-detection-quality) | Detection Quality | **Procedure** | False-positive tuning, allowlists, createEvents() testing, ATT&CK mappings |
+| [Ch 15](#chapter-15-cross-platform-detection-scenarios) | Cross-Platform Detection Scenarios | **Reference** | 10 patterns in CQL, YARA-L, and SPL |
 
 </details>
 
@@ -78,13 +78,13 @@
 
 | Goal | Start Here |
 |------|------------|
-| New to LogScale | [Chapter 1](#chapter-1--foundations-events-repositories-tagged-fields--data-model) → [Chapter 2](#chapter-2--query-syntax-fundamentals--statement-ordering) |
-| Writing queries | [Chapter 2](#chapter-2--query-syntax-fundamentals--statement-ordering) → [Chapter 3](#chapter-3--cql-functions-reference-classified-by-role) |
-| Threat hunting | [Chapter 4](#chapter-4--threat-hunting-patterns--mitre-attck-mapping) |
-| Correlating events | [Chapter 5](#chapter-5--joins-lookups--multi-event-correlation) → [Chapter 9](#chapter-9--correlating-events-joins-self-joins-lookups) |
-| Arrays/JSON hunting | [Chapter 8](#chapter-8--arrays--nested-data) |
-| Building dashboards | [Chapter 6](#chapter-6--dashboards-widgets--visualization) |
-| Optimizing queries | [Chapter 7](#chapter-7--performance-optimization--reference) |
+| New to LogScale | [Chapter 1](#chapter-1-foundations-events-repositories-tagged-fields-data-model) → [Chapter 2](#chapter-2-query-syntax-fundamentals-statement-ordering) |
+| Writing queries | [Chapter 2](#chapter-2-query-syntax-fundamentals-statement-ordering) → [Chapter 3](#chapter-3-cql-functions-reference-classified-by-role) |
+| Threat hunting | [Chapter 4](#chapter-4-threat-hunting-patterns-mitre-attck-mapping) |
+| Correlating events | [Chapter 5](#chapter-5-joins-lookups-multi-event-correlation) → [Chapter 9](#chapter-9-correlating-events-joins-self-joins-lookups) |
+| Arrays/JSON hunting | [Chapter 8](#chapter-8-arrays-nested-data) |
+| Building dashboards | [Chapter 6](#chapter-6-dashboards-widgets-visualization) |
+| Optimizing queries | [Chapter 7](#chapter-7-performance-optimization-reference) |
 | SPL → CQL migration | [CQL vs SPL Table](#22-cql-vs-spl-critical-syntax-differences) → [Cheat Sheet](#7114-cql-vs-spl-syntax-cheat-sheet) |
 
 </details>
@@ -479,7 +479,7 @@ Parser capabilities:
 
 ---
 
-⬆️ [Back to Top](#-quick-navigation)
+⬆️ [Back to Top](#quick-navigation)
 
 ---
 
@@ -1157,15 +1157,15 @@ drop([@id, @ingesttimestamp, _count])
 
 ## 2.10 What's Next
 
-- **Chapter 3**: Complete function reference classified by role → [Chapter 3](#chapter-3--cql-functions-reference-classified-by-role)
-- **Chapter 4**: Threat hunting patterns mapped to MITRE ATT&CK → [Chapter 4](#chapter-4--threat-hunting-patterns--mitre-attck-mapping)
-- **Chapter 5**: Joins, lookups, and multi-event correlation → [Chapter 5](#chapter-5--joins-lookups--multi-event-correlation)
-- **Chapter 6**: Dashboards and visualization → [Chapter 6](#chapter-6--dashboards-widgets--visualization)
-- **Chapter 7**: Performance optimization and reference tables → [Chapter 7](#chapter-7--performance-optimization--reference)
+- **Chapter 3**: Complete function reference classified by role → [Chapter 3](#chapter-3-cql-functions-reference-classified-by-role)
+- **Chapter 4**: Threat hunting patterns mapped to MITRE ATT&CK → [Chapter 4](#chapter-4-threat-hunting-patterns-mitre-attck-mapping)
+- **Chapter 5**: Joins, lookups, and multi-event correlation → [Chapter 5](#chapter-5-joins-lookups-multi-event-correlation)
+- **Chapter 6**: Dashboards and visualization → [Chapter 6](#chapter-6-dashboards-widgets-visualization)
+- **Chapter 7**: Performance optimization and reference tables → [Chapter 7](#chapter-7-performance-optimization-reference)
 
 ---
 
-⬆️ [Back to Top](#-quick-navigation)
+⬆️ [Back to Top](#quick-navigation)
 
 ---
 

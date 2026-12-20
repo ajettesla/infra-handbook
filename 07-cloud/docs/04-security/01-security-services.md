@@ -28,7 +28,7 @@ This document provides an exhaustive comparison of cloud-native security and net
 4. [Cloud-Native Network Firewall (NGFW)](#4-cloud-native-network-firewall-ngfw)
 5. [Bastion Hosts and Secure Access](#5-bastion-hosts-and-secure-access)
 6. [Endpoint Protection and EDR](#6-endpoint-protection-and-edr)
-7. [Network Security: VPN, SD-WAN, MPLS](#7-network-security-vpn-sdwan-mpls)
+7. [Network Security: VPN, SD-WAN, MPLS](#7-network-security-vpn-sd-wan-mpls)
 8. [VPC Peering and Private Connectivity](#8-vpc-peering-and-private-connectivity)
 9. [Network Components: Router, Switch, NAT, Shared VPC](#9-network-components-router-switch-nat-shared-vpc)
 10. [DNS Services](#10-dns-services)

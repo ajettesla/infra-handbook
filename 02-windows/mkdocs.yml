@@ -1,3 +1,27 @@
 site_name: 02-windows
 nav:
   - Overview: 00-index.md
+  - Getting started:
+      - Server editions and first lab: 01-server-basics.md
+      - Boot and performance: 02-boot-and-performance.md
+      - PowerShell and automation: 03-powershell.md
+      - Event logs and audit policy: 04-event-logs.md
+  - Local administration:
+      - Users, groups and permissions: 05-accounts-and-permissions.md
+      - Storage, file systems and SMB: 06-storage-and-shares.md
+      - Registry, services and scheduled tasks: 07-registry-services-and-tasks.md
+  - Networking and identity:
+      - DNS, DHCP and time: 08-dns-dhcp-and-networking.md
+      - Active Directory and Group Policy: 09-active-directory.md
+      - Kerberos, NTLM and LDAP: 10-windows-authentication.md
+      - WMI, WinRM, RDP and SSH: 11-remote-management.md
+      - Certificates and AD CS: 12-certificate-services.md
+      - AD FS and application sign-in: 13-ad-fs.md
+  - Auditing and detection:
+      - Audit settings by role: 14-audit-settings.md
+      - Read XML and follow a session: 15-event-xml.md
+      - Sysmon, forwarding and SIEM: 16-sysmon-and-forwarding.md
+  - Operations and practice:
+      - Host protection and recovery: 17-protection-and-recovery.md
+      - Additional server roles and cloud identity: 18-server-roles.md
+      - Investigation workbook: 19-investigation-workbook.md
