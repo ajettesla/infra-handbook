@@ -1,7 +1,7 @@
 site_name: Infra Handbook
 site_description: Practical guides for Linux, Windows, networking, Kubernetes, IaC and more
-site_url: https://example.github.io/infra-handbook/
-repo_url: https://github.com/example/infra-handbook
+site_url: https://ajettesla.github.io/infra-handbook/
+repo_url: https://github.com/ajettesla/infra-handbook
 repo_name: infra-handbook
 
 theme:
