@@ -25,8 +25,8 @@ together as "Infrastructure as Code", and keeps each in its proper place.
 
 ## Files in this category
 
-- `05-infrastructure-automation/configs/terraform/main.tf` — minimal Terraform config
-- `05-infrastructure-automation/configs/ansible/site.yml` — baseline Linux playbook
+- `05-infrastructure-automation/configs/terraform/` — complete AWS example (VPC, subnets, security groups, EC2 bastion)
+- `05-infrastructure-automation/configs/ansible/` — complete example project (`site.yaml` + `system`/`haproxy`/`flask` roles)
 - `05-infrastructure-automation/scripts/install-terraform-awscli.sh` — install Terraform and AWS CLI v2
 
 ## Rule of thumb

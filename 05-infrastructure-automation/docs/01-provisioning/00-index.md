@@ -14,8 +14,14 @@ Code* discipline — state is declared, not scripted step by step.
 
 ## Configs and scripts
 
-- `05-infrastructure-automation/configs/terraform/main.tf` — minimal Terraform config
+- `05-infrastructure-automation/configs/terraform/` — a complete AWS example (VPC, subnets,
+  security groups and an EC2 bastion): `provider.tf`, `variable.tf`, `var.auto.tfvars`,
+  `Networking.tf`, `ec2.tf`, `data.tf`
 - `05-infrastructure-automation/scripts/install-terraform-awscli.sh` — install Terraform + AWS CLI v2 on Ubuntu/Debian
+
+> **Note:** the example security group opens SSH (22) and HTTP (80) to `0.0.0.0/0` for lab
+> simplicity. Restrict the CIDR ranges (or use a bastion/Session Manager) before using this
+> pattern anywhere real.
 
 ## Related
 

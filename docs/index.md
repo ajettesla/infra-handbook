@@ -14,7 +14,7 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 | [Infrastructure Automation](05-infrastructure-automation/00-index.md) | [Terraform (provisioning/IaC)](05-infrastructure-automation/01-provisioning/00-index.md), [Ansible (configuration management)](05-infrastructure-automation/02-configuration-management/00-index.md) |
 | [Containers](06-containers/00-index.md) | Docker/Podman, registries, compose |
 | [Cloud](07-cloud/00-index.md) | AWS/GCP/Azure architecture, networking, IAM, security, billing, deployment |
-| [Security](08-security/00-index.md) | Hardening, PKI, secrets, SIEM basics |
+| [Security](08-security/00-index.md) | SIEM & detection (Bindplane, YARA-L, Splunk, CrowdStrike CQL); hardening, PKI, secrets |
 | [Monitoring](09-monitoring/00-index.md) | Prometheus/Grafana, Zabbix, logging |
 | [Virtualization](10-virtualization/00-index.md) | Proxmox, VMware, Hyper-V |
 | [Scripting](11-scripting/00-index.md) | Bash, Python, PowerShell |

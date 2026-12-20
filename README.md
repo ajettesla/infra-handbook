@@ -63,6 +63,10 @@ infra-handbook/
 │       ├── 05-compute/ 06-storage/ 07-billing/
 │       ├── 08-deployment/ 09-identity-fundamentals/
 │       └── 10-cross-cutting/ 11-reference/
+├── 08-security/
+│   ├── mkdocs.yml
+│   └── docs/
+│       └── 01-siem/               # Bindplane, YARA-L, Splunk SPL, CrowdStrike CQL
 ├── 12-databases/
 │   ├── configs/*.sql
 │   ├── scripts/load-demo.sh
@@ -71,7 +75,7 @@ infra-handbook/
 │   └── docs/
 ├── 99-reference/
 │   └── docs/{cheatsheets,command-index.md,glossary.md}
-├── 02-windows/ 08-security/ 09-monitoring/ 10-virtualization/ 11-scripting/
+├── 02-windows/ 09-monitoring/ 10-virtualization/ 11-scripting/
 └── .github/workflows/docs.yml      # build + deploy to GitHub Pages
 ```
 

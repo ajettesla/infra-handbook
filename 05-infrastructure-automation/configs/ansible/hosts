@@ -1,0 +1,15 @@
+[local]
+localhost ansible_connection=local  
+
+
+[lb] 
+HAproxy
+
+[app] 
+devA
+devB
+devC  
+
+[all:vars]  
+ansible_user=ubuntu  
+##REMOVED sshkey entry, handled by external SSH config file ## 

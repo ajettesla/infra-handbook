@@ -14,7 +14,9 @@ declaring infrastructure state, which is what separates it from the provisioning
 
 ## Configs
 
-- `05-infrastructure-automation/configs/ansible/site.yml` — baseline Linux playbook
+- `05-infrastructure-automation/configs/ansible/` — a complete example project: `site.yaml`
+  plus reusable `system`, `haproxy` and `flask` roles, with `hosts` / `environments/` inventory
+  and `ansible.cfg`
 
 ## Related
 
