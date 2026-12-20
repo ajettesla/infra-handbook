@@ -13,7 +13,7 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 | [Kubernetes](04-kubernetes/00-index.md) | Architecture, install, workloads, ingress, storage, Helm |
 | [Infrastructure as Code](05-infrastructure-as-code/00-index.md) | [Ansible](05-infrastructure-as-code/01-ansible/00-index.md), [Terraform](05-infrastructure-as-code/02-terraform/00-index.md) |
 | [Containers](06-containers/00-index.md) | Docker/Podman, registries, compose |
-| [Cloud](07-cloud/00-index.md) | AWS, Azure, GCP essentials |
+| [Cloud](07-cloud/00-index.md) | AWS/GCP/Azure architecture, networking, IAM, security, billing, deployment |
 | [Security](08-security/00-index.md) | Hardening, PKI, secrets, SIEM basics |
 | [Monitoring](09-monitoring/00-index.md) | Prometheus/Grafana, Zabbix, logging |
 | [Virtualization](10-virtualization/00-index.md) | Proxmox, VMware, Hyper-V |

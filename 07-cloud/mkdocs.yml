@@ -1,3 +1,47 @@
 site_name: 07-cloud
 nav:
   - Overview: 00-index.md
+  - Cloud Architecture:
+      - Overview: 01-cloud-architecture/00-index.md
+      - Cloud overview: 01-cloud-architecture/01-cloud-overview.md
+      - Prerequisites: 01-cloud-architecture/02-prerequisites.md
+      - Resource hierarchy: 01-cloud-architecture/02-resource-hierarchy.md
+      - Service mapping: 01-cloud-architecture/03-service-mapping.md
+      - Architecture comparison: 01-cloud-architecture/04-architecture-comparison.md
+  - Networking:
+      - Overview: 02-networking/00-index.md
+      - Backbone: 02-networking/01-backbone.md
+      - Network security: 02-networking/02-network-security.md
+      - Network components: 02-networking/03-network-components.md
+      - DNS: 02-networking/04-dns.md
+      - Load balancing: 02-networking/05-load-balancing.md
+      - VPC peering: 02-networking/06-vpc-peering.md
+  - IAM:
+      - Overview: 03-iam/00-index.md
+      - IAM at each level: 03-iam/01-iam-at-levels.md
+      - AWS IAM: 03-iam/02-aws.md
+      - GCP IAM: 03-iam/03-gcp.md
+      - Azure IAM: 03-iam/04-azure.md
+  - Security:
+      - Overview: 04-security/00-index.md
+      - Security services: 04-security/01-security-services.md
+  - Compute: 05-compute/00-index.md
+  - Storage: 06-storage/00-index.md
+  - Billing:
+      - Overview: 07-billing/00-index.md
+      - Data transfer costs: 07-billing/01-data-transfer-costs.md
+  - Deployment:
+      - Overview: 08-deployment/00-index.md
+      - Deployment patterns: 08-deployment/01-patterns.md
+      - AWS tutorial: 08-deployment/02-aws.md
+      - GCP tutorial: 08-deployment/03-gcp.md
+      - Azure tutorial: 08-deployment/04-azure.md
+  - Identity Fundamentals:
+      - Overview: 09-identity-fundamentals/00-index.md
+      - SAML and OIDC: 09-identity-fundamentals/01-saml-oidc.md
+  - Cross-Cutting:
+      - Overview: 10-cross-cutting/00-index.md
+      - Federation patterns: 10-cross-cutting/01-federation-patterns.md
+  - Reference:
+      - Overview: 11-reference/00-index.md
+      - CLI cheatsheet: 11-reference/01-cli-cheatsheet.md

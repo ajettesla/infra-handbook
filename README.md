@@ -55,6 +55,14 @@ infra-handbook/
 ├── 06-containers/
 │   ├── scripts/docker-networking-lab.sh
 │   └── docs/
+├── 07-cloud/
+│   ├── mkdocs.yml
+│   └── docs/
+│       ├── 01-cloud-architecture/     # start here: overview, prerequisites, hierarchy, mapping
+│       ├── 02-networking/ 03-iam/ 04-security/
+│       ├── 05-compute/ 06-storage/ 07-billing/
+│       ├── 08-deployment/ 09-identity-fundamentals/
+│       └── 10-cross-cutting/ 11-reference/
 ├── 12-databases/
 │   ├── configs/*.sql
 │   ├── scripts/load-demo.sh
@@ -63,7 +71,7 @@ infra-handbook/
 │   └── docs/
 ├── 99-reference/
 │   └── docs/{cheatsheets,command-index.md,glossary.md}
-├── 02-windows/ 07-cloud/ 08-security/ 09-monitoring/ 10-virtualization/ 11-scripting/
+├── 02-windows/ 08-security/ 09-monitoring/ 10-virtualization/ 11-scripting/
 └── .github/workflows/docs.yml      # build + deploy to GitHub Pages
 ```
 
