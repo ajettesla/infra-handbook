@@ -1,0 +1,6 @@
+[Unit]
+Description=My Application Slice
+
+[Slice]
+CPUWeight=1000
+MemoryLimit=1G

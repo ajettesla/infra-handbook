@@ -1,0 +1,17 @@
+---
+# Minimal example referenced from 05-infrastructure-as-code/configs/ansible/
+- name: Baseline Linux hosts
+  hosts: all
+  become: true
+  tasks:
+    - name: Ensure common packages
+      ansible.builtin.package:
+        name:
+          - vim
+          - curl
+          - htop
+        state: present
+
+    - name: Ensure timezone
+      community.general.timezone:
+        name: UTC

@@ -1,0 +1,8 @@
+site_name: 99-reference
+nav:
+  - Overview: 00-index.md
+  - Cheatsheets:
+      - Overview: cheatsheets/00-index.md
+      - KQL: cheatsheets/01-kql.md
+  - Command Index: command-index.md
+  - Glossary: glossary.md

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-pod
+spec:
+  containers:
+  - name: my-container
+    image: nginx
+    volumeMounts:
+    - mountPath: "/usr/share/nginx/html"  # where the volume appears in the container
+      name: my-volume                    # must match the volume name below
+  volumes:
+  - name: my-volume
+    persistentVolumeClaim:
+      claimName: my-pvc

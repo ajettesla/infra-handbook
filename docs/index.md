@@ -26,4 +26,4 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 
 - New here? Start with [Getting Started](00-getting-started/00-index.md).
 - Looking for a command? Jump to the [Command Index](99-reference/command-index.md).
-- Building something? Copy `templates/guide-template.md` and follow the conventions.
+- Building something? Copy `templates/guide-template.md` into `<category>/docs/` and follow the conventions in [Getting Started](00-getting-started/00-index.md).

@@ -1,0 +1,62 @@
+# Placeholder controller manifest from the lab notes.
+# In practice install ingress-nginx from its official manifest or Helm chart,
+# which also creates the ServiceAccount and RBAC below.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-ingress-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-ingress-controller
+  template:
+    metadata:
+      labels:
+        app: nginx-ingress-controller
+    spec:
+      containers:
+      - name: nginx-ingress-controller
+        image: nginx-ingress-controller:latest
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-ingress-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: nginx-ingress-controller
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nginx-ingress-sa
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: default
+  name: nginx-ingress-role
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: nginx-ingress-rolebinding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: nginx-ingress-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: nginx-ingress-role
+  apiGroup: rbac.authorization.k8s.io

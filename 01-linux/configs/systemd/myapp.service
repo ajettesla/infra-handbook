@@ -1,0 +1,13 @@
+[Unit]
+Description=My Application Service
+
+[Service]
+ExecStart=/path/to/my/application
+# Watchdog timeout set to 30 seconds
+WatchdogSec=30s
+Restart=on-failure
+# Allow the service to send notifications
+NotifyAccess=all
+
+[Install]
+WantedBy=multi-user.target

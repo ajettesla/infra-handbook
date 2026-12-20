@@ -26,6 +26,10 @@ theme:
         icon: material/brightness-7
         name: Switch to dark mode
 
+plugins:
+  - search
+  - monorepo
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -40,35 +44,18 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting Started: 00-getting-started/00-index.md
-  - Linux: 01-linux/00-index.md
-  - Windows: 02-windows/00-index.md
-  - Networking:
-      - Overview: 03-networking/00-index.md
-      - Cisco IOS: 03-networking/02-cisco-ios/00-index.md
-      - Firewalls: 03-networking/03-firewalls/00-index.md
-      - VPN: 03-networking/04-vpn/00-index.md
-  - Kubernetes: 04-kubernetes/00-index.md
-  - Infrastructure as Code:
-      - Overview: 05-infrastructure-as-code/00-index.md
-      - Ansible: 05-infrastructure-as-code/01-ansible/00-index.md
-      - Terraform: 05-infrastructure-as-code/02-terraform/00-index.md
-  - Containers: 06-containers/00-index.md
-  - Cloud: 07-cloud/00-index.md
-  - Security: 08-security/00-index.md
-  - Monitoring: 09-monitoring/00-index.md
-  - Virtualization: 10-virtualization/00-index.md
-  - Scripting: 11-scripting/00-index.md
-  - Databases:
-      - Overview: 12-databases/00-index.md
-      - DBMS Basics: 12-databases/01-dbms-basics.md
-      - SQL Basics: 12-databases/02-sql-basics.md
-  - Version Control:
-      - Overview: 13-version-control/00-index.md
-      - Git and GitHub: 13-version-control/01-git-and-github.md
-      - Git Internals: 13-version-control/02-git-internals.md
-  - Reference:
-      - Overview: 99-reference/00-index.md
-      - Cheatsheets: 99-reference/cheatsheets/00-index.md
-      - Command Index: 99-reference/command-index.md
-      - Glossary: 99-reference/glossary.md
+  - Getting Started: '!include 00-getting-started/mkdocs.yml'
+  - Linux: '!include 01-linux/mkdocs.yml'
+  - Windows: '!include 02-windows/mkdocs.yml'
+  - Networking: '!include 03-networking/mkdocs.yml'
+  - Kubernetes: '!include 04-kubernetes/mkdocs.yml'
+  - Infrastructure as Code: '!include 05-infrastructure-as-code/mkdocs.yml'
+  - Containers: '!include 06-containers/mkdocs.yml'
+  - Cloud: '!include 07-cloud/mkdocs.yml'
+  - Security: '!include 08-security/mkdocs.yml'
+  - Monitoring: '!include 09-monitoring/mkdocs.yml'
+  - Virtualization: '!include 10-virtualization/mkdocs.yml'
+  - Scripting: '!include 11-scripting/mkdocs.yml'
+  - Databases: '!include 12-databases/mkdocs.yml'
+  - Version Control: '!include 13-version-control/mkdocs.yml'
+  - Reference: '!include 99-reference/mkdocs.yml'

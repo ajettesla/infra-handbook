@@ -1,0 +1,10 @@
+site_name: 04-kubernetes
+nav:
+  - Overview: 00-index.md
+  - Architecture: 01-architecture.md
+  - Installation and kubectl: 02-installation-minikube.md
+  - Workloads: 03-workloads.md
+  - Networking and Ingress: 04-networking-ingress.md
+  - Storage: 05-storage.md
+  - RBAC and Service Accounts: 06-rbac-service-accounts.md
+  - Scheduling: 07-scheduling.md

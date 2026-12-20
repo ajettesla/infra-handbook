@@ -1,0 +1,3 @@
+[Unit]
+Description=My Service
+Slice=myapp.slice

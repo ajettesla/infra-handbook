@@ -1,0 +1,5 @@
+site_name: 12-databases
+nav:
+  - Overview: 00-index.md
+  - DBMS Basics: 01-dbms-basics.md
+  - SQL Basics: 02-sql-basics.md

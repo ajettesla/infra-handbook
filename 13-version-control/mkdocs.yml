@@ -1,0 +1,5 @@
+site_name: 13-version-control
+nav:
+  - Overview: 00-index.md
+  - Git and GitHub: 01-git-and-github.md
+  - Git Internals: 02-git-internals.md

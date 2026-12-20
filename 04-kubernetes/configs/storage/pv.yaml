@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: my-pv
+spec:
+  capacity:
+    storage: 5Gi                       # size of the volume
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain # PV is kept after the claim is deleted
+  hostPath:
+    path: "/mnt/data"                  # local path for testing; use real storage in production

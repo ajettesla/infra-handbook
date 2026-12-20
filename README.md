@@ -17,52 +17,68 @@ Pushing to `main` builds and deploys the site to GitHub Pages via `.github/workf
 
 ## Structure
 
+Each category is self-contained and comes first, then its `docs/`, `configs/` and
+`scripts/`:
+
 ```
 infra-handbook/
-├── mkdocs.yml                      # MkDocs Material config + nav
+├── mkdocs.yml                      # Root MkDocs Material config + monorepo nav
 ├── requirements.txt
-├── docs/
-│   ├── index.md                    # Landing page
-│   ├── 00-getting-started/         # How to use this handbook, conventions
-│   ├── 01-linux/
-│   ├── 02-windows/
-│   ├── 03-networking/
-│   │   ├── 02-cisco-ios/           # Switches, routers, routing, ACL/NAT, hardening
-│   │   ├── 03-firewalls/
-│   │   └── 04-vpn/
-│   ├── 04-kubernetes/
-│   ├── 05-infrastructure-as-code/
-│   │   ├── 01-ansible/
-│   │   └── 02-terraform/
-│   ├── 06-containers/
-│   ├── 07-cloud/
-│   ├── 08-security/
-│   ├── 09-monitoring/
-│   ├── 10-virtualization/
-│   ├── 11-scripting/
-│   ├── 12-databases/
-│   ├── 13-version-control/
-│   └── 99-reference/
-│       └── cheatsheets/
+├── docs/index.md                   # Landing page
 ├── templates/                      # guide / runbook / cheatsheet templates
-├── examples/                       # real, copy-paste-ready configs
-│   ├── ansible/
-│   ├── terraform/
-│   └── cisco/
+├── 00-getting-started/
+│   ├── mkdocs.yml                  # category nav (included by root mkdocs.yml)
+│   └── docs/00-index.md
+├── 01-linux/
+│   ├── mkdocs.yml
+│   ├── docs/
+│   ├── configs/systemd/            # sample unit files
+│   └── scripts/                    # LVM helper scripts
+├── 03-networking/
+│   ├── mkdocs.yml
+│   ├── configs/cisco-ios/          # per-guide device configs
+│   ├── configs/vpn/
+│   └── docs/
+│       ├── 02-cisco-ios/
+│       ├── 03-firewalls/
+│       └── 04-vpn/
+├── 04-kubernetes/
+│   ├── mkdocs.yml
+│   ├── configs/                    # manifests: app, networking, storage, rbac, scheduling
+│   ├── scripts/deploy-lab.sh
+│   └── docs/
+├── 05-infrastructure-as-code/
+│   ├── mkdocs.yml
+│   ├── configs/{ansible,terraform}/
+│   ├── scripts/install-terraform-awscli.sh
+│   └── docs/{01-ansible,02-terraform}/
+├── 06-containers/
+│   ├── scripts/docker-networking-lab.sh
+│   └── docs/
+├── 12-databases/
+│   ├── configs/*.sql
+│   ├── scripts/load-demo.sh
+│   └── docs/
+├── 13-version-control/
+│   └── docs/
+├── 99-reference/
+│   └── docs/{cheatsheets,command-index.md,glossary.md}
+├── 02-windows/ 07-cloud/ 08-security/ 09-monitoring/ 10-virtualization/ 11-scripting/
 └── .github/workflows/docs.yml      # build + deploy to GitHub Pages
 ```
 
 ## Conventions
 
-1. **Numbered, category-first folders** — `01-linux/`, `02-windows/`, ... so ordering is stable and obvious.
-2. **Every folder has a `00-index.md`** with reading order and a table of planned guides.
+1. **Category-first layout** — every numbered category folder holds its own `docs/`, `configs/` and `scripts/` side by side (`configs/` and `scripts/` only where needed).
+2. **Every docs folder has a `00-index.md`** with reading order and a table of planned guides.
 3. **Every guide uses `templates/guide-template.md`** — same sections everywhere.
-4. **Configs live in `examples/`** and are linked from the docs, not pasted inline (short snippets are fine).
-5. **Status labels** in index tables: `planned`, `draft`, `done`.
+4. **Configs live in `<category>/configs/` and scripts in `<category>/scripts/`** — docs reference them by repo-relative path in backticks, not pasted inline (short snippets are fine).
+5. **Each category has its own `mkdocs.yml`** and is pulled into the root site with `mkdocs-monorepo-plugin`.
+6. **Status labels** in index tables: `planned`, `draft`, `done`.
 
 ## Adding a guide
 
-1. Copy `templates/guide-template.md` to the right folder as `NN-topic.md`.
-2. Add it to that folder's `00-index.md` table and to `nav:` in `mkdocs.yml`.
-3. Put any real config files in `examples/` and link them.
+1. Copy `templates/guide-template.md` to `<category>/docs/NN-topic.md`.
+2. Add it to that category's `docs/00-index.md` table and `mkdocs.yml` nav.
+3. Put full configs in `<category>/configs/` and scripts in `<category>/scripts/`; add a `> **Files:**` line to the guide.
 4. `mkdocs build --strict` before committing.

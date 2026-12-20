@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: example-network-policy
+spec:
+  podSelector:
+    matchLabels:
+      app: my-app          # applies to pods labelled app=my-app
+
+  policyTypes:
+  - Ingress
+  - Egress
+
+  # Ingress rules (incoming traffic)
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: frontend          # allow pods labelled role=frontend
+    - namespaceSelector:
+        matchLabels:
+          name: trusted-namespace # allow pods in namespace trusted-namespace
+    - ipBlock:
+        cidr: 192.168.0.0/24      # allow a specific range
+        except:
+        - 192.168.0.5/32          # except this address
+
+  # Egress rules (outgoing traffic)
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          role: backend           # allow pods labelled role=backend
+    - namespaceSelector:
+        matchLabels:
+          name: other-namespace   # allow pods in namespace other-namespace
+    - ipBlock:
+        cidr: 10.0.0.0/16         # allow a specific range
+        except:
+        - 10.0.1.0/24             # except this range
