@@ -1,0 +1,20 @@
+# Lab: Pod stuck Pending (unschedulable)
+# Symptom: STATUS stays Pending and NODE is <none>. `kubectl describe pod pending`
+# ends with a FailedScheduling event: "0/N nodes are available: ... Insufficient cpu".
+# No cluster node can satisfy a 100-CPU request; the Pod is valid YAML on purpose.
+# Apply: kubectl apply -f pending-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pending
+  labels:
+    lab: troubleshooting
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27
+      resources:
+        requests:
+          cpu: "100"
+          memory: 1Gi
+  restartPolicy: Always

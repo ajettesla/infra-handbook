@@ -1,0 +1,19 @@
+# Namespace used by the quota, LimitRange and eviction labs.
+# Labels are for selection and grouping; the annotation records ownership
+# information that nothing selects on - that is the labels vs annotations
+# distinction in practice.
+#
+# Apply this before resource-quota.yaml and limit-range.yaml (both repeat the
+# Namespace object so they also work standalone).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-quota
+  labels:
+    purpose: quota-demo
+    owner: platform
+    environment: lab
+  annotations:
+    owner: platform-team
+    cost-center: training
+    note: "Safe to delete; recreated by the scheduling labs"

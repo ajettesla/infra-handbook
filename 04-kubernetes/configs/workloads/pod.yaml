@@ -1,0 +1,15 @@
+# A bare Pod: useful for inspection and one-off debugging, not for production.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-demo
+  labels:
+    app: nginx-demo
+    tier: frontend
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.27-alpine
+    ports:
+    - name: http
+      containerPort: 80

@@ -1,0 +1,22 @@
+# Cleaned from ajettesla/k8 configmap/gameconfig.yaml.
+# Removed server-managed fields: uid, resourceVersion, creationTimestamp, namespace.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: game-config
+data:
+  game.properties: |-
+    # Example settings from the Kubernetes "Configure a Pod to Use a ConfigMap" task.
+    # The secret.code.* keys are game cheat codes, not credentials.
+    enemies=aliens
+    lives=3
+    enemies.cheat=true
+    enemies.cheat.level=noGoodRotten
+    secret.code.passphrase=UUDDLRLRBABAS
+    secret.code.allowed=true
+    secret.code.lives=30
+  ui.properties: |-
+    color.good=purple
+    color.bad=yellow
+    allow.textmode=true
+    how.nice.to.look=fairlyNice

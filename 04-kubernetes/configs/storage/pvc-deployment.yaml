@@ -1,0 +1,67 @@
+# Deployment + PVC + Service: the pattern from the k8 repo
+# `persistance-vol-claims.yaml`, corrected.
+#
+# What was wrong there:
+#   - volumes: [{ name: v-c, PersistentVolumeClaim: host-pvc }]  (invalid)
+#     -> the volume source is `persistentVolumeClaim` with a `claimName`
+#   - no volumeMounts, so the volume was never mounted into the container
+#   - the Service indentation was broken and there was no `---` separator
+#
+# The PVC below has no storageClassName, so the cluster default StorageClass
+# provisions the volume. On minikube that is `standard`; check with
+# `kubectl get sc`. The claim name must be unique per namespace.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-app-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pvc-app
+  labels:
+    app: pvc-app
+spec:
+  # One replica on purpose: a ReadWriteOnce volume cannot be mounted by Pods
+  # on two different nodes, so a multi-replica Deployment on a multi-node
+  # cluster would leave Pods Pending. See the StatefulSet lab for the
+  # per-Pod-volume pattern.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pvc-app
+  template:
+    metadata:
+      labels:
+        app: pvc-app
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: app-data
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: app-data
+        persistentVolumeClaim:
+          claimName: pvc-app-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pvc-app
+spec:
+  selector:
+    app: pvc-app
+  ports:
+  - port: 80
+    targetPort: 80
+  type: ClusterIP

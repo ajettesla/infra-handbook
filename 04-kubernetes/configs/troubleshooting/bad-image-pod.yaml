@@ -1,0 +1,17 @@
+# Lab: ImagePullBackOff / ErrImagePull
+# Symptom: Pod stays Pending/ContainerCreating then shows ImagePullBackOff, with
+# restarts staying 0. `kubectl describe pod bad-image` shows a Failed event such as
+# "manifest unknown" or "pull access denied" for the tag below.
+# Apply: kubectl apply -f bad-image-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-image
+  labels:
+    lab: troubleshooting
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-tag-that-does-not-exist
+      imagePullPolicy: Always
+  restartPolicy: Always

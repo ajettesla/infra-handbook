@@ -1,0 +1,18 @@
+# Headless Service used by the StatefulSet in storage-statefulset.yaml.
+# clusterIP: None means "no virtual IP"; DNS returns the individual Pod
+# addresses, which is what gives each replica a stable network identity:
+#   storage-web-0.storage-web.default.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage-web
+  labels:
+    app: storage-web
+spec:
+  clusterIP: None
+  selector:
+    app: storage-web
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80

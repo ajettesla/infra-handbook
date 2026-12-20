@@ -1,0 +1,18 @@
+# A shell process as PID 1 that handles SIGTERM, stops accepting work, drains
+# for five seconds and then exits. Compare `kubectl delete` timing with and
+# without the trap.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: graceful-pod
+spec:
+  terminationGracePeriodSeconds: 30
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["/bin/sh", "-c"]
+    args:
+    - |
+      trap 'echo "SIGTERM received at $(date -u +%FT%TZ)"; sleep 5; echo "drained, exiting"; exit 0' TERM
+      echo "app started at $(date -u +%FT%TZ)"
+      while true; do sleep 1; done

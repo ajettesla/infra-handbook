@@ -1,0 +1,30 @@
+# Same image, different probe mechanisms:
+# - liveness uses tcpSocket, so it only checks that the port accepts connections.
+# - readiness uses exec, so it checks that index.html exists.
+# Deleting index.html makes the Pod NotReady without restarting the container.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probes-mixed
+  labels:
+    app: probes-mixed
+spec:
+  containers:
+  - name: web
+    image: nginx:1.27
+    ports:
+    - containerPort: 80
+    livenessProbe:
+      tcpSocket:
+        port: 80
+      periodSeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+    readinessProbe:
+      exec:
+        command:
+        - /bin/sh
+        - -c
+        - test -f /usr/share/nginx/html/index.html
+      periodSeconds: 5
+      failureThreshold: 2

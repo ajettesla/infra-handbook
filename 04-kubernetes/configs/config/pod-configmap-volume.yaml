@@ -1,0 +1,25 @@
+# Cleaned from ajettesla/k8 configmap/test.yaml.
+# The original Pod referenced special-config but mounted it at /opt/game-config;
+# this version mounts the game-config ConfigMap and selects both keys with items.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cm-volume-pod
+spec:
+  containers:
+  - name: test-container
+    image: nginx:1.27
+    volumeMounts:
+    - name: config-volume
+      mountPath: /opt/game-config
+      readOnly: true
+  volumes:
+  - name: config-volume
+    configMap:
+      name: game-config
+      defaultMode: 0444
+      items:
+      - key: game.properties
+        path: game.properties
+      - key: ui.properties
+        path: ui.properties

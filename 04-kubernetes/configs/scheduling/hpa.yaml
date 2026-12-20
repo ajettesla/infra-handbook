@@ -1,0 +1,76 @@
+# Horizontal Pod Autoscaler driven by CPU utilisation.
+#
+# Prerequisite: a metrics pipeline. On minikube:
+#   minikube addons enable metrics-server
+#   kubectl top pods          # must return numbers before the HPA can work
+#
+# The HPA computes: desiredReplicas = ceil(currentReplicas * currentMetric /
+# targetMetric), so the container MUST declare a CPU request - utilisation is
+# a percentage of the request, not of the limit.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hpa-demo
+  labels:
+    app: hpa-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hpa-demo
+  template:
+    metadata:
+      labels:
+        app: hpa-demo
+    spec:
+      containers:
+      - name: web
+        image: registry.k8s.io/hpa-example
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "64Mi"
+          limits:
+            cpu: "200m"
+            memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hpa-demo
+spec:
+  selector:
+    app: hpa-demo
+  ports:
+  - port: 80
+    targetPort: 80
+  type: ClusterIP
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: hpa-demo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: hpa-demo
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+  # Defaults already do this; shown so the knobs are visible.
+  # scaleDown.stabilizationWindowSeconds defaults to 300s: the HPA keeps the
+  # highest recommendation of the last 5 minutes to avoid flapping.
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+    scaleDown:
+      stabilizationWindowSeconds: 60

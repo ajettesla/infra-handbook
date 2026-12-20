@@ -1,0 +1,24 @@
+# Consume one ConfigMap key as a single environment variable (valueFrom) and
+# every key of another ConfigMap as environment variables (envFrom).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cm-env-pod
+spec:
+  containers:
+  - name: env-test
+    image: nginx:1.27
+    env:
+    - name: SPECIAL_LEVEL
+      valueFrom:
+        configMapKeyRef:
+          name: special-config
+          key: SPECIAL_LEVEL
+    - name: SPECIAL_TYPE
+      valueFrom:
+        configMapKeyRef:
+          name: special-config
+          key: SPECIAL_TYPE
+    envFrom:
+    - configMapRef:
+        name: literalconfigmap

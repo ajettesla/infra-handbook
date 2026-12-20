@@ -1,0 +1,20 @@
+# A claim that relies entirely on dynamic provisioning.
+#
+# Requires a default StorageClass:
+#   kubectl get sc
+# On minikube, `standard` is created by the storage-provisioner add-on.
+# With no default StorageClass this PVC stays Pending forever - that is the
+# lab's failure case, not a bug.
+#
+# storageClassName is intentionally omitted. Add `storageClassName: standard`
+# if you want the file to be explicit instead of depending on the default.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dynamic-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

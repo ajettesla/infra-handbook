@@ -3,6 +3,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: my-pvc
 spec:
+  # Must match pv.yaml; "manual" is a convention, not a reserved name.
+  storageClassName: manual
   accessModes:
     - ReadWriteOnce
   resources:

@@ -1,0 +1,43 @@
+# Deployment whose containers share an emptyDir.
+# Adapted from the k8 repo `volume_type_1_empty_dir.yaml` (which pointed at a
+# custom app image on port 3000). Each replica gets its own emptyDir, so the
+# two Pods do NOT share data - that is the point of the lab.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: story-app
+  labels:
+    app: story-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: story-app
+  template:
+    metadata:
+      labels:
+        app: story-app
+    spec:
+      containers:
+      - name: story-app
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: story-volume
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: story-volume
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: story-app
+spec:
+  selector:
+    app: story-app
+  ports:
+  - port: 80
+    targetPort: 80
+  type: ClusterIP

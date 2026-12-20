@@ -1,0 +1,18 @@
+# Claim for the statically created host-path-pv.
+# - volumeName pre-binds the claim to that exact PV.
+# - storageClassName must match the PV ("manual"). Without it the default
+#   StorageClass would be stamped onto the claim and it would never bind here.
+# The k8 repo example had a duplicated `accessModes` key; one is enough.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: host-path-pvc
+spec:
+  volumeName: host-path-pv
+  storageClassName: manual
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

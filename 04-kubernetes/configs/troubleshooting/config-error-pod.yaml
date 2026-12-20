@@ -1,0 +1,27 @@
+# Lab: CreateContainerConfigError
+# Symptom: STATUS is CreateContainerConfigError and the container never starts.
+# `kubectl describe pod config-error` reports that ConfigMap "missing-config"
+# cannot be found. Create it and the next event reveals the missing Secret too.
+# Apply: kubectl apply -f config-error-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: config-error
+  labels:
+    lab: troubleshooting
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27
+      env:
+        - name: GREETING
+          valueFrom:
+            configMapKeyRef:
+              name: missing-config
+              key: greeting
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: missing-secret
+              key: token
+  restartPolicy: Always

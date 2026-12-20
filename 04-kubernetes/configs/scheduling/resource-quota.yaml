@@ -1,0 +1,32 @@
+# Namespace + ResourceQuota.
+#
+# A ResourceQuota caps the sum of what every object in the namespace may
+# request/reserve. The CPU and memory limits below mean every Pod in this
+# namespace MUST declare requests and limits - a Pod without them is rejected
+# with "failed quota: ... must specify limits.cpu". That is why the matching
+# LimitRange (limit-range.yaml) exists: it supplies defaults automatically.
+#
+# Order matters: apply the namespace first, then this quota, then a workload.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-quota
+  labels:
+    purpose: quota-demo
+    owner: platform
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: demo-quota
+  namespace: demo-quota
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.cpu: "2"
+    limits.memory: 2Gi
+    pods: "10"
+    services: "5"
+    persistentvolumeclaims: "4"
+    count/deployments.apps: "5"

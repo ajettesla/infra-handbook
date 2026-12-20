@@ -1,0 +1,27 @@
+# postStart writes a timestamp into the web root once the container starts.
+# preStop sleeps for 8 seconds, so deletion takes at least that long because
+# the hook counts against terminationGracePeriodSeconds.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hooks-pod
+spec:
+  terminationGracePeriodSeconds: 30
+  containers:
+  - name: web
+    image: nginx:1.27
+    ports:
+    - containerPort: 80
+    lifecycle:
+      postStart:
+        exec:
+          command:
+          - /bin/sh
+          - -c
+          - date -u +%FT%TZ > /usr/share/nginx/html/started.txt
+      preStop:
+        exec:
+          command:
+          - /bin/sh
+          - -c
+          - sleep 8

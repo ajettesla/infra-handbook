@@ -1,0 +1,41 @@
+# PodDisruptionBudget demo: 3 replicas, at least 2 must stay available.
+# The Deployment is included so the PDB has something to select.
+#
+# `kubectl drain` evicts Pods through the Eviction API. With this PDB, a drain
+# can remove only one Pod at a time; the second eviction is refused until a
+# replacement is Ready.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdb-demo
+  labels:
+    app: pdb-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pdb-demo
+  template:
+    metadata:
+      labels:
+        app: pdb-demo
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-demo
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: pdb-demo

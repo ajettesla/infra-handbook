@@ -1,0 +1,51 @@
+# StatefulSet with volumeClaimTemplates: every replica gets its own PVC,
+# named data-storage-web-0, data-storage-web-1, ... and reattached to the same
+# ordinal after a restart.
+#
+# Apply the headless Service first: storage-headless-service.yaml
+#
+# The PVCs use the default StorageClass (minikube: `standard`). With no
+# default class, the Pods stay Pending.
+#
+# persistentVolumeClaimRetentionPolicy defaults to Retain/Retain, meaning the
+# PVCs survive both scale-down and StatefulSet deletion. The block below is
+# explicit so the behaviour is visible. It needs a recent Kubernetes (beta
+# since v1.27); delete it on older clusters and rely on the default.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: storage-web
+spec:
+  serviceName: storage-web
+  replicas: 2
+  selector:
+    matchLabels:
+      app: storage-web
+  template:
+    metadata:
+      labels:
+        app: storage-web
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.27
+        ports:
+        - name: http
+          containerPort: 80
+        volumeMounts:
+        - name: data
+          mountPath: /usr/share/nginx/html
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+      labels:
+        app: storage-web
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+  persistentVolumeClaimRetentionPolicy:
+    whenScaled: Retain
+    whenDeleted: Retain

@@ -1,0 +1,56 @@
+# Three Pods that land in the three QoS classes. Apply them all and inspect
+# .status.qosClass on each one.
+#
+# Guaranteed  : every container has CPU and memory requests == limits.
+# Burstable   : requests set, limits larger (or only some resources set).
+# BestEffort  : no requests and no limits at all.
+#
+# Caveat: a LimitRange in the namespace injects defaults, which turns a
+# "BestEffort" Pod into Burstable. Keep these in a namespace without a
+# LimitRange (the default namespace works).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-guaranteed
+  labels:
+    demo: qos
+spec:
+  containers:
+  - name: app
+    image: nginx:1.27
+    resources:
+      requests:
+        cpu: "250m"
+        memory: "128Mi"
+      limits:
+        cpu: "250m"
+        memory: "128Mi"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-burstable
+  labels:
+    demo: qos
+spec:
+  containers:
+  - name: app
+    image: nginx:1.27
+    resources:
+      requests:
+        cpu: "250m"
+        memory: "128Mi"
+      limits:
+        cpu: "500m"
+        memory: "256Mi"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-besteffort
+  labels:
+    demo: qos
+spec:
+  containers:
+  - name: app
+    image: nginx:1.27

@@ -1,0 +1,44 @@
+# Lab: Service has no endpoints (selector mismatch)
+# Symptom: Deployment Pods are Running and Ready, but
+# `kubectl get endpoints mislabel-web` shows ENDPOINTS <none> and connecting to the
+# Service ClusterIP times out. The Pods are labelled app=demo-web while the Service
+# selects app=demo-web-v2.
+# Apply: kubectl apply -f mislabel-service.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mislabel-web
+  labels:
+    lab: troubleshooting
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-web
+  template:
+    metadata:
+      labels:
+        app: demo-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mislabel-web
+  labels:
+    lab: troubleshooting
+spec:
+  type: ClusterIP
+  selector:
+    app: demo-web-v2
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

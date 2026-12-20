@@ -1,0 +1,13 @@
+# Headless Service: clusterIP: None. DNS returns the individual Pod IPs.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-headless
+spec:
+  clusterIP: None
+  selector:
+    app: my-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

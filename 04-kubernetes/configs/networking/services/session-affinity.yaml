@@ -1,0 +1,17 @@
+# Client IP affinity: same client IP sticks to the same backend Pod for timeoutSeconds.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-sticky
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
+  selector:
+    app: my-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

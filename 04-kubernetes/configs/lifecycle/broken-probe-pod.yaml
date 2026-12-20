@@ -1,0 +1,25 @@
+# Intentionally broken: nginx has no /healthz path, so both probes get 404.
+# The liveness probe kills the container every few seconds and the restart
+# backoff grows into CrashLoopBackOff. Use it for the troubleshooting lab.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-probe-pod
+spec:
+  containers:
+  - name: web
+    image: nginx:1.27
+    ports:
+    - containerPort: 80
+    livenessProbe:
+      httpGet:
+        path: /healthz
+        port: 80
+      initialDelaySeconds: 2
+      periodSeconds: 3
+      failureThreshold: 2
+    readinessProbe:
+      httpGet:
+        path: /healthz
+        port: 80
+      periodSeconds: 3

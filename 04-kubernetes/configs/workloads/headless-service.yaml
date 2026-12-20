@@ -1,0 +1,13 @@
+# A headless Service gives each StatefulSet Pod its own stable DNS name.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-headless
+spec:
+  clusterIP: None
+  selector:
+    app: stateful-web
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80

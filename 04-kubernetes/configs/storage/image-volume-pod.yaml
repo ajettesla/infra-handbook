@@ -1,0 +1,24 @@
+# Image volume: mounts the contents of a container image as a read-only
+# volume. The image is pulled and unpacked by the kubelet; it is not run.
+#
+# Availability: image volumes are a newer feature (alpha in Kubernetes v1.31,
+# beta and on by default from v1.33). On older clusters the API server rejects
+# the `image` volume source. Check with `kubectl version` before relying on it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: image-volume
+spec:
+  containers:
+  - name: shell
+    image: debian:12
+    command: ["sleep", "infinity"]
+    volumeMounts:
+    - name: volume
+      mountPath: /volume
+      readOnly: true
+  volumes:
+  - name: volume
+    image:
+      reference: quay.io/crio/artifact:v1
+      pullPolicy: IfNotPresent

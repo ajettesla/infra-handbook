@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Dev overlay: one replica, a smaller image tag, its own namespace and prefix.
+resources:
+  - ../../base
+
+namespace: dev
+
+namePrefix: dev-
+
+replicas:
+  - name: demo-app
+    count: 1
+
+images:
+  - name: nginx
+    newTag: "1.27-alpine"
+
+# Patches match the resource name as it exists in the base, before namePrefix.
+patches:
+  - path: patch-resources.yaml
+
+configMapGenerator:
+  - name: demo-config
+    behavior: merge
+    literals:
+      - greeting=hello from the dev overlay

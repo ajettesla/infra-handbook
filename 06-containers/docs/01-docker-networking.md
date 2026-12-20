@@ -98,4 +98,4 @@ ip link show type veth
 ## References
 
 - Docker: [Networking overview](https://docs.docker.com/network/)
-- Related: [Containers section index](00-index.md), [Kubernetes networking](../04-kubernetes/04-networking-ingress.md)
+- Related: [Containers section index](00-index.md), [Kubernetes networking](../04-kubernetes/06-networking.md)

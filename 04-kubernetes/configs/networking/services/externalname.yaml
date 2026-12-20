@@ -1,0 +1,9 @@
+# ExternalName maps a Service DNS name to an external DNS name (CNAME).
+# There is no selector, no Endpoints and no proxying by kube-proxy.
+apiVersion: v1
+kind: Service
+metadata:
+  name: external-db
+spec:
+  type: ExternalName
+  externalName: db.example.com

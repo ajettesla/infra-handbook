@@ -1,0 +1,25 @@
+# Static PersistentVolume backed by a directory on the node.
+# Corrected from the k8 repo example: `hostpath` -> `hostPath`,
+# `DirectoryorCreate` -> `DirectoryOrCreate`, and a whole-Gi capacity
+# instead of a fractional one (0.1Gi).
+#
+# On minikube the path lives inside the minikube VM/container, not on your
+# laptop. On a multi-node cluster hostPath pins the data to one node and is
+# not a production pattern - use a CSI driver or a `local` PV instead.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: host-path-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  # A class name keeps this PV out of the default StorageClass's way.
+  # The PVC must request the same class.
+  storageClassName: manual
+  hostPath:
+    path: /data/host-path-lab
+    type: DirectoryOrCreate

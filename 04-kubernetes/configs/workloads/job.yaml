@@ -1,0 +1,27 @@
+# A one-off Job: three successful Pod completions, one at a time.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hello-job
+spec:
+  completions: 3
+  parallelism: 1
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 120
+  template:
+    metadata:
+      labels:
+        app: hello-job
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: hello
+        image: busybox:1.36
+        command:
+        - sh
+        - -c
+        - |
+          echo "job pod $HOSTNAME started at $(date -u)"
+          sleep 2
+          echo "job pod $HOSTNAME finished"

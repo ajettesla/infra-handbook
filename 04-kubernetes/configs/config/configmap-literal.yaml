@@ -1,0 +1,8 @@
+# Cleaned from ajettesla/k8 configmap/literalconfigmap.yaml.
+# Removed server-managed fields: uid, resourceVersion, creationTimestamp, namespace.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: literalconfigmap
+data:
+  test: ajettesla

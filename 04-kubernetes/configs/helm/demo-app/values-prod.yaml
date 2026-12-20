@@ -1,0 +1,18 @@
+# Production-like overrides for the demo-app chart.
+# Usage: helm upgrade --install demo-app ./demo-app -f values-prod.yaml
+
+replicaCount: 3
+
+service:
+  type: ClusterIP
+
+config:
+  greeting: "hello from the production values file"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

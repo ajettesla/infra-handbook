@@ -1,0 +1,8 @@
+# Cleaned from ajettesla/k8 configmap/test1.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: special-config
+data:
+  SPECIAL_LEVEL: very
+  SPECIAL_TYPE: charm

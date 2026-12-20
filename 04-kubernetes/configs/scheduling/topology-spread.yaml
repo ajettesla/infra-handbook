@@ -1,0 +1,37 @@
+# Topology spread: keep the replicas of one Deployment evenly distributed
+# across nodes (and, if the nodes carry zone labels, across zones).
+#
+# maxSkew 1 + whenUnsatisfiable DoNotSchedule means the scheduler refuses to
+# create a skew larger than one Pod between topology domains. With a single
+# minikube node there is only one domain, so all replicas land there - the
+# constraint is still evaluated, there is just nothing to spread across.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spread-demo
+  labels:
+    app: spread-demo
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: spread-demo
+  template:
+    metadata:
+      labels:
+        app: spread-demo
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: spread-demo
+      containers:
+      - name: web
+        image: nginx:1.27
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"

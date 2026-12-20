@@ -1,10 +1,17 @@
 site_name: 04-kubernetes
 nav:
   - Overview: 00-index.md
+  - Source coverage map: 00-source-map.md
   - Architecture: 01-architecture.md
-  - Installation and kubectl: 02-installation-minikube.md
-  - Workloads: 03-workloads.md
-  - Networking and Ingress: 04-networking-ingress.md
-  - Storage: 05-storage.md
-  - RBAC and Service Accounts: 06-rbac-service-accounts.md
-  - Scheduling: 07-scheduling.md
+  - Installation and cluster lifecycle: 02-installation-and-cluster-lifecycle.md
+  - Workloads and controllers: 03-workloads-and-controllers.md
+  - ConfigMaps and Secrets: 04-configmaps-and-secrets.md
+  - Health, lifecycle and rollouts: 05-health-lifecycle-and-rollouts.md
+  - Networking: 06-networking.md
+  - Services and load balancing: 07-services-and-load-balancing.md
+  - Ingress, TLS and Gateway API: 08-ingress-tls-gateway.md
+  - Storage: 09-storage.md
+  - RBAC, service accounts and certificates: 10-rbac-service-accounts-certificates.md
+  - Scheduling, scaling and availability: 11-scheduling-scaling-availability.md
+  - Helm and Kustomize: 12-helm-and-kustomize.md
+  - Troubleshooting and operations: 13-troubleshooting-and-operations.md

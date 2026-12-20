@@ -1,0 +1,29 @@
+# A CronJob creates a Job on a schedule. This example runs every minute.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hello-cron
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+  suspend: false
+  startingDeadlineSeconds: 30
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 60
+      template:
+        metadata:
+          labels:
+            app: hello-cron
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: hello
+            image: busybox:1.36
+            command:
+            - sh
+            - -c
+            - echo "cron run at $(date -u) on $HOSTNAME"

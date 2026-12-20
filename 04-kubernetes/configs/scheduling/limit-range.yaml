@@ -1,0 +1,38 @@
+# LimitRange: per-container defaults and guard rails for the demo-quota
+# namespace.
+#
+# - default        : the limit applied when a container declares none
+# - defaultRequest : the request applied when a container declares none
+# - max / min      : hard bounds; a container outside them is rejected
+#
+# Combined with the ResourceQuota this is the usual pairing: the quota caps the
+# namespace total, the LimitRange stops individual Pods from being unbounded
+# or absurdly large.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-quota
+  labels:
+    purpose: quota-demo
+    owner: platform
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: demo-defaults
+  namespace: demo-quota
+spec:
+  limits:
+  - type: Container
+    default:
+      cpu: "500m"
+      memory: "256Mi"
+    defaultRequest:
+      cpu: "100m"
+      memory: "128Mi"
+    max:
+      cpu: "1"
+      memory: "512Mi"
+    min:
+      cpu: "50m"
+      memory: "64Mi"

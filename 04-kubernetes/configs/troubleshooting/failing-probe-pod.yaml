@@ -1,0 +1,33 @@
+# Lab: failing liveness/readiness probes
+# Symptom: READY stays 0/1 and RESTARTS climbs; `kubectl describe pod failing-probe`
+# shows Warning events "Liveness probe failed: HTTP probe failed with statuscode: 404".
+# nginx serves "/" but returns 404 for "/healthz", so both probes fail.
+# Probes are mutable, so this can be fixed in place with `kubectl patch`.
+# Apply: kubectl apply -f failing-probe-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: failing-probe
+  labels:
+    lab: troubleshooting
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27
+      ports:
+        - name: http
+          containerPort: 80
+      readinessProbe:
+        httpGet:
+          path: /healthz
+          port: http
+        initialDelaySeconds: 1
+        periodSeconds: 3
+      livenessProbe:
+        httpGet:
+          path: /healthz
+          port: http
+        initialDelaySeconds: 3
+        periodSeconds: 5
+        failureThreshold: 2
+  restartPolicy: Always

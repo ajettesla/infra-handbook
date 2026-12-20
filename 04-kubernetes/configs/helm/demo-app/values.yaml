@@ -1,0 +1,30 @@
+# Default values for the demo-app chart.
+# These are the lowest-precedence values: -f files and --set override them.
+
+# Used by the name helpers in templates/_helpers.tpl.
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 2
+
+image:
+  repository: nginx
+  # Quote the tag so YAML does not turn 1.27 into a float.
+  tag: "1.27"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Rendered into a ConfigMap and injected as the GREETING environment variable.
+config:
+  greeting: "hello from the demo-app chart"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

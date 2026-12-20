@@ -1,0 +1,13 @@
+# Template only: replace <BASE64_CSR> with:
+#   base64 -w0 user.csr
+# Generate user.key and user.csr first (see guide 10). Do not commit private keys.
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: ajet
+spec:
+  request: <BASE64_CSR>
+  signerName: kubernetes.io/kube-apiserver-client
+  expirationSeconds: 86400
+  usages:
+    - client auth

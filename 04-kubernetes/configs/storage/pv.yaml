@@ -8,5 +8,8 @@ spec:
   accessModes:
     - ReadWriteOnce
   persistentVolumeReclaimPolicy: Retain # PV is kept after the claim is deleted
+  # Without a class name, a default StorageClass would be stamped onto the PVC
+  # at admission time and this PV would never match it.
+  storageClassName: manual
   hostPath:
     path: "/mnt/data"                  # local path for testing; use real storage in production
