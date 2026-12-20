@@ -47,11 +47,11 @@ infra-handbook/
 │   ├── configs/                    # manifests: app, networking, storage, rbac, scheduling
 │   ├── scripts/deploy-lab.sh
 │   └── docs/
-├── 05-infrastructure-as-code/
+├── 05-infrastructure-automation/
 │   ├── mkdocs.yml
 │   ├── configs/{ansible,terraform}/
 │   ├── scripts/install-terraform-awscli.sh
-│   └── docs/{01-ansible,02-terraform}/
+│   └── docs/{01-provisioning,02-configuration-management}/
 ├── 06-containers/
 │   ├── scripts/docker-networking-lab.sh
 │   └── docs/

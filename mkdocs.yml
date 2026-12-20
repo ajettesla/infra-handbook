@@ -49,7 +49,7 @@ nav:
   - Windows: '!include 02-windows/mkdocs.yml'
   - Networking: '!include 03-networking/mkdocs.yml'
   - Kubernetes: '!include 04-kubernetes/mkdocs.yml'
-  - Infrastructure as Code: '!include 05-infrastructure-as-code/mkdocs.yml'
+  - Infrastructure Automation: '!include 05-infrastructure-automation/mkdocs.yml'
   - Containers: '!include 06-containers/mkdocs.yml'
   - Cloud: '!include 07-cloud/mkdocs.yml'
   - Security: '!include 08-security/mkdocs.yml'

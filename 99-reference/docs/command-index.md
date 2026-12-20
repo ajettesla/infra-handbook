@@ -9,7 +9,7 @@ Find the command when you know the task but not the tool.
 | list VLANs on a switch | `show vlan brief` | [Cisco IOS](../03-networking/02-cisco-ios/00-index.md) |
 | check routes on a router | `show ip route` | [Cisco IOS](../03-networking/02-cisco-ios/00-index.md) |
 | list pods in all namespaces | `kubectl get pods -A` | [Kubernetes](../04-kubernetes/00-index.md) |
-| format Terraform | `terraform fmt -recursive` | [Terraform](../05-infrastructure-as-code/02-terraform/00-index.md) |
-| run a playbook | `ansible-playbook -i inventory site.yml` | [Ansible](../05-infrastructure-as-code/01-ansible/00-index.md) |
+| format Terraform | `terraform fmt -recursive` | [Terraform](../05-infrastructure-automation/01-provisioning/00-index.md) |
+| run a playbook | `ansible-playbook -i inventory site.yml` | [Ansible](../05-infrastructure-automation/02-configuration-management/00-index.md) |
 
 > Add a row every time you look something up twice.

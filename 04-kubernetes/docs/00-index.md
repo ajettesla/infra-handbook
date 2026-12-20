@@ -42,4 +42,4 @@ section and repo manifest landed.
 ## Related
 
 - [Containers](../06-containers/00-index.md)
-- [Terraform](../05-infrastructure-as-code/02-terraform/00-index.md)
+- [Terraform](../05-infrastructure-automation/01-provisioning/00-index.md)

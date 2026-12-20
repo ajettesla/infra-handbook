@@ -11,7 +11,7 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 | [Windows](02-windows/00-index.md) | Server basics, Active Directory, PowerShell, Group Policy |
 | [Networking](03-networking/00-index.md) | Fundamentals, [Cisco IOS](03-networking/02-cisco-ios/00-index.md), firewalls, VPN |
 | [Kubernetes](04-kubernetes/00-index.md) | Architecture, install, workloads, ingress, storage, Helm |
-| [Infrastructure as Code](05-infrastructure-as-code/00-index.md) | [Ansible](05-infrastructure-as-code/01-ansible/00-index.md), [Terraform](05-infrastructure-as-code/02-terraform/00-index.md) |
+| [Infrastructure Automation](05-infrastructure-automation/00-index.md) | [Terraform (provisioning/IaC)](05-infrastructure-automation/01-provisioning/00-index.md), [Ansible (configuration management)](05-infrastructure-automation/02-configuration-management/00-index.md) |
 | [Containers](06-containers/00-index.md) | Docker/Podman, registries, compose |
 | [Cloud](07-cloud/00-index.md) | AWS/GCP/Azure architecture, networking, IAM, security, billing, deployment |
 | [Security](08-security/00-index.md) | Hardening, PKI, secrets, SIEM basics |

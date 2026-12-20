@@ -1,5 +1,5 @@
 ---
-# Minimal example referenced from 05-infrastructure-as-code/configs/ansible/
+# Minimal example referenced from 05-infrastructure-automation/configs/ansible/
 - name: Baseline Linux hosts
   hosts: all
   become: true

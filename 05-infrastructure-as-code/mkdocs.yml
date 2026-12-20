@@ -1,7 +1,0 @@
-site_name: 05-infrastructure-as-code
-nav:
-  - Overview: 00-index.md
-  - Ansible: 01-ansible/00-index.md
-  - Terraform:
-      - Overview: 02-terraform/00-index.md
-      - Basics: 02-terraform/01-basics.md

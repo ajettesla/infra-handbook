@@ -1,4 +1,4 @@
-# Minimal example referenced from 05-infrastructure-as-code/configs/terraform/
+# Minimal example referenced from 05-infrastructure-automation/configs/terraform/
 terraform {
   required_version = ">= 1.6"
 }

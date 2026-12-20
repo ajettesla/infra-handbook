@@ -46,5 +46,5 @@ ID as the identity provider) so the same scenario can be traced through every cl
 ## Related
 
 - [Kubernetes](../04-kubernetes/00-index.md) — managed Kubernetes (EKS/GKE/AKS) referenced from compute and deployment
-- [Terraform](../05-infrastructure-as-code/02-terraform/00-index.md) — infrastructure as code for the deployment tutorials
+- [Terraform](../05-infrastructure-automation/01-provisioning/00-index.md) — infrastructure as code for the deployment tutorials
 - [Security](../08-security/00-index.md) — hardening and secrets that complement the cloud security section

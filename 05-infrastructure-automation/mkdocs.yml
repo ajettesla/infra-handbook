@@ -1,0 +1,7 @@
+site_name: 05-infrastructure-automation
+nav:
+  - Overview: 00-index.md
+  - Provisioning (Terraform):
+      - Overview: 01-provisioning/00-index.md
+      - Basics: 01-provisioning/01-basics.md
+  - Configuration Management (Ansible): 02-configuration-management/00-index.md

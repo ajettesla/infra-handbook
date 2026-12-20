@@ -1,7 +1,7 @@
 # Terraform Basics — Installation and AWS CLI
 
 > **Status:** imported · **Source:** Google Docs — "Terraform guide" · **Last tested:** — · **Applies to:** Ubuntu/Debian Linux, Terraform 1.x, AWS CLI v2
-> **Files:** `05-infrastructure-as-code/scripts/install-terraform-awscli.sh`, `05-infrastructure-as-code/configs/terraform/main.tf`
+> **Files:** `05-infrastructure-automation/scripts/install-terraform-awscli.sh`, `05-infrastructure-automation/configs/terraform/main.tf`
 
 ## Goal
 

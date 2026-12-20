@@ -51,4 +51,4 @@ All device configurations are in `03-networking/configs/cisco-ios/`, one folder 
 ## Related
 
 - [VPN section](../04-vpn/00-index.md) — site-to-site IPsec, IPsec over GRE
-- [Network automation with Ansible](../../05-infrastructure-as-code/01-ansible/00-index.md)
+- [Network automation with Ansible](../../05-infrastructure-automation/02-configuration-management/00-index.md)

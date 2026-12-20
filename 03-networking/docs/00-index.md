@@ -19,4 +19,4 @@ Fundamentals first, then vendor specifics.
 ## Related
 
 - [Linux networking](../01-linux/00-index.md)
-- [Network automation with Ansible](../05-infrastructure-as-code/01-ansible/00-index.md)
+- [Network automation with Ansible](../05-infrastructure-automation/02-configuration-management/00-index.md)
