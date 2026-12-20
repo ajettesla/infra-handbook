@@ -1,0 +1,66 @@
+site_name: Infra Handbook
+site_description: Practical guides for Linux, Windows, networking, Kubernetes, IaC and more
+site_url: https://example.github.io/infra-handbook/
+repo_url: https://github.com/example/infra-handbook
+repo_name: infra-handbook
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+    - toc.follow
+  palette:
+    - scheme: slate
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: teal
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Getting Started: 00-getting-started/00-index.md
+  - Linux: 01-linux/00-index.md
+  - Windows: 02-windows/00-index.md
+  - Networking:
+      - Overview: 03-networking/00-index.md
+      - Cisco IOS: 03-networking/02-cisco-ios/00-index.md
+      - Firewalls: 03-networking/03-firewalls/00-index.md
+      - VPN: 03-networking/04-vpn/00-index.md
+  - Kubernetes: 04-kubernetes/00-index.md
+  - Infrastructure as Code:
+      - Overview: 05-infrastructure-as-code/00-index.md
+      - Ansible: 05-infrastructure-as-code/01-ansible/00-index.md
+      - Terraform: 05-infrastructure-as-code/02-terraform/00-index.md
+  - Containers: 06-containers/00-index.md
+  - Cloud: 07-cloud/00-index.md
+  - Security: 08-security/00-index.md
+  - Monitoring: 09-monitoring/00-index.md
+  - Virtualization: 10-virtualization/00-index.md
+  - Scripting: 11-scripting/00-index.md
+  - Reference:
+      - Overview: 99-reference/00-index.md
+      - Cheatsheets: 99-reference/cheatsheets/00-index.md
+      - Command Index: 99-reference/command-index.md
+      - Glossary: 99-reference/glossary.md
