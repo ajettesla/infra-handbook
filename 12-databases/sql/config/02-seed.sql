@@ -24,4 +24,4 @@ VALUES ('winner', 'Telugu', 10);
 
 UPDATE student
 SET major = 'phy'
-WHERE major = 'physics';
+WHERE major = 'Physics';

@@ -1,67 +1,86 @@
 # DBMS Basics
 
-> **Status:** imported · **Source:** Google Docs — "DBMS" · **Last tested:** — · **Applies to:** general database concepts
+A database is an organized collection of data. A database management system (DBMS) is the software that stores records, answers requests, controls access and helps recover after a failure. The SQL language describes many of those requests.
 
 ## Goal
 
-Understand what a database management system (DBMS) is, the difference between relational (SQL) and non-relational (NoSQL) databases, and the four categories of SQL statements.
+Follow one sign-in record from a log collector to a report. Decide where to enforce uniqueness, when to acknowledge a write, and which copy to restore if something goes wrong.
 
 ## Prerequisites
 
-- None — conceptual guide
+No previous SQL experience is needed. Use [the offline event lab](../../labs/docs/01-event-lab.md) to follow the examples on a laptop. All sample identities are fictional.
 
 ## Steps
 
 ### 1. What a DBMS does
 
-A **DBMS** maintains a database. Any DBMS supports **CRUD**: Create, Read, Update, Delete. It stores data in a structured way and provides a language/interface to query and administer it.
+Imagine two collectors submitting a copy of the same sign-in at almost the same time. Two text files can each show one successful write, yet a combined report counts two events. A database can check a unique rule while accepting concurrent writes. The application still has to recognize a duplicate and decide whether to retry, reject it or investigate conflicting content.
+
+| Component | Job during a write | Signal to inspect |
+|---|---|---|
+| Client or driver | Connect, authenticate and send typed parameters | Login result, timeout and server address |
+| Session | Hold the current identity, settings and transaction state | User, connection ID, database and application name |
+| Parser and planner | Resolve names and choose a way to reach rows | Query plan and estimated row counts |
+| Executor | Read or change rows while applying constraints and concurrency rules | Returned rows, errors and lock waits |
+| Buffer and storage manager | Cache frequently used pages and write persistent changes | Reads, writes, free space and latency |
+| Recovery mechanism | Record changes so a crash can be recovered under configured durability settings | Journal, redo or write-ahead log and recovery status |
+
+For example, the collector can send a parameterized insert, the server can validate the host and save the event, and the client can receive a successful commit. If the connection fails just after the commit, the application may never receive the confirmation. A stable unique event key makes a retry safe to evaluate. Commit behavior depends on the engine and durability settings.
 
 ### 2. Two main types of databases
 
-| Type | Examples | Data model |
-|---|---|---|
-| **Relational (SQL)** | MySQL, PostgreSQL, MariaDB, SQL Server, Oracle | Tables with rows/columns, fixed schema, managed by an RDBMS |
-| **Non-relational (NoSQL)** | MongoDB, DynamoDB, Apache Cassandra, Redis (varies) | Documents (JSON/XML), key-value, wide-column, graph — schema-flexible |
+A relational database represents facts in tables joined by keys. Non-relational systems include several different designs. A product can support more than one model.
 
-Queries for specific information are sent to the DBMS in whatever query language it supports (SQL for RDBMS, a driver/API or query language for NoSQL).
+| Workload | Useful starting point | Trade-off to test |
+|---|---|---|
+| Local practice, embedded app or offline inventory | SQLite | File access and one simultaneous writer |
+| Shared business records, roles and joins | PostgreSQL, MySQL, MariaDB, SQL Server or Oracle Database | Service administration, concurrency and recovery requirements |
+| Nested records usually read together | A document store such as MongoDB | Validation and duplication across documents |
+| Fast lookups or short-lived counters | Redis | Expiry, memory limits, persistence and failure behavior |
+| Large scans over historical events | A column-oriented analytical system | Scan cost, freshness and late data |
+
+Choose using the actual queries, write rate, retention period, isolation requirements, recovery target and operational skills. SQL support alone does not decide whether a system suits the workload.
 
 ### 3. RDBMS and SQL
 
-An **RDBMS** (relational database management system) uses **SQL** (Structured Query Language):
+A relational DBMS uses a schema [description of data structures and rules]. A table has named columns and rows. A primary key identifies one row. A foreign key requires the referenced row to exist when a non-null reference is supplied and enforced. An index [additional lookup structure] can shorten a search at the cost of space and extra writes.
 
-- standard language for interacting with RDBMS
-- performs CRUD operations and administrative tasks (user management, security, backups)
-- defines tables and structures
-- **portability warning:** SQL written for one RDBMS is not always portable to another without modification (dialects differ)
+In the event lab, one host has many events and an event can have several notes. Store the hostname once in hosts. Link events using host_id. Adding a second note must not create a second sign-in. The row being counted is called the grain [what one row represents].
 
-### 4. SQL is a hybrid language — 4 in 1
+<a id="4-sql-is-a-hybrid-language-4-in-1"></a>
 
-| Category | Full name | What it covers |
+### 4. SQL statement families
+
+The old four-group shorthand omitted transaction control. These are useful teaching categories. Vendors sometimes classify SELECT as part of data manipulation.
+
+| Family | Meaning | Examples |
 |---|---|---|
-| DQL | Data Query Language | Retrieving data — `SELECT` |
-| DDL | Data Definition Language | Defining structures — `CREATE`, `ALTER`, `DROP` |
-| DML | Data Manipulation Language | Changing data — `INSERT`, `UPDATE`, `DELETE` |
-| DCL | Data Control Language | Permissions — `GRANT`, `REVOKE` |
+| DQL | Read and summarize | SELECT |
+| DDL | Define structures | CREATE, ALTER, DROP |
+| DML | Modify records | INSERT, UPDATE, DELETE |
+| DCL | Manage permissions | GRANT, REVOKE |
+| TCL | Choose which changes become permanent | BEGIN or START TRANSACTION, SAVEPOINT, COMMIT, ROLLBACK |
 
-A **query** is a set of instructions telling the RDBMS what information to return.
+CRUD [create, read, update and delete records] describes common application behavior. Creating a row uses INSERT. Creating the table itself uses CREATE TABLE. Backups, service installation and file permissions often need a separate tool or operating-system action.
 
 ## Verify
 
-```sql
-SELECT version();
-SHOW DATABASES;
-```
+Run only the row matching your database. Identify your engine and active destination before making any change.
 
-(Exact syntax varies by RDBMS — e.g., `SELECT @@version;` on MySQL/SQL Server.)
+| Platform | Read-only check |
+|---|---|
+| SQLite | `SELECT sqlite_version();` and `PRAGMA database_list;` |
+| PostgreSQL | `SELECT version(), current_database(), current_user;` |
+| MySQL or MariaDB | `SELECT VERSION(), DATABASE(), CURRENT_USER();` |
+| SQL Server | `SELECT @@VERSION, DB_NAME(), SUSER_SNAME();` |
+| Oracle Database | `SELECT SYS_CONTEXT('USERENV','CON_NAME'), USER FROM dual;` |
+
+In the event lab, `SELECT COUNT(*) FROM hosts;` returns 4. The event table has 9 rows. Predict whether counting events alone could reveal the fourth host, which sent no events.
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| SQL from another database fails | Dialect differences | Check your RDBMS documentation for syntax |
-| Table already exists on `CREATE` | Re-running a script | Use `IF NOT EXISTS` or drop first in lab |
+A table can be absent from the current database, outside the active schema or hidden by permissions. Check all three before creating a replacement. A connection error occurs before your query can execute. Investigate the endpoint, service and login first. If an object already exists, inspect its definition and ownership. Recreating an unknown table can destroy data.
 
 ## References
 
-- [W3Schools SQL Tutorial](https://www.w3schools.com/sql/)
-- Related: [SQL basics](../../sql/docs/02-sql-basics.md)
+[PostgreSQL concepts](https://www.postgresql.org/docs/16/tutorial-concepts.html) · [SQLite architecture](https://www.sqlite.org/arch.html) · [MySQL introduction](https://dev.mysql.com/doc/refman/8.4/en/introduction.html) · [SQL basics](../../sql/docs/02-sql-basics.md)

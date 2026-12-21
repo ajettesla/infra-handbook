@@ -1,5 +1,6 @@
 site_name: 12-databases
 nav:
 - Overview: overview/docs/00-index.md
+- Offline sign-in lab: labs/docs/01-event-lab.md
 - DBMS Basics: fundamentals/docs/01-dbms-basics.md
 - SQL Basics: sql/docs/02-sql-basics.md

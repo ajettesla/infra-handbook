@@ -4,6 +4,8 @@ Database fundamentals and SQL from the ground up.
 
 ## Guides
 
+Start with the [offline event lab](../../labs/docs/01-event-lab.md) using Python and SQLite.
+
 | # | Guide | Status |
 |---|---|---|
 | 01 | [DBMS basics](../../fundamentals/docs/01-dbms-basics.md) — relational vs non-relational, SQL categories | done |

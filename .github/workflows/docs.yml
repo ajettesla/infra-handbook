@@ -47,6 +47,9 @@ jobs:
           find . -type f -path "*/scripts/*.sh" -print0 | xargs -0 -n1 bash -n
           python tools/check.py
 
+      - name: Check SQLite queries, concurrency and recovery
+        run: python 12-databases/labs/scripts/event-lab.py check
+
       - name: Exercise offline Git collaboration and recovery
         run: bash 13-version-control/labs/scripts/git-lab.sh check
 
@@ -135,6 +138,37 @@ jobs:
           esac
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
 
+  databases:
+    name: Database lab (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: postgres:16
+            user: postgres
+            script: postgresql/scripts/check-postgres.sh
+          - image: mysql:8.4
+            user: mysql
+            script: mysql/scripts/check-mysql.sh
+          - image: mariadb:11.4
+            user: mysql
+            script: mysql/scripts/check-mysql.sh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Exercise a fresh, socket-only database
+        env:
+          IMAGE: ${{ matrix.image }}
+          DB_USER: ${{ matrix.user }}
+          LAB_SCRIPT: ${{ matrix.script }}
+        run: |
+          docker run --rm --network none --user "$DB_USER" \
+            --mount "type=bind,src=$PWD/12-databases,dst=/labs,readonly" \
+            --entrypoint /bin/bash "$IMAGE" "/labs/$LAB_SCRIPT" --isolated-container
+
   windows:
     runs-on: windows-latest
     steps:
@@ -161,7 +195,7 @@ jobs:
           ./02-windows/powershell/scripts/ChannelHealth.ps1 -OutputDirectory $env:RUNNER_TEMP
 
   deploy:
-    needs: [build, windows]
+    needs: [build, windows, databases]
     if: needs.build.outputs.pages_enabled == 'true'
     runs-on: ubuntu-latest
     permissions:
