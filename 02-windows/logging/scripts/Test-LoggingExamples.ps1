@@ -62,9 +62,21 @@ if ($checks.Count -ne 9 -or $checks[0].RecordId -ne 7 -or $checks[1].State -ne '
 if ((& $evidence -Role LDAP)[0].State -ne 'AccessDenied') { throw 'Denied read looked empty' }
 foreach ($name in 'dc','adfs') {
     [xml]$query = Get-Content (Join-Path $PSScriptRoot "../config/wef-$name.xml") -Raw
-    $expected = @(& $evidence -Role $name | Where-Object { $_.Channel -eq 'Security' -and $_.Id -ne 4662 })
-    $selected = @([regex]::Matches($query.InnerText,'EventID=(\d+)') | ForEach-Object { [int]$_.Groups[1].Value })
-    if (Compare-Object $expected.Id $selected) { throw "Review forwarding selection for $name" }
+    $rows = @(& $evidence -Role $name)
+    $expected = @(foreach ($row in $rows) {
+        # Broad directory reads are intentionally omitted from the example subscription.
+        if ($row.Channel -eq 'Security' -and $row.Id -ne 4662) { [int]$row.Id }
+    })
+    $selected = @(foreach ($node in $query.SelectNodes('/QueryList/Query/Select[@Path="Security"]')) {
+        foreach ($match in [regex]::Matches($node.InnerText, 'EventID=(\d+)')) {
+            [int]$match.Groups[1].Value
+        }
+    })
+    $want = ($expected | Sort-Object) -join ','
+    $found = ($selected | Sort-Object) -join ','
+    if (!$want -or $want -ne $found) {
+        throw "Review $name forwarding. Expected [$want], selected [$found]"
+    }
+    Write-Output "PASS $name Security selectors [$found]"
 }
 Write-Output 'PASS simulated evidence states and both Security query ID lists'
-

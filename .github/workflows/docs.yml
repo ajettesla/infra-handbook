@@ -211,6 +211,13 @@ jobs:
             throw 'Read-only Security checks failed'
           }
           Write-Output 'PASS read-only policy and Security log checks on Windows'
+          [xml]$dcQuery = Get-Content -LiteralPath "$root/logging/config/wef-dc.xml" -Raw
+          try {
+            $null = Get-WinEvent -FilterXml $dcQuery -MaxEvents 1 -ErrorAction Stop
+          } catch {
+            if ($_.FullyQualifiedErrorId -notmatch '^NoMatchingEventsFound') { throw }
+          }
+          Write-Output 'PASS Windows Event Log accepted the DC filter'
           $sample = Get-WinEvent -LogName System -MaxEvents 1
           $capture = @{
             LogName='System'
