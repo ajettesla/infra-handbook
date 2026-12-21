@@ -1,16 +1,16 @@
 # Git and GitHub
 
-> **Status:** imported · **Source:** Google Docs — "Git and GitHub" · **Last tested:** — · **Applies to:** Git
+Updated command reference · Git 2.28 or newer · Bash and Git Bash
 
 ## Goal
 
-Learn Git from first principles: the three areas, the core daily commands, branches and merging, remotes, undo and recovery, power-user tools, conflict resolution, and the object model underneath. By the end you will know which command to reach for and why it behaves that way.
+Pick the command that preserves the work you want to keep. Start with [the first repository](00-first-repository.md) for a continuous exercise. This page collects separate examples. Replace angle-bracket placeholders before running individual commands. Commands grouped as alternatives are independent choices. Practice changes in the [offline lab](../../labs/docs/01-team-lab.md).
 
 ## Prerequisites
 
 - Git installed locally (`git --version`)
 - A terminal and a project directory you can experiment in
-- A GitHub or GitLab account for the remote and collaboration sections
+- A GitHub or GitLab account only for hosted exercises. Local paths also work as remotes.
 - Related reading: [Git internals](02-git-internals.md) for a deeper look at blobs, trees, and commits
 
 ## Steps
@@ -50,7 +50,7 @@ Git solves this by saving commits (snapshots) and organizing them in a history g
 
 - A version control system installed locally.
 - Works offline.
-- Stores the full history on your machine.
+- A normal full clone stores the history reachable from the downloaded references. Shallow and partial clones can omit data.
 
 **GitHub / GitLab**
 
@@ -85,9 +85,7 @@ Git manages your changes across these areas:
 | Staging Area (Index) | A "prepare the next commit" area. You choose what goes into the next commit. |
 | Repository (`.git` history) | Stored commits and history. |
 
-**Why staging exists (why not commit directly?)**
-
-Staging lets you:
+Staging gives you control over the next snapshot. You can
 
 - commit only part of your work (clean commits),
 - separate unrelated changes into separate commits,
@@ -97,7 +95,7 @@ Staging lets you:
 
 Think of:
 
-- **HEAD** = snapshot of the last commit
+- **HEAD** usually names the current branch. With detached HEAD it refers directly to a commit. Before the first commit, the branch has no saved snapshot.
 - **Index** = snapshot being prepared (staged)
 - **Working tree** = current files
 
@@ -107,7 +105,8 @@ Most Git commands move content between these:
 |---|---|
 | `git add` | Working tree → Index |
 | `git commit` | Index → HEAD |
-| `git restore` | HEAD/Index → Working tree |
+| `git restore -- path` | Index → working tree by default |
+| `git restore --staged -- path` | HEAD → index by default |
 | `git reset` | Moves HEAD and/or Index (Chapter 9) |
 
 This model connects almost every Git command logically.
@@ -116,66 +115,45 @@ This model connects almost every Git command logically.
 
 #### 3.1 git config (who you are)
 
-**What it does:** sets your identity for commits (name/email), plus other Git behavior.
+Git records your author name and email in commits. A missing identity can prevent the first commit. An incorrect one can attribute work to the wrong account.
 
-**Why we use it:** commits record author info. Without this, Git may block commits or use the wrong identity.
-
-**How to use:**
+In an existing project, set a project-specific author and check where Git found it.
 
 ```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-git config --list
+git config --local user.name "Lab Admin"
+git config --local user.email "admin@example.invalid"
+git config --show-origin --get user.email
 ```
 
-**Notes:**
-
-- `--global` applies to all repos on your machine.
-- Without `--global`, it sets the value for only the current repo.
+Use your approved name and verified email for real work. Use `--global` only when one default should apply across your account. [Login and repository access](../../github/docs/01-access.md) are separate from commit authorship.
 
 #### 3.2 git init (create a new repo)
 
-**What it does:** creates a `.git/` folder, turning your directory into a Git repository.
-
-**Why we use it:** to start tracking a project with Git.
-
-**How to use:**
+Initialize a new directory once. The name after `--initial-branch` selects the first branch, which will become a saved reference when you make the first commit.
 
 ```bash
-git init
-git init --initial-branch main
+git init --initial-branch main demo
+cd demo
+# Configure the local identity from 3.1 here.
 ```
 
-**What happens internally (conceptually):** `.git/` is created (objects database, refs, config).
+The new `.git/` directory holds the object database, references and local settings.
 
 #### 3.3 git clone (copy an existing repo)
 
-**What it does:** downloads a remote repo and sets up the `origin` remote automatically.
+Clone an existing project when its source history is already available elsewhere. Git normally configures origin and checks out the remote default branch.
 
-**Why we use it:** to start working on an existing GitHub/GitLab project.
-
-**How to use:**
-
-```bash
+```text
 git clone <url>
 ```
 
 ### 4. Seeing what's going on: status, log, diff (before editing)
 
-This chapter gives you "visibility commands." You should use these constantly.
+Before editing, check your current branch and compare what is saved, staged and still being changed.
 
 #### 4.1 git status
 
-**What it does** — shows:
-
-- which files are modified,
-- which are staged,
-- which are untracked,
-- which branch you are on.
-
-**Why we use it:** it is your "dashboard" before any add/commit/push.
-
-**How to use:**
+Run status before staging or switching branches. Compare the staged, unstaged and untracked paths with your intended change.
 
 ```bash
 git status
@@ -191,11 +169,7 @@ git status -v    # verbose
 
 #### 4.2 git log
 
-**What it does:** shows commit history.
-
-**Why we use it:** to understand what changed, when, and by whom, and to find commit hashes.
-
-**How to use:**
+Start with the latest commits. Add the graph and branch names when the history splits, or a patch when you need to read the changes.
 
 ```bash
 git log
@@ -212,16 +186,12 @@ git log --since="1 week ago"
 git log --author="ajet"
 git log --grep="MODIFIED"
 git log --since="2025-04-05" --until="2026-04-05"
-git log --pretty=<format>    # e.g. --pretty=oneline
+git log --pretty=format:'%h %ad %s' --date=short
 ```
 
 #### 4.3 git diff
 
-**What it does:** shows line-by-line differences between areas.
-
-**Why we use it:** to review changes before staging/committing and to keep commits clean.
-
-**How to use (very important):**
+Compare the working copy to the index and the index to HEAD separately. A clean first diff can still leave staged work.
 
 ```bash
 git diff              # working directory vs index
@@ -230,13 +200,9 @@ git diff --staged     # index vs HEAD (what will be committed)
 
 #### 4.4 git show
 
-**What it does:** shows a specific commit (metadata + diff) or object.
+Inspect one change before applying, reverting or discussing it. A merge commit may need comparison with each parent.
 
-**Why we use it:** to inspect exactly what a commit did.
-
-**How to use:**
-
-```bash
+```text
 git show <commit_hash>
 ```
 
@@ -246,26 +212,18 @@ Now that you can "see," this chapter shows you how to record history.
 
 #### 5.1 git add
 
-**What it does:** moves changes from the working directory into the staging area (index).
-
-**Why we use it:** because commits are made from what is staged, not directly from your files.
-
-**How to use:**
+Choose the exact paths for your next commit. Staging records their current content while leaving the working files in place.
 
 ```bash
-git add <file>
-git add .
+git add -- service.conf
+git diff --cached -- service.conf
 ```
 
-**Common mistake:** people edit files and run `git commit` but forget `git add`. Then the commit is empty or missing changes.
+Git snapshots the selected content at staging time. Later edits remain outside the index. With nothing staged, a normal commit stops. Review `git add -p` for selected changes and use `git add .` only after reviewing all affected paths.
 
 #### 5.2 git commit
 
-**What it does:** creates a commit from the staged snapshot (index → repository/HEAD).
-
-**Why we use it:** to save a meaningful checkpoint in history.
-
-**How to use:**
+Record the reviewed index as one new snapshot. Write a message that describes the decision behind the change.
 
 ```bash
 git commit -m "message"
@@ -275,11 +233,7 @@ git commit -m "message"
 
 #### 5.3 git commit -a (commit tracked changes without the staging step)
 
-**What it does:** automatically stages tracked modified/deleted files, then commits.
-
-**Why we use it:** fast commits for small edits when you do not need careful staging.
-
-**How to use:**
+The short form automatically includes modified and deleted tracked paths. It can also include unrelated edits. Review tracked changes before using it.
 
 ```bash
 git commit -a -m "message"
@@ -291,41 +245,36 @@ git commit -a -m "message"
 
 **Option A: `git restore --staged`**
 
-What it does: unstages a file (index → working directory), keeping your edits.
+Copies the HEAD version into the index for that path. Your working file keeps its current contents. A newly added path becomes untracked. Before the first commit use `git rm --cached -- path` for a newly staged file.
 
-```bash
+```text
 git restore --staged <file>
 ```
 
 **Option B: `git rm --cached`**
 
-What it does: removes a file from Git tracking (index) but keeps it on disk.
+Remove a path from the index and keep its current working copy.
 
-```bash
+```text
 git rm --cached <file>
 ```
 
-Why we use `rm --cached`:
+Two common uses follow.
 
 - you accidentally committed a file that should be ignored (like `.env`),
-- you want Git to stop tracking a file but not delete it locally.
+- you want to keep a working copy here and record a deletion in the next commit.
+
+Other checkouts can lose their tracked copy when they receive that deletion. Back up any necessary local files. For an exposed credential, [revoke or rotate it immediately](../../security/docs/01-secrets-and-signing.md).
 
 #### 5.5 Amend (modify the last commit)
 
-**`git commit --amend -m "$MSG"`**
+**`git commit --amend -m "Explain the corrected configuration"`**
 
-What it does: rewrites the last commit (replaces it).
+Amending replaces the last commit. Use it to correct a message or include a forgotten change in an unpublished commit. Check the staged diff first.
 
-Why we use it:
-
-- fix the commit message,
-- add missing files/changes to the last commit.
-
-How:
-
-```bash
+```text
 git add <missing_file>
-git commit --amend -m "$MSG"
+git commit --amend -m "Explain the corrected configuration"
 ```
 
 **Keep the same message:**
@@ -356,7 +305,7 @@ git commit -S -m "message"
 
 #### 5.7 Empty commit
 
-Why: trigger CI/CD, mark a milestone, test a pipeline:
+A deliberately empty commit can test a push-triggered workflow when its branch and path filters allow the event.
 
 ```bash
 git commit --allow-empty -m "dummy"
@@ -382,25 +331,25 @@ git branch -a     # all
 
 **`git switch`**
 
-Why: modern and clearer than `checkout`.
+Use switch to change branches. To replace files, use restore after inspecting the diff.
 
-```bash
+```text
 git switch <branch>
 git switch -c <new-branch>   # create and switch
 ```
 
-**Legacy: `git checkout`**
+**Also supported — `git checkout`**
 
 Still works, but overloaded (branches + files):
 
-```bash
+```text
 git checkout <branch>
 git checkout -b <new-branch>
 ```
 
 You can also move to a particular commit:
 
-```bash
+```text
 git checkout <commit_hash>
 ```
 
@@ -408,7 +357,7 @@ Be cautious with this: you can lose track of the latest commit. Before you move,
 
 #### 6.4 Rename and delete branches
 
-```bash
+```text
 git branch -m old new
 git branch -d <branch>
 ```
@@ -417,11 +366,7 @@ git branch -d <branch>
 
 #### 7.1 git merge
 
-**What it does:** combines another branch into your current branch.
-
-**Why we use it:** to integrate finished feature work into the main branch.
-
-**How:**
+Switch to the receiving branch first. Merging the feature there either moves that branch forward or joins histories.
 
 ```bash
 git switch main
@@ -435,11 +380,7 @@ git merge feature/login
 
 #### 7.2 git rebase
 
-**What it does:** moves (replays) your commits on top of another base commit.
-
-**Why we use it:** to keep a clean linear history and avoid many merge commits.
-
-**How:**
+Replay feature changes on a new base when a private branch should follow an updated main. In a remote project verify that local main is current first.
 
 ```bash
 git switch feature/login
@@ -454,7 +395,7 @@ This chapter builds on branches: remote branches are just branch pointers stored
 
 #### 8.1 git remote and origin
 
-**What it does:** shows/controls remote repo connections.
+Inspect the remote names and destinations. Remote URLs may reveal private details. Redact them before sharing terminal output.
 
 ```bash
 git remote
@@ -470,43 +411,48 @@ git remote show origin
 git fetch origin
 ```
 
-**git pull** — fetch + integrate into your current branch (merge or rebase, depending on config):
+`git pull` fetches and integrates into your currently checked-out branch. To update a clean local main without automatically combining divergent histories, run the following.
 
 ```bash
-git pull origin main
+git switch main
+git pull --ff-only origin main
 ```
 
-Why prefer fetch sometimes: it is safer; you can inspect first.
+If the branches have separate commits, stop and inspect [the two histories](../../collaboration/docs/01-remotes.md). A fetch normally updates origin/main while local main stays in place.
 
 #### 8.3 git push and upstream tracking
 
 **First push (set upstream):**
 
 ```bash
-git push -u origin main
+git push -u origin feature/login
 ```
 
 After upstream is set, you can often just run:
 
 ```bash
 git push
-git pull
+git pull --ff-only
 ```
 
 Fetch all remotes, or one branch:
 
-```bash
+```text
 git fetch --all
 git fetch origin <branch>
 ```
 
 #### 8.4 Delete remote branch
 
+Only delete an owned branch once its work is integrated and the team is finished with it. This changes the shared server.
+
 ```bash
 git push origin -d feature/login
 ```
 
 #### 8.5 Prune deleted remote branches
+
+With standard fetch settings, pruning removes stale local remote-tracking names. Check `git remote prune origin --dry-run` first, especially if you also fetch tag references explicitly.
 
 ```bash
 git fetch --prune
@@ -529,110 +475,94 @@ git remote update origin --prune
 
 **Discard working directory changes:**
 
-```bash
+```text
 git restore <file>
 ```
 
-Why: abandon edits and return the file to its last committed state.
+This replaces the working file with the **staged** version by default. Unstaged edits can be lost. To read the committed version safely first, use `git show HEAD:service.conf`. Compare both diffs before restoring.
 
 **Unstage changes:**
 
-```bash
+```text
 git restore --staged <file>
 ```
 
-Why: keep edits but remove them from the index.
+The working file stays intact. The index now matches the path in HEAD.
 
 #### 9.3 git reset (moves the branch pointer; can also change staging)
 
 **Soft reset (keep staged):**
 
-```bash
+```text
 git reset --soft <commit>
 ```
 
-Why: keep your work staged but change commit history.
+The current branch moves. The index and working files stay as they were.
 
 **Mixed reset (default; keep unstaged):**
 
-```bash
+```text
 git reset --mixed <commit>
 ```
 
-Why: keep your work but unstage it for editing.
+The branch moves and the index matches the target commit. Working files remain available for review.
 
 **Hard reset (danger):**
 
-```bash
+```text
 git reset --hard <commit>
 ```
 
-Why: throw away local changes completely (use carefully).
+This replaces the index and tracked working files and can remove untracked paths that obstruct checkout. It leaves many unrelated untracked files intact. Preserve a copy before using it. See [recovery by state](../../recovery/docs/01-undo.md).
 
 #### 9.4 git revert (safe undo in shared history)
 
-```bash
+```text
 git revert <commit>
 ```
 
-Why: creates a new commit that cancels the effects of an earlier commit — safe even after pushing.
+Revert applies the inverse change in a new commit. It preserves shared history but can conflict with later edits. Review and test the result.
 
 #### 9.5 git reflog (recovery tool)
 
-If you reset/rebase and "lost" commits:
+A reflog [local record of where a reference pointed] may still name a commit after a branch moved. Find the right entry, inspect it and create a second branch pointing to it. This preserves the current checkout.
 
 ```bash
-git reflog
-git reset --hard <reflog_hash>
+git reflog show --date=iso HEAD
+# Replace the example entry with the one you identified.
+git show --stat 'HEAD@{1}'
+git branch recovered-work 'HEAD@{1}'
+git log -1 recovered-work
 ```
 
-Why: reflog tracks where HEAD used to point locally.
+Entries can expire and are local to that repository. A reflog cannot reconstruct every unsaved edit. [Try the recovery exercise](../../recovery/docs/01-undo.md).
 
 ### 10. Power-user daily tools: stash, cherry-pick, interactive rebase
 
 #### 10.1 git stash (save work temporarily without committing)
 
-**What it does:** takes your uncommitted changes and stores them temporarily, cleaning your working directory.
-
-**Why we use it:**
-
-- you need to switch branches quickly but your current work is unfinished,
-- you want to pull/rebase but your working tree is not clean.
-
-**How:**
+Stash tracked edits temporarily when you need a clean checkout. Give the entry a name that will make sense after you return.
 
 ```bash
-git stash
 git stash push -m "WIP: login form"
 git stash list
-git stash show -p stash@{0}
+git stash show -p 'stash@{0}'
+git stash apply 'stash@{0}'
 ```
 
-**Restore stash:**
-
-```bash
-git stash pop     # apply and remove from stash
-git stash apply   # apply but keep in stash
-```
+The default captures tracked changes. Add `-u` for untracked files only after checking the list for sensitive material. Apply keeps the saved entry. Pop removes it after successful application. Choose one. Inspect the result before dropping any saved entry. See [parallel work](../../collaboration/docs/03-parallel-work.md).
 
 #### 10.2 git cherry-pick (copy specific commit(s) onto the current branch)
 
-**What it does:** applies the changes from a commit onto your current branch as a new commit.
+Apply a focused change to the current branch. For example, transfer a reviewed incident fix to a maintenance branch without bringing every newer feature.
 
-**Why we use it:**
-
-- you fixed a bug on one branch and need the same fix in another,
-- you want one specific commit, not the whole branch merge.
-
-**How:**
-
-```bash
+```text
 git cherry-pick <commit_hash>
 ```
 
 **Cherry-pick multiple commits:**
 
-```bash
+```text
 git cherry-pick <hash1> <hash2>
 ```
 
@@ -640,15 +570,7 @@ git cherry-pick <hash1> <hash2>
 
 #### 10.3 Interactive rebase (clean history like a pro)
 
-**What it does:** lets you rewrite a sequence of commits: reorder, squash, edit messages, drop commits.
-
-**Why we use it:**
-
-- combine many "WIP" commits into one clean commit,
-- fix commit messages before pushing,
-- reorganize feature branch history.
-
-**How (example: last 5 commits):**
+Interactive rebase lets you combine related commits, reorder them, edit messages or remove a change. Review the range and create a backup branch first. This example selects the five most recent commits.
 
 ```bash
 git rebase -i HEAD~5
@@ -669,7 +591,7 @@ You will see a todo list like:
 
 #### 11.1 What a conflict really means
 
-A conflict occurs when Git cannot automatically decide which change to keep because:
+Git may stop when it cannot choose the correct final version. Common causes include the following.
 
 - the same lines were changed differently in two branches, or
 - one branch deleted a file while another modified it.
@@ -705,7 +627,7 @@ You must edit the file so it contains the final correct code (remove the markers
 
 **Step 3: Stage resolved files**
 
-```bash
+```text
 git add <file>
 ```
 
@@ -732,9 +654,9 @@ git cherry-pick --continue
 **Step 5: If you want to abort**
 
 ```bash
-git merge --abort
-git rebase --abort
-git cherry-pick --abort
+git merge --abort          # for an active merge
+# git rebase --abort       # alternative for a rebase
+# git cherry-pick --abort  # alternative for a cherry-pick
 ```
 
 #### 11.3 Best practices to reduce conflicts
@@ -755,18 +677,15 @@ This chapter explains why Git commands behave the way they do. For a hands-on wa
 | Blob | File content only. |
 | Tree | Directory listing: names + permissions + pointers to blobs/trees. |
 | Commit | Metadata + pointer to a tree + parent commits. |
+| Tag object | Target object, tag name, tagger, message and optional signature for an annotated tag. |
 
 Meaning: each commit points to a tree that points to all files.
 
 #### 12.2 git cat-file (inspect objects by hash)
 
-**What it does:** shows the type/content/size of Git objects.
+Inspect a stored object by its ID. Check the type before interpreting the output, especially when a tag has its own object.
 
-**Why we use it:** to understand Git internals and debug.
-
-**How:**
-
-```bash
+```text
 git cat-file -t <hash>   # type
 git cat-file -p <hash>   # pretty-print content
 git cat-file -s <hash>   # size
@@ -774,11 +693,7 @@ git cat-file -s <hash>   # size
 
 #### 12.3 git show-ref (inspect refs: branches/tags)
 
-**What it does:** shows branch/tag names and which commit hash they point to.
-
-**Why we use it:** to see whether local/remote branches point to the same commit.
-
-**How:**
+List references stored in this checkout. Use `git ls-remote origin` when you need the current server values.
 
 ```bash
 git show-ref
@@ -788,51 +703,33 @@ git show-ref --tags
 
 #### 12.4 Creating objects manually (plumbing demo)
 
-This shows how commits are built from blobs and trees.
-
-**Step 1: Create blob**
+Use a fresh lab clone with its own local identity. Save the output of each command. A low-level commit is independent of your current branch until a reference points to it.
 
 ```bash
-echo "Hello, Git!" | git hash-object -w --stdin
-```
-
-**Step 2: Create tree**
-
-```bash
-printf "100644 blob %s\thello.txt\n" <blob_hash> | git mktree
-```
-
-**Step 3: Create commit**
-
-```bash
-git commit-tree <tree_hash> -m "Initial commit"
-```
-
-**Inspect them:**
-
-```bash
-git cat-file -p <commit_hash>
-git cat-file -p <tree_hash>
-git cat-file -p <blob_hash>
+blob=$(printf 'Hello, Git!\n' | git hash-object -w --stdin)
+tree=$(printf '100644 blob %s\thello.txt\n' "$blob" | git mktree)
+commit=$(git commit-tree "$tree" -m "Build a lab snapshot")
+git cat-file -p "$commit"
+git cat-file -p "$tree"
+git cat-file -p "$blob"
 ```
 
 #### 12.5 git read-tree and git checkout-index (advanced plumbing)
 
-**`git read-tree <tree>`** — loads a tree into the index (staging):
+Use a separate index [staging file] and output directory so your current staged changes and files stay in place. Continue in the same Bash shell.
 
 ```bash
-git read-tree <tree_hash>
+scratch=$(mktemp -d)
+(
+  export GIT_INDEX_FILE="$scratch/index"
+  git read-tree "$tree"
+  git checkout-index --all --prefix="$scratch/"
+)
+cat "$scratch/hello.txt"
+git status --short
 ```
 
-Why: used by Git internally; advanced workflows manipulate the index directly.
-
-**`git checkout-index -a`** — writes index contents into the working directory:
-
-```bash
-git checkout-index -a
-```
-
-Why: advanced control over the working tree from a staged snapshot.
+Expect Hello, Git! in the temporary file and no new working changes. Remove the two generated files and their temporary directory after inspection. The [internals lab](02-git-internals.md) shows how to retain the new commit.
 
 ### 13. Putting it all together (typical real workflows)
 
@@ -850,15 +747,15 @@ Why: advanced control over the working tree from a staged snapshot.
 
 1. `git switch -c feature/x`
 2. Commit small changes.
-3. Regularly `git fetch` + `git rebase main` (or merge `main`).
-4. Open an MR/PR.
-5. Merge into `main`.
+3. Run `git fetch origin` and compare `HEAD...origin/main`. Merge origin/main into a shared branch or rebase only private work.
+4. Push your topic branch and [open a request for review](../../github/docs/02-pull-requests.md).
+5. Merge after the required checks and approvals.
 
 #### 13.3 Hotfix cherry-pick workflow
 
 A bugfix commit exists in one branch, and you want only that commit on the release branch:
 
-```bash
+```text
 git switch release
 git cherry-pick <bugfix_commit>
 ```
@@ -867,10 +764,11 @@ git cherry-pick <bugfix_commit>
 
 ```bash
 git stash push -m "WIP"
-git switch main
-# fix the urgent issue
-git switch feature/x
-git stash pop
+git stash list
+# After checking the saved entry, switch branches for the urgent work.
+# Return to the original branch and re-check the entry before applying.
+git stash show --stat 'stash@{0}'
+git stash apply 'stash@{0}'
 ```
 
 ## Verify
@@ -881,9 +779,9 @@ Check that the repository is in the state you expect:
 git status
 git log --oneline --graph --decorate -n 10
 git diff --staged
-git show <commit_hash>
+git show HEAD
 git remote -v
-git cat-file -p <commit_hash>
+git cat-file -p HEAD
 ```
 
 Expected results:
@@ -891,8 +789,8 @@ Expected results:
 - `git status` reports the correct branch and a clean (or intentionally dirty) working tree.
 - `git log` shows your commits in the expected order, with branch/tag labels.
 - `git diff --staged` is empty after committing what you intended.
-- `git show` prints the commit's metadata, tree, parent, and diff.
-- `git remote -v` lists `origin` with the expected fetch/push URLs.
+- `git show` normally prints commit information and a patch. Use `git show --no-patch --format=raw HEAD` for tree and parent IDs.
+- `git remote -v` lists configured remotes. A new local repository can have none.
 - `git cat-file -p` prints the raw commit object (tree, author, committer, message).
 
 ## Troubleshooting
@@ -901,17 +799,19 @@ Expected results:
 |---|---|---|
 | `git commit` says "nothing to commit" | Changes were never staged, or the file is untracked | Run `git status`, then `git add <file>` and commit again |
 | New file missing from a `commit -a` | `-a` only stages tracked files | `git add <new_file>` before committing |
-| Commits show the wrong name/email | Identity not set, or set in the wrong scope | `git config --global user.name/user.email`, then `git commit --amend --reset-author` for the last commit |
-| Committed a file that should be ignored (e.g. `.env`) | File was added before the ignore rule existed | `git rm --cached <file>`, add it to `.gitignore`, then commit |
-| Need to unstage a file but keep edits | File is staged in the index | `git restore --staged <file>` |
+| Commits show the wrong name/email | Identity not set, or set in the wrong scope | Check `git config --show-origin --get user.email`. Set name and email separately. Amend only an unpublished local commit after reviewing the index |
+| Committed a file that should be ignored (e.g. `.env`) | File was added before the ignore rule existed | Revoke exposed credentials first, then stop tracking the file and review earlier copies |
+| Need to unstage a file but keep edits | File is staged in the index | `git restore --staged -- <file>` |
 | Need to discard local edits | Working tree changes are unwanted | `git restore <file>` (destructive) |
-| "Lost" commits after `reset` or `rebase` | HEAD moved and commits are no longer reachable by a branch | `git reflog`, then `git reset --hard <hash>` or `git cherry-pick <hash>` |
-| `git push` rejected, or "no upstream branch" | Remote has newer commits, or upstream is not set | `git pull --rebase`, then `git push`; first push with `git push -u origin <branch>` |
+| "Lost" commits after `reset` or `rebase` | HEAD moved and commits are no longer reachable by a branch | Find the ID in `git reflog` and run `git branch recovered-work <hash>` |
+| `git push` rejected, or "no upstream branch" | Remote has newer commits, or upstream is not set | Fetch and compare divergence, then integrate per team policy. For an unpublished branch use `git push -u origin <branch>` |
 | Conflict markers in files after merge/rebase | Git could not auto-merge overlapping changes | Resolve the file, `git add <file>`, then `git commit` / `git rebase --continue` |
-| `git branch -d` refuses to delete | Branch has unmerged commits | Merge it first, or confirm with `git branch -D <branch>` if the work is disposable |
+| `git branch -d` refuses to delete | Branch has unmerged commits | Merge it first, or confirm with `git log main..BRANCH` that no work would be lost |
 | Amended a commit that was already pushed | History was rewritten on a shared branch | Coordinate with the team; prefer `git revert` for shared history |
 
 ## References
+
+- [Restore paths](https://git-scm.com/docs/git-restore) · [Reset modes](https://git-scm.com/docs/git-reset) · [Reflog](https://git-scm.com/docs/git-reflog) · [Stash](https://git-scm.com/docs/git-stash)
 
 - Official docs: [Pro Git book](https://git-scm.com/book/en/v2)
 - GitHub: [GitHub Docs](https://docs.github.com)

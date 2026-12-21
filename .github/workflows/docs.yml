@@ -47,6 +47,9 @@ jobs:
           find . -type f -path "*/scripts/*.sh" -print0 | xargs -0 -n1 bash -n
           python tools/check.py
 
+      - name: Exercise offline Git collaboration and recovery
+        run: bash 13-version-control/labs/scripts/git-lab.sh check
+
       - name: Install pinned Helm
         uses: azure/setup-helm@v5.1.0
         with:

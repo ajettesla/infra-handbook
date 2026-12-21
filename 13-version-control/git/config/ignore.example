@@ -1,0 +1,6 @@
+# Local machine settings and generated reports
+*.local.conf
+/reports/
+.env
+.env.*
+!.env.example

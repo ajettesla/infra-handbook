@@ -19,7 +19,7 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 | [Virtualization](../10-virtualization/overview/docs/00-index.md) | Proxmox, VMware, Hyper-V |
 | [Scripting](../11-scripting/overview/docs/00-index.md) | Bash, Python, PowerShell |
 | [Databases](../12-databases/overview/docs/00-index.md) | DBMS basics, SQL |
-| [Version Control](../13-version-control/overview/docs/00-index.md) | Git and GitHub, Git internals |
+| [Version Control](../13-version-control/overview/docs/00-index.md) | [First Git commit](../13-version-control/git/docs/00-first-repository.md), collaboration, recovery, GitHub, GitLab, [audit logs](../13-version-control/logging/docs/01-audit-and-detection.md) and releases |
 | [Reference](../99-reference/overview/docs/00-index.md) | Cheatsheets, command index, glossary |
 
 ## How to use this

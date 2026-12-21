@@ -11,5 +11,10 @@ Find the command when you know the task but not the tool.
 | list pods in all namespaces | `kubectl get pods -A` | [Kubernetes](../../../04-kubernetes/overview/docs/00-index.md) |
 | format Terraform | `terraform fmt -recursive` | [Terraform](../../../05-infrastructure-automation/terraform/docs/00-index.md) |
 | run a playbook | `ansible-playbook -i inventory site.yml` | [Ansible](../../../05-infrastructure-automation/ansible/docs/00-index.md) |
+| review a change before committing | `git diff --cached`, `git diff --cached --check` | [Staging](../../../13-version-control/git/docs/00-first-repository.md) |
+| understand a rejected push | `git fetch origin`, `git log --left-right --oneline HEAD...origin/main` | [Remotes](../../../13-version-control/collaboration/docs/01-remotes.md) |
+| find the first failing commit | `git bisect start`, `git bisect run` | [History investigation](../../../13-version-control/recovery/docs/02-investigate.md) |
+| locate a previous branch tip | `git reflog show HEAD` | [Recovery](../../../13-version-control/recovery/docs/01-undo.md) |
+| trace a pull request to its build | `gh pr view`, `gh run list` | [Audit and detection](../../../13-version-control/logging/docs/01-audit-and-detection.md) |
 
 > Add a row every time you look something up twice.

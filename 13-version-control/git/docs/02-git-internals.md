@@ -1,209 +1,132 @@
 # Git Internals
 
-> **Status:** imported · **Source:** Google Docs — "gitscrachfile" · **Last tested:** — · **Applies to:** Git
+Git 2.28 or newer · Bash or Git Bash · Local, isolated exercise
 
 ## Goal
 
-Understand how Git stores data: the three object types (blob, tree, commit), how to inspect them with `git cat-file`, and how to build a commit by hand with plumbing commands. This is the layer that explains why the everyday commands behave the way they do.
+Build a saved version by hand. Identify the object that owns file contents, the object that names those contents, the object that joins them to a history, and the object that describes a release. Confirm the result without editing an existing project.
 
 ## Prerequisites
 
-- Git installed (`git --version`)
-- A scratch repository you can experiment in (`git init scratch && cd scratch`)
-- Basic shell familiarity (pipes, `echo`, `printf`)
-- Related reading: [Git and GitHub](01-git-and-github.md) for the everyday command set
+Start in a new terminal. Use the same shell throughout sections 1–4. This exercise creates a private directory and sets identity only in that directory.
+
+```bash
+scratch=$(mktemp -d)
+git init -q -b main "$scratch"
+cd "$scratch"
+git config user.name "Lab Maintainer"
+git config user.email "maintainer@example.invalid"
+git rev-parse --show-object-format
+```
 
 ## Steps
 
 ### 1. Git, GitHub, and GitLab
 
-Git is a distributed version control system that lets developers track changes in their code and collaborate efficiently. GitHub is a cloud-based hosting service built on top of Git, providing remote collaboration, code sharing, and project management. Git manages local version control; GitHub adds issue tracking, pull requests, and integrated CI/CD pipelines.
+Git owns the database on this computer. Hosting services add reviews, permissions, issues and automation. This exercise never contacts a service. The object format displayed above determines the form of the IDs you see. Use the actual values Git prints in this repository.
 
-Inside a repository, Git stores data in three fundamental types of object files:
+<a id="2-the-three-git-object-types"></a>
 
-1. **Blob** (Binary Large Object)
-2. **Tree**
-3. **Commit**
-
-Understanding these objects and how they relate to each other is the key to grasping how Git works under the hood.
-
-### 2. The three Git object types
-
-> The hashes in these examples are illustrative placeholders from the source walkthrough. Git derives every hash from the object's exact content — and for commits, also the tree, parents, author/committer identity, and timestamps — so the hashes you see will differ.
+### 2. Four types of Git objects
 
 #### 2.1 Blob
 
-A blob is the fundamental data storage unit in Git. It stores the content of a file but does not contain any metadata about the file (such as its name or its location in the directory structure). Each blob is identified by a SHA-1 hash of its contents, which ensures identical files are stored only once.
-
-To read the content of a blob object:
-
-```bash
-git cat-file -p <blob_hash>
-```
-
-Replace `<blob_hash>` with the actual hash of the blob.
-
-Example:
-
-```bash
-git cat-file -p e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
-```
-
-Output:
-
-```text
-Hello, Git!
-```
+A blob [stored file content] holds bytes. Git stores the filename separately. Identical stored content under two paths can reuse one object. A final newline changes the bytes. A filter or line-ending policy can change the version stored in Git compared with the file on disk.
 
 #### 2.2 Tree
 
-A tree object represents one level of directory information, including pointers to blob objects (files) and other tree objects (subdirectories). It records the file names, their associated blob hashes, and file permissions.
-
-**Creating a tree manually:** prepare a list of entries, each specifying file permissions, object type, SHA-1 hash, and file name.
-
-**Reading a tree:**
-
-```bash
-git cat-file -p <tree_hash>
-```
-
-Example:
-
-```bash
-git cat-file -p 4b825dc642cb6eb9a060e54bf8d69288fbee4904
-```
-
-Output:
-
-```text
-100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	hello.txt
-```
+A tree [one directory snapshot] pairs each name with a mode and an object ID. Regular files typically have mode 100644 or 100755. A nested directory points to a subtree. Git records an executable bit for ordinary files, without preserving every operating-system permission or owner. A submodule entry points at a commit in another repository.
 
 #### 2.3 Commit
 
-A commit object ties the directory structure (tree) together with metadata about who made the commit, when, and why. It also contains a reference to parent commits, which is what makes a history possible.
+A commit records the root tree, message, author and committer with times and zero or more parents. A root commit has no parent. A merge can have two or more. Two commits can refer to exactly the same tree even if their parents or messages differ.
 
-**Reading a commit:**
+#### 2.4 Annotated tag
 
-```bash
-git cat-file -p <commit_hash>
-```
-
-Example:
-
-```bash
-git cat-file -p 83baae61804e65cc73a7201a7252750c76066a30
-```
-
-Output (something like):
-
-```text
-tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
-author Your Name <your.email@example.com> 1609459200 +0000
-committer Your Name <your.email@example.com> 1609459200 +0000
-```
+An annotated tag [named object describing another object] has its own ID, tagger, message, target and optional signature. A lightweight tag is simply a reference to an existing object. A branch name normally moves on each commit. A release tag should remain stable.
 
 ### 3. Complete example: manually creating Git objects
 
-Let's tie everything together with a step-by-step example that builds a commit from the bottom up: blob → tree → commit.
+The examples pass IDs between steps as variables. Keep the tab in the tree format. The literal text, newline and filename all matter.
 
 #### Step 1: Create a blob object
 
-Store the content `Hello, Git!` in a blob:
-
 ```bash
-echo "Hello, Git!" | git hash-object -w --stdin
+blob=$(printf 'Hello, Git!\n' | git hash-object -w --stdin)
+printf '%s\n' "$blob"
+git cat-file -t "$blob"
+git cat-file -s "$blob"
 ```
 
-Output (blob hash):
-
-```text
-e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
-```
+Expect blob and 12 bytes. Drop the newline in a second `git hash-object --stdin` invocation and compare the IDs. Without `-w` the second command computes the ID without storing that object.
 
 #### Step 2: Create a tree object
 
-Prepare the tree entry. The format is `<mode> <type> <hash> <TAB> <filename>`, so the hash and filename are separated by a literal tab:
-
-```text
-100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	hello.txt
-```
-
-Create the tree object (`printf` makes the required tab explicit):
-
 ```bash
-printf '100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\thello.txt\n' | git mktree
+tree=$(printf '100644 blob %s\thello.txt\n' "$blob" | git mktree)
+git ls-tree "$tree"
 ```
 
-Output (tree hash):
-
-```text
-4b825dc642cb6eb9a060e54bf8d69288fbee4904
-```
+One entry should contain mode 100644, type blob, the exact ID above and hello.txt. A missing tab can cause a format error. A tree containing zero entries cannot represent this directory.
 
 #### Step 3: Create a commit object
 
-Create the commit object with a message:
-
 ```bash
-git commit-tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904 -m "Initial commit"
+commit=$(git commit-tree "$tree" -m "Store the greeting")
+git cat-file -t "$commit"
+git status --short --branch
 ```
 
-Output (commit hash):
-
-```text
-83baae61804e65cc73a7201a7252750c76066a30
-```
+Expect commit, but main still has no commits. This low-level command writes an object. No branch, staging entry or working file has been created by it.
 
 #### Step 4: Verify the commit
 
 ```bash
-git cat-file -p 83baae61804e65cc73a7201a7252750c76066a30
+git cat-file -p "$commit"
+test "$(git rev-parse "$commit^{tree}")" = "$tree"
+git branch lab-snapshot "$commit"
+git log -1 --oneline lab-snapshot
 ```
 
-Output:
-
-```text
-tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
-author Your Name <your.email@example.com> 1609459200 +0000
-committer Your Name <your.email@example.com> 1609459200 +0000
-
-Initial commit
-```
+The new branch name keeps the snapshot reachable. You can inspect it without moving the current checkout. A root commit has a tree line and author and committer lines, with no parent line.
 
 #### Step 5: Verify the tree
 
 ```bash
-git cat-file -p 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+git cat-file -p "$tree"
+test "$(git rev-parse lab-snapshot:hello.txt)" = "$blob"
+git ls-files --stage
 ```
 
-Output:
-
-```text
-100644 blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	hello.txt
-```
+The tree lists hello.txt. The index remains empty. This distinction explains why a branch can name a saved file even when the working directory has no such file.
 
 #### Step 6: Verify the blob
 
 ```bash
-git cat-file -p e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+git cat-file -p "$blob"
+git show lab-snapshot:hello.txt
+git switch lab-snapshot
+git tag -a lab-v1 -m 'First lab release'
+git cat-file -t lab-v1
+git cat-file -t 'lab-v1^{commit}'
+git ls-files --stage
+git status --porcelain
 ```
 
-Output:
-
-```text
-Hello, Git!
-```
+Both reads print Hello, Git! After switching, the index and working tree contain hello.txt. The tag object resolves to type tag, then type commit after following the tag to its target. A clean status emits no paths. The directory has no remote. Return to your original folder and remove only this exercise directory when done.
 
 ### 4. Inspecting objects with git cat-file
 
 The `-p` option shows the contents of the object, `-t` shows its type, and `-s` shows its size:
 
 ```bash
-git cat-file -p <hash>   # content (pretty-printed)
-git cat-file -t <hash>   # type: blob, tree, or commit
-git cat-file -s <hash>   # size in bytes
+git cat-file -p "$commit"
+git cat-file -t "$tree"
+git cat-file -s "$blob"
+git count-objects -v
 ```
+
+Loose objects are stored individually. A packfile [group of compressed Git objects] can store the same objects more compactly. Packing does not change their IDs. Use `git fsck --full` for connectivity and consistency checks. A dangling object can be left by a normal amend. Investigate missing objects separately before running cleanup.
 
 ### 5. Common inspection commands
 
@@ -240,7 +163,7 @@ git ls-files
 Common options:
 
 - `git ls-files --stage` — includes detailed information such as file modes and object names.
-- `git ls-files --others` — lists untracked files (files not added to the index).
+- `git ls-files --others --exclude-standard` — lists untracked paths while respecting normal ignore rules.
 - `git ls-files --ignored --exclude-standard --others` — shows files ignored by Git (based on `.gitignore`); `--ignored` must be combined with `--others` or `--cached`.
 
 #### 5.4 git show-ref
@@ -269,7 +192,7 @@ Note: adding more `v`s (`git remote -vv`, `git remote -vvv`) does not provide mo
 
 ### 6. Git from scratch: setup, staging, and committing
 
-Git has three stages:
+The remainder is a lookup reference. Angle brackets indicate placeholders. Treat each example separately. Git has three working areas.
 
 | Stage | What it holds |
 |---|---|
@@ -280,21 +203,20 @@ Git has three stages:
 #### 6.1 Initialize a repository
 
 ```bash
-git init
-git init --initial-branch main
+git init --initial-branch main another-lab
 ```
 
 #### 6.2 Stage files
 
 `git add` brings files into the staging area:
 
-```bash
+```text
 git add <filename>
 ```
 
 `git rm --cached` removes files from the staging area without deleting them from disk:
 
-```bash
+```text
 git rm --cached <filename> <filename2>
 ```
 
@@ -356,7 +278,7 @@ git commit --allow-empty -m "dummy"
 git log -n 2                          # last two commits, full data
 git log -p                            # show the changes each commit made, in detail
 git log --pretty=oneline              # one line per commit
-git log --pretty=<format>             # custom format
+git log --pretty=format:'%h %s'       # custom format
 git log --since="1 week ago"
 git log --since="yesterday"
 git log --since="2025-04-05" --until="2026-04-05"
@@ -366,10 +288,10 @@ git log --grep="MODIFIED"             # search commit messages
 
 ### 8. Undoing commits: reset and revert
 
-```bash
+```text
 git reset --soft <hash>    # move HEAD back; changes stay staged
 git reset --mixed <hash>   # move HEAD back; changes stay in the working directory, unstaged
-git reset --hard <hash>    # move HEAD back and discard all changes up to that commit
+git reset --hard <hash>    # replaces tracked files and index, risking data loss
 git revert <hash>          # create a new commit that reverses the specified commit
 ```
 
@@ -391,7 +313,7 @@ Notes:
 | `git clone <url>` | Copy an existing remote repository |
 | `git config --global user.name "<name>"` | Set the author name for all repos |
 | `git config --global user.email "<email>"` | Set the author email for all repos |
-| `git config --list` | Show the effective configuration |
+| `git config --list --name-only` | List setting names while keeping potentially sensitive values out of terminal output |
 
 #### 9.2 Staging and committing
 
@@ -424,7 +346,7 @@ Notes:
 | `git remote` | List remote names |
 | `git remote -v` | List remotes with fetch/push URLs |
 | `git remote show origin` | Show details about the `origin` remote |
-| `git push -u origin <remote>` | Push and set the upstream (`--upstream`) |
+| `git push -u origin <local-branch>` | Push and set the upstream (`--upstream`) |
 | `git remote update origin --prune` | Refresh remote refs and prune deleted branches |
 | `git push origin -d <remote_branch>` | Delete a remote branch |
 | `git show-ref <branch>` | Check whether local and remote branches point to the same commit |
@@ -433,7 +355,7 @@ Notes:
 
 | Command | Purpose |
 |---|---|
-| `git read-tree <tree_hash>` | Load a tree into the index (staging area). At least 4 hex characters of the hash are enough to identify it |
+| `git read-tree <tree_hash>` | Load a tree into the index (staging area). Use a full ID or a prefix that uniquely identifies the object in this repository |
 | `git checkout-index -a` | Write all files from the index into the working directory |
 | `cat <file> \| git unpack-objects` | Read a packfile from stdin and unpack its objects into the repository |
 
@@ -444,9 +366,9 @@ git status
 git log --oneline
 git ls-files -s
 git show-ref
-git cat-file -t <hash>
-git cat-file -s <hash>
-git cat-file -p <hash>
+git cat-file -t HEAD
+git cat-file -s HEAD
+git cat-file -p HEAD
 ```
 
 Expected results:
@@ -455,7 +377,7 @@ Expected results:
 - `git log --oneline` lists the commits in the repository.
 - `git ls-files -s` lists the index entries with mode, object hash, stage, and path.
 - `git show-ref` maps each branch/tag ref to its commit hash.
-- `git cat-file -t` prints `blob`, `tree`, or `commit`.
+- `git cat-file -t HEAD` prints `commit`. A query for a different object can return `blob`, `tree` or `tag`.
 - `git cat-file -s` prints the object size in bytes.
 - `git cat-file -p` prints the object: file content for a blob, entries for a tree, and tree/author/committer/message for a commit.
 
@@ -466,15 +388,17 @@ Expected results:
 | `fatal: not a git repository` | Running the command outside a repository | `cd` into the repo, or run `git init` |
 | `fatal: Not a valid object name <hash>` | Wrong hash, or the object was written to a different repository | Re-run `git hash-object -w` inside the repo and use the hash it prints; verify with `git cat-file -t` |
 | `git mktree` rejects the input | Entry is not `<mode> <type> <hash> <TAB> <filename>` | Use mode `100644`, type `blob`, a valid hash, and a literal tab before the filename |
-| `git commit-tree` fails with "Author identity unknown" | `user.name` / `user.email` not configured | `git config --global user.name "..."` and `git config --global user.email "..."` |
+| `git commit-tree` fails with "Author identity unknown" | `user.name` / `user.email` not configured | Set user.name and user.email locally inside the practice directory |
 | `git add` leaves the file untracked | Wrong path, or the file is ignored | Check `git status` and `git check-ignore -v <file>` |
 | `git rm --cached` says "pathspec did not match" | The file is not tracked | Check `git ls-files`; only tracked files can be removed from the index |
 | `git commit` says "nothing to commit" | Nothing staged | `git add <file>` first, or use `git commit -a` for tracked files |
 | `git log --since` returns nothing | Date format or range does not match any commits | Use ISO dates (`2025-04-05`) or relative dates (`1 week ago`) |
-| Work lost after `git reset --hard` | Uncommitted changes were discarded | Uncommitted work cannot be recovered; committed work can be found with `git reflog` |
+| Work lost after `git reset --hard` | Uncommitted changes were discarded | Use a rescue branch for a reachable commit. For other edits look for a stash, editor history or backups. The reflog does not save arbitrary working files |
 | `git ls-files --ignored` errors | It needs an exclude pattern and a file selection | Use `git ls-files --ignored --exclude-standard --others` |
 
 ## References
+
+- [Git objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects) · [Build a tree](https://git-scm.com/docs/git-mktree) · [Create a commit object](https://git-scm.com/docs/git-commit-tree) · [Tags](https://git-scm.com/docs/git-tag)
 
 - Official docs: [Pro Git book](https://git-scm.com/book/en/v2)
 - GitHub: [GitHub Docs](https://docs.github.com)

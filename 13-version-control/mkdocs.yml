@@ -1,5 +1,30 @@
 site_name: 13-version-control
 nav:
 - Overview: overview/docs/00-index.md
-- Git and GitHub: git/docs/01-git-and-github.md
-- Git Internals: git/docs/02-git-internals.md
+- Learn Git:
+  - First repository and first commit: git/docs/00-first-repository.md
+  - Git and GitHub command reference: git/docs/01-git-and-github.md
+  - Choose files, line endings and permissions: git/docs/03-files-and-settings.md
+  - Git internals: git/docs/02-git-internals.md
+  - Two contributors, one service change: labs/docs/01-team-lab.md
+- Work with a team:
+  - Fetch, compare and fix a rejected push: collaboration/docs/01-remotes.md
+  - Resolve a conflict and prove the result: collaboration/docs/02-conflicts.md
+  - Handle an urgent fix while work is unfinished: collaboration/docs/03-parallel-work.md
+- Diagnose and recover:
+  - Recover work without losing another edit: recovery/docs/01-undo.md
+  - Find the first broken configuration with git bisect: recovery/docs/02-investigate.md
+  - Back up and restore Git history offline: recovery/docs/03-backups.md
+- GitHub and GitLab:
+  - Connect Git to the right GitHub account: github/docs/01-access.md
+  - Open, review and merge a pull request: github/docs/02-pull-requests.md
+  - Design branch rules, ownership and review gates: github/docs/03-rules.md
+  - Apply the same workflow on GitLab: gitlab/docs/01-merge-requests.md
+- Automation and releases:
+  - Connect local hooks, GitHub Actions and MkDocs: automation/docs/01-checks.md
+  - Tag a release and trace a deployment: releases/docs/01-tags.md
+  - Handle large repositories and binary files: scale/docs/01-large-repositories.md
+  - Pin and update a submodule: scale/docs/02-submodules.md
+- Security and logs:
+  - Protect credentials and verify signed changes: security/docs/01-secrets-and-signing.md
+  - Investigate Git, GitHub and CI activity: logging/docs/01-audit-and-detection.md

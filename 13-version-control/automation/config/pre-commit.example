@@ -1,0 +1,3 @@
+#!/bin/sh
+# Inspect the proposed commit, including initial commits.
+exec git diff --cached --check

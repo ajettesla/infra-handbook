@@ -1,0 +1,5 @@
+# Replace with approved users or visible teams that have write access.
+*                    @example-maintainer
+/docs/               @example-writer @example-maintainer
+/.github/workflows/  @example-automation
+/.github/CODEOWNERS  @example-maintainer
