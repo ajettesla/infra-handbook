@@ -1,5 +1,8 @@
 # Windows logging settings by event ID
 
+**Reference** · Intermediate · Server 2022 and Windows 11  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
+
 [Interpret individual Security and System IDs](21-event-catalogue.md) · **[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Logging lab and scripts](README.md)
 
 Search for an event number or the activity, then follow the linked source for the commands, prerequisites [conditions that must be met], test and cleanup. The host column identifies the machine making the decision. **S** means Success, **F** Failure and **SF** both in the audit policy. A setting can cover events with different outcomes. An enabled policy only affects future activity.
@@ -32,14 +35,14 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Log integrity](01-log-types.md) · Any | Log health. Dropped events, clear or full log | Security · 1101 1102 1104 | Essential · Low |
+| [Log integrity](protect-logs.md) · Any | Log health. Dropped events, clear or full log | Security · 1101 1102 1104 | Essential · Low |
 
 ## Desktop, devices, network and clock
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Desktop lock and unlock](20-source-inventory.md) · Client | Audit Other Logon/Logoff Events (S). Interactive desktop. Compare session ID | Security · 4800 4801 | Essential · Low |
-| [System time](20-source-inventory.md) · Any | Review Audit Security State Change. 4616 recorded independently of subcategory | Security · 4616 | Essential · Low |
+| [Desktop lock and unlock](desktop.md) · Client | Audit Other Logon/Logoff Events (S). Interactive desktop. Compare session ID | Security · 4800 4801 | Essential · Low |
+| [System time](desktop.md) · Any | Review Audit Security State Change. 4616 recorded independently of subcategory | Security · 4616 | Essential · Low |
 | [NetworkProfile](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *NetworkProfile* · 10000 10001 | Extended · Medium |
 | [WLAN-AutoConfig](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 8002 8003 | Extended · Medium |
 | [User Device Registration](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *User Device Registration* · By join path | Extended · Medium |
@@ -152,21 +155,21 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Process](07-more-sources.md) · Any | Audit Process Creation (S). Separate command-line policy | Security · 4688 | Essential · High |
-| [Process exit](07-more-sources.md) · Any | Audit Process Termination (S). Pair with start and time | Security · 4689 | Extended · High |
-| [Service install](07-more-sources.md) · Server | Audit Security System Extension (S). Compare system service event | Security · 4697 | Essential · Low |
-| [Service state](07-more-sources.md) · Server | Service Control Manager. Inspect service path and state | System · 7045 7040 7036 | Essential · Medium |
-| [Task change](07-more-sources.md) · Any | Audit Other Object Access Events (SF). Definition and task path | Security · 4698–4702 | Essential · Low |
-| [Task execution](07-more-sources.md) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 102 200 201 | Extended · Medium |
+| [Process](process-creation.md) · Any | Audit Process Creation (S). Separate command-line policy | Security · 4688 | Essential · High |
+| [Process exit](process-creation.md) · Any | Audit Process Termination (S). Pair with start and time | Security · 4689 | Extended · High |
+| [Service install](services.md) · Server | Audit Security System Extension (S). Compare system service event | Security · 4697 | Essential · Low |
+| [Service state](services.md) · Server | Service Control Manager. Inspect service path and state | System · 7045 7040 7036 | Essential · Medium |
+| [Task change](tasks.md) · Any | Audit Other Object Access Events (SF). Definition and task path | Security · 4698–4702 | Essential · Low |
+| [Task execution](tasks.md) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 102 200 201 | Extended · Medium |
 | [PS modules](07-more-sources.md) · Any | Turn on Module Logging. Choose module names | PowerShell/Operational · 4103 | Extended · High |
 | [PS script block](07-more-sources.md) · Any | Turn on PowerShell Script Block Logging. New shell and multipart reconstruction | PowerShell/Operational · 4104 | Essential · High |
 | [PS invocation](07-more-sources.md) · Any | Log invocation start and stop. Script Block Logging option | PowerShell/Operational · 4105 4106 | Diagnostic · High |
 | [PS transcript](07-more-sources.md) · Any | Turn on PowerShell Transcription. Restricted directory and headers | file:Transcripts · Text | Extended · High |
 | [PowerShell 7](07-more-sources.md) · Any | PowerShell Core policy. Install provider, check separate policy | PowerShellCore/Operational · 4103 4104 | Essential · High |
-| [Sysmon processes](07-more-sources.md) · Any | ProcessCreate and FileCreate filters. Compatible installed schema | Sysmon/Operational · 1 11 16 | Extended · High |
-| [Sysmon Registry](07-more-sources.md) · Any | RegistryEvent rules. Selected Registry paths | Sysmon/Operational · 12 13 14 | Extended · Medium |
-| [Sysmon WMI](07-more-sources.md) · Any | WmiEvent rules. Permanent registration, no backfill | Sysmon/Operational · 19 20 21 | Extended · Low |
-| [Sysmon DNS](07-more-sources.md) · Any | DnsQuery rule. Name must match filter | Sysmon/Operational · 22 | Extended · High |
+| [Sysmon processes](sysmon.md) · Any | ProcessCreate and FileCreate filters. Compatible installed schema | Sysmon/Operational · 1 11 16 | Extended · High |
+| [Sysmon Registry](sysmon.md) · Any | RegistryEvent rules. Selected Registry paths | Sysmon/Operational · 12 13 14 | Extended · Medium |
+| [Sysmon WMI](sysmon.md) · Any | WmiEvent rules. Permanent registration, no backfill | Sysmon/Operational · 19 20 21 | Extended · Low |
+| [Sysmon DNS](sysmon.md) · Any | DnsQuery rule. Name must match filter | Sysmon/Operational · 22 | Extended · High |
 
 ## WMI, RDP, network access and firewall
 
@@ -176,33 +179,33 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [WMI trace](13-remote-access.md) · Managed host | Short trace. Hidden analytic channel | WMI-Activity/Trace · Trace records | Diagnostic · High |
 | [WMI namespace](13-remote-access.md) · Managed host | Object access and namespace auditing. Namespace SACL, verify object server | Security · 4662 where supported | Extended · Medium |
 | [WinRM](13-remote-access.md) · Client and server | WS-Management. DCOM uses another path | WinRM/Operational · By operation | Extended · Medium |
-| [RDP session](13-remote-access.md) · RDP host | Audit Other Logon/Logoff Events (SF). Inspect session and client | Security · 4778 4779 | Essential · Low |
-| [RDP authentication](13-remote-access.md) · RDP host | RemoteConnectionManager. Compare 4624 type 10 and NLA | TerminalServices-RemoteConnectionManager/Operational · 1149 | Essential · Medium |
-| [RDP desktop](13-remote-access.md) · RDP host | LocalSessionManager. Session ID and user | TerminalServices-LocalSessionManager/Operational · 21 23 24 25 | Essential · Medium |
-| [RDP transport](13-remote-access.md) · RDP host | RdpCoreTS. TCP or UDP path | *RdpCoreTS* · By transport | Extended · Medium |
-| [RDP client](13-remote-access.md) · Client | RDP client activity. ClientActiveXCore where installed | *RDPClient* · By provider | Extended · Medium |
-| [RD Gateway](13-remote-access.md) · Gateway | Gateway Operational. Request crosses gateway | *TerminalServices-Gateway* · By policy | Essential · Medium |
-| [NPS](13-remote-access.md) · NPS | Audit Network Policy Server (SF). Policy result and reason | Security · 6272 6273 | Essential · Medium |
-| [RADIUS accounting](13-remote-access.md) · NPS | NPS Accounting wizard. Enable request and accounting records | file:NPS accounting · Text or SQL | Extended · Medium |
-| [VPN](13-remote-access.md) · RRAS and client | Remote access channels. Compare RRAS and NPS decision | *RasClient* · By provider | Essential · Medium |
-| [Firewall traffic](13-remote-access.md) · Any | Audit Filtering Platform Connection (SF). Allow and block events can flood Security | Security · 5156 5157 | Diagnostic · High |
-| [Packet drop](13-remote-access.md) · Any | Audit Filtering Platform Packet Drop (F). Check direction and protocol | Security · 5152 | Diagnostic · High |
-| [Firewall rules](13-remote-access.md) · Any | Audit MPSSVC Rule-Level Policy Change (S). Rule source and active profile matter | Security · 4946 4947 4948 | Essential · Low |
-| [Firewall file](13-remote-access.md) · Any | Log dropped or allowed packets. Profile-specific path and service ACL | file:pfirewall.log · Text | Extended · High |
+| [RDP session](rdp.md) · RDP host | Audit Other Logon/Logoff Events (SF). Inspect session and client | Security · 4778 4779 | Essential · Low |
+| [RDP authentication](rdp.md) · RDP host | RemoteConnectionManager. Compare 4624 type 10 and NLA | TerminalServices-RemoteConnectionManager/Operational · 1149 | Essential · Medium |
+| [RDP desktop](rdp.md) · RDP host | LocalSessionManager. Session ID and user | TerminalServices-LocalSessionManager/Operational · 21 23 24 25 | Essential · Medium |
+| [RDP transport](rdp.md) · RDP host | RdpCoreTS. TCP or UDP path | *RdpCoreTS* · By transport | Extended · Medium |
+| [RDP client](rdp.md) · Client | RDP client activity. ClientActiveXCore where installed | *RDPClient* · By provider | Extended · Medium |
+| [RD Gateway](rdp.md) · Gateway | Gateway Operational. Request crosses gateway | *TerminalServices-Gateway* · By policy | Essential · Medium |
+| [NPS](nps.md) · NPS | Audit Network Policy Server (SF). Policy result and reason | Security · 6272 6273 | Essential · Medium |
+| [RADIUS accounting](nps.md) · NPS | NPS Accounting wizard. Enable request and accounting records | file:NPS accounting · Text or SQL | Extended · Medium |
+| [VPN](nps.md) · RRAS and client | Remote access channels. Compare RRAS and NPS decision | *RasClient* · By provider | Essential · Medium |
+| [Firewall traffic](firewall.md) · Any | Audit Filtering Platform Connection (SF). Allow and block events can flood Security | Security · 5156 5157 | Diagnostic · High |
+| [Packet drop](firewall.md) · Any | Audit Filtering Platform Packet Drop (F). Check direction and protocol | Security · 5152 | Diagnostic · High |
+| [Firewall rules](firewall.md) · Any | Audit MPSSVC Rule-Level Policy Change (S). Rule source and active profile matter | Security · 4946 4947 4948 | Essential · Low |
+| [Firewall file](firewall.md) · Any | Log dropped or allowed packets. Profile-specific path and service ACL | file:pfirewall.log · Text | Extended · High |
 
 ## Registry, files, shares and devices
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
 | [Registry](16-registry-files.md) · Any | Audit Registry (SF). Key SACL, Set Value, view and operation | Security · 4657 4656 4660 4670 | Extended · Medium |
-| [NTFS files](16-registry-files.md) · File host | Audit File System (SF). File or folder SACL and inheritance | Security · 4656 4663 4660 4670 | Extended · Medium |
-| [Handles](16-registry-files.md) · File host | Audit Handle Manipulation (SF). Object audit and applicable access policy | Security · 4658 4690 | Diagnostic · High |
-| [Global objects](16-registry-files.md) · Any | Global Object Access Auditing. Global SACL plus File System or Registry policy | Security · 4657 4663 as applicable | Extended · High |
-| [SMB share](16-registry-files.md) · File host | Audit File Share (SF). Network share access or administration | Security · 5140 5142 5143 5144 | Essential · Medium |
-| [SMB path](16-registry-files.md) · File host | Audit Detailed File Share (SF). Share check, compare NTFS result | Security · 5145 | Extended · High |
-| [SMB service](16-registry-files.md) · Client and server | SMB operational and security logs. Match client and server time | *SMB* · By provider | Extended · Medium |
-| [USB or device](16-registry-files.md) · Endpoint | Audit Plug and Play Events (S). Recognized device may not be storage | Security · 6416 | Extended · Low |
-| [Removable media](16-registry-files.md) · Endpoint | Audit Removable Storage (SF). Device class must qualify | Security · 4663 4656 | Extended · High |
+| [NTFS files](files-shares.md) · File host | Audit File System (SF). File or folder SACL and inheritance | Security · 4656 4663 4660 4670 | Extended · Medium |
+| [Handles](files-shares.md) · File host | Audit Handle Manipulation (SF). Object audit and applicable access policy | Security · 4658 4690 | Diagnostic · High |
+| [Global objects](files-shares.md) · Any | Global Object Access Auditing. Global SACL plus File System or Registry policy | Security · 4657 4663 as applicable | Extended · High |
+| [SMB share](files-shares.md) · File host | Audit File Share (SF). Network share access or administration | Security · 5140 5142 5143 5144 | Essential · Medium |
+| [SMB path](files-shares.md) · File host | Audit Detailed File Share (SF). Share check, compare NTFS result | Security · 5145 | Extended · High |
+| [SMB service](files-shares.md) · Client and server | SMB operational and security logs. Match client and server time | *SMB* · By provider | Extended · Medium |
+| [USB or device](removable.md) · Endpoint | Audit Plug and Play Events (S). Recognized device may not be storage | Security · 6416 | Extended · Low |
+| [Removable media](removable.md) · Endpoint | Audit Removable Storage (SF). Device class must qualify | Security · 4663 4656 | Extended · High |
 
 ## DNS and DHCP
 
@@ -213,42 +216,46 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [DNS transfers](17-dns-dhcp.md) · DNS | DNS Analytical. IXFR, AXFR and notifications | DNSServer/Analytical · 265–276 | Diagnostic · High |
 | [DNS debug](17-dns-dhcp.md) · DNS | Packet debug file. IP filter, packet directions, rollover | file:dns.log · Text | Diagnostic · High |
 | [DNS client](17-dns-dhcp.md) · Client | Client Operational. Check cache and chosen resolver | DNS-Client/Operational · 3008 where present | Extended · High |
-| [DHCP leases](17-dns-dhcp.md) · DHCP | DHCP audit logging. Text codes, daily rotation | file:DhcpSrvLog-*.log · 10 11 12 30 31 32 | Essential · Medium |
-| [DHCP changes](17-dns-dhcp.md) · DHCP | Admin and Operational. Check authorization and scope | *DHCP* · By operation | Essential · Low |
-| [DHCP failover](17-dns-dhcp.md) · Both partners | Failover state. Compare old and new state | *DHCP* · 20252 20253 examples | Essential · Low |
-| [DHCP client](17-dns-dhcp.md) · Client | Client DHCP logs. DHCP-enabled adapter | *DHCP* · By provider | Extended · Medium |
+| [DHCP leases](dhcp.md) · DHCP | DHCP audit logging. Text codes, daily rotation | file:DhcpSrvLog-*.log · 10 11 12 30 31 32 | Essential · Medium |
+| [DHCP changes](dhcp.md) · DHCP | Admin and Operational. Check authorization and scope | *DHCP* · By operation | Essential · Low |
+| [DHCP failover](dhcp.md) · Both partners | Failover state. Compare old and new state | *DHCP* · 20252 20253 examples | Essential · Low |
+| [DHCP client](dhcp.md) · Client | Client DHCP logs. DHCP-enabled adapter | *DHCP* · By provider | Extended · Medium |
 
 ## Other Windows services and applications
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [IIS](18-server-sources.md) · Web server | W3C site logging. Select fields and rollover | file:W3SVC · HTTP status | Essential · High |
-| [IIS trace](18-server-sources.md) · Web server | Failed Request Tracing. Rule for HTTP 404 | trace:FREB XML · Per request | Diagnostic · High |
-| [Defender](18-server-sources.md) · Endpoint | Antivirus Operational. Verify active product | Windows Defender/Operational · 1000 1001 1116 1117 5007 | Essential · Medium |
-| [AppLocker](18-server-sources.md) · Endpoint | Audit only by collection. Rule set and Application Identity | *AppLocker* · 8003 8006 8004 8007 | Extended · Medium |
-| [App Control](18-server-sources.md) · Endpoint | Audit mode policy. Verify active policy ID | CodeIntegrity/Operational · 3076 3077 3089 3099 | Essential · Medium |
-| [BitLocker](18-server-sources.md) · Endpoint | Management channels. Volume protection status | *BitLocker* · By provider | Essential · Low |
-| [LAPS backup](18-server-sources.md) · Endpoint | Windows LAPS policy. Updated build with Windows LAPS | LAPS/Operational · 10003 10004 10005 10018 10029 | Essential · Low |
-| [LAPS read](18-server-sources.md) · DC | Audit Directory Service Access (SF). Set-LapsADAuditing on specific OU | Security · 4662 | Essential · Low |
-| [Printing](18-server-sources.md) · Print server | PrintService Operational. Job sent to that server | PrintService/Operational · 307 | Extended · Medium |
-| [BITS](18-server-sources.md) · Client | BITS Client Operational. Check service and job identity | Bits-Client/Operational · Job records | Extended · Medium |
-| [Windows Update](18-server-sources.md) · Any | Update client logs. Compare WindowsUpdateClient/Operational | System · 19 20 | Essential · Medium |
-| [Hyper-V](18-server-sources.md) · VM host | VMMS and Worker. Host and VM ID | *Hyper-V* · By provider | Extended · Medium |
-| [Clustering](18-server-sources.md) · Cluster node | FailoverClustering. Compare all nodes and cluster logs | System · 1135 | Essential · Low |
-| [Entra Connect](18-server-sources.md) · Sync server | Sync Operations and Application. Active vs staging server | Application · By connector | Essential · Medium |
-| [Exchange mailbox](18-server-sources.md) · Exchange | Mailbox auditing. Mailbox and logon type | app:Mailbox audit · Action | Extended · Medium |
-| [Exchange admin](18-server-sources.md) · Exchange | Admin audit filters. Organization-level settings | app:Admin audit · Cmdlet | Essential · Low |
-| [Exchange SMTP](18-server-sources.md) · Exchange | ProtocolLoggingLevel Verbose. Connector and transport role | file:SMTP logs · SMTP codes | Diagnostic · High |
-| [SQL Server](18-server-sources.md) · SQL instance | SQL Server Audit. Active audit and specification | app:sqlaudit · Action ID | Essential · Medium |
-| [SQL trace](18-server-sources.md) · SQL instance | Extended Events. Database filter and file cap | trace:xel · sql_batch_completed | Diagnostic · High |
+| [IIS](iis.md) · Web server | W3C site logging. Select fields and rollover | file:W3SVC · HTTP status | Essential · High |
+| [IIS trace](iis.md) · Web server | Failed Request Tracing. Rule for HTTP 404 | trace:FREB XML · Per request | Diagnostic · High |
+| [Defender](defender.md) · Endpoint | Antivirus Operational. Verify active product | Windows Defender/Operational · 1000 1001 1116 1117 5007 | Essential · Medium |
+| [AppLocker](app-control.md) · Endpoint | Audit only by collection. Rule set and Application Identity | *AppLocker* · 8003 8006 8004 8007 | Extended · Medium |
+| [App Control](app-control.md) · Endpoint | Audit mode policy. Verify active policy ID | CodeIntegrity/Operational · 3076 3077 3089 3099 | Essential · Medium |
+| [BitLocker](bitlocker.md) · Endpoint | Management channels. Volume protection status | *BitLocker* · By provider | Essential · Low |
+| [LAPS backup](laps.md) · Endpoint | Windows LAPS policy. Updated build with Windows LAPS | LAPS/Operational · 10003 10004 10005 10018 10029 | Essential · Low |
+| [LAPS read](laps.md) · DC | Audit Directory Service Access (SF). Set-LapsADAuditing on specific OU | Security · 4662 | Essential · Low |
+| [Printing](print.md) · Print server | PrintService Operational. Job sent to that server | PrintService/Operational · 307 | Extended · Medium |
+| [BITS](bits.md) · Client | BITS Client Operational. Check service and job identity | Bits-Client/Operational · Job records | Extended · Medium |
+| [Windows Update](updates.md) · Any | Update client logs. Compare WindowsUpdateClient/Operational | System · 19 20 | Essential · Medium |
+| [Hyper-V](hyper-v.md) · VM host | VMMS and Worker. Host and VM ID | *Hyper-V* · By provider | Extended · Medium |
+| [Clustering](clustering.md) · Cluster node | FailoverClustering. Compare all nodes and cluster logs | System · 1135 | Essential · Low |
+| [Entra Connect](entra-connect.md) · Sync server | Sync Operations and Application. Active vs staging server | Application · By connector | Essential · Medium |
+| [Exchange mailbox](exchange.md) · Exchange | Mailbox auditing. Mailbox and logon type | app:Mailbox audit · Action | Extended · Medium |
+| [Exchange admin](exchange.md) · Exchange | Admin audit filters. Organization-level settings | app:Admin audit · Cmdlet | Essential · Low |
+| [Exchange SMTP](exchange.md) · Exchange | ProtocolLoggingLevel Verbose. Connector and transport role | file:SMTP logs · SMTP codes | Diagnostic · High |
+| [SQL Server](sql-server.md) · SQL instance | SQL Server Audit. Active audit and specification | app:sqlaudit · Action ID | Essential · Medium |
+| [SQL trace](sql-server.md) · SQL instance | Extended Events. Database filter and file cap | trace:xel · sql_batch_completed | Diagnostic · High |
 
 ## Forwarding
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Forwarding](08-delivery.md) · Collector | WEF subscription. Source permission and XML query | ForwardedEvents · Selected IDs | Essential · Medium |
-| [Forwarding health](08-delivery.md) · Source and WEC | Forwarding and collector logs. Also check EventCollector channels | *Forward* · Subscription status | Essential · Low |
+| [Forwarding](wef.md) · Collector | WEF subscription. Source permission and XML query | ForwardedEvents · Selected IDs | Essential · Medium |
+| [Forwarding health](wef.md) · Source and WEC | Forwarding and collector logs. Also check EventCollector channels | *Forward* · Subscription status | Essential · Low |
 
 ## Maintain the table
 
 Edit the CSV in `02-windows/logging/config` first. From the repository root run `python 02-windows/logging/scripts/render-logging-table.py` and commit both the CSV and this generated page. The build checks them with `--check`.
+
+---
+
+**Next** · [7.3 · Source inventory and field reference](20-source-inventory.md)

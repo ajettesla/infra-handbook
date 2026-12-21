@@ -76,7 +76,7 @@ Network Location Awareness and domain detection influence the firewall profile. 
 
 In DNS Manager inspect the lab zone's type, dynamic updates, replication scope and transfer settings. Compare `Get-DnsServerZone`, `Get-DnsServerForwarder`, `Get-DnsServerRootHint` and `Get-DnsServerQueryResolutionPolicy`. Query the same test record against each active DC, then compare cached answers with `Get-DnsClientCache`. A hosts file or application resolver can change the client result.
 
-In DHCP Manager inspect lease duration, exclusions, reservations, policies, DNS settings and failover on both partners. Check `Get-DhcpServerv4DnsSetting -ScopeId $scope` on DHCP01. A client can obtain an IP while the service fails to update a record it does not own. Match actual client ID, lease interval and update result in [DNS and DHCP logs](../../logging/docs/17-dns-dhcp.md). Conflict and declined addresses require checking static assignments, competing servers and exclusions. See [restore testing](../../recovery/docs/01-restore-drills.md) before changing the database.
+In DHCP Manager inspect lease duration, exclusions, reservations, policies, DNS settings and failover on both partners. Check `Get-DhcpServerv4DnsSetting -ScopeId $scope` on DHCP01. A client can obtain an IP while the service fails to update a record it does not own. Match actual client ID, lease interval and update result in [DNS logs](../../logging/docs/17-dns-dhcp.md) · [DHCP logs](../../logging/docs/dhcp.md). Conflict and declined addresses require checking static assignments, competing servers and exclusions. See [restore testing](../../recovery/docs/01-restore-drills.md) before changing the database.
 
 ## Sources and next steps
 

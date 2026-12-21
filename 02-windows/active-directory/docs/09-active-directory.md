@@ -108,7 +108,7 @@ if ($null -eq $old) { Set-ADUser priya -Server $dc -Clear description }
 else { Set-ADUser priya -Server $dc -Description $old }
 ```
 
-Set the SACL first using [Logging](../../logging/docs/04-event-logs.md). For normal administration, use `Disable-ADAccount`, `Enable-ADAccount`, `Unlock-ADAccount`, `Set-ADAccountExpiration`, `Set-ADAccountPassword -Reset` with a secure prompt, and `Set-ADUser -ChangePasswordAtLogon $true` against an approved identity. Unlocking without finding an old saved credential can cause immediate relock. Look at 4740 CallerComputerName and subsequent 4771, 4776 or 4625 failures. Check service, scheduled task, mapped drive and mobile clients. Review impact before resetting any application account.
+Set the SACL first using [AD object auditing](../../logging/docs/03-directory-objects.md). For normal administration, use `Disable-ADAccount`, `Enable-ADAccount`, `Unlock-ADAccount`, `Set-ADAccountExpiration`, `Set-ADAccountPassword -Reset` with a secure prompt, and `Set-ADUser -ChangePasswordAtLogon $true` against an approved identity. Unlocking without finding an old saved credential can cause immediate relock. Look at 4740 CallerComputerName and subsequent 4771, 4776 or 4625 failures. Check service, scheduled task, mapped drive and mobile clients. Review impact before resetting any application account.
 
 For limited help desk rights create a global security group GG_LabHelpdesk. Right-click **People** → Delegate Control → select the group → Reset user passwords and force password change at next logon. Use a separate support user in that group. Test a disposable ordinary account inside People and verify an outside account is denied. Audit 4724 and the delegation ACL change. Remove the exact delegated entries through Advanced Security when the exercise ends. Delegating on an OU applies to its permitted descendants, unlike adding someone to Domain Admins.
 
@@ -116,7 +116,7 @@ Domain password and lockout rules normally come from domain-level account policy
 
 ### 5. Group Policy processing
 
-In Group Policy Management create `LAB-Workstation-Audit` linked only to Workstations. Edit the computer-side Process Creation settings in [Logging](../../logging/docs/04-event-logs.md). A GPO has a directory object and a file part in SYSVOL. Check both if one DC applies an older version.
+In Group Policy Management create `LAB-Workstation-Audit` linked only to Workstations. Edit the computer-side Process Creation settings in [process creation logging](../../logging/docs/process-creation.md). A GPO has a directory object and a file part in SYSVOL. Check both if one DC applies an older version.
 
 - Processing normally runs local, site, domain, then parent to child OU. Lower link order wins among conflicting links at one location. Enforced links and blocked inheritance modify this. Settings can also accumulate.
 - Computer policy follows the computer object. User policy normally follows the person. Loopback Merge appends the computer location's user policy. Replace uses that location's user list instead. Useful for shared kiosks.

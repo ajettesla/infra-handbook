@@ -1,6 +1,34 @@
-# Enable AD FS security audits and trace a sign-in
+# AD FS sign-in and token auditing
+
+<span id="enable-ad-fs-security-audits-and-trace-a-sign-in"></span>
+
+**How-to** · Advanced · Server 2022 lab  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
+
+One sign-in can include a credential check, a token decision and an application decision. Each can fail independently.
+
+## Prerequisites
 
 On Windows Server 2022 an AD FS [Active Directory Federation Services] farm can answer sign-ins while an investigator sees no 1203. First identify the node that served the request. An AD FS farm is a group of servers sharing federation settings. The Windows audit policy, running service identity, channel size and forwarding permissions are local to each node.
+
+## Steps
+
+### Follow one application request
+
+```mermaid
+flowchart TD
+    A["Request reaches AD FS"] --> B{"Fresh sign-in needed?"}
+    B -->|Yes| C{"Credentials accepted?"}
+    C -->|No| D["1203 validation failed"]
+    C -->|Yes| E["1202 validation passed"]
+    E --> F{"Token issued?"}
+    B -->|Session reused| F
+    F -->|Yes| G["1200 issued"]
+    F -->|No| H["1201 issuance failed"]
+    G --> I["Application checks token"]
+```
+
+This is a simplified path when auditing is active. One request can produce several records, and some errors occur before these stages. A token does not prove that the application allowed access.
 
 ### Choose the log before changing a setting
 
@@ -15,7 +43,7 @@ On Windows Server 2022 an AD FS [Active Directory Federation Services] farm can 
 
 Start from a working [test relying party](../../ad-fs/docs/13-ad-fs.md) [application trusting AD FS]. Metadata retrieval alone is an HTTPS check. Use Windows PowerShell 5.1 as an authorized operator on ADFS01. Save the [initial state](01-log-types.md), including a private `$out` directory. Repeat local checks on every node in scope.
 
-## 1. Check the identity and the right to generate audits
+### 1. Check the identity and the right to generate audits
 
 ```powershell
 Import-Module ADFS
@@ -37,7 +65,7 @@ On the server use `secpol.msc` → **Local Policies → User Rights Assignment �
 
 Refresh computer policy and export again. A changed user right takes effect in a new service logon. If required, arrange a controlled service restart one node at a time after draining requests. A single-node restart interrupts authentication. Do not restart a farm simply to query a log.
 
-## 2. Enable the Windows application audit policy on each node
+### 2. Enable the Windows application audit policy on each node
 
 In the AD FS server computer GPO go to **Advanced Audit Policy Configuration → Audit Policies → Object Access → Audit Application Generated**. Configure both Success and Failure, refresh and verify. Use the local set command only on a lab node where Group Policy does not own the setting.
 
@@ -48,13 +76,13 @@ auditpol.exe /set /subcategory:"Application Generated" /success:enable /failure:
 auditpol.exe /get /subcategory:"Application Generated"
 ```
 
-Expect Success and Failure. For the scripted equivalent use `Set-LabAuditPolicy.ps1 -Area Federation` as explained in [policy controls](01-log-types.md). Neither method changes federation properties.
+Expect Success and Failure. For the scripted equivalent use `Set-LabAuditPolicy.ps1 -Area Federation` as explained in [policy controls](local-policy.md). Neither method changes federation properties.
 
-## 3. Select success and failure in the federation service
+### 3. Select success and failure in the federation service
 
 Use **AD FS Management → Federation Service → Edit Federation Service Properties → Events**. Capture the previous selections. Select **Success audits** and **Failure audits**. Keep other event choices. Apply and reopen the tab. These correspond to SuccessAudits and FailureAudits in the LogLevel list. Setting a new list without copying existing flags can remove unrelated diagnostic choices.
 
-## 4. Choose the audit detail for the farm
+### 4. Choose the audit detail for the farm
 
 On a Windows Internal Database (WID) farm use `Get-AdfsSyncProperties` to find the primary computer. Make farm changes there. For SQL-backed farms use the appropriate authorized management node. Allow configuration to reach other nodes. Do not run a farm-setting change independently on every member.
 
@@ -64,7 +92,7 @@ On a Windows Internal Database (WID) farm use `Get-AdfsSyncProperties` to find t
 | Basic | Documented 2016-and-later baseline, at most five events for a request | Start here for a small general lab and verify actual records |
 | Verbose | All available audit events for a request | Measure capacity. Microsoft Defender for Identity requires this setting on AD FS servers for its relevant events |
 
-### Manual option
+#### Manual option
 
 Use with the Events tab above. Capture the original level **before** making changes. Only run the Verbose command for a planned test or an approved ongoing requirement.
 
@@ -75,7 +103,7 @@ Get-AdfsProperties | Format-List HostName,LogLevel,AuditLevel
 
 The level controls detail. It does not activate a disabled Windows audit policy or turn on Debug. To configure Basic instead, use `Set-AdfsProperties -AuditLevel Basic` only if this is the intended level on a new test farm.
 
-### Scripted option for steps 3 and 4
+#### Scripted option for steps 3 and 4
 
 Use this **instead of** the Events tab edits and manual level change. Confirm the earlier rights and Windows policy independently. The [farm helper](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/scripts/Set-LabAdfsAudit.ps1) reads the existing list, keeps current options and adds both audit types via `Set-AdfsProperties -LogLevel`. With no requested level it preserves Verbose and otherwise proposes Basic. It refuses a reduction from Verbose.
 
@@ -92,7 +120,7 @@ Check the displayed farm and all proposed flags. For an approved isolated farm o
 Get-AdfsProperties | Format-List HostName,LogLevel,AuditLevel
 ```
 
-## 5. Produce a new request and compare the event families
+### 5. Produce a new request and compare the event families
 
 On each possible handling node record `$since = Get-Date` before testing. Use a new browser session on CL01, open the application and complete a permitted sign-in. Record UTC, application, test identity and outcome. A private browser can still use integrated Windows authentication. Reopen the application and compare single sign-on (SSO) with fresh authentication. Where an isolated forms-based test is permitted and safely below lockout limits, one incorrect entry on a disposable user can test the failure path. Otherwise use an existing failure record. Avoid deliberate lockout.
 
@@ -118,11 +146,11 @@ Get-WinEvent -FilterHashtable @{LogName='AD FS/Admin'; StartTime=$since} -MaxEve
 & "$tools\Get-IdentityAuditEvidence.ps1" -Role ADFS -Since $since
 ```
 
-Use the first query to examine all attempts and 1210. The summary helper samples one record per ID for 1200–1207 and Admin 364. If the provider cannot be resolved, query Security by ID and time on that node first, then confirm ProviderName in XML. Preserve the exact name in the [forwarding query](08-delivery.md).
+Use the first query to examine all attempts and 1210. The summary helper samples one record per ID for 1200–1207 and Admin 364. If the provider cannot be resolved, query Security by ID and time on that node first, then confirm ProviderName in XML. Preserve the exact name in the [forwarding query](wef.md).
 
 A success might produce 1202 and then 1200. Reusing SSO might yield 1200 alone. A failed credential check can stop processing before token issuance. Do not require a 1201 alongside each 1203. A 364 alone is insufficient evidence of password guessing. Count distinct requests using reliable activity identifiers and context. Keep a proxy address distinct from an original client address.
 
-## 6. Diagnose failures beyond Security
+### 6. Diagnose failures beyond Security
 
 **Activity ID.** On an authorized test record use `$events[0].ToXml()` when the result is nonempty. Compare System/Correlation, rendered message and any nested XML. Some builds embed additional data in an unnamed EventData value. Protect personal data. Search the same time window on all nodes using the observed Activity ID, application and request details. A missing ID cannot serve as a shared join key.
 
@@ -171,11 +199,35 @@ Get-WinEvent -LogName $name -Oldest -MaxEvents 20 | Select-Object TimeCreated,Id
 
 **WCF and WIF** [Windows Communication Foundation and Windows Identity Foundation] diagnostics are a last resort. Follow Microsoft's linked tracing procedure for the installed version. Back up `%windir%\ADFS\Microsoft.IdentityServer.ServiceHost.exe.config` with its permissions on one drained lab node. In its existing system.diagnostics section inspect the System.ServiceModel and Microsoft.IdentityModel sources and their listeners. After saving the old value, set the affected source’s `switchValue` to `Warning` for an initial warning-level trace. Other supported choices include Critical, Error, Information and Verbose. Keep the existing listeners and the unrelated source unchanged. Avoid message body tracing. Verify the XML, restart the isolated service in a planned window, reproduce once with fictional data and collect the configured trace. Restore the original file and service state, then check service health. Tokens, headers and claims can be exposed. Do not route unrestricted trace text to a routine SIEM feed.
 
-## Return to the original settings
+## What you should see
+
+| Stage | Success | Failure | Interpretation |
+|---|---|---|---|
+| Fresh credential check | 1202 | 1203 | An existing session can skip the check |
+| Token issuance | 1200 | 1201 | Application acceptance is a separate decision |
+
+Use the Security log on the serving node. Keep the Activity ID when supplied.
+
+### Example to interpret
+
+A permitted lab request shows 1202 at 10:15:01 UTC and 1200 at 10:15:02 UTC on ADFS01. The application then denies access. These are invented times. The two Windows events support credential validation and token issuance. Investigate the application’s authorization decision using its own audit records. Confirm the request identifier before joining records by time.
+
+## If it goes wrong
+
+If Admin has a 364 but Security is empty, check the service right, Application Generated policy, audit selections and detail level. Inspect the node that served the request. Do not count one request as several failures.
+
+<span id="return-to-the-original-settings"></span>
+
+## Restore and verify
 
 For a manual level-only trial, restore the captured level with `Set-AdfsProperties -AuditLevel $before.AuditLevel` after confirming nobody else changed it. Restore any Events tab changes using its separate before record. For a scripted test review the saved JSON first. Verify farm, original values and that current settings still match RequestedLogLevel and RequestedAuditLevel before applying the prior values. Stop on drift [a change made since the test]. Review per-node policy and user rights separately. Verify with a fresh test after the farm has synchronized.
 
 ## References
 
+
+
 [Microsoft AD FS audit setup and WCF tracing](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · [Audit event definitions](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/auditing-enhancements-to-ad-fs-in-windows-server) · [Set-AdfsProperties](https://learn.microsoft.com/en-us/powershell/module/adfs/set-adfsproperties?view=windowsserver2022-ps) · [Farm configuration database](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/the-role-of-the-ad-fs-configuration-database) · [Extranet Smart Lockout](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ad-fs-extranet-smart-lockout-protection) · [Defender for Identity prerequisites](https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection) · [Logging index](README.md)
 
+---
+
+**Next** · [6.7 · NTLM, Kerberos and logon results](06-authentication.md)

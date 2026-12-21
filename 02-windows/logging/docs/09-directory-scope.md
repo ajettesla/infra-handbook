@@ -1,8 +1,21 @@
-# Select AD objects, inheritance and replication audits
+# AD scope and replication
+
+<span id="select-ad-objects-inheritance-and-replication-audits"></span>
+
+**How-to** · Advanced · Server 2022 lab  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
+
+An audit rule can cover one attribute, a container or a class of child objects. Choosing the wrong scope hides changes or creates excessive volume.
+
+## Prerequisites
 
 Start with the [single-object lab](03-directory-objects.md). A security group edit can produce a high-level event such as 4728 and, with a separate rule on the member property, a 5136 change. A read of the same group is different. Auditing every read of the domain root can fill Security quickly.
 
-## Plan the scope before adding an entry
+Record the [starting settings](01-log-types.md) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
+
+## Steps
+
+### Plan the scope before adding an entry
 
 On a disposable OU use **dsa.msc → View → Advanced Features → OU Properties → Security → Advanced → Auditing → Add**. Select a dedicated operator, Success and **Descendant User objects**. Choose Write description. Check the inherited rule on an ordinary user inside the OU. Compare the same permitted action on a separate disposable user outside its scope. For a failed operation select a separate Failure rule matching a right the test operator already lacks. Check 4662. Never grant that right to make an audit test pass.
 
@@ -39,7 +52,7 @@ Get-ADReplicationAttributeMetadata -Object $u.DistinguishedName -Server $dc |
 
 The last command uses the still-existing `$u` from the account lab. Metadata can identify the originating DC and version. It does not identify the operator. Use Security there. For a GPO edited through Group Policy Management, compare its AD version and `\\lab.example\SYSVOL\lab.example\Policies\{policy-guid}\GPT.INI`. Limit filesystem auditing to a practice GPO. Verify the winning setting on the receiving computer. A directory edit by itself cannot prove deployment.
 
-## Less common policies
+### Less common policies
 
 Use the same computer policy root as [DC accounts](02-domain-controller.md). Begin with read-only `auditpol /get`. These are separate local lab alternatives, not a universal baseline.
 
@@ -64,7 +77,24 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4928,4929,4930,4931,4932,4
 
 On a single DC there may be no partner activity. On two DCs, distinguish directory replication from DFS Replication for SYSVOL. Export the observation, compare rates and return the test settings to their prior values.
 
+## What you should see
+
+With two partners, compare 4932 and 4933 where selected. Match a directory change to its original writer separately.
+
+## If it goes wrong
+
+Check the object receiving the rule and whether inheritance is blocked. A single DC has no replication partner.
+
+## Restore and verify
+
+Review the previous scope. Remove only temporary entries and restore the selected flags. Check that unrelated object rules survived.
+
 ## References
+
+
 
 [Directory auditing and inheritance](https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection) · [Distribution groups](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-distribution-group-management) · [Replication](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-replication) · [Detailed replication](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-detailed-directory-service-replication) · [Logging index](README.md)
 
+---
+
+**Next** · [6.5 · LDAP and directory diagnostics](10-ntds-ldap.md)

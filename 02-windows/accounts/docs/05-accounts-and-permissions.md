@@ -11,7 +11,7 @@ Create local identities and design group-based access for a file server and a ma
 ## Prerequisites
 
 - One workstation or member server for local users, with AD required only for the later exercises.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Event logs and audit policy](../../logging/docs/04-event-logs.md).
+- [Windows lab overview](../../overview/docs/00-index.md) and [First Windows event](../../logging/docs/04-event-logs.md) and [audit policy](../../logging/docs/audit-basics.md).
 
 ## Steps
 

@@ -1,10 +1,23 @@
-# Trace Kerberos, NTLM and LDAP on the right machine
+# NTLM, Kerberos and logon results
+
+<span id="trace-kerberos-ntlm-and-ldap-on-the-right-machine"></span>
+
+**How-to** · Advanced · Server 2022 lab  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
+
+The computer that validates credentials can differ from the destination that accepts a session.
+
+## Prerequisites
 
 Use CL01 as the client, FS01 as a domain file server and DC01 as a domain controller. A DC can issue tickets without seeing the final network logon. An application can reuse an existing session without a new ticket. Collect both ends before inferring an authentication method.
 
-## Kerberos and destination logons
+Record the [starting settings](01-log-types.md) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
 
-Start with the [computer GPO method](01-log-types.md). On DCs select **Account Logon → Audit Kerberos Authentication Service**, **Audit Kerberos Service Ticket Operations** and **Audit Credential Validation**. Configure Success and Failure. On the server accepting the request enable **Logon/Logoff → Audit Logon** with both outcomes, **Logoff** and **Special Logon** with Success. Include **Account Lockout** with Failure for locked-account attempts. Use these local alternatives only in a locally managed practice environment.
+## Steps
+
+### Kerberos and destination logons
+
+Start with the [computer GPO method](group-policy.md). On DCs select **Account Logon → Audit Kerberos Authentication Service**, **Audit Kerberos Service Ticket Operations** and **Audit Credential Validation**. Configure Success and Failure. On the server accepting the request enable **Logon/Logoff → Audit Logon** with both outcomes, **Logoff** and **Special Logon** with Success. Include **Account Lockout** with Failure for locked-account attempts. Use these local alternatives only in a locally managed practice environment.
 
 ```powershell
 # DC
@@ -56,7 +69,7 @@ Get-WinEvent -FilterHashtable @{
 
 Look for a CIFS ticket [ticket for the file service], FS01 network logon type 3 and the actual AuthenticationPackageName. TicketEncryptionType 0x11/0x12 identify AES128/AES256 ticket types, 0x17 identifies RC4. Distinguish the issued ticket from the session key and advertised capabilities. Event fields change with updates. Read by XML name and version. Cross-domain referrals can involve a krbtgt service for another realm and several DCs. Track the account domain, service domain and time. A missing 4769 can mean a cached ticket. Prove NTLM with affirmative evidence before calling it fallback.
 
-## NTLM monitoring before restrictions
+### NTLM monitoring before restrictions
 
 Use **Computer Configuration → Policies → Windows Settings → Security Settings → Local Policies → Security Options**. Configure only the audit choices approved for the lab. Record the prior values first. Never replace an existing deny policy with Audit all to obtain sample traffic.
 
@@ -86,11 +99,28 @@ Observe an approved existing dependency, then compare a Kerberos-capable share. 
 
 **LAN Manager authentication level** governs protocol compatibility. **Minimum session security for NTLM SSP based clients** and the corresponding **servers** policies govern negotiated protections. **Add remote server exceptions** and **Add server exceptions in this domain** affect enforcement. None is a general logging switch. Document the specific dependency, owner, expiry and test result before any exception. Keep existing protection during discovery.
 
-## LDAP on domain controllers
+### LDAP on domain controllers
 
 LDAP [directory lookup and update protocol] binds establish an identity. Directory Service events report different conditions from Security 4662. Use [the NTDS diagnostic lab](10-ntds-ldap.md) for Registry commands, channel binding, event 2889 and expensive queries. For authentication service traces see [Kerberos and Netlogon diagnostics](11-auth-traces.md). For service principal name (SPN), delegation, trust and KRBTGT changes see [sensitive object auditing](09-directory-scope.md).
 
+## What you should see
+
+A fresh Kerberos exchange may include DC 4768 and 4769 followed by destination 4624. NTLM validation can produce 4776 at the account authority.
+
+## If it goes wrong
+
+Cached tickets can remove a step. Check the destination authentication package. Do not infer NTLM from a missing Kerberos event.
+
+## Restore and verify
+
+Return temporary NTLM audit options, channel settings and success or failure flags to their recorded states. Leave existing deny settings intact. Refresh the policy and recheck both ends.
+
 ## References
+
+
 
 [Credential Validation](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-credential-validation) · [4772](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4772) · [4773](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4773) · [4769](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769) · [NTLM group policies](https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection) · [New NTLM evidence](https://techcommunity.microsoft.com/blog/CoreInfrastructureandSecurityBlog/active-directory-hardening-series---part-8-%E2%80%93-disabling-ntlm/4485782) · [Logging index](README.md)
 
+---
+
+**Next** · [6.8 · Kerberos, Netlogon and TLS traces](11-auth-traces.md)

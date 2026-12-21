@@ -1,5 +1,10 @@
 # Read 74 Windows Security and System event IDs
 
+**Reference** · Intermediate · Server 2022 and Windows 11  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
+
+Look up the computer, control and evidence before treating a missing ID as a collection problem.
+
 Use **ID + channel + provider + version** together. This list covers 72 IDs to look for when the relevant conditions occur, plus two unused definitions. To find an AD FS request (1200–1207), a certificate request (4886–4889), a DNS record or other sources, use the [full settings table](19-logging-matrix.md). Sysmon has its own [event numbers](../../collection/docs/17-sysmon-and-defender.md).
 
 ## How to test one row
@@ -41,10 +46,10 @@ Compare the [XML fields](15-event-xml.md) with the user's action. A SID [securit
 | 4647 | User requested sign-out | Session host · [Logoff (S)](06-authentication.md) | Find the matching logon and look for the eventual session end. A disconnected session can remain active |
 | 4648 | A process supplied explicit credentials | Initiating host · [Logon (SF)](06-authentication.md) | Compare initiating user, account supplied, process and target server. Verify success separately on the destination |
 | 4672 | Sensitive privileges assigned at logon | Session host · [Special Logon (S)](06-authentication.md) | Match SubjectLogonId with 4624 and inspect PrivilegeList. Assignment alone does not show use |
-| 4778 | Existing session reconnected | RDP host · [Other Logon/Logoff Events (SF)](13-remote-access.md) | Compare client address, session name and LogonID with the prior disconnect |
-| 4779 | Session disconnected | RDP host · [Other Logon/Logoff Events (SF)](13-remote-access.md) | Check the original session on the host. Disconnecting can leave programs running |
-| 4800 | Workstation locked | Endpoint · [Other Logon/Logoff Events (S)](20-source-inventory.md) | Match the user and session on the endpoint. This says nothing about the account lockout policy |
-| 4801 | Workstation unlocked | Endpoint · [Other Logon/Logoff Events (S)](20-source-inventory.md) | Compare session and identity with 4800. Check for a remote session switch |
+| 4778 | Existing session reconnected | RDP host · [Other Logon/Logoff Events (SF)](rdp.md) | Compare client address, session name and LogonID with the prior disconnect |
+| 4779 | Session disconnected | RDP host · [Other Logon/Logoff Events (SF)](rdp.md) | Check the original session on the host. Disconnecting can leave programs running |
+| 4800 | Workstation locked | Endpoint · [Other Logon/Logoff Events (S)](desktop.md) | Match the user and session on the endpoint. This says nothing about the account lockout policy |
+| 4801 | Workstation unlocked | Endpoint · [Other Logon/Logoff Events (S)](desktop.md) | Compare session and identity with 4800. Check for a remote session switch |
 
 ## User accounts
 
@@ -92,17 +97,17 @@ Compare the [XML fields](15-event-xml.md) with the user's action. A SID [securit
 
 | ID | Meaning | Computer and setting | Fields and interpretation |
 |---|---|---|---|
-| 4688 | Process started | Affected host · [Process Creation (S)](07-more-sources.md) | Check NewProcessId, image, creator, target identity if present and command line if enabled |
-| 4689 | Process ended | Affected host · [Process Termination (S)](07-more-sources.md) | Match ProcessId to NewProcessId on the same host and process lifetime. Check exit status |
-| 4697 | Service installed | Service host · [Security System Extension (S)](07-more-sources.md) | Check the subject logon and service account separately. Compare path and name to System 7045 |
-| 4698 | Task registered | Affected host · [Other Object Access Events (SF)](07-more-sources.md) | Inspect TaskName and the XML action, trigger and execution account. Registration does not prove execution |
-| 4699 | Task removed | Affected host · [Other Object Access Events (SF)](07-more-sources.md) | Retrieve the last known definition and compare the removing user with the owner |
-| 4700 | Task enabled | Affected host · [Other Object Access Events (SF)](07-more-sources.md) | Verify schedule, action and next run under the configured account |
-| 4701 | Task disabled | Affected host · [Other Object Access Events (SF)](07-more-sources.md) | Check maintenance, the previous successful run and the expected output gap |
-| 4702 | Task definition updated | Affected host · [Other Object Access Events (SF)](07-more-sources.md) | Compare the new XML with a trusted earlier copy for changes in program, arguments and user |
-| 7036 | Service entered a new state | Service host · System · [Service Control Manager](07-more-sources.md) | Check service name and running or stopped state. Availability depends on build and service |
-| 7040 | Service startup type changed | Service host · System · [Service Control Manager](07-more-sources.md) | Read previous and new types. A startup setting can change while current state stays the same |
-| 7045 | Service installed | Service host · System · [Service Control Manager](07-more-sources.md) | Compare image, start type and service account. The service account alone does not identify the installer |
+| 4688 | Process started | Affected host · [Process Creation (S)](process-creation.md) | Check NewProcessId, image, creator, target identity if present and command line if enabled |
+| 4689 | Process ended | Affected host · [Process Termination (S)](process-creation.md) | Match ProcessId to NewProcessId on the same host and process lifetime. Check exit status |
+| 4697 | Service installed | Service host · [Security System Extension (S)](services.md) | Check the subject logon and service account separately. Compare path and name to System 7045 |
+| 4698 | Task registered | Affected host · [Other Object Access Events (SF)](tasks.md) | Inspect TaskName and the XML action, trigger and execution account. Registration does not prove execution |
+| 4699 | Task removed | Affected host · [Other Object Access Events (SF)](tasks.md) | Retrieve the last known definition and compare the removing user with the owner |
+| 4700 | Task enabled | Affected host · [Other Object Access Events (SF)](tasks.md) | Verify schedule, action and next run under the configured account |
+| 4701 | Task disabled | Affected host · [Other Object Access Events (SF)](tasks.md) | Check maintenance, the previous successful run and the expected output gap |
+| 4702 | Task definition updated | Affected host · [Other Object Access Events (SF)](tasks.md) | Compare the new XML with a trusted earlier copy for changes in program, arguments and user |
+| 7036 | Service entered a new state | Service host · System · [Service Control Manager](services.md) | Check service name and running or stopped state. Availability depends on build and service |
+| 7040 | Service startup type changed | Service host · System · [Service Control Manager](services.md) | Read previous and new types. A startup setting can change while current state stays the same |
+| 7045 | Service installed | Service host · System · [Service Control Manager](services.md) | Compare image, start type and service account. The service account alone does not identify the installer |
 
 ## Directory objects
 
@@ -119,23 +124,23 @@ Compare the [XML fields](15-event-xml.md) with the user's action. A SID [securit
 
 | ID | Meaning | Computer and setting | Fields and interpretation |
 |---|---|---|---|
-| 4656 | Handle requested | File host · [File System (SF)](16-registry-files.md) | Check requested rights and outcome. Match host, process and handle to later use |
+| 4656 | Handle requested | File host · [File System (SF)](files-shares.md) | Check requested rights and outcome. Match host, process and handle to later use |
 | 4657 | Registry value changed | Affected host · [Registry (SF)](16-registry-files.md) | Compare key, value name, operation, previous and new data. Protect sensitive values |
-| 4660 | Object deleted | File host · [File System (SF)](16-registry-files.md) | Resolve the name through prior records for the same handle and process while that handle was open |
-| 4663 | Audited object access used | File host · [File System (SF)](16-registry-files.md) | Inspect ObjectName, ProcessName and actual access mask. Reading does not give the number of bytes sent |
-| 4670 | Object permissions changed | File host · [File System (SF)](16-registry-files.md) | Compare old and new security descriptors and resolve affected SIDs |
-| 5140 | Network share accessed | File host · [File Share (SF)](16-registry-files.md) | Compare the session, client and share name. One session can contain many file operations |
-| 5142 | Share created | File host · [File Share (SF)](16-registry-files.md) | Check the local path, permissions, creator and approval on the file server |
-| 5143 | Share modified | File host · [File Share (SF)](16-registry-files.md) | Compare share settings and permissions separately from backing file permissions |
-| 5144 | Share deleted | File host · [File Share (SF)](16-registry-files.md) | Verify the share name and backing path. Data can still exist on disk |
-| 5145 | Share access check | File host · [Detailed File Share (SF)](16-registry-files.md) | Inspect relative path, requested rights and access reason. File system permissions can still prevent the operation |
+| 4660 | Object deleted | File host · [File System (SF)](files-shares.md) | Resolve the name through prior records for the same handle and process while that handle was open |
+| 4663 | Audited object access used | File host · [File System (SF)](files-shares.md) | Inspect ObjectName, ProcessName and actual access mask. Reading does not give the number of bytes sent |
+| 4670 | Object permissions changed | File host · [File System (SF)](files-shares.md) | Compare old and new security descriptors and resolve affected SIDs |
+| 5140 | Network share accessed | File host · [File Share (SF)](files-shares.md) | Compare the session, client and share name. One session can contain many file operations |
+| 5142 | Share created | File host · [File Share (SF)](files-shares.md) | Check the local path, permissions, creator and approval on the file server |
+| 5143 | Share modified | File host · [File Share (SF)](files-shares.md) | Compare share settings and permissions separately from backing file permissions |
+| 5144 | Share deleted | File host · [File Share (SF)](files-shares.md) | Verify the share name and backing path. Data can still exist on disk |
+| 5145 | Share access check | File host · [Detailed File Share (SF)](files-shares.md) | Inspect relative path, requested rights and access reason. File system permissions can still prevent the operation |
 
 ## Audit integrity, rights and trust changes
 
 | ID | Meaning | Computer and setting | Fields and interpretation |
 |---|---|---|---|
-| 1102 | Security log cleared | Affected host · [Eventlog provider](01-log-types.md) | Inspect the Eventlog provider and subject in UserData. Compare the final forwarded and first surviving records |
-| 4616 | System time changed | Affected host · [Independent of setting](20-source-inventory.md) | Compare old and new UTC time, process and user with clock service activity |
+| 1102 | Security log cleared | Affected host · [Eventlog provider](protect-logs.md) | Inspect the Eventlog provider and subject in UserData. Compare the final forwarded and first surviving records |
+| 4616 | System time changed | Affected host · [Independent of setting](desktop.md) | Compare old and new UTC time, process and user with clock service activity |
 | 4704 | User right assigned | Affected host · [Authorization Policy Change (S)](02-domain-controller.md) | Identify the receiving SID and right. Check the effective policy on the affected machine |
 | 4705 | User right removed | Affected host · [Authorization Policy Change (S)](02-domain-controller.md) | Compare the affected principal and later service logons with the change record |
 | 4706 | Domain trust created | DC · [Authentication Policy Change (S)](02-domain-controller.md) | Document partner, direction, type and attributes and verify the intended access path |
@@ -151,3 +156,7 @@ Compare the [XML fields](15-event-xml.md) with the user's action. A SID [securit
 - [Security log clearing](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102) · [Clock changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616) · [Policy changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4719)
 - [Unused 4772](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4772) · [Unused 4773](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4773) · [Directory changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-changes) · [Access checks](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145)
 - [Practice with related events](../../detections/docs/02-event-sequences.md) · [Return to the logging lab](README.md) · [Windows course map](../../overview/docs/01-course-map.md)
+
+---
+
+**Next** · [7.2 · Windows logging settings by event ID](19-logging-matrix.md)

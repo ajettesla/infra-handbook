@@ -22,9 +22,38 @@ GROUPS = {
     '18': 'Other Windows services and applications',
     '08': 'Forwarding',
 }
+GUIDE_GROUPS = {
+    "protect-logs.md": "01",
+    "process-creation.md": "07",
+    "services.md": "07",
+    "tasks.md": "07",
+    "sysmon.md": "07",
+    "rdp.md": "13",
+    "nps.md": "13",
+    "firewall.md": "13",
+    "files-shares.md": "16",
+    "removable.md": "16",
+    "dhcp.md": "17",
+    "iis.md": "18",
+    "defender.md": "18",
+    "app-control.md": "18",
+    "bitlocker.md": "18",
+    "laps.md": "18",
+    "print.md": "18",
+    "bits.md": "18",
+    "updates.md": "18",
+    "hyper-v.md": "18",
+    "clustering.md": "18",
+    "entra-connect.md": "18",
+    "exchange.md": "18",
+    "sql-server.md": "18",
+    "wef.md": "08",
+    "desktop.md": "20"
+}
+
 HEADER = """# Windows logging settings by event ID
 
-[Interpret individual Security and System IDs](21-event-catalogue.md) · **[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Logging lab and scripts](README.md)
+**Reference** · Intermediate · Server 2022 and Windows 11  \n[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)\n\n[Interpret individual Security and System IDs](21-event-catalogue.md) · **[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Logging lab and scripts](README.md)
 
 Search for an event number or the activity, then follow the linked source for the commands, prerequisites [conditions that must be met], test and cleanup. The host column identifies the machine making the decision. **S** means Success, **F** Failure and **SF** both in the audit policy. A setting can cover events with different outcomes. An enabled policy only affects future activity.
 
@@ -71,7 +100,7 @@ def render():
             if not channel.startswith(('app:', 'trace:', 'file:')) and channel.startswith('Microsoft-Windows-'):
                 channel = channel[len('Microsoft-Windows-'):]
             fields = [f'[{tech}]({page}) · {host}', f'{control}. {extra}', f'{channel} · {ids}', f'{tier} · {volume}']
-            rows[page[:2]].append('| ' + ' | '.join(s.replace('|', r'\|') for s in fields) + ' |')
+            rows[GUIDE_GROUPS.get(page, page[:2])].append('| ' + ' | '.join(s.replace('|', r'\|') for s in fields) + ' |')
     output = HEADER + f'**{len(seen)} entries** grouped by source. The short view omits the Microsoft-Windows- prefix. Use full names from the CSV or installed host.\n'
     for key, title in GROUPS.items():
         if not rows[key]:
@@ -82,6 +111,10 @@ def render():
 ## Maintain the table
 
 Edit the CSV in `02-windows/logging/config` first. From the repository root run `python 02-windows/logging/scripts/render-logging-table.py` and commit both the CSV and this generated page. The build checks them with `--check`.
+
+---
+
+**Next** · [7.3 · Source inventory and field reference](20-source-inventory.md)
 """
 
 if __name__ == '__main__':

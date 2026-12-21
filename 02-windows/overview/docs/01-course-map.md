@@ -36,7 +36,7 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | 1 | Windows editions and installation | [Server setup](../../basics/docs/01-server-basics.md) · [KVM and GNS3](../../labs/docs/20-enterprise-network.md) | Record client and server build, edition, management tools and role choices on two isolated guests |
 | 2 | Windows internals | [Processes](../../internals/docs/03-processes-and-startup.md) · [Boot and resources](../../internals/docs/02-boot-and-performance.md) | Follow a file read from a process to the disk and identify the service host by ID |
 | 3 | Boot and shutdown | [Boot and resources](../../internals/docs/02-boot-and-performance.md) · [Processes](../../internals/docs/03-processes-and-startup.md) | Build a startup timeline and separate a planned restart from an unexpected power loss |
-| 4 | File systems and storage | [Storage and SMB](../../storage/docs/06-storage-and-shares.md) · [File and Registry audits](../../logging/docs/16-registry-files.md) | Trace a volume to its disk, check its file system and explain a file access result |
+| 4 | File systems and storage | [6.15 · NTFS files and network shares](../../logging/docs/files-shares.md) · [Storage and SMB](../../storage/docs/06-storage-and-shares.md) | Trace a volume to its disk, check its file system and explain a file access result |
 | 5 | Registry | [Registry paths](../../registry/docs/08-security-reference.md) · [File and Registry audits](../../logging/docs/16-registry-files.md) | Compare both Registry views and capture a change to a disposable value |
 
 ## Part 2 · Administration and access
@@ -45,19 +45,19 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 |---|---|---|---|
 | 6 | Users, groups and identities | [Accounts](../../accounts/docs/05-accounts-and-permissions.md) · [Tokens and rights](../../accounts/docs/06-tokens-and-rights.md) | Identify a local user, domain user and service by SID and show group membership |
 | 7 | Access control | [Tokens and rights](../../accounts/docs/06-tokens-and-rights.md) · [Storage and SMB](../../storage/docs/06-storage-and-shares.md) | Compare the current token, share rules and file rules for the same user |
-| 8 | Windows services | [Service identity](../../services/docs/01-service-identity.md) · [Execution context](../../powershell/docs/13-execution-context.md) | Resolve a service to its account, start type, process and state history |
-| 9 | Task Scheduler | [Task history](../../scheduled-tasks/docs/01-task-history.md) · [Execution context](../../powershell/docs/13-execution-context.md) | Compare task registration, actual execution and a fresh output file |
+| 8 | Windows services | [6.19 · Service installation and state](../../logging/docs/services.md) · [Service identity](../../services/docs/01-service-identity.md) · [Execution context](../../powershell/docs/13-execution-context.md) | Resolve a service to its account, start type, process and state history |
+| 9 | Task Scheduler | [6.20 · Scheduled task changes and execution](../../logging/docs/tasks.md) · [Task history](../../scheduled-tasks/docs/01-task-history.md) · [Execution context](../../powershell/docs/13-execution-context.md) | Compare task registration, actual execution and a fresh output file |
 | 10 | PowerShell and scripting | [PowerShell labs](../../powershell/docs/00-index.md) · [Execution context](../../powershell/docs/13-execution-context.md) | Create a report from named XML fields and run it in an unattended session |
 | 11 | WMI and CIM | [Remote access](../../remote-management/docs/11-remote-management.md) · [Remote logs](../../logging/docs/13-remote-access.md) | Record the transport, namespace permission and result of a read-only query |
-| 12 | Remote management | [Remote access](../../remote-management/docs/11-remote-management.md) · [Remote logs](../../logging/docs/13-remote-access.md) | Distinguish a listener failure from an authentication or permission failure |
+| 12 | Remote management | [6.11 · Remote Desktop and gateway sessions](../../logging/docs/rdp.md) · [Remote access](../../remote-management/docs/11-remote-management.md) · [Remote logs](../../logging/docs/13-remote-access.md) | Distinguish a listener failure from an authentication or permission failure |
 
 ## Part 3 · Networking
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
 | 13 | Networking | [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) | Draw the route from client to server and identify each DNS server and gateway |
-| 14 | DNS | [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) · [DNS and DHCP logs](../../logging/docs/17-dns-dhcp.md) | Resolve a domain service record and distinguish a zone change from a client query |
-| 15 | DHCP | [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) · [DNS and DHCP logs](../../logging/docs/17-dns-dhcp.md) | Match one client lease to the intended scope, gateway, DNS options and audit file |
+| 14 | DNS | [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) · [DNS logs](../../logging/docs/17-dns-dhcp.md) · [DHCP logs](../../logging/docs/dhcp.md) | Resolve a domain service record and distinguish a zone change from a client query |
+| 15 | DHCP | [6.18 · DHCP lease and configuration logging](../../logging/docs/dhcp.md) · [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) | Match one client lease to the intended scope, gateway, DNS options and audit file |
 | 16 | Network protocols | [Ports and capture](../../networking/docs/09-protocols.md) | Map a request to endpoints, transport, ports and identity checks |
 
 ## Part 4 · Active Directory
@@ -101,17 +101,17 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
 | 33 | Other directory services | [Service roles](../../server-roles/docs/19-service-boundaries.md) · [Server roles](../../server-roles/docs/18-server-roles.md) | Choose a directory or rights service and identify its account store and evidence |
-| 34 | IIS | [Service roles](../../server-roles/docs/19-service-boundaries.md) · [Service logs](../../logging/docs/18-server-sources.md) | Connect a site binding, worker identity, HTTP result and access log |
-| 35 | File servers and DFS | [Storage and SMB](../../storage/docs/06-storage-and-shares.md) · [Service roles](../../server-roles/docs/19-service-boundaries.md) · [File and Registry audits](../../logging/docs/16-registry-files.md) | Resolve a namespace to its target and compare share access with actual file use |
-| 36 | Network Policy Server | [Service roles](../../server-roles/docs/19-service-boundaries.md) · [Remote logs](../../logging/docs/13-remote-access.md) | Explain a RADIUS decision using its policy, client and reason code |
+| 34 | IIS | [6.22 · IIS access logs and request tracing](../../logging/docs/iis.md) · [Service roles](../../server-roles/docs/19-service-boundaries.md) | Connect a site binding, worker identity, HTTP result and access log |
+| 35 | File servers and DFS | [6.15 · NTFS files and network shares](../../logging/docs/files-shares.md) · [Storage and SMB](../../storage/docs/06-storage-and-shares.md) · [Service roles](../../server-roles/docs/19-service-boundaries.md) | Resolve a namespace to its target and compare share access with actual file use |
+| 36 | Network Policy Server | [6.12 · NPS, RADIUS and VPN accounting](../../logging/docs/nps.md) · [Service roles](../../server-roles/docs/19-service-boundaries.md) | Explain a RADIUS decision using its policy, client and reason code |
 | 37 | Other Windows roles | [Server roles](../../server-roles/docs/18-server-roles.md) · [Service roles](../../server-roles/docs/19-service-boundaries.md) · [Service logs](../../logging/docs/18-server-sources.md) | Choose one role and record its dependencies, health check, log and recovery owner |
 
 ## Part 9 · Security and hardening
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
-| 38 | Defender Antivirus | [Security controls](../../security/docs/18-baseline-and-controls.md) · [Service logs](../../logging/docs/18-server-sources.md) | Compare protection state, update age and recent detection or configuration history |
-| 39 | Windows Firewall | [Security controls](../../security/docs/18-baseline-and-controls.md) · [Remote logs](../../logging/docs/13-remote-access.md) | Match an active profile and rule to a connection decision and its log |
+| 38 | Defender Antivirus | [6.23 · Defender Antivirus activity](../../logging/docs/defender.md) · [Security controls](../../security/docs/18-baseline-and-controls.md) | Compare protection state, update age and recent detection or configuration history |
+| 39 | Windows Firewall | [6.13 · Firewall decisions and changes](../../logging/docs/firewall.md) · [Security controls](../../security/docs/18-baseline-and-controls.md) | Match an active profile and rule to a connection decision and its log |
 | 40 | Device and credential protection | [Security controls](../../security/docs/18-baseline-and-controls.md) · [Protection](../../security/docs/17-protection-and-recovery.md) | Distinguish configured, running and unsupported controls on a guest |
 | 41 | Security baselines | [Security controls](../../security/docs/18-baseline-and-controls.md) | Document an approved exception, a pilot test and a way to undo the change |
 
@@ -119,9 +119,9 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
-| 42 | Event Log service | [Policy and channels](../../logging/docs/01-log-types.md) · [Source inventory](../../logging/docs/20-source-inventory.md) | Find an enabled channel, publisher, storage path, oldest event and overwrite policy |
-| 43 | Event XML | [Read XML](../../logging/docs/15-event-xml.md) · [Source inventory](../../logging/docs/20-source-inventory.md) | Extract a header, user and session from one 4624 without relying on field positions |
-| 44 | Advanced Audit Policy | [Audit settings](../../logging/docs/14-audit-settings.md) · [Policy and channels](../../logging/docs/01-log-types.md) | Compare intended Group Policy with effective success and failure settings |
+| 42 | Event Log service | [1.1 · What a log records](../../logging/docs/what-is-a-log.md) · [Policy and channels](../../logging/docs/01-log-types.md) · [Source inventory](../../logging/docs/20-source-inventory.md) | Find an enabled channel, publisher, storage path, oldest event and overwrite policy |
+| 43 | Event XML | [1.4 · Read the parts of one event](../../logging/docs/event-fields.md) · [Read XML](../../logging/docs/15-event-xml.md) · [Source inventory](../../logging/docs/20-source-inventory.md) | Extract a header, user and session from one 4624 without relying on field positions |
+| 44 | Advanced Audit Policy | [3.1 · Decide which actions to audit](../../logging/docs/audit-basics.md) · [Audit settings](../../logging/docs/14-audit-settings.md) · [Policy and channels](../../logging/docs/01-log-types.md) | Compare intended Group Policy with effective success and failure settings |
 | 45 | Security and System event IDs | [One row per ID](../../logging/docs/21-event-catalogue.md) · [Settings by event ID](../../logging/docs/19-logging-matrix.md) · [Sign-in evidence](../../logging/docs/06-authentication.md) | Locate an event by channel and ID and explain the two unused Kerberos event definitions |
 
 ## Part 11 · Log sources
@@ -129,22 +129,22 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
 | 46 | Applications and Services Logs | [Source inventory](../../logging/docs/20-source-inventory.md) · [Service logs](../../logging/docs/18-server-sources.md) | Inventory installed channels and distinguish missing, disabled and unreadable logs |
-| 47 | Text and other evidence | [Source inventory](../../logging/docs/20-source-inventory.md) · [DNS and DHCP logs](../../logging/docs/17-dns-dhcp.md) | Locate a file record, preserve its header and verify time zone and file rotation |
+| 47 | Text and other evidence | [Source inventory](../../logging/docs/20-source-inventory.md) · [DNS logs](../../logging/docs/17-dns-dhcp.md) · [DHCP logs](../../logging/docs/dhcp.md) | Locate a file record, preserve its header and verify time zone and file rotation |
 
 ## Part 12 · Endpoint monitoring
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
-| 48 | Sysmon | [Sysmon and WEF](../../collection/docs/16-sysmon-and-forwarding.md) · [Sysmon IDs and Defender](../../collection/docs/17-sysmon-and-defender.md) | Review the active filter, prove an included event and identify an intentionally excluded source |
+| 48 | Sysmon | [3.8 · Choose a Sysmon test configuration](../../logging/docs/sysmon.md) · [Sysmon and WEF](../../collection/docs/16-sysmon-and-forwarding.md) · [Sysmon IDs and Defender](../../collection/docs/17-sysmon-and-defender.md) | Review the active filter, prove an included event and identify an intentionally excluded source |
 | 49 | Defender for Endpoint | [Sysmon IDs and Defender](../../collection/docs/17-sysmon-and-defender.md) | Check device onboarding, data freshness and the matching process event where licensed |
 
 ## Part 13 · Collection and SIEM
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
-| 50 | Windows Event Forwarding | [Sysmon and WEF](../../collection/docs/16-sysmon-and-forwarding.md) · [Collection checks](../../collection/docs/18-collection-quality.md) | Confirm source access and subscription health, then compare local and forwarded fields |
-| 51 | Bindplane and Splunk | [Delivery tests](../../logging/docs/08-delivery.md) · [Collection checks](../../collection/docs/18-collection-quality.md) | Use one selected route per copy and measure delay, duplicates and field loss |
-| 52 | Google SecOps | [Delivery tests](../../logging/docs/08-delivery.md) · [Collection checks](../../collection/docs/18-collection-quality.md) | Compare raw XML and the parsed actor, target, product event type and event timestamp |
+| 50 | Windows Event Forwarding | [5.2 · Forward Windows events to a collector](../../logging/docs/wef.md) · [Sysmon and WEF](../../collection/docs/16-sysmon-and-forwarding.md) · [Collection checks](../../collection/docs/18-collection-quality.md) | Confirm source access and subscription health, then compare local and forwarded fields |
+| 51 | Bindplane and Splunk | [5.3 · Read events and files with Bindplane](../../logging/docs/bindplane.md) · [Splunk](../../logging/docs/splunk.md) · [Delivery tests](../../logging/docs/08-delivery.md) · [Collection checks](../../collection/docs/18-collection-quality.md) | Use one selected route per copy and measure delay, duplicates and field loss |
+| 52 | Google SecOps | [5.5 · Check the Google SecOps parser](../../logging/docs/google-secops.md) · [Delivery tests](../../logging/docs/08-delivery.md) · [Collection checks](../../collection/docs/18-collection-quality.md) | Compare raw XML and the parsed actor, target, product event type and event timestamp |
 
 ## Part 14 · Detection engineering
 
@@ -183,8 +183,8 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
-| 66 | Methods for enabling logs | [Policy and channels](../../logging/docs/01-log-types.md) · [Settings by event ID](../../logging/docs/19-logging-matrix.md) · [Audit settings](../../logging/docs/14-audit-settings.md) | Choose policy, channel, object rule, service setting or a short trace and record how to revert it |
-| 67 | From configuration to alert | [Logging lab](../../logging/docs/README.md) · [Object audit rules](../../logging/docs/03-directory-objects.md) · [AD FS audit controls](../../logging/docs/05-adfs-auditing.md) · [Delivery tests](../../logging/docs/08-delivery.md) | Prove one AD or AD FS record locally, through delivery, in parsed fields and with a negative test |
+| 66 | Methods for enabling logs | [3.4 · Preview, apply and undo a local change](../../logging/docs/local-policy.md) · [Policy and channels](../../logging/docs/01-log-types.md) · [Settings by event ID](../../logging/docs/19-logging-matrix.md) · [Audit settings](../../logging/docs/14-audit-settings.md) | Choose policy, channel, object rule, service setting or a short trace and record how to revert it |
+| 67 | From configuration to alert | [8.2 · Find the first missing event](../../logging/docs/troubleshooting.md) · [Logging lab](../../logging/docs/README.md) · [Object audit rules](../../logging/docs/03-directory-objects.md) · [AD FS audit controls](../../logging/docs/05-adfs-auditing.md) · [Delivery tests](../../logging/docs/08-delivery.md) | Prove one AD or AD FS record locally, through delivery, in parsed fields and with a negative test |
 
 ## Choose a certification direction
 

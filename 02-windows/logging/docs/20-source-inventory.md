@@ -1,4 +1,9 @@
-# Identify the source before filtering an event ID
+# Source inventory and field reference
+
+<span id="identify-the-source-before-filtering-an-event-id"></span>
+
+**Reference** · Intermediate · Server 2022 and Windows 11  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
 
 The [logging table](19-logging-matrix.md) covers settings and the [event XML lab](15-event-xml.md) follows a session. Use this inventory to find the installed channel or file and check a real record's structure. On a Server Core host the same PowerShell queries work without the Event Viewer UI.
 
@@ -30,23 +35,25 @@ $raw.Event.EventData.Data | Select-Object Name,InnerText
 
 Inspect the same record in Event Viewer → Details → XML. Open the [source and collector comparison](08-delivery.md) for named 5136 and nested AD FS 1203 examples. If older events are missing, inspect `wevtutil.exe gli Security`, then the oldest readable time with `Get-WinEvent -LogName Security -Oldest -MaxEvents 1`. Check whether the size limit, overwrite policy or collector outage explains the gap. Archive restricted copies with `wevtutil.exe epl` before any maintenance. Never clear a shared log to make a query easier.
 
-## Test the omitted session events
+### Fields in a successful logon
 
-On CL01 record `$since = Get-Date`. Under **Computer Configuration → Policies → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Audit Policies → Logon/Logoff → Audit Other Logon/Logoff Events** select Success on the pilot computer. Follow the [backup procedure](01-log-types.md) first. For a standalone test only use the local alternative below. Use the console, verify you can sign in again, lock the workstation normally and unlock once.
+| Field group | Interpretation |
+|---|---|
+| Provider, EventID, Version | Together identify the event definition. Parse by name, including older versions. |
+| TimeCreated/SystemTime | Source timestamp in UTC. Event Viewer may display local time. Preserve offsets when exporting. |
+| Channel, Computer, EventRecordID | Locate a record within one source log history. IDs can repeat on another host or after clearing. Confirm how forwarding rewrites metadata. |
+| Execution/ProcessID and ThreadID | Provider-side execution context. It can differ from the payload's caller or new process. |
+| Security/UserID | Header security context if supplied. The target person can be in the payload instead. |
+| SubjectUserSid, SubjectLogonId | Principal that initiated or reported the logon. A system service is common. |
+| TargetUserSid, TargetUserName, TargetDomainName | Identity for the new session. Compare SID even when names look alike. |
+| TargetLogonId | Local session key. Pair with machine and boot period. Match 4672 SubjectLogonId or 4634 TargetLogonId when available. |
+| LogonType | Session mechanism. Type 3 can represent many network services. |
+| AuthenticationPackageName, LmPackageName, LogonProcessName | Authentication package, NTLM detail when present, and trusted logon process. Do not infer NTLM version from key length alone. |
+| IpAddress, IpPort, WorkstationName | Origin visible to this component. Local activity, proxies or protocol differences can leave blanks, loopback or a gateway address. |
+| LogonGuid, linked logon IDs | Useful when populated. Never join all-zero GUIDs across machines. |
+| ElevatedToken, VirtualAccount, ImpersonationLevel | Version-dependent context about the token and whether a service can act for the identity. |
 
-```powershell
-auditpol.exe /get /subcategory:"Other Logon/Logoff Events"
-# Local alternative, only on the unmanaged lab endpoint
-auditpol.exe /set /subcategory:"Other Logon/Logoff Events" /success:enable
-$since = Get-Date
-# Lock and unlock once before continuing
-Get-WinEvent -FilterHashtable @{LogName='Security';Id=4800,4801;StartTime=$since} -Oldest |
-    Select-Object Id,TimeCreated,RecordId,MachineName,Message
-```
-
-Compare account SID and session ID. 4800 is lock, 4801 unlock. These are different from 4779 disconnect and 4778 reconnect and do not imply account lockout 4740. Return any local test flag to its previous state.
-
-**4616** records a system time change independently of Audit Security State Change. Review existing changes with `Get-WinEvent -FilterHashtable @{LogName='Security';Id=4616} -MaxEvents 5`. Compare PreviousTime, NewTime, SubjectUserSid and ProcessName with Windows Time activity. Keep both timestamps. A correction can reorder events or produce apparent negative delivery delay. Compare `w32tm.exe /query /status` and the host clock. Do not change a DC clock to generate a record.
+<span id="test-the-omitted-session-events"></span>For hands-on examples use [desktop lock, unlock and clock events](desktop.md) and [one complete session](15-event-xml.md).
 
 ## Inventory of installed channel families
 
@@ -108,3 +115,6 @@ Before forwarding text, record filename, timezone, encoding, new-record boundary
 - [Audit change event 4907](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4907)
 - [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
 
+---
+
+**Next** · [7.4 · Scripts and sample configurations](scripts.md)

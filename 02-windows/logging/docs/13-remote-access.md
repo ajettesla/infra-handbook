@@ -1,10 +1,23 @@
-# WMI, WinRM, RDP, gateway and firewall evidence
+# WMI and WinRM logging
 
-An operator on CL01 asks FS01 for the operating system caption. Separate the network connection, authentication, namespace authorization, provider execution and returned result. Then follow a distinct Remote Desktop session. Use only an approved internal lab management path. These steps do not require public management ports.
+<span id="wmi-winrm-rdp-gateway-and-firewall-evidence"></span>
 
-## WMI and WinRM
+**How-to** · Advanced · Server 2022 lab  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
 
-WMI [Windows Management Instrumentation] organizes providers in namespaces. CIM [Common Information Model] cmdlets can use WS-Management through WinRM or a separate DCOM [distributed component communication] path. A WinRM test cannot prove DCOM works. Use the [remote administration guide](../../remote-management/docs/11-remote-management.md) for service, listener and firewall setup.
+A successful remote connection can still fail when a user asks a management provider for data. Observe the request on both hosts.
+
+## Prerequisites
+
+Use CL01 and FS01 with a permitted internal management path. For other remote activity use [RDP](rdp.md), [NPS](nps.md) or [firewall](firewall.md).
+
+[Save the earlier policy and channel state](01-log-types.md). Keep the Windows build, shell version and test time with your observations.
+
+## Steps
+
+### WMI and WinRM
+
+WMI [Windows Management Instrumentation] organizes providers in namespaces [named groups of management objects with their own permissions]. CIM [Common Information Model] cmdlets can use WS-Management through WinRM or a separate DCOM [distributed component communication] path. A WinRM test cannot prove DCOM works. Use the [remote administration guide](../../remote-management/docs/11-remote-management.md) for service, listener and firewall setup.
 
 On both endpoints inspect the installed channels. Record IsEnabled before any change. Enable only the missing Operational channels on authorized test hosts. Agree on one UTC time window.
 
@@ -56,58 +69,29 @@ finally { wevtutil.exe sl $name /e:false }
 Get-WinEvent -LogName $name -Oldest -MaxEvents 25 | Select-Object TimeCreated,Id,Message
 ```
 
-Check the trace stopped. For WinRM discover Analytic or Debug by the command above and follow the same short-window procedure on the side reporting an error. Trace files can contain management arguments. Inspect existing subscriptions read-only with `Get-CimInstance -Namespace root/subscription -ClassName __EventFilter` and the analogous __EventConsumer and __FilterToConsumerBinding classes. Compare with the [Sysmon sample](07-more-sources.md) and approved agent inventory.
+Check the trace stopped. For WinRM discover Analytic or Debug by the command above and follow the same short-window procedure on the side reporting an error. Trace files can contain management arguments. Inspect existing subscriptions read-only with `Get-CimInstance -Namespace root/subscription -ClassName __EventFilter` and the analogous __EventConsumer and __FilterToConsumerBinding classes. Compare with the [Sysmon sample](sysmon.md) and approved agent inventory.
 
-## Remote Desktop and Network Policy Server
+## What you should see
 
-On the receiving machine enable [Logon, Logoff and Special Logon](06-authentication.md) plus **Logon/Logoff → Audit Other Logon/Logoff Events**. On an NPS [Network Policy Server] host select **Audit Network Policy Server** with both outcomes. Use only the corresponding local lab commands.
+Compare the returned OS name with the target host. A failing operation may produce WMI-Activity 5858. Routine successful queries need not produce it.
 
-```powershell
-auditpol.exe /set /subcategory:"Other Logon/Logoff Events" /success:enable /failure:enable
-Get-WinEvent -ListLog '*TerminalServices*','*RdpCoreTS*','*RDPClient*' -Force |
-    Select-Object LogName,IsEnabled,RecordCount
-wevtutil.exe sl Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational /e:true
-wevtutil.exe sl Microsoft-Windows-TerminalServices-LocalSessionManager/Operational /e:true
-wevtutil.exe sl Microsoft-Windows-RemoteDesktopServices-RdpCoreTS/Operational /e:true
-```
+## If it goes wrong
 
-Run `mstsc.exe` from CL01 to the lab server with Network Level Authentication enabled. Note the client address and time. Connect, disconnect, reconnect, then sign out. A private network and an approved group must already be configured.
+Check WinRM reachability separately from WMI namespace permissions. Match the user, machine and operation. A client process number belongs to its own computer.
 
-| Stage | Source and interpretation |
-|---|---|
-| Client and transport | On CL01 inspect the installed TerminalServices-RDPClient/Operational or ClientActiveXCore provider. On FS01 inspect RdpCoreTS/Operational for transport errors |
-| Gateway and network policy | On RD Gateway inspect TerminalServices-Gateway/Operational. Look for the user, requested host and resource authorization. On the NPS server 6272 grants or 6273 denies access |
-| Authentication | RemoteConnectionManager 1149 on supported paths and Security 4624 type 10 or 4625. Network Level Authentication can fail before desktop creation |
-| Session | LocalSessionManager 21 start, 24 disconnect, 25 reconnect, 23 sign-out where present. Compare Security 4779 disconnect, 4778 reconnect, 4634/4647 logoff |
-| Configuration | Audit the fDenyTSConnections value under HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server and UserAuthentication under WinStations\RDP-Tcp using [Registry rules](16-registry-files.md). Review GPO and firewall changes together |
+## Restore and verify
 
-For a gateway or VPN using RADIUS [network access authentication protocol], configure the authorized NPS node separately.
+Confirm the temporary trace has stopped. Restore channel states and only the added namespace audit entry. Test the approved read again.
 
-```powershell
-auditpol.exe /set /subcategory:"Network Policy Server" /success:enable /failure:enable
-auditpol.exe /get /subcategory:"Network Policy Server"
-Get-WinEvent -FilterHashtable @{LogName='Security';Id=6272,6273;StartTime=(Get-Date).AddHours(-1)} |
-    Select-Object TimeCreated,Id,Message
-```
+## Related lessons
 
-In `nps.msc` → Accounting configure the approved local file or SQL destination separately. Include accounting start and stop and required requests. Record format, rollover and effective directory, commonly under %SystemRoot%\System32\LogFiles. Verify a permitted connection, reason code, client, network policy and session ID. Check VPN client Application/RasClient and server RemoteAccess or RRAS logs for tunnel setup independently. A gateway authorization, a desktop sign-in and an accounting record are different decisions.
-
-## Firewall changes and traffic
-
-In the active profile in `wf.msc` → Properties → Logging → Customize, set a bounded path writable by the firewall service. Log dropped packets. Enable successful connections only after measuring volume. Windows Filtering Platform Security auditing is independent of pfirewall.log. Use **Object Access → Filtering Platform Connection** and **Filtering Platform Packet Drop**, plus **Policy Change → MPSSVC Rule-Level Policy Change**.
-
-```powershell
-Get-NetConnectionProfile
-Get-NetFirewallProfile | Select-Object Name,Enabled,LogFileName,LogMaxSizeKilobytes,LogAllowed,LogBlocked
-Set-NetFirewallProfile -Profile Domain -LogBlocked True -LogMaxSizeKilobytes 16384 -WhatIf
-auditpol.exe /set /subcategory:"Filtering Platform Connection" /success:enable /failure:enable
-auditpol.exe /set /subcategory:"Filtering Platform Packet Drop" /failure:enable
-auditpol.exe /set /subcategory:"MPSSVC Rule-Level Policy Change" /success:enable
-```
-
-Apply the profile command without WhatIf only on the intended Domain profile with an approved size. Verify effective settings. Compare 5156 allowed, 5157 blocked, 5152 packet dropped and 4946/4947/4948 local rule added/modified/deleted. A GPO refresh can use different records. Match application, direction, addresses, ports, protocol and original time. Read the text file's #Fields header before parsing. Stop high-volume trials and return the profile, audit settings and test channel states to their prior values.
+- <span id="remote-desktop-and-network-policy-server"></span> [6.11 · Remote Desktop and gateway sessions](rdp.md) · [6.12 · NPS, RADIUS and VPN accounting](nps.md).
+- <span id="firewall-changes-and-traffic"></span> [6.13 · Firewall decisions and changes](firewall.md).
 
 ## References
 
-[WMI access auditing](https://learn.microsoft.com/en-us/windows/win32/wmisdk/access-to-wmi-namespaces) · [WMI tracing](https://learn.microsoft.com/en-us/windows/win32/wmisdk/tracing-wmi-activity) · [Remote WMI](https://learn.microsoft.com/en-us/windows/win32/wmisdk/securing-a-remote-wmi-connection) · [NPS evidence](https://learn.microsoft.com/en-us/windows-server/networking/technologies/nps/nps-data-collection) · [Firewall profile](https://learn.microsoft.com/en-us/powershell/module/netsecurity/set-netfirewallprofile) · [Session audit events](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-other-logonlogoff-events) · [Logging index](README.md)
+[WMI access auditing](https://learn.microsoft.com/en-us/windows/win32/wmisdk/access-to-wmi-namespaces) · [WMI tracing](https://learn.microsoft.com/en-us/windows/win32/wmisdk/tracing-wmi-activity) · [Remote WMI](https://learn.microsoft.com/en-us/windows/win32/wmisdk/securing-a-remote-wmi-connection)
 
+---
+
+**Next** · [6.11 · Remote Desktop and gateway sessions](rdp.md)

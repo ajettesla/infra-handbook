@@ -1,8 +1,21 @@
-# NTDS diagnostics, LDAP signing and slow directory searches
+# LDAP and directory diagnostics
+
+<span id="ntds-diagnostics-ldap-signing-and-slow-directory-searches"></span>
+
+**How-to** · Advanced · Server 2022 lab  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
+
+The Directory Service channel helps identify unsigned connections or expensive searches that routine account audits cannot explain.
+
+## Prerequisites
 
 Use a writable lab domain controller with a local administrator session. NTDS [the Windows directory service] writes its diagnostics to **Directory Service**. Security policy does not set these levels. NTDS diagnostics are local to each DC. A client can bind on another DC.
 
-## Pick one category for one symptom
+Record the [starting settings](01-log-types.md) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
+
+## Steps
+
+### Pick one category for one symptom
 
 ```powershell
 $diag = 'HKLM:\SYSTEM\CurrentControlSet\Services\NTDS\Diagnostics'
@@ -30,7 +43,7 @@ DWORD values range from 0 (minimum), 1 (minimal additional detail), 2 (basic), 3
 
 Other installed values cover Exchange/MAPI interfaces, initialization, service control, backups, setup, schema, transformation, claims and password notifications. Inspect actual names first. Changing these service diagnostics is independent of a Windows Event Log channel's IsEnabled state.
 
-## Attribute an insecure LDAP bind
+### Attribute an insecure LDAP bind
 
 On the receiving DC review the existing **Domain controller: LDAP server signing requirements** and **Domain controller: LDAP server channel binding token requirements** under Local Policies → Security Options. Read the following values, including any GPO that sets them. An absent value can mean that version-specific defaults apply. Signing protects message integrity. Channel binding ties supported authentication to the TLS connection. Enabling diagnostics does not change either protection.
 
@@ -70,7 +83,7 @@ Keep a written copy of the prior value in case the shell closes. Monitor existin
 
 Microsoft documents 3039/3074/3075 for When supported or Always, with additional update requirements for 3074/3075. Do not switch enforcement modes merely to generate events. Compare IP and time with DHCP leases, NAT and application service identities. Confirm the application owner, library version, bind method and TLS name validation. Repeat the same operation after the approved client fix.
 
-## Investigate expensive LDAP searches
+### Investigate expensive LDAP searches
 
 A search that visits many entries can return very few results. Check the existing threshold values under **NTDS\Parameters** and Field Engineering under **NTDS\Diagnostics**. Microsoft's example defaults include 30,000 milliseconds for the time threshold, 10,000 for expensive results and 1,000 for inefficient results. Preserve absence as well as values. Start with defaults, observe volume and follow the guidance for the installed build.
 
@@ -95,7 +108,24 @@ Get-WinEvent -FilterHashtable @{LogName='Directory Service';Id=1644;StartTime=$s
 
 For a threshold trial open the exact Parameters key in regedit. Capture the original type, value and absence. Set just **Search Time Threshold (msecs)** as a DWORD, Decimal, to an approved test value such as 5000 for a known six-second request **before** the short capture. No DC reboot is required for that threshold. Restore the original value or remove only the newly created test value immediately afterward. Avoid very low thresholds and deliberately resource-intensive queries. Inspect search base, scope, filter, elapsed time, entries visited and returned, client and available index information. A small, fast lookup should usually be absent.
 
+## What you should see
+
+Match a relevant 2889 to client, account and binding type when the diagnostic level and activity qualify. A search must meet the chosen thresholds to produce 1644.
+
+## If it goes wrong
+
+Check the serving DC, exact Registry category and an eligible request. Avoid weakening transport requirements to force a sample.
+
+## Restore and verify
+
+Restore prior diagnostic levels and thresholds from your notes. Recheck the Registry and Directory Service growth rate. Keep query text restricted.
+
 ## References
+
+
 
 [NTDS categories and levels](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-ad-and-lds-event-logging) · [LDAP signing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing) · [Channel binding events](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding) · [1644 thresholds](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/event1644reader-analyze-ldap-query-performance) · [Logging index](README.md)
 
+---
+
+**Next** · [6.6 · AD FS sign-in and token auditing](05-adfs-auditing.md)

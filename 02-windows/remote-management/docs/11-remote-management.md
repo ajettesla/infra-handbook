@@ -1,6 +1,6 @@
 # WMI, WinRM, RDP and SSH
 
-[Configure WMI, RDP, WinRM and firewall logs](../../logging/docs/13-remote-access.md).
+[WMI and WinRM](../../logging/docs/13-remote-access.md), [RDP](../../logging/docs/rdp.md) and [firewall logging](../../logging/docs/firewall.md).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 

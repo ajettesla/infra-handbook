@@ -95,7 +95,7 @@
 
 ## 56. Remote activity
 
-[Source setup and event interpretation](../../logging/docs/13-remote-access.md)
+[Management requests](../../logging/docs/13-remote-access.md) · [Remote Desktop](../../logging/docs/rdp.md) · [Firewall](../../logging/docs/firewall.md)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -118,7 +118,7 @@
 
 ## 57. Data access and movement
 
-[Source setup and event interpretation](../../logging/docs/16-registry-files.md)
+[Source setup and event interpretation](../../logging/docs/files-shares.md)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|

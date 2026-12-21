@@ -1,9 +1,10 @@
 # Read XML and follow a session
 
-**[Windows logging lab](README.md)** · [Settings by ID](19-logging-matrix.md) · [AD DS object changes](03-directory-objects.md) · [AD FS controls](05-adfs-auditing.md) · [Validate delivery](08-delivery.md)
+**Tutorial** · Intermediate · Server 2022 and Windows 11  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
 
-> **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
->
+Rebuild a logon and its later actions. A single local session number can appear on many computers.
+
 > **Files:** [`02-windows/logging/scripts/Get-LogonTimeline.ps1`](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/scripts/Get-LogonTimeline.ps1)
 
 ## Goal
@@ -14,6 +15,19 @@ Connect a destination logon with share activity using named fields and a short l
 
 - A verified 4624 record on the test file server and read access to that Security log.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Audit settings by role](14-audit-settings.md).
+
+## Read a real local event
+
+In Event Viewer select Security → Filter Current Log → 4624 → Details → XML View. Alternatively run the following.
+
+```powershell
+$one = Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624} -MaxEvents 1
+[xml]$xml = $one.ToXml()
+$xml.Event.System.OuterXml
+$xml.Event.EventData.Data | ForEach-Object {
+    [pscustomobject]@{Field=$_.GetAttribute('Name'); Value=$_.InnerText}
+}
+```
 
 ## Steps
 
@@ -138,3 +152,7 @@ Match the 4624 target session to the subject session on a later file check and e
 - [Audit Security Group Management - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management) · Microsoft
 - [Troubleshoot Active Directory Federation Services with events and logging](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · Microsoft
 - [4776(S, F) The computer attempted to validate the credentials for an account. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4776) · Microsoft
+
+---
+
+**Next** · [8.2 · Find the first missing event](troubleshooting.md)

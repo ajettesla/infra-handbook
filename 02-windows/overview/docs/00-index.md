@@ -2,7 +2,7 @@
 
 [67-module Windows course map](01-course-map.md) · [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Detection cases](../../detections/docs/01-catalogue.md) · [Investigation guide](../../forensics/docs/01-evidence.md)
 
-**[Windows logging lab](../../logging/docs/README.md)** · [Settings by event ID](../../logging/docs/19-logging-matrix.md) · [AD DS](../../logging/docs/02-domain-controller.md) · [AD FS](../../logging/docs/05-adfs-auditing.md) · [Test delivery](../../logging/docs/08-delivery.md)
+**[Windows logging course](../../logging/docs/README.md)** · [Settings by event ID](../../logging/docs/19-logging-matrix.md) · [AD DS](../../logging/docs/02-domain-controller.md) · [AD FS](../../logging/docs/05-adfs-auditing.md) · [Test delivery](../../logging/docs/08-delivery.md)
 
 Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sign-in and a process event. Then trace one user's request across a domain controller, a file server and a log collector.
 
@@ -24,7 +24,7 @@ The examples use an isolated network and disposable identities. Review commands 
 | 01 | [Server editions and first lab](../../basics/docs/01-server-basics.md) | Select a Windows edition and prepare an isolated Windows Server 2022 lab on KVM. | draft |
 | 02 | [Boot and performance](../../internals/docs/02-boot-and-performance.md) | Locate a startup problem and connect a running service to its process, CPU, memory and disk activity. | draft |
 | 03 | [PowerShell and automation](../../powershell/docs/03-powershell.md) | Work with PowerShell objects, read named XML fields and produce a daily channel report. | draft |
-| 04 | [Event logs and audit policy](../../logging/docs/04-event-logs.md) | Collect local evidence of process creation, object access and logon sessions before configuring a collector. | draft |
+| 04 | [First Windows event](../../logging/docs/04-event-logs.md) | Read an existing System event in PowerShell and Event Viewer. | draft |
 
 ### Local administration
 

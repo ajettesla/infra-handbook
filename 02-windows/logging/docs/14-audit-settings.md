@@ -1,8 +1,9 @@
 # Audit settings by role
 
-**[Windows logging lab](README.md)** · [Settings by ID](19-logging-matrix.md) · [AD DS object changes](03-directory-objects.md) · [AD FS controls](05-adfs-auditing.md) · [Validate delivery](08-delivery.md)
+**Reference** · Intermediate · Server 2022 and Windows 11  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
 
-> **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
+Use the role tables to choose only the evidence required for a specific system.
 
 ## Goal
 
@@ -17,7 +18,9 @@ Select a source machine, policy, extra audit requirement and controlled test for
 
 Use this chapter at the console. Start with one change, a timestamp and an expected host. The tables specify useful lab selections, **not a recommendation to enable every row everywhere**. S means success, F means failure, S+F means both. An audit success can describe a security operation that succeeded even when an application failed later. The event IDs below are representative. Record what your version actually emits.
 
-### 1. Test procedure
+<span id="1-test-procedure"></span>
+
+### Test procedure
 
 1. Identify host, role, build, operator, time source and the exact action. Capture a normal control action on an unrelated test object.
 2. Save effective policy and channel status. In a managed environment export a GPO report. On standalone systems use local policy. For a channel, record the original enabled flag, size and retention. For a SACL, record the exact object, identity, right and inheritance.
@@ -44,7 +47,9 @@ Get-WinEvent -FilterHashtable @{LogName='Security';StartTime=$since;Id=$ids} |
     Select-Object TimeCreated, MachineName, ProviderName, Id, Version, RecordId
 ```
 
-### 2. 1 · Account and session audit
+<span id="2-1-account-and-session-audit"></span>
+
+### 1 · Account and session audit
 
 Computer Configuration → Policies → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Audit Policies. Entries below omit the leading word Audit. All use Windows Logs → Security unless indicated.
 
@@ -63,7 +68,9 @@ Computer Configuration → Policies → Windows Settings → Security Settings �
 
 A local group edit on CL01 belongs to CL01. A group change executed in a management console on CL01 against AD belongs to the writing DC. Distribution groups use their own management subcategory. Review Logon/Logoff → Account Lockout for logon attempts against an already locked account. That setting is separate from the event that originally recorded the lockout.
 
-### 3. 2 · Directory, policy and identity services
+<span id="3-2-directory-policy-and-identity-services"></span>
+
+### 2 · Directory, policy and identity services
 
 | Host | Setting and additional gate | Test and interpretation |
 |---|---|---|
@@ -79,7 +86,9 @@ A local group edit on CL01 belongs to CL01. A group change executed in a managem
 
 For AD-integrated DNS changes, also inspect DNS Server Audit. For a GPO edit inspect the directory and SYSVOL portions and the affected client's GroupPolicy/Operational channel. A policy edit is not proof a particular computer applied it.
 
-### 4. 3 · Execution and data access
+<span id="4-3-execution-and-data-access"></span>
+
+### 3 · Execution and data access
 
 | Subcategory | Outcome and location | Observation |
 |---|---|---|
@@ -99,7 +108,9 @@ For AD-integrated DNS changes, also inspect DNS Server Audit. For a GPO edit ins
 
 The remaining audit families matter when an application needs them. Inspect `auditpol /list /subcategory:*` for the installed set. Distribution and application groups, policy changes to filtering and firewall rules, IPsec negotiation, system integrity, RPC calls, handle manipulation and detailed replication have distinct controls. Global Object Access Auditing can add global file or Registry SACLs. Estimate the effect on every object before using them. A group membership or system integrity event cannot replace a file access event.
 
-### 5. 4 · Channels and files beyond Security
+<span id="5-4-channels-and-files-beyond-security"></span>
+
+### 4 · Channels and files beyond Security
 
 | Component | Enable or inspect | Controlled test |
 |---|---|---|
@@ -119,7 +130,9 @@ The remaining audit families matter when an application needs them. Inspect `aud
 | Windows Update | WindowsUpdateClient/Operational, Setup, CBS and DISM files | Compare update identifier with installation outcome and restart. |
 | Forwarding | Eventlog-ForwardingPlugin/Operational at source, EventCollector/Operational at collector | Compare source marker, subscription runtime and forwarded copy. |
 
-### 6. 5 · Collection priorities and negative evidence
+<span id="6-5-collection-priorities-and-negative-evidence"></span>
+
+### 5 · Collection priorities and negative evidence
 
 **Start continuously** with authentication, account and group changes, audit configuration, role health and selected execution records. **Expand by role** with DC changes, certificate issuance, federation, sensitive file objects, named Registry paths and DNS configuration. **Time-limit detailed diagnostics** such as full WMI traces, verbose federation messages or unrestricted connection logging unless measured capacity and retention support them.
 
@@ -162,3 +175,7 @@ Keep one original record, a comparison action, effective settings and any cleanu
 - [4662(S, F) An operation was performed on an object. - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662) · Microsoft archive
 - [Troubleshoot Active Directory Federation Services with events and logging](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · Microsoft
 - [Secure, Delegate, Audit AD CS Administration - Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/secure-delegate-audit-certification-authority) · Microsoft
+
+---
+
+**Next** · [8.1 · Read XML and follow a session](15-event-xml.md)

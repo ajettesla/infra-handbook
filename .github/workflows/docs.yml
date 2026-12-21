@@ -47,6 +47,7 @@ jobs:
           find . -type f -path "*/scripts/*.sh" -print0 | xargs -0 -n1 bash -n
           python tools/check.py
           python 02-windows/logging/scripts/render-logging-table.py --check
+          python 02-windows/logging/scripts/check-logging-course.py
           python 02-windows/labs/scripts/check-windows-course.py
           python 02-windows/detections/scripts/check-sequences.py
 
@@ -125,7 +126,30 @@ jobs:
         run: ./02-windows/logging/scripts/Test-LoggingExamples.ps1
 
       - name: Build (strict)
-        run: mkdocs build --strict
+        run: |
+          mkdocs build --strict
+          python - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+
+          class Diagrams(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.count = 0
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'pre' and 'mermaid' in dict(attrs).get('class', '').split():
+                      self.count += 1
+
+          for slug in ['event-path', 'audit-basics', 'central-collection', 'troubleshooting',
+                       '05-adfs-auditing', '03-directory-objects']:
+              target = Path('site/02-windows/logging') / slug / 'index.html'
+              check = Diagrams()
+              check.feed(target.read_text(encoding='utf-8'))
+              if not check.count:
+                  raise ValueError(f'Missing diagram on {slug}')
+          print('PASS six logging diagram containers in the built site')
+          PY
 
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -203,6 +227,14 @@ jobs:
               if ($errors.Count) { throw "$($file.Name): $errors" }
             }
           }
+          # Repeat the read-only exercise without exposing messages in build output.
+          $first = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction Stop
+          $record = $first.RecordId
+          $again = Get-WinEvent -LogName System -FilterXPath "*[System[EventRecordID=$record]]" -MaxEvents 1 -ErrorAction Stop
+          if ($again.RecordId -ne $record -or $again.ProviderName -ne $first.ProviderName -or $again.Id -ne $first.Id) {
+            throw 'System record lookup did not return the same event'
+          }
+          Write-Output 'PASS first System event and exact record lookup'
           $audit = "$root/logging/scripts"
           $preview = @(& "$audit/Set-LabAuditPolicy.ps1" -Area DCAccounts -Plan)
           if ($preview.Count -ne 3) { throw 'Expected three DC account policy settings' }

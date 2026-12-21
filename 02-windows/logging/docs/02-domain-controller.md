@@ -1,10 +1,21 @@
-# Turn on domain controller auditing and prove a group change
+# AD accounts, computers and groups
+
+<span id="turn-on-domain-controller-auditing-and-prove-a-group-change"></span>
+
+**How-to** · Advanced · Server 2022 lab  
+[Course home](README.md) · [Lab status](README.md#test-status) · [Glossary](glossary.md)
+
+Follow a new account and a membership change to the domain controller that accepted the write.
+
+## Prerequisites
 
 Use DC01.lab.example in the [isolated AD lab](../../active-directory/docs/09-active-directory.md). A DC [domain controller] validates domain credentials and stores directory data. Changes made through a management console are audited by the DC processing the write. A local group on a workstation is audited by that workstation.
 
-## Capture the effective settings on DC01
+## Steps
 
-Open elevated Windows PowerShell 5.1. Use an account permitted to read Security. Only a delegated lab operator should make the example directory changes. Confirm that the AD module is installed and the selected DC is writable. Follow [the backup and Group Policy steps](01-log-types.md) before changing policy.
+### Capture the effective settings on DC01
+
+Open elevated Windows PowerShell 5.1. Use an account permitted to read Security. Only a delegated lab operator should make the example directory changes. Confirm that the AD module is installed and the selected DC is writable. Follow [backup](01-log-types.md) and [Group Policy steps](group-policy.md) before changing policy.
 
 ```powershell
 Import-Module ActiveDirectory
@@ -21,7 +32,7 @@ auditpol.exe /get /category:"Policy Change"
 
 **Security** holds the account management and access records below. **Directory Service** contains directory engine messages such as LDAP diagnostics. **DFS Replication** covers replication of files such as SYSVOL. Enabling one does not activate the others.
 
-## Select the outcome in the DC computer policy
+### Select the outcome in the DC computer policy
 
 Under **Advanced Audit Policy Configuration → Audit Policies**, open the category shown. Add the word **Audit** to each subcategory name in the editor. S means Success. F means Failure. A selected outcome only matters for event types that support it. Keep broader approved settings already in force.
 
@@ -44,7 +55,7 @@ Under **Advanced Audit Policy Configuration → Audit Policies**, open the categ
 
 The account and group rows do **not** need a custom object audit rule. For a distribution group inspect Distribution Group Management instead. Logon/Logoff → Account Lockout records attempts against locked accounts. It is a different control from 4740. Do not force lockouts, change production trusts or clear logs to create test data.
 
-### Local command alternative for a test DC
+#### Local command alternative for a test DC
 
 For the account lab only, use the commands below if no GPO controls these settings. Run individually and check the exit code. The equivalent helper area is `DCAccounts`. Do not run both approaches.
 
@@ -66,7 +77,7 @@ auditpol.exe /get /category:"Policy Change"
 
 For the other rows use [ticket and NTLM commands](06-authentication.md) or [directory change and access commands](03-directory-objects.md).
 
-## Create one disabled user and one unused global group
+### Create one disabled user and one unused global group
 
 Stay in the same session. Use only the prepared People and Groups OUs in the lab.example domain. The code checks the target, creates unique names and never sets a password or grants access to any resource. A disabled identity can be a group member. The group must remain unprivileged.
 
@@ -91,7 +102,7 @@ Remove-ADGroupMember -Identity $g -Members $u -Server $dc -Confirm
 
 Confirm only the displayed disposable member and group. Expect 4720, 4727, 4728 and, after confirmation, 4729. If an operation fails, inspect the exact objects already created before continuing. Preserve `$u` for the [5136 and 4662 test](03-directory-objects.md).
 
-## Match the actor, group and member
+### Match the actor, group and member
 
 Run on DC01. The Windows provider shares Security with other providers. A busy server may also contain unrelated 4728 records. Filter to the test names and member SID [unique Windows security identifier].
 
@@ -122,7 +133,10 @@ foreach ($event in $events) {
 
 For 4728, Subject identifies the operator, Target the **group**, and MemberSid the **added account**. For 4720 the target is the new user. Compare the output with the actual member query. If no events match, verify where the write was processed and the refreshed effective policy. Replication to a second DC does not guarantee an identical administrator event there.
 
-## Finish the lab
+### Finish the lab
+
+!!! note "Keep the test user for the next lesson"
+    If you plan to test 5136 and 4662, stop before these cleanup commands. Keep this shell open. Complete [the object exercise](03-directory-objects.md) and return here afterward.
 
 After completing the object audit exercise, inspect both objects by their stored GUIDs. Verify that the group is empty and neither object has been reused. Remove only the two objects created by this run. Stop if you have lost their identities. Record the new 4730 and 4726 events. Restore only the settings changed in the [test policy](01-log-types.md).
 
@@ -134,7 +148,24 @@ Remove-ADGroup -Identity $g.ObjectGUID -Server $dc -Confirm
 Remove-ADUser -Identity $u.ObjectGUID -Server $dc -Confirm
 ```
 
+## What you should see
+
+Expect 4720 for the disabled user, 4727 for the global security group and 4728 for membership. Use the member SID to identify the new account.
+
+## If it goes wrong
+
+Check the writing DC, group scope and outcome flags. A membership change is distinct from a group creation.
+
+## Restore and verify
+
+Use the Finish the lab commands above only after any linked object exercise. Recheck the two test names, restore the pilot policy and retain the evidence privately.
+
 ## References
+
+
 
 [User accounts](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-user-account-management) · [Security groups](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management) · [Computer accounts](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-computer-account-management) · [4719](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4719) · [Logging index](README.md)
 
+---
+
+**Next** · [6.3 · AD object changes and access](03-directory-objects.md)

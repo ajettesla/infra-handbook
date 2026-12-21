@@ -2,7 +2,7 @@
 
 [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Ports and capture](09-protocols.md)
 
-[Trace a DNS lookup and a DHCP lease](../../logging/docs/17-dns-dhcp.md) on the client and server.
+[Trace a DNS lookup](../../logging/docs/17-dns-dhcp.md) and [follow a DHCP lease](../../logging/docs/dhcp.md) on the client and server.
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
