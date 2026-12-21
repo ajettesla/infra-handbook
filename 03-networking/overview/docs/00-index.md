@@ -764,6 +764,26 @@ A Wi-Fi **SSID** is a network name. A **BSSID** identifies one access point radi
 
 On a wired test port, **port security** can limit learned source MAC addresses. A phone plus a computer may legitimately use several addresses. Record normal use before setting a limit. **802.1X** authenticates a user or device through the access device and an identity server. MAC limits alone cannot establish a person's identity.
 
+#### Check one wired access port
+
+Use a fresh switch snapshot with A as the only device on GigabitEthernet1/0/10. Verify the access VLAN and record the current port settings. Use the console.
+
+```ios
+configure terminal
+interface GigabitEthernet1/0/10
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation restrict
+ end
+show port-security interface GigabitEthernet1/0/10
+show port-security address
+```
+
+Send one ping from A to its gateway. Expect a secure MAC entry for A and a maximum of one. In restrict mode the switch discards traffic from new disallowed sources and counts violations. An already permitted source can keep working.
+
+A phone, a virtual switch or a dock can introduce more addresses than expected. Compare the learned entries with the cable diagram. Restore the snapshot and verify normal access. See [Cisco port security commands](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-18/command_reference/b_1718_9300_cr.pdf#page=2023).
+
 **Check yourself.** W can contact its gateway. A can contact its gateway. Both fail to reach each other. Next inspect routing and filtering in both directions. Recreating the VLANs would discard useful evidence.
 
 **Read further** · [Switch loop protection](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9600/software/release/26-x/configuration_guide/lyr2/b_26x_lyr2_9600_cg.pdf#page=79) · [EtherChannel](https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr2-fwd/etherchannel/etherchannel-configuration-guide/etherchannels.html) · [DHCP snooping](https://www.cisco.com/c/en/us/td/docs/routers/asr920/configuration/guide/ipaddr-dhcp/17-1-1/b-dhcp-xe-17-1-asr920.pdf#page=133) · [Wireless roaming](https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/221671-understand-802-11r-11k-11v-fast-roams-on.html)
@@ -1290,7 +1310,69 @@ A remote-user VPN gives one device a path into a private network. A **split tunn
 
 Compare the route and resolver before and after connection. On Windows use `Get-NetRoute` and `Get-DnsClientServerAddress`. On Linux use `ip route get` with the internal destination and `resolvectl status` where available. Check the VPN's assigned address, gateway, allowed routes and login record.
 
+#### Read a Cisco Secure Client connection
+
+The AnyConnect VPN module can use TLS [protected transport used by HTTPS] or IPsec, depending on the gateway and profile. The login page and the tunnel can use different transports. Check the connected session itself.
+
+1. On a Windows lab client, record `Get-NetIPConfiguration` and `Get-DnsClientServerAddress` before connecting.
+2. Connect to your configured lab gateway. Open the gear icon, then **Advanced Window → Statistics → AnyConnect VPN**. Control names vary across releases.
+3. Record the assigned VPN address, gateway and transport when shown. Use **Export Stats** for a before-and-after comparison. Avoid resetting counters during an investigation.
+4. For one approved internal service, compare `Resolve-DnsName` with `Find-NetRoute -RemoteIPAddress` followed by the returned IP. Check the interface chosen for that destination.
+5. Make one application request and compare the byte counters. Background traffic can increase them too. Match the time and source with the gateway record.
+6. Disconnect and verify that temporary routes and resolver settings disappear. Keep exports private. Diagnostic bundles can contain names, addresses and detailed logs.
+
+See [Cisco Secure Client diagnostics](https://www.cisco.com/c/en/us/td/docs/security/vpn_client/anyconnect/Cisco-Secure-Client-5/admin/guide/b-cisco-secure-client-admin-guide-5-0/troubleshoot-anyconnect.pdf#page=1).
+
 **Check yourself.** The public login page works, but an internal name fails. First compare the selected resolver and its route. A successful login proves little about internal DNS.
+
+### 8.7 Test two WireGuard peers on Linux
+
+**WireGuard** creates a protected IP link between peers. Each peer has a private key that stays local. The other peer receives only its public key. An **endpoint** here is the outside IP address and UDP port where a peer receives protected traffic.
+
+The **AllowedIPs** list has two jobs. For outgoing packets, it selects a peer using the inner destination. For incoming packets, it checks which inner source addresses that peer may send. The operating system must also send the packet to the WireGuard interface.
+
+| Setting | Left host | Right host |
+|---|---|---|
+| Outer address | `192.0.2.10/24` on under0 | `192.0.2.20/24` on under1 |
+| Inner address | `10.88.0.1/24` on book0 | `10.88.0.2/24` on book0 |
+| Remote endpoint | `192.0.2.20:51820` | `192.0.2.10:51820` |
+| Allowed remote address | `10.88.0.2/32` | `10.88.0.1/32` |
+
+Use an Ubuntu lab VM with kernel support for WireGuard. Read [the complete exercise](https://github.com/ajettesla/infra-handbook/blob/main/03-networking/labs/scripts/wireguard-lab.sh) first. Run these commands from the repository root.
+
+```bash
+sudo apt-get update
+sudo apt-get install iproute2 iputils-ping wireguard-tools
+sudo bash 03-networking/labs/scripts/wireguard-lab.sh
+```
+
+Follow the script from top to bottom.
+
+1. Two namespaces share a private virtual cable. An ordinary ping proves the outer path before a tunnel exists.
+2. Each namespace creates its own `book0` interface. `wg genkey` supplies a new private key directly to `wg set`. The script reads only the public keys back.
+3. Each side receives its address, the other peer's public key, an endpoint and one allowed inner address.
+4. The left route lookup should show `10.88.0.2 dev book0 src 10.88.0.1`. An inner ping triggers the handshake [exchange that establishes a protected session].
+5. `wg show book0 latest-handshakes` gives a peer key and time in seconds since 1970 UTC. `wg show book0 transfer` gives received and sent bytes. The script runs both commands inside the left namespace.
+6. The right peer temporarily expects `10.88.0.3/32`. The actual inner source is `10.88.0.1`. The outer ping still works, but the inner request fails.
+7. The script restores `10.88.0.1/32`, verifies recovery and removes the two namespaces. The temporary interfaces and keys disappear with them. Installed packages remain.
+
+Expect these checkpoints among the output.
+
+```text
+PASS WireGuard outer network
+PASS WireGuard inner request and reply
+PASS outer path still works while the inner source is excluded
+PASS restored WireGuard peer policy
+```
+
+| Problem | First check |
+|---|---|
+| Cannot add a WireGuard interface | Kernel support and permission to create links in a namespace |
+| No handshake after a request | Public key pairing, outer addresses, UDP ports and route to the endpoint |
+| Recent handshake but missing inner reply | Inner route, remote allowed source, local allowed destination and host filtering |
+| Peer ping works but a network behind the peer fails | Routing, forwarding, permissions and return path on that additional network |
+
+This lab ends at the two peers. It does not enable forwarding to another LAN or change the VM's default route. See [WireGuard Quick Start](https://www.wireguard.com/quickstart/).
 
 **Read further** · [GRE](https://www.rfc-editor.org/rfc/rfc2784.html) · [IPsec](https://www.rfc-editor.org/rfc/rfc4301.html) · [IKEv2](https://www.rfc-editor.org/rfc/rfc7296.html) · [Virtual tunnel interfaces](https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m_sec-ipsec-virt-tunnl-0.html) · [GRE sizing](https://www.cisco.com/c/en/us/support/docs/ip/generic-routing-encapsulation-gre/25885-pmtud-ipfrag.html) · [IPv6 path MTU](https://www.rfc-editor.org/rfc/rfc8201.html)
 
@@ -1352,6 +1434,23 @@ show ip ssh
 ```
 
 Privilege 15 gives full administration on typical IOS devices. Restrict this recovery account and the management network. Set the interface address from the selected file. From the authorised lab client verify a second SSH session using `ssh labadmin@10.1.1.2` for R1. Check the host key first.
+
+#### Limit an unattended session
+
+A login banner [message before sign-in] identifies the access conditions. An idle timeout closes an abandoned session. Save the current settings first. On the same isolated router, apply the timeout to the prepared lines only.
+
+```ios
+configure terminal
+banner login #Authorised lab access only.#
+line vty 0 4
+ exec-timeout 10 0
+ end
+show running-config | section line vty
+```
+
+The two values mean ten minutes and zero seconds. Open a second session and confirm the message and timeout. Keep the console open. Review every VTY range and use your organisation's approved notice for real devices. The recovery snapshot below also restores these settings.
+
+See [IOS XE line settings](https://netascode.cisco.com/docs/data_models/iosxe/device/line) and [banner settings](https://netascode.cisco.com/docs/data_models/iosxe/device/banner/).
 
 #### Move one test login to the server
 
@@ -1560,6 +1659,19 @@ A bounded capture can end early or time out. If no packets appear, confirm the n
 | The connection opens but HTTP returns 403 | Host header, request path and application identity | A web component returned a decision. Find which one |
 | The device logged a change but search is empty | Buffer, collector and indexed copy | The first missing copy identifies where to investigate delivery |
 
+#### Use a short IOS trace only when a counter is insufficient
+
+A **debug trace** records detailed activity while the device is doing work. Output can consume CPU and expose addresses. Start with `show ip route`, `show ip arp`, `show interfaces` and `show logging`.
+
+Use only a quiet disposable router from Part 5. Keep its console open. Run `show debugging` first. If any tracing is already active, leave it alone. Have the stop command ready.
+
+1. Run `debug ip icmp` on the router console.
+2. From A send a single `ping -c 1 10.77.10.1` to the router itself.
+3. Immediately run `undebug all` on that dedicated lab router. Confirm with `show debugging` even if the ping failed.
+4. Look for an echo reply involving the client and gateway. A forwarded packet can follow a different processing path. This trace cannot prove which transit frames crossed a switch.
+
+If no message appears, check console logging and feature support. Use a short capture on the lab cable for the transit packet. See [Cisco ICMP debugging](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/debug/command/db-i1-cr-book.pdf#page=166).
+
 ### 10.4 Write down a result someone else can repeat
 
 | Item | Example from the return-route exercise |
@@ -1620,6 +1732,6 @@ Try each question before reading the answer.
 | Manage a boundary | [Control](#part-7-control), [Tunnel](#part-8-tunnel) | Match the same connection on both sides |
 | Investigate an alert | [Operate](#part-9-operate), [Investigate](#part-10-investigate) | Connect a device event to a client result and explain any missing evidence |
 
-The [Linux exercise](https://github.com/ajettesla/infra-handbook/blob/main/03-networking/labs/scripts/path-lab.sh) runs in the repository's automated checks. The Cisco, firewall and GNS3 examples are lab instructions. Verify each on its target platform before relying on it.
+The [return-route exercise](https://github.com/ajettesla/infra-handbook/blob/main/03-networking/labs/scripts/path-lab.sh) and [WireGuard exercise](https://github.com/ajettesla/infra-handbook/blob/main/03-networking/labs/scripts/wireguard-lab.sh) run in the repository's automated checks. The Cisco, firewall and GNS3 examples are lab instructions. Verify each on its target platform before relying on it.
 
 [Contents](#contents)
