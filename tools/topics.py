@@ -10,6 +10,9 @@ from mkdocs.structure.files import File
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "tools/routes.json"
+BOOK_URLS = ROOT / "tools/logging-redirects.json"
+BOOK = "02-windows/logging/index.md"
+book_headings = {}
 pages = {}
 sources = {}
 categories = []
@@ -17,6 +20,7 @@ categories = []
 
 def on_config(config):
     """Read category nav from disk on every build, including live reloads."""
+    book_headings.clear()
     categories.clear()
     pages.clear()
     sources.clear()
@@ -92,5 +96,59 @@ def on_serve(server, *, config, builder):
     for folder in categories:
         server.watch(str(folder))
     server.watch(str(LEGACY))
+    server.watch(str(BOOK_URLS))
     return server
 
+
+
+def on_page_content(html, *, page, config, files):
+    """Keep the sidebar short. Remember full headings for old section bookmarks."""
+    if page.file.src_uri != BOOK:
+        return html
+
+    def register(entries, section=None):
+        for entry in entries:
+            here = entry.id if entry.level <= 3 else section
+            if here:
+                anchors = book_headings.setdefault(here, {})
+                if here != entry.id:
+                    # MkDocs numbers repeated headings such as "Steps" across the book.
+                    key = re.sub(r"_\d+$", "", entry.id)
+                    anchors.setdefault(key, entry.id)
+            register(entry.children, here)
+            if entry.level == 3:
+                entry.children = []
+
+    register(page.toc)
+    return html
+
+
+def on_post_build(*, config):
+    """Keep old public lesson URLs working without publishing duplicate lessons."""
+    aliases = json.loads(BOOK_URLS.read_text(encoding="utf-8"))
+    if not book_headings and (Path(config.site_dir) / "02-windows/logging/index.html").exists():
+        return
+    for old, target in aliases.items():
+        if not re.fullmatch(r"02-windows/(logging/)?[\w-]+", old) or target not in book_headings:
+            raise PluginError(f"Invalid logging redirect {old} to {target}")
+        if f"{old}.md" in sources or f"{old}/index.md" in sources:
+            raise PluginError(f"Real content at redirect {old}")
+        relative = paths.relpath(paths.dirname(BOOK), old) + "/#"
+        url = relative + target
+        # Map the previous local fragment to the heading within this section only.
+        headings = json.dumps(book_headings[target]).replace("<", r"\u003c")
+        output = Path(config.site_dir) / old / "index.html"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(f"""<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Windows logging book</title><meta name="robots" content="noindex">
+<link rel="canonical" href="{url}">
+<script>
+const headings = {headings};
+const section = location.hash.slice(1);
+location.replace("{relative}" + (Object.hasOwn(headings, section) ? headings[section] : "{target}"));
+</script>
+<noscript><meta http-equiv="refresh" content="0;url={url}"></noscript>
+<a href="{url}">Read this section in the Windows logging book</a>
+</html>
+""", encoding="utf-8")

@@ -1,5 +1,6 @@
-"""Check the learning order and service-guide contract independently of a Windows host."""
+"""Check the single book, its reading order, service exercises and table links."""
 import csv
+import json
 from pathlib import Path
 import re
 from xml.etree import ElementTree
@@ -8,6 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
+BOOK = DOCS / 'README.md'
 
 
 def require(passed, message):
@@ -15,56 +17,48 @@ def require(passed, message):
         raise ValueError(message)
 
 
-def pages(nodes):
-    for mapping in nodes:
-        for label, item in mapping.items():
-            if isinstance(item, list):
-                yield from pages(item)
-            else:
-                yield label, Path(item).name
-
-
 def check():
     nav = yaml.safe_load((ROOT.parent / 'mkdocs.yml').read_text(encoding='utf-8'))['nav']
-    course, = (item['Windows logging'] for item in nav if 'Windows logging' in item)
-    start, glossary, *parts = course
-    require(start == {'Start here': 'logging/docs/README.md'}, 'Start page missing')
-    require(glossary == {'Glossary': 'logging/docs/glossary.md'}, 'Glossary missing')
-    require(len(parts) == 8, 'Expect eight parts')
-    ordered = []
-    for i, group in enumerate(parts, 1):
-        (part, entries), = group.items()
-        require(part.startswith(f'{i} · '), f'Part order changed at {part}')
-        lessons = list(pages(entries))
-        require(lessons, f'Empty part {part}')
-        for j, (label, name) in enumerate(lessons, 1):
-            require(label.startswith(f'{i}.{j} · '), f'Lesson number mismatch for {name}')
-            ordered.append(name)
-            text = (DOCS / name).read_text(encoding='utf-8')
-            require(re.search(r'^\*\*(Tutorial|How-to|Concept|Reference)\*\* · ', text, re.M),
-                    f'No lesson type in {name}')
-            require('(glossary.md)' in text and '(README.md#test-status)' in text, name)
-            require(text.count('```') % 2 == 0, f'Unclosed example in {name}')
-            for block in re.findall(r'^```xml\n(.*?)^```', text, re.S | re.M):
-                ElementTree.fromstring(block)
-            if i == 6:
-                headings = ['Prerequisites', 'Steps', 'What you should see', 'If it goes wrong',
-                            'Restore and verify', 'References']
-                positions = [text.index('\n## ' + heading + '\n') for heading in headings]
-                require(positions == sorted(positions), f'Service guide structure changed in {name}')
-    for name, following in zip(ordered, ordered[1:] + ['README.md']):
-        last = (DOCS / name).read_text(encoding='utf-8').strip().splitlines()[-1]
-        require(last.startswith('**Next**') and last.endswith('(' + following + ')'),
-                f'Next lesson should point from {name} to {following}')
+    require(list(DOCS.glob('*.md')) == [BOOK], 'Keep all Windows logging sections in README.md')
+    require({'Windows logging book': 'logging/docs/README.md'} in nav, 'Book missing from menu')
+    text = BOOK.read_text(encoding='utf-8')
+    require(text.count('```') % 2 == 0, 'Unclosed example')
+    for block in re.findall(r'^```xml\n(.*?)^```', text, re.S | re.M):
+        ElementTree.fromstring(block)
+    prose = re.sub(r'^```[^\n]*\n.*?^```$', '', text, flags=re.M | re.S)
+    require(len(re.findall(r'^# ', prose, re.M)) == 1, 'One book title expected')
+    parts = re.split(r'^## Part (\d+) .+\n', prose, flags=re.M)
+    require(parts[1::2] == list('12345678'), 'Expected eight ordered parts')
+    expected = [4, 3, 9, 3, 6, 34, 5, 3]
+    for i, body in enumerate(parts[2::2], 1):
+        sections = re.split(r'^### (\d+\.\d+) .+\n', body, flags=re.M)
+        numbers = [f'{i}.{j}' for j in range(1, expected[i-1] + 1)]
+        require(sections[1::2] == numbers, f'Check order in Part {i}')
+        require(f'#### Check your understanding of Part {i}' in body, f'No review in Part {i}')
+        if i == 6:
+            headings = ['Prerequisites', 'Steps', 'What you should see', 'If it goes wrong',
+                        'Restore and verify', 'References']
+            for number, section in zip(numbers, sections[2::2]):
+                found = re.findall(r'^#### (.+)$', section, re.M)
+                require([h for h in found if h in headings] == headings, f'Check service {number}')
+    require('```powershell' not in text.split('## Part 2 Read')[0], 'Explain before running commands')
+    for definition, use in [('A **log**', '### 1.1 '), ('A **provider**', '### 1.2 '),
+                            ('A **channel**', '### 1.2 '), ('A **query**', '### 2.2 '),
+                            ('A **DACL**', '### 3.5 '), ('A **GPO**', '### 3.3 '),
+                            ('A **parser**', '### 5.2 ')]:
+        require(prose.index(definition) < prose.index(use), f'Define {definition} earlier')
+    redirects = json.loads((ROOT.parents[1] / 'tools/logging-redirects.json').read_text(encoding='utf-8'))
+    require(len(redirects) == sum(expected) + 1, 'Check former lesson and glossary routes')
     with (ROOT / 'config/windows-logging-matrix.csv').open(encoding='utf-8', newline='') as stream:
         links = {row['Technology']: row['Guide in docs'] for row in csv.DictReader(stream)}
-    for key, page in {'DHCP leases': 'dhcp.md', 'Task execution': 'tasks.md',
-                      'Process': 'process-creation.md', 'IIS': 'iis.md',
-                      'Firewall traffic': 'firewall.md', 'Forwarding': 'wef.md',
-                      'AD FS credentials': '05-adfs-auditing.md',
-                      'AD attribute': '03-directory-objects.md'}.items():
-        require(links.get(key) == page, f'Check the lesson for {key}')
-    print(f'PASS eight parts, {len(ordered)} lessons, ordered links, service sections, XML and source routing')
+    for guide in links.values():
+        require(guide.startswith('README.md#') and guide.partition('#')[2] in redirects.values(),
+                f'Missing book section for {guide}')
+    for key, section in {'DHCP leases': '618', 'Task execution': '620', 'Process': '36',
+                         'IIS': '622', 'Firewall traffic': '613', 'Forwarding': '52',
+                         'AD FS credentials': '66', 'AD attribute': '63'}.items():
+        require(links[key].startswith(f'README.md#{section}-'), f'Check lookup for {key}')
+    print(f'PASS one book, eight parts, {sum(expected)} sections, {len(links)} settings and XML')
 
 
 if __name__ == '__main__':

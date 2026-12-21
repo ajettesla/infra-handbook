@@ -18,7 +18,7 @@ Get-WinEvent -FilterHashtable @{LogName='Windows PowerShell';Id=400,403,600} -Ma
 
 CMD expands percent-delimited environment variables. A batch program should propagate the child exit code and quote paths. Windows PowerShell 5.1 uses .NET Framework. PowerShell 7 has a separate executable, module compatibility rules, runtime and provider. Both can exchange .NET objects in a pipeline. Compare `Get-Command Get-Process` with `Get-Process | Get-Member`. Use `-NoProfile` for predictable scheduled execution and specify absolute paths.
 
-Windows Script Host runs installed engines such as VBScript or JScript through WScript (windowed) or CScript (console). Availability differs by release and installed feature. Inventory existing jobs before retiring an engine. PowerShell 4104 cannot account for every script host. Inspect process creation, signer, parent, command line and file evidence. Classic Windows PowerShell 400/403 can show engine transitions and 600 provider activity. Use [module, script block and transcript settings](../../logging/docs/07-more-sources.md) separately.
+Windows Script Host runs installed engines such as VBScript or JScript through WScript (windowed) or CScript (console). Availability differs by release and installed feature. Inventory existing jobs before retiring an engine. PowerShell 4104 cannot account for every script host. Inspect process creation, signer, parent, command line and file evidence. Classic Windows PowerShell 400/403 can show engine transitions and 600 provider activity. Use [module, script block and transcript settings](../../logging/docs/README.md#37-powershell-logging-across-two-shells) separately.
 
 Execution policy helps manage script trust. Validate signatures with `Get-AuthenticodeSignature` and check trusted publishers before using signed scripts. Application control can place untrusted PowerShell in ConstrainedLanguage, limiting type and method access. AMSI [Antimalware Scan Interface] allows participating hosts to submit content to a security product. JEA [Just Enough Administration] limits the commands exposed by a management endpoint. Review `Get-PSSessionConfiguration` with authorized local rights, its role definitions and the permitted command surface with a test account. Verify a harmless allowed query and a read outside the granted set. Keep transcripts private.
 
@@ -68,7 +68,7 @@ A BootTrigger needs no interactive user. A LogonTrigger can select one user. An 
 | RDP, Remote Assistance, Quick Assist | Separate interactive sessions from user-consented support. Verify identity, consent and approved support tooling. Quick Assist does not imply an RDP listener |
 | OpenSSH and Windows Admin Center | Check the SSH service and key policy or gateway role and managed-node credentials. A gateway can change which host appears as the source |
 
-Use `Get-CimClass -Namespace root/cimv2 -ClassName Win32_OperatingSystem` followed by `Get-CimInstance -Query 'SELECT Caption,Version FROM Win32_OperatingSystem'` instead of depending on WMIC. A temporary event listener ends with its session. A permanent WMI definition links a filter, consumer and binding in the repository. Inspect [namespace security and evidence](../../logging/docs/13-remote-access.md). For a process attributed to WMI verify provider activity, client machine, user, timestamp, parent process and approved job history. A provider process alone cannot establish remote execution.
+Use `Get-CimClass -Namespace root/cimv2 -ClassName Win32_OperatingSystem` followed by `Get-CimInstance -Query 'SELECT Caption,Version FROM Win32_OperatingSystem'` instead of depending on WMIC. A temporary event listener ends with its session. A permanent WMI definition links a filter, consumer and binding in the repository. Inspect [namespace security and evidence](../../logging/docs/README.md#610-wmi-and-winrm-logging). For a process attributed to WMI verify provider activity, client machine, user, timestamp, parent process and approved job history. A provider process alone cannot establish remote execution.
 
 ## Sources and next steps
 
@@ -78,5 +78,5 @@ Use `Get-CimClass -Namespace root/cimv2 -ClassName Win32_OperatingSystem` follow
 - [Troubleshooting scheduled tasks](https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/troubleshoot-scheduled-tasks-not-running)
 - [WMI concepts](https://learn.microsoft.com/en-us/windows/win32/WmiSdk/about-wmi)
 - [Windows Remote Management](https://learn.microsoft.com/en-us/windows/win32/winrm/installation-and-configuration-for-windows-remote-management)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

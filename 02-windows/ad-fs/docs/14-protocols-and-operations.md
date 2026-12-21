@@ -1,6 +1,6 @@
 # Trace an application through AD FS
 
-Use [the existing APP01 relying party](13-ad-fs.md) and [enable auditing on every AD FS node](../../logging/docs/05-adfs-auditing.md). AD DS holds directory identities. AD FS accepts an identity from a trusted provider and issues statements for applications. Entra ID can act as a separate cloud identity provider or participate in a federated sign-in. Establish which issuer the application actually trusts.
+Use [the existing APP01 relying party](13-ad-fs.md) and [enable auditing on every AD FS node](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing). AD DS holds directory identities. AD FS accepts an identity from a trusted provider and issues statements for applications. Entra ID can act as a separate cloud identity provider or participate in a federated sign-in. Establish which issuer the application actually trusts.
 
 ## Identify the protocol at the application
 
@@ -41,7 +41,7 @@ Check the underlying certificate object when properties are nested. A read-only 
 
 Internal DNS for `fs.lab.example` should resolve to the internal federation service. External lab DNS should resolve to WAP01 [Web Application Proxy]. WAP must itself reach the internal service and trust the chain. Compare the certificate presented on each path and inspect WAP logs. On the test proxy use Server Manager → Remote Access → Web Application Proxy → post-deployment configuration. Enter the federation service name, authorized setup identity and matching endpoint certificate. Publish only intended services. Verify external routing, proxy trust and health without exposing the internal farm directly.
 
-Internal integrated authentication can reuse Windows sign-in. Forms, certificate sign-in, MFA and device registration depend on enabled methods and access policy. Confirm device registration separately. Match the actual external address through a trusted proxy chain. Use [Extranet Smart Lockout diagnostics](../../logging/docs/05-adfs-auditing.md) before interpreting 1210 or 4740.
+Internal integrated authentication can reuse Windows sign-in. Forms, certificate sign-in, MFA and device registration depend on enabled methods and access policy. Confirm device registration separately. Match the actual external address through a trusted proxy chain. Use [Extranet Smart Lockout diagnostics](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing) before interpreting 1210 or 4740.
 
 ## Change one trust dependency at a time
 
@@ -63,5 +63,5 @@ For suspicious federation changes compare an approved before/after configuration
 - [Authorization claim rules](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/when-to-use-an-authorization-claim-rule)
 - [Token certificates](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs)
 - [AD FS recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-rapid-restore-tool)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

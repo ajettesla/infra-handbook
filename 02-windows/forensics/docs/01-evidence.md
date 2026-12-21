@@ -20,7 +20,7 @@ Get-WinEvent -Path $dest -Oldest -MaxEvents 5 |
     Select-Object TimeCreated,MachineName,ProviderName,Id,RecordId
 ```
 
-The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../../logging/docs/08-delivery.md).
+The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
 
 ## Evidence by question
 
@@ -87,5 +87,5 @@ Record observation, source, confidence, missing data, competing explanation, sco
 - [Change journals](https://learn.microsoft.com/en-us/windows/desktop/FileIO/change-journals)
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns)
 - [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

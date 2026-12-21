@@ -72,5 +72,5 @@ On the isolated lab VM only, after verifying LabDNS is the sole filter and no ot
 - [Remote Desktop Services ports](https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/ports-used-by-rds)
 - [WinRM listener configuration](https://learn.microsoft.com/en-us/windows/win32/winrm/installation-and-configuration-for-windows-remote-management)
 - [DNS client encryption](https://learn.microsoft.com/en-us/windows-server/networking/dns/dns-encryption-dns-over-https)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

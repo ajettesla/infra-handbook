@@ -2,7 +2,7 @@
 
 [Issuance and mapping](13-issuance-and-mapping.md)
 
-[Enable CA auditing, template monitoring and enrollment logs](../../logging/docs/12-certificates.md).
+[Enable CA auditing, template monitoring and enrollment logs](../../logging/docs/README.md#69-ad-cs-issuance-and-template-auditing).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 

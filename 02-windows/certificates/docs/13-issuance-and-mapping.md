@@ -37,7 +37,7 @@ A one-tier lab combines root and issuing roles. A two-tier design can keep the r
 1. Inspect a disposable template in `certtmpl.msc`. Check compatibility and template version, subject source, SAN rules, EKU, validity, renewal window, private key export policy, key provider, manager approval, authorized signatures and security. Read, Enroll, Autoenroll and control of the template are distinct rights.
 2. Compare `certutil.exe -catemplates` on the issuing CA. The template must also be offered by the CA. On a test OU use Computer Configuration → Policies → Windows Settings → Security Settings → Public Key Policies → Certificate Services Client – Auto-Enrollment. Review renewal and template update choices. Confirm the test computer can read and enroll.
 3. Reapply the test policy. Use the normal Certificates enrollment wizard or `certutil.exe -pulse` on a prepared client to trigger evaluation. A current valid certificate may require no new request. For an approved INF-based workflow, `certreq.exe -new` creates a request, `-submit` sends it, `-retrieve` obtains a pending result by request ID and `-accept` associates an issued certificate with the original key context.
-4. Follow [4886, 4887, 4888 and 4889](../../logging/docs/12-certificates.md) by CA and request ID. Compare the request, requester, template, subject, decision and serial in Issued Certificates. Compare client result with the intended binding and use. Never issue or revoke a production certificate for a log test.
+4. Follow [4886, 4887, 4888 and 4889](../../logging/docs/README.md#69-ad-cs-issuance-and-template-auditing) by CA and request ID. Compare the request, requester, template, subject, decision and serial in Issued Certificates. Compare client result with the intended binding and use. Never issue or revoke a production certificate for a log test.
 5. After a planned lab renewal validate application use of the new serial before retiring the previous binding. For a disposable revoked certificate confirm updated CRL or OCSP information and how cached clients respond. Remove only the pilot policy and template assignment.
 
 ## Additional role services and controls
@@ -56,5 +56,5 @@ For an ESC [AD CS configuration risk category] review, document who can request 
 - [Microsoft certificate mapping enforcement](https://support.microsoft.com/en-us/servicing/os/windows-server/2022/05/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers)
 - [Kerberos certificate fields](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768)
 - [CA migration and recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/migrate-certification-authority)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

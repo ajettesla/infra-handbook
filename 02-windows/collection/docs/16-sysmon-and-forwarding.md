@@ -2,7 +2,7 @@
 
 [Sysmon IDs and Defender](17-sysmon-and-defender.md) · [Collection checks](18-collection-quality.md)
 
-[Verify source generation](../../logging/docs/README.md) and [test a detection against raw and parsed events](../../logging/docs/08-delivery.md).
+[Verify source generation](../../logging/docs/README.md) and [test a detection against raw and parsed events](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >
@@ -15,7 +15,7 @@ Compare source XML with received data in Windows Event Collector, Bindplane, Spl
 ## Prerequisites
 
 - A monitored Windows member and one chosen collector or test destination.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Read XML and follow a session](../../logging/docs/15-event-xml.md).
+- [Windows lab overview](../../overview/docs/00-index.md) and [Read XML and follow a session](../../logging/docs/README.md#81-read-xml-and-follow-a-session).
 
 ## Steps
 

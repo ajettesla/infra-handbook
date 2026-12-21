@@ -27,7 +27,7 @@ Get-CimInstance Win32_UserProfile | Select-Object SID,LocalPath,Loaded,Special,L
 (Get-Acl 'C:\LabAudit') | Format-List Owner,AreAccessRulesProtected,AccessToString
 ```
 
-Use the [disposable folder](../../logging/docs/files-shares.md). Run the identity commands once normally and once in an approved elevated shell. Compare user SID, Administrators group attributes, privileges and integrity label. A deny-only group can match a denial without granting access. Low, medium, high and system integrity levels separate trust levels. Mandatory Integrity Control can prevent a lower-integrity writer from changing a higher-integrity object even with apparently permissive file rules.
+Use the [disposable folder](../../logging/docs/README.md#615-ntfs-files-and-network-shares). Run the identity commands once normally and once in an approved elevated shell. Compare user SID, Administrators group attributes, privileges and integrity label. A deny-only group can match a denial without granting access. Low, medium, high and system integrity levels separate trust levels. Mandatory Integrity Control can prevent a lower-integrity writer from changing a higher-integrity object even with apparently permissive file rules.
 
 A security descriptor contains ownership, a DACL [access rules] and a SACL [audit and other system rules]. Each ACE [individual rule] has a principal, rights, type and scope. Windows evaluates applicable entries in order against remaining requested rights. Explicit entries normally precede inherited ones, with deny before allow in each applicable group. A blanket rule that every denial wins is unreliable. Check **Properties → Security → Advanced → Effective Access** and test as the intended user. Network shares impose a separate share access check. Compare a read and a write from the client.
 
@@ -47,7 +47,7 @@ Compare 4704/4705 (assignment), 4672 (sensitive privileges on a new logon) and 4
 
 ## Close the account lifecycle
 
-Use [local users and managed identities](05-accounts-and-permissions.md) and [the DC group exercise](../../logging/docs/02-domain-controller.md). For AD check `Get-ADUser -Identity $u.ObjectGUID -Properties Enabled,AccountExpirationDate,LockedOut,PasswordExpired,PasswordLastSet,LastLogonDate`. Lockout, administrative disablement, password expiry and account expiry have distinct causes. LastLogonDate derives from a replicated value that can lag. Check fresh events before concluding an account is dormant.
+Use [local users and managed identities](05-accounts-and-permissions.md) and [the DC group exercise](../../logging/docs/README.md#62-ad-accounts-computers-and-groups). For AD check `Get-ADUser -Identity $u.ObjectGUID -Properties Enabled,AccountExpirationDate,LockedOut,PasswordExpired,PasswordLastSet,LastLogonDate`. Lockout, administrative disablement, password expiry and account expiry have distinct causes. LastLogonDate derives from a replicated value that can lag. Check fresh events before concluding an account is dormant.
 
 In AD Administrative Center open the disposable user's properties. Record the account expiration and restrictions. Set a future lab expiration on the disabled test identity, re-read it and restore the original. Compare 4738 with the attribute-specific rule for accountExpires. Use 4723 for password change attempts and 4724 for resets. Avoid creating a lockout for testing. Review membership in Administrators, Backup Operators and Remote Desktop Users separately. Remote Desktop also requires the logon right, no overriding denial, a listener and a permitted network path.
 
@@ -58,5 +58,5 @@ In AD Administrative Center open the disposable user's properties. Record the ac
 - [Mandatory integrity control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control)
 - [Security identifiers](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-identifiers)
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

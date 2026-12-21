@@ -82,5 +82,5 @@ A system state backup and a full bare-metal backup serve different recovery need
 - [DHCP export](https://learn.microsoft.com/en-us/powershell/module/dhcpserver/export-dhcpserver)
 - [CA migration](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/migrate-certification-authority)
 - [AD FS rapid restore](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-rapid-restore-tool)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

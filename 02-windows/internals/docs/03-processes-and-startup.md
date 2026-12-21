@@ -80,5 +80,5 @@ A planned shutdown often shows User32 1074 with a process, actor and reason. Eve
 - [WOW64 internals](https://learn.microsoft.com/en-us/windows/desktop/WinProg64/wow64-implementation-details)
 - [Boot protection](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process)
 - [Windows recovery environment](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

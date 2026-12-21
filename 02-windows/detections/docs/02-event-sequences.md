@@ -18,7 +18,7 @@ The [offline exercise](https://github.com/ajettesla/infra-handbook/blob/main/02-
 | 4672 | Same destination, SubjectUserSid and SubjectLogonId | Indicates assigned privileges. Confirm which privileges matter |
 | 4688 | Same host and relevant session, creator or applicable target context | Inspect event version and process identity. A child can run under a different identity |
 
-The test uses a fictitious group named `pilot-group`. Do not put a real test user into an administrative group. The [disabled user exercise](../../logging/docs/02-domain-controller.md) exercises provisioning and membership only. Its lack of a later logon is expected. In a production design allow authenticated event ordering, account for clock uncertainty and require a populated session on the same destination. Compare approval, owner and first observed session before escalating.
+The test uses a fictitious group named `pilot-group`. Do not put a real test user into an administrative group. The [disabled user exercise](../../logging/docs/README.md#62-ad-accounts-computers-and-groups) exercises provisioning and membership only. Its lack of a later logon is expected. In a production design allow authenticated event ordering, account for clock uncertainty and require a populated session on the same destination. Compare approval, owner and first observed session before escalating.
 
 ## 2. Remote administration
 
@@ -44,7 +44,7 @@ index=winlab earliest=-30m EventCode=4728
 | table _time Computer SubjectUserSid TargetSid MemberSid
 ```
 
-This requires named field extraction. If renderXml preserves only raw values, first compare [the raw event](../../logging/docs/08-delivery.md). Add a managed lookup keyed by the group SID before treating it as a privileged change.
+This requires named field extraction. If renderXml preserves only raw values, first compare [the raw event](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection). Add a managed lookup keyed by the group SID before treating it as a privileged change.
 
 ### Microsoft Sentinel KQL
 
@@ -132,5 +132,5 @@ For each query save engine and schema version, exact inputs, observed count, neg
 - [Elastic EQL syntax](https://www.elastic.co/docs/reference/query-languages/eql/eql-syntax)
 - [Microsoft SecurityEvent columns](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/securityevent)
 - [4768 certificate information](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

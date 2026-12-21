@@ -142,7 +142,7 @@ New-LabReportDirectory -Path (Join-Path $HOME 'PracticeReports') -WhatIf
 
 ### 5. Retrieve structured security events
 
-Enable 4624 collection using [destination logon auditing](../../logging/docs/06-authentication.md). In an elevated session on the **destination**, select a short interval after a successful test logon. This technique uses XML field names so a new field inserted in a later event version does not shift every result.
+Enable 4624 collection using [destination logon auditing](../../logging/docs/README.md#67-ntlm-kerberos-and-logon-results). In an elevated session on the **destination**, select a short interval after a successful test logon. This technique uses XML field names so a new field inserted in a later event version does not shift every result.
 
 ```powershell
 $filter = @{
@@ -227,7 +227,7 @@ Compare two CSV rows and the exit code, then test an invalid output path under t
 
 ## References
 
-- Continue with [First Windows event](../../logging/docs/04-event-logs.md) and [audit policy](../../logging/docs/audit-basics.md).
+- Continue with [First Windows event](../../logging/docs/README.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/README.md#31-decide-which-actions-to-audit).
 - [about_Pipelines - PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines?view=powershell-7.4) · Microsoft
 - [Differences between Windows PowerShell 5.1 and PowerShell 7.x - PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell?view=powershell-7.4) · Microsoft
 - [about_Logging_Windows - PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows) · Microsoft

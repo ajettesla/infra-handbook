@@ -29,7 +29,7 @@ Functional levels govern supported directory features independently of the OS ed
 
 ## Prove replication
 
-Use the [disabled-user exercise](../../logging/docs/02-domain-controller.md) and preserve `$u`. This test needs a healthy second DC with the same partition. Before cleanup compare the object by GUID.
+Use the [disabled-user exercise](../../logging/docs/README.md#62-ad-accounts-computers-and-groups) and preserve `$u`. This test needs a healthy second DC with the same partition. Before cleanup compare the object by GUID.
 
 ```powershell
 foreach ($node in 'DC01.lab.example','DC02.lab.example') {
@@ -78,7 +78,7 @@ Get-GPInheritance -Target 'OU=Workstations,OU=Lab,DC=lab,DC=example'
 Get-GPOReport -All -ReportType Html -Path "$out\gpos.html"
 ```
 
-Use a new protected `$out` folder and the GroupPolicy module. A 5136 on the GPO or OU proves a specific directory change. It cannot prove a client received that setting. Compare the [object and file audit sources](../../logging/docs/09-directory-scope.md).
+Use a new protected `$out` folder and the GroupPolicy module. A 5136 on the GPO or OU proves a specific directory change. It cannot prove a client received that setting. Compare the [object and file audit sources](../../logging/docs/README.md#64-ad-scope-and-replication).
 
 ## Retire a lab controller deliberately
 
@@ -94,5 +94,5 @@ Before normal demotion verify another writable DC, recent backups, DNS and Globa
 - [Group Policy processing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing)
 - [Loopback](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy)
 - [Planned DC removal](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/Demoting-Domain-Controllers-and-Domains--Level-200-)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

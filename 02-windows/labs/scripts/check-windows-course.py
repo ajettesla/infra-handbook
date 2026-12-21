@@ -58,7 +58,8 @@ def check_logging():
         require(event not in by_channel["Security"], f"Unexpected generated event {event}")
         require(any(f"No generated {event}" in row["Additional requirement"] for row in rows),
                 f"Missing exception for {event}")
-    guide = read("logging/docs/21-event-catalogue.md")
+    book = read("logging/docs/README.md")
+    guide = book.split("\n### 7.1 ", 1)[1].split("\n### 7.2 ", 1)[0]
     listed = [int(x) for x in re.findall(r"^\| (\d{4}) \|", guide, re.M)]
     require(set(listed) == REQUESTED and len(listed) == len(REQUESTED), "Event guide missing or duplicate IDs")
     sysmon = read("collection/docs/17-sysmon-and-defender.md")

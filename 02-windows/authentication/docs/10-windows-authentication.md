@@ -2,7 +2,7 @@
 
 [Sign-in paths](11-logon-paths.md)
 
-[Compare Kerberos and NTLM events](../../logging/docs/06-authentication.md) and [diagnose LDAP binds](../../logging/docs/10-ntds-ldap.md).
+[Compare Kerberos and NTLM events](../../logging/docs/README.md#67-ntlm-kerberos-and-logon-results) and [diagnose LDAP binds](../../logging/docs/README.md#65-ldap-and-directory-diagnostics).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 

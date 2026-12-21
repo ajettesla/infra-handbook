@@ -56,7 +56,7 @@ Unless otherwise marked the following paths are relative to HKLM. These are insp
 
 ## Exercise with a safe target
 
-Use only the disposable key in [the 4657 lab](../../logging/docs/16-registry-files.md). Inspect `(Get-Acl $testKey).Access` and, with the right to read auditing, `(Get-Acl $testKey -Audit).Audit`. A value write uses the key's Set Value permission. An audited permissions change can produce 4670. A SACL change can produce 4907 with the relevant Audit Policy Change coverage. Verify the event's object name and outcome.
+Use only the disposable key in [the 4657 lab](../../logging/docs/README.md#614-registry-value-auditing). Inspect `(Get-Acl $testKey).Access` and, with the right to read auditing, `(Get-Acl $testKey -Audit).Audit`. A value write uses the key's Set Value permission. An audited permissions change can produce 4670. A SACL change can produce 4907 with the relevant Audit Policy Change coverage. Verify the event's object name and outcome.
 
 For Group Policy Preferences use **Computer Configuration → Preferences → Windows Settings → Registry** on a test OU. Create an Update action setting a harmless string on that disposable key. Record the value before refresh, compare 4657 and Sysmon 13 with the GroupPolicy activity, and compare Defender DeviceRegistryEvents if available. The actor can be the policy service. Use the GPO change record to identify the administrator. A preference can leave the value behind after unlinking. Remove the test item, restore the old value and verify another refresh. Avoid Replace on shared keys.
 
@@ -67,5 +67,5 @@ For Group Policy Preferences use **Computer Configuration → Preferences → Wi
 - [Registry virtualization](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-virtualization)
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns)
 - [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

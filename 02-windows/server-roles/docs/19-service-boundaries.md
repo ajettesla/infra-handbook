@@ -17,7 +17,7 @@ Use [the server installation exercises](18-server-roles.md) first. Read state on
 
 1. On WEB01 compare the host binding, SNI [TLS server name selection], certificate, virtual directory and physical path. A virtual directory maps a URL to content and may have separate access credentials. An application pool isolates worker processes (w3wp.exe). Check the actual anonymous identity and pool identity before granting folder access.
 2. In IIS Manager compare Authentication, Request Filtering and effective configuration for the lab site. Anonymous access, Windows authentication, Basic over protected TLS and client certificate mapping request different credentials. Disable features without a business need. Review inherited applicationHost.config and site web.config, installed URL Rewrite rules and WebDAV authoring rights when applicable.
-3. Request one static file, then a missing page. Check HTTPERR for early HTTP.sys rejection, W3C for site response and [failed request traces](../../logging/docs/iis.md) for the module. Investigate unexpected worker child processes against application release records, account, path and timestamp. An HTTP status alone says little about process execution.
+3. Request one static file, then a missing page. Check HTTPERR for early HTTP.sys rejection, W3C for site response and [failed request traces](../../logging/docs/README.md#622-iis-access-logs-and-request-tracing) for the module. Investigate unexpected worker child processes against application release records, account, path and timestamp. An HTTP status alone says little about process execution.
 4. On NPS verify **RADIUS Clients** against the source address of the switch, access point or VPN concentrator. Check **Connection Request Policies** first for local handling versus forwarding, then ordered **Network Policies** for conditions, constraints and access decisions. Authentication verifies identity. Authorization evaluates access. Accounting tracks usage.
 5. PEAP protects an inner authentication exchange with an outer TLS tunnel. EAP-TLS uses client and server certificates. Validate server name, trusted issuer and client eligibility. Review 6272/6273 and reason codes, then accounting session ID and assigned address. Compare a permitted test user with a nonmember. A RADIUS acceptance followed by no address calls for VLAN and DHCP checks.
 
@@ -34,7 +34,7 @@ Get-WindowsFeature FS-DFS-Namespace,FS-DFS-Replication,FS-Resource-Manager
 
 In DFS Management create a test domain namespace only with delegated rights. Add a folder target for the existing lab share. Compare opening the namespace path with the direct server share. A namespace supplies referrals [actual target paths]. DFS Replication copies data between separately configured members. Adding a second target alone cannot distribute files. Compare `Get-DfsnFolderTarget`, an approved marker file on each member, DFS Replication events and backlog. Avoid simultaneous edits to a shared test file.
 
-In File Server Resource Manager use a new empty test folder. Create a **soft** quota with a small threshold and event notification. Add a passive screen for a harmless lab file extension. Write a small test file and inspect usage, report and notification. A hard quota denies writes at its limit. An active screen denies matching names. Classification can label files for reporting or management tasks. Remove pilot rules before deleting your test data. Use [file access audits](../../logging/docs/files-shares.md) and compare the share check with the actual file operation.
+In File Server Resource Manager use a new empty test folder. Create a **soft** quota with a small threshold and event notification. Add a passive screen for a harmless lab file extension. Write a small test file and inspect usage, report and notification. A hard quota denies writes at its limit. An active screen denies matching names. Classification can label files for reporting or management tasks. Remove pilot rules before deleting your test data. Use [file access audits](../../logging/docs/README.md#615-ntfs-files-and-network-shares) and compare the share check with the actual file operation.
 
 | Storage feature | Failure boundary | Verify on a disposable lab |
 |---|---|---|
@@ -55,7 +55,7 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 | IPAM, Print Server, Windows Admin Center | Address management inventory, shared queues and management gateway respectively. Confirm real lease owner, print result or managed-node identity |
 | Windows containers | Check compatible host/image versions, process or Hyper-V isolation, service account, mounted data and host events. Container lifetime can be shorter than collection delay |
 | Windows Server Backup | Check scheduled jobs and recover data to a separate target. See [restore drills](../../recovery/docs/01-restore-drills.md) |
-| Exchange and SQL Server | Separate transport and mailbox access from database and OS actions. Follow [product audit paths](../../logging/docs/18-server-sources.md) |
+| Exchange and SQL Server | Separate transport and mailbox access from database and OS actions. Follow [product audit paths](../../logging/docs/README.md#61-choose-a-service-and-check-its-channels) |
 
 ## Sources and next steps
 
@@ -68,5 +68,5 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 - [Deprecated server features](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server)
 - [WDS boot support](https://learn.microsoft.com/en-us/windows/deployment/wds-boot-support)
 - [Storage Spaces Direct](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-direct-overview)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

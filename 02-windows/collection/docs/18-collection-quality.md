@@ -1,6 +1,6 @@
 # Measure Windows log delivery and field quality
 
-Start with [one known source event](../../logging/docs/08-delivery.md) and an independent count at the source. Test one agent path at a time or use separate destination indexes. Keep local, forwarded and parsed records distinct.
+Start with [one known source event](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection) and an independent count at the source. Test one agent path at a time or use separate destination indexes. Keep local, forwarded and parsed records distinct.
 
 ## Choose a forwarding model
 
@@ -23,7 +23,7 @@ Use `wecutil.exe es`, `wecutil.exe gs LabDC /f:xml` and `wecutil.exe gr LabDC`. 
 4. Check whether bookmark persistence survives restart. A bookmark remembers a position. It cannot recover a source record overwritten before reading. A persistent export queue can hold data already read if configured, sized and supported. It cannot help when local access failed.
 5. For higher availability split computer groups across collectors or deliberately duplicate specific subscriptions and deduplicate downstream. Two collectors need separate capacity, state and failure monitoring. Record source coverage and reconcile host moves. Test restoration after one collector returns.
 
-A Bindplane Windows Events configuration wraps a collector implementation. In a standalone OpenTelemetry Collector verify the installed distribution includes the Windows event log receiver, the receiver is attached to a logs pipeline, its channel is the internal name, and storage extensions are active. Compare raw XML against structured output and rendered text. File inputs require independent multiline, timestamp and rotation rules. Use [the Windows filter](../../logging/docs/wef.md) and [Splunk examples](../../logging/docs/splunk.md) as a starting point.
+A Bindplane Windows Events configuration wraps a collector implementation. In a standalone OpenTelemetry Collector verify the installed distribution includes the Windows event log receiver, the receiver is attached to a logs pipeline, its channel is the internal name, and storage extensions are active. Compare raw XML against structured output and rendered text. File inputs require independent multiline, timestamp and rotation rules. Use [the Windows filter](../../logging/docs/README.md#52-forward-windows-events-to-a-collector) and [Splunk examples](../../logging/docs/README.md#54-configure-one-splunk-forwarder-input) as a starting point.
 
 ## Measure resource cost fairly
 
@@ -60,7 +60,7 @@ Splunk index time has second-level precision. For Google SecOps calculate `(inge
 
 UDM [Unified Data Model] roles depend on event semantics. Principal commonly represents the initiator, target the affected resource, observer an intermediate witness and source the originating entity for applicable event types. A collector host is not automatically the initiating workstation. Check security_result, authentication fields and object types. Entity records describe context and have a different lifecycle from events.
 
-In a test feed compare raw and parsed records. Start with a time window and confirmed log type. Add the product event type, then one mapped field at a time. For missing fields check original presence, XML rendering, truncation and parser support. Test any parser extension against a representative positive and negative set, preserve the original mapping and compare error counts before promotion. Track devices missing expected logs and last successful arrival separately from parser failure rates. Review the [AD FS search and rule](../../logging/docs/google-secops.md).
+In a test feed compare raw and parsed records. Start with a time window and confirmed log type. Add the product event type, then one mapped field at a time. For missing fields check original presence, XML rendering, truncation and parser support. Test any parser extension against a representative positive and negative set, preserve the original mapping and compare error counts before promotion. Track devices missing expected logs and last successful arrival separately from parser failure rates. Review the [AD FS search and rule](../../logging/docs/README.md#55-check-the-google-secops-parser).
 
 ## Sources and next steps
 
@@ -70,5 +70,5 @@ In a test feed compare raw and parsed records. Start with a time window and conf
 - [DHCP parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/windows-dhcp)
 - [Defender parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/msdefender-atp)
 - [Parser extension examples](https://docs.cloud.google.com/chronicle/docs/event-processing/parser-extension-examples)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

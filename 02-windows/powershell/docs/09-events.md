@@ -2,7 +2,7 @@
 
 > **Draft lab** · Windows 11 or Server 2022 · Run from the checkout root · Live test pending
 
-Use the [audit policy matrix](../../logging/docs/14-audit-settings.md) to create evidence first. Generate a lab sign-in and a harmless process. On the DC, Directory Service Changes also needs an appropriate object SACL [audit entries describing which access to record]. On the federation node verify the [AD FS service rights, checkboxes and audit level](../../ad-fs/docs/13-ad-fs.md). Query each host separately with authorized log access.
+Use the [audit policy matrix](../../logging/docs/README.md#75-audit-settings-by-role) to create evidence first. Generate a lab sign-in and a harmless process. On the DC, Directory Service Changes also needs an appropriate object SACL [audit entries describing which access to record]. On the federation node verify the [AD FS service rights, checkboxes and audit level](../../ad-fs/docs/13-ad-fs.md). Query each host separately with authorized log access.
 
 ## Lab
 
@@ -19,7 +19,7 @@ $rows | Select-Object -First 8 TimeUtc,HostName,Provider,Id,Actor,Target,Session
 
 4624 describes the new session. Compare TargetLogonId with 4688 SubjectLogonId on the same machine and boot within a bounded time. Check explicit target identities when the process runs under a different token. For 5136 inspect the attribute and paired value operations. AD FS events can use another payload structure. Check the provider and XML locally. The reader marks UserData without inventing a target. Preserve the original XML securely.
 
-High-volume process events can crowd out rare events in a 200-record sample. Repeat with one provider and ID before concluding a source was silent. Record IDs are local to a log. See [the session workbook](../../logging/docs/15-event-xml.md).
+High-volume process events can crowd out rare events in a 200-record sample. Repeat with one provider and ID before concluding a source was silent. Record IDs are local to a log. See [the session workbook](../../logging/docs/README.md#81-read-xml-and-follow-a-session).
 
 ## Reference
 

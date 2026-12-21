@@ -4,7 +4,7 @@ A baseline is an approved set of settings for a role and version. A kiosk, file 
 
 ## Prepare an evidence set
 
-Create a restricted folder using [the initial state procedure](../../logging/docs/01-log-types.md). Protect the reports because they can reveal exclusions and account names.
+Create a restricted folder using [the initial state procedure](../../logging/docs/README.md#32-save-settings-before-a-change). Protect the reports because they can reveal exclusions and account names.
 
 ```powershell
 Get-MpComputerStatus | Select-Object AMRunningMode,AntivirusEnabled,RealTimeProtectionEnabled,BehaviorMonitorEnabled,IsTamperProtected,AntivirusSignatureLastUpdated
@@ -32,7 +32,7 @@ Check product mode, platform and antivirus provider first. A missing cmdlet on a
 4. Check 5007 for changed settings and inspect 1116 plus 1117 for detection and actual action. Do not infer quarantine from the detection alone. Review `Get-MpThreatDetection` locally under approved access. An optional `Start-MpScan -ScanType QuickScan` exercises scan health. Schedule full scans during an appropriate capacity window.
 5. Compare expected business behavior, false positives and user impact. Record a narrow exception, responsible owner and expiration only where justified. Revert the lab assignment and verify effective settings. Leave centrally required protection in place.
 
-Exploit Protection configures system or application mitigations [protections against unsafe program behavior]. SmartScreen assesses reputation. AppLocker and App Control determine application authorization. Windows Sandbox is a disposable environment subject to edition and virtualization requirements. Each has different evidence. Use [application control event tests](../../logging/docs/app-control.md).
+Exploit Protection configures system or application mitigations [protections against unsafe program behavior]. SmartScreen assesses reputation. AppLocker and App Control determine application authorization. Windows Sandbox is a disposable environment subject to edition and virtualization requirements. Each has different evidence. Use [application control event tests](../../logging/docs/README.md#624-applocker-and-app-control-decisions).
 
 ## Diagnose a firewall decision
 
@@ -47,7 +47,7 @@ Get-NetIPsecRule -PolicyStore ActiveStore
 Get-NetIPsecMainModeSA
 ```
 
-Display names vary by language. Inspect the relevant rule object's application, service and address filters. A connection security rule can require IPsec authentication independently of a firewall allow rule. In Windows Defender Firewall with Advanced Security → Properties inspect each profile's Logging settings. Follow [the WFP and file lab](../../logging/docs/firewall.md). Compare 5156/5157 decisions, 5152 drops, rule changes and effective settings. A change in default action can be as important as a new rule. Check 4950 and applicable service events if supported. Never switch off a profile simply to test connectivity.
+Display names vary by language. Inspect the relevant rule object's application, service and address filters. A connection security rule can require IPsec authentication independently of a firewall allow rule. In Windows Defender Firewall with Advanced Security → Properties inspect each profile's Logging settings. Follow [the WFP and file lab](../../logging/docs/README.md#613-firewall-decisions-and-changes). Compare 5156/5157 decisions, 5152 drops, rule changes and effective settings. A change in default action can be as important as a new rule. Check 4950 and applicable service events if supported. Never switch off a profile simply to test connectivity.
 
 ## Review sign-in protection separately
 
@@ -84,5 +84,5 @@ No difference covers only those fields. Separately record password and lockout p
 - [Microsoft security baselines](https://learn.microsoft.com/en-us/windows/security/threat-protection/windows-security-configuration-framework/windows-security-baselines)
 - [Server 2025 OSConfig baselines](https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines)
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

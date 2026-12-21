@@ -13,7 +13,7 @@ $provider = Get-WinEvent -ListProvider 'Microsoft-Windows-Sysmon'
 $provider.Events | Sort-Object Id,Version | Select-Object Id,Version
 ```
 
-On the standalone Sysinternals edition inspect `.\Sysmon64.exe -s` for its schema and `.\Sysmon64.exe -c` for its configuration. Keep a restorable copy of the original managed XML. The [scoped sample](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/sysmon-visibility.xml) selects specific shells, a test directory, a Registry branch, permanent WMI registrations and a DNS suffix. Check compatibility before applying the [configuration exercise](../../logging/docs/sysmon.md). A configuration update replaces the active filter set.
+On the standalone Sysinternals edition inspect `.\Sysmon64.exe -s` for its schema and `.\Sysmon64.exe -c` for its configuration. Keep a restorable copy of the original managed XML. The [scoped sample](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/sysmon-visibility.xml) selects specific shells, a test directory, a Registry branch, permanent WMI registrations and a DNS suffix. Check compatibility before applying the [configuration exercise](../../logging/docs/README.md#38-choose-a-sysmon-test-configuration). A configuration update replaces the active filter set.
 
 An include rule selects matches. Exclude rules remove matches and take priority where both match. Set groupRelation deliberately. With no child conditions an exclude list excludes nothing for that event type. Test one included and one outside-scope object. Check hashes configured for the use case. A hash can identify a file version. It cannot establish trust on its own. High-rate image loads and network events deserve a separate volume test.
 
@@ -111,5 +111,5 @@ For export choose a supported event streaming configuration and select only requ
 - [DeviceProcessEvents](https://learn.microsoft.com/en-us/microsoft-365/security/defender/advanced-hunting-deviceprocessevents-table)
 - [Stream to Event Hubs](https://learn.microsoft.com/en-us/defender-xdr/streaming-api-event-hub)
 - [Stream to storage](https://learn.microsoft.com/en-us/defender-xdr/streaming-api-storage)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 

@@ -60,5 +60,5 @@ For a persistent incident create a limited Performance Monitor Data Collector Se
 - [Windows Performance Recorder](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/introduction-to-wpr)
 - [Performance counters](https://learn.microsoft.com/en-us/windows/win32/perfctrs/about-performance-counters)
 - [Forwarding performance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/configure-eventlog-forwarding-performance)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging lab](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
 
