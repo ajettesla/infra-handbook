@@ -21,4 +21,4 @@ declaring infrastructure state, which is what separates it from the provisioning
 ## Related
 
 - [Provisioning — Terraform](../../terraform/docs/00-index.md)
-- [Cisco IOS](../../../03-networking/cisco-ios/docs/00-index.md)
+- [Cisco IOS](../../../03-networking/overview/docs/00-index.md#part-5-switch)

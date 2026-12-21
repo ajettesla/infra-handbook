@@ -46,6 +46,7 @@ jobs:
         run: |
           find . -type f -path "*/scripts/*.sh" -print0 | xargs -0 -n1 bash -n
           python tools/check.py
+          python 03-networking/labs/scripts/check-book.py
           python 02-windows/logging/scripts/render-logging-table.py --check
           python 02-windows/logging/scripts/check-logging-course.py
           python 02-windows/labs/scripts/check-windows-course.py
@@ -142,13 +143,16 @@ jobs:
                   if tag == 'pre' and 'mermaid' in dict(attrs).get('class', '').split():
                       self.count += 1
 
-          target = Path('site/02-windows/logging/index.html')
-          check = Diagrams()
-          check.feed(target.read_text(encoding='utf-8'))
-          source = Path('02-windows/logging/docs/README.md').read_text(encoding='utf-8')
-          if check.count < 6 or check.count != source.count('```mermaid'):
-              raise ValueError('Missing diagram in Windows logging book')
-          print(f'PASS {check.count} diagrams in the single Windows logging book')
+          for directory, source_path, minimum in [
+              ('02-windows/logging', '02-windows/logging/docs/README.md', 6),
+              ('03-networking', '03-networking/overview/docs/00-index.md', 7),
+          ]:
+              check = Diagrams()
+              check.feed((Path('site') / directory / 'index.html').read_text(encoding='utf-8'))
+              source = Path(source_path).read_text(encoding='utf-8')
+              if check.count < minimum or check.count != source.count('```mermaid'):
+                  raise ValueError(f'Missing diagram in {source_path}')
+              print(f'PASS {check.count} diagrams in {source_path}')
           PY
 
       - uses: actions/upload-pages-artifact@v5

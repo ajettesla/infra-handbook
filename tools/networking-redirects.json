@@ -1,0 +1,18 @@
+{
+  "03-networking/00-index": "contents",
+  "03-networking/02-cisco-ios/00-index": "part-5-switch",
+  "03-networking/02-cisco-ios/01-aaa": "92-control-who-can-manage-the-network",
+  "03-networking/02-cisco-ios/02-ntp": "91-match-clocks-before-matching-events",
+  "03-networking/02-cisco-ios/03-snmp": "93-collect-counters-with-snmpv3",
+  "03-networking/02-cisco-ios/04-qos": "69-decide-what-waits-when-a-link-fills",
+  "03-networking/02-cisco-ios/05-nat": "73-follow-addresses-before-and-after-nat",
+  "03-networking/02-cisco-ios/06-dhcp-snooping": "56-assign-addresses-and-trust-dhcp-replies",
+  "03-networking/02-cisco-ios/07-gre-tunnel": "82-build-and-observe-a-gre-link",
+  "03-networking/02-cisco-ios/08-hsrp": "67-keep-one-gateway-address-with-hsrp",
+  "03-networking/02-cisco-ios/09-glbp": "68-share-gateway-work-with-glbp",
+  "03-networking/02-cisco-ios/10-span": "96-copy-traffic-with-span",
+  "03-networking/03-firewalls/00-index": "part-7-control",
+  "03-networking/04-vpn/00-index": "part-8-tunnel",
+  "03-networking/04-vpn/01-site-to-site-ipsec": "83-choose-a-protected-site-connection",
+  "03-networking/04-vpn/02-ipsec-over-gre": "83-choose-a-protected-site-connection"
+}

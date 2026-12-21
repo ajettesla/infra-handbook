@@ -10,8 +10,10 @@ from mkdocs.structure.files import File
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "tools/routes.json"
-BOOK_URLS = ROOT / "tools/logging-redirects.json"
-BOOK = "02-windows/logging/index.md"
+BOOKS = {
+    "02-windows/logging/index.md": (ROOT / "tools/logging-redirects.json", "Windows logging book"),
+    "03-networking/index.md": (ROOT / "tools/networking-redirects.json", "Networking book"),
+}
 book_headings = {}
 pages = {}
 sources = {}
@@ -96,21 +98,22 @@ def on_serve(server, *, config, builder):
     for folder in categories:
         server.watch(str(folder))
     server.watch(str(LEGACY))
-    server.watch(str(BOOK_URLS))
+    for urls, _ in BOOKS.values():
+        server.watch(str(urls))
     return server
-
 
 
 def on_page_content(html, *, page, config, files):
     """Keep the sidebar short. Remember full headings for old section bookmarks."""
-    if page.file.src_uri != BOOK:
+    if page.file.src_uri not in BOOKS:
         return html
+    sections = book_headings.setdefault(page.file.src_uri, {})
 
     def register(entries, section=None):
         for entry in entries:
             here = entry.id if entry.level <= 3 else section
             if here:
-                anchors = book_headings.setdefault(here, {})
+                anchors = sections.setdefault(here, {})
                 if here != entry.id:
                     # MkDocs numbers repeated headings such as "Steps" across the book.
                     key = re.sub(r"_\d+$", "", entry.id)
@@ -125,23 +128,30 @@ def on_page_content(html, *, page, config, files):
 
 def on_post_build(*, config):
     """Keep old public lesson URLs working without publishing duplicate lessons."""
-    aliases = json.loads(BOOK_URLS.read_text(encoding="utf-8"))
-    if not book_headings and (Path(config.site_dir) / "02-windows/logging/index.html").exists():
-        return
+    for book, (urls, title) in BOOKS.items():
+        write_redirects(config, book, urls, title)
+
+
+def write_redirects(config, book, urls, title):
+    aliases = json.loads(urls.read_text(encoding="utf-8"))
+    sections = book_headings.get(book, {})
+    if not sections and (Path(config.site_dir) / Path(book).with_suffix(".html")).exists():
+        return  # Incremental rebuild with no change to this book.
+    category = book.split("/", 1)[0]
     for old, target in aliases.items():
-        if not re.fullmatch(r"02-windows/(logging/)?[\w-]+", old) or target not in book_headings:
-            raise PluginError(f"Invalid logging redirect {old} to {target}")
+        if not re.fullmatch(rf"{category}/[\w-]+(?:/[\w-]+)*", old) or target not in sections:
+            raise PluginError(f"Invalid {title} redirect {old} to {target}")
         if f"{old}.md" in sources or f"{old}/index.md" in sources:
             raise PluginError(f"Real content at redirect {old}")
-        relative = paths.relpath(paths.dirname(BOOK), old) + "/#"
+        relative = paths.relpath(paths.dirname(book), old) + "/#"
         url = relative + target
         # Map the previous local fragment to the heading within this section only.
-        headings = json.dumps(book_headings[target]).replace("<", r"\u003c")
+        headings = json.dumps(sections[target]).replace("<", r"\u003c")
         output = Path(config.site_dir) / old / "index.html"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(f"""<!doctype html>
 <html lang="en"><meta charset="utf-8">
-<title>Windows logging book</title><meta name="robots" content="noindex">
+<title>{title}</title><meta name="robots" content="noindex">
 <link rel="canonical" href="{url}">
 <script>
 const headings = {headings};
@@ -149,6 +159,6 @@ const section = location.hash.slice(1);
 location.replace("{relative}" + (Object.hasOwn(headings, section) ? headings[section] : "{target}"));
 </script>
 <noscript><meta http-equiv="refresh" content="0;url={url}"></noscript>
-<a href="{url}">Read this section in the Windows logging book</a>
+<a href="{url}">Read this section in {title}</a>
 </html>
 """, encoding="utf-8")

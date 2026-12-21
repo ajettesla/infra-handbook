@@ -7,6 +7,7 @@ A lab handbook for building infrastructure, operating it and understanding the l
 | [Linux](01-linux/overview/docs/00-index.md) | Identify the host, check package sources and build a private virtual network. |
 | [Windows](02-windows/overview/docs/00-index.md) | [67-module course map](02-windows/overview/docs/01-course-map.md) · [Windows logging book](02-windows/logging/docs/README.md) and [audit settings by event ID](02-windows/logging/docs/README.md#72-windows-logging-settings-by-event-id) for AD, AD FS and member servers. |
 | [PowerShell](02-windows/powershell/docs/00-index.md) | Turn event records into a report, then check whether a machine is ready to collect them. |
+| [Networking book](03-networking/overview/docs/00-index.md) | Follow a web request, [build the private network](03-networking/overview/docs/00-index.md#part-4-build), then break and repair the return path. |
 | [Helm](04-kubernetes/helm/docs/00-start.md) | Inspect the local example before installing anything in Minikube. |
 | [Databases](12-databases/overview/docs/00-index.md) | [Investigate nine sign-ins offline](12-databases/labs/docs/01-event-lab.md), then test database access, logging and restores. |
 | [Version Control](13-version-control/overview/docs/00-index.md) | [Practice a rejected push and restore a backup](13-version-control/labs/docs/01-team-lab.md) using two local Git copies. |

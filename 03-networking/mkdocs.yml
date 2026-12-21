@@ -1,20 +1,3 @@
 site_name: 03-networking
 nav:
-- Overview: overview/docs/00-index.md
-- Cisco IOS:
-  - Overview: cisco-ios/docs/00-index.md
-  - AAA: cisco-ios/aaa/docs/01-aaa.md
-  - NTP: cisco-ios/ntp/docs/02-ntp.md
-  - SNMP: cisco-ios/snmp/docs/03-snmp.md
-  - QoS: cisco-ios/qos/docs/04-qos.md
-  - NAT: cisco-ios/nat/docs/05-nat.md
-  - DHCP Snooping: cisco-ios/dhcp-snooping/docs/06-dhcp-snooping.md
-  - GRE Tunnel: cisco-ios/gre-tunnel/docs/07-gre-tunnel.md
-  - HSRP: cisco-ios/hsrp/docs/08-hsrp.md
-  - GLBP: cisco-ios/glbp/docs/09-glbp.md
-  - SPAN: cisco-ios/span/docs/10-span.md
-- Firewalls: firewalls/docs/00-index.md
-- VPN:
-  - Overview: vpn/docs/00-index.md
-  - Site-to-Site IPsec: vpn/site-to-site-ipsec/docs/01-site-to-site-ipsec.md
-  - IPsec over GRE: vpn/ipsec-over-gre/docs/02-ipsec-over-gre.md
+- Networking book: overview/docs/00-index.md

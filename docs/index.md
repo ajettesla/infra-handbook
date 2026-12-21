@@ -9,7 +9,7 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 | [Getting Started](../00-getting-started/overview/docs/00-index.md) | How this handbook is organized, conventions, templates |
 | [Linux](../01-linux/overview/docs/00-index.md) | Users, storage, systemd, networking, hardening, troubleshooting |
 | [Windows](../02-windows/overview/docs/00-index.md) | [67-module course map](../02-windows/overview/docs/01-course-map.md) · Server basics, [PowerShell](../02-windows/powershell/docs/00-index.md), [AD and Group Policy](../02-windows/active-directory/docs/09-active-directory.md), AD FS, certificates, [Windows logging book](../02-windows/logging/docs/README.md), [event ID table](../02-windows/logging/docs/README.md#72-windows-logging-settings-by-event-id) and log collection |
-| [Networking](../03-networking/overview/docs/00-index.md) | Fundamentals, [Cisco IOS](../03-networking/cisco-ios/docs/00-index.md), firewalls, VPN |
+| [Networking](../03-networking/overview/docs/00-index.md) | One book from your first packet to a working lab, switching, routing, firewalls, VPNs and troubleshooting |
 | [Kubernetes](../04-kubernetes/overview/docs/00-index.md) | Architecture, install, workloads, ingress, storage, [Helm](../04-kubernetes/helm/docs/00-start.md), [Kustomize](../04-kubernetes/kustomize/docs/01-overlays.md) |
 | [Infrastructure Automation](../05-infrastructure-automation/overview/docs/00-index.md) | [Terraform (provisioning/IaC)](../05-infrastructure-automation/terraform/docs/00-index.md), [Ansible (configuration management)](../05-infrastructure-automation/ansible/docs/00-index.md) |
 | [Containers](../06-containers/overview/docs/00-index.md) | Docker/Podman, registries, compose |
