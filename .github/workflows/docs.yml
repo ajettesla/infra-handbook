@@ -48,7 +48,9 @@ jobs:
           python tools/check.py
 
       - name: Check SQLite queries, concurrency and recovery
-        run: python 12-databases/labs/scripts/event-lab.py check
+        run: |
+          python 12-databases/labs/scripts/event-lab.py check
+          python 12-databases/labs/scripts/check-lessons.py
 
       - name: Exercise offline Git collaboration and recovery
         run: bash 13-version-control/labs/scripts/git-lab.sh check
@@ -165,7 +167,14 @@ jobs:
           DB_USER: ${{ matrix.user }}
           LAB_SCRIPT: ${{ matrix.script }}
         run: |
-          docker run --rm --network none --user "$DB_USER" \
+          set -euo pipefail
+          # Retry registry failures only. Never retry a failed lab assertion.
+          for attempt in 1 2 3; do
+            if docker pull "$IMAGE"; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep "$((attempt*5))"
+          done
+          docker run --pull=never --rm --network none --user "$DB_USER" \
             --mount "type=bind,src=$PWD/12-databases,dst=/labs,readonly" \
             --entrypoint /bin/bash "$IMAGE" "/labs/$LAB_SCRIPT" --isolated-container
 

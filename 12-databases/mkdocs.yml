@@ -1,6 +1,43 @@
 site_name: 12-databases
 nav:
 - Overview: overview/docs/00-index.md
-- Offline sign-in lab: labs/docs/01-event-lab.md
-- DBMS Basics: fundamentals/docs/01-dbms-basics.md
-- SQL Basics: sql/docs/02-sql-basics.md
+- Start here:
+  - DBMS Basics: fundamentals/docs/01-dbms-basics.md
+  - Start the offline SQLite database lab: labs/docs/01-event-lab.md
+  - Design tables, keys and constraints: fundamentals/docs/02-design.md
+- SQL and query plans:
+  - Filter, sort and summarize rows: sql/docs/03-read.md
+  - Join tables without losing or double-counting records: sql/docs/04-joins.md
+  - Build reports with subqueries, CTEs and set operations: sql/docs/05-ctes.md
+  - Window functions and ingestion delay: sql/docs/06-windows.md
+  - Make safe changes and handle retries: sql/docs/07-changes.md
+  - Views, functions, procedures and triggers: sql/docs/08-reusable-logic.md
+  - Transactions, isolation and lock waits: transactions/docs/01-isolation.md
+  - Read query plans and design indexes: performance/docs/01-indexes.md
+- PostgreSQL:
+  - Install PostgreSQL and trace a connection: postgresql/docs/01-install.md
+  - Create a PostgreSQL database and delegate access: postgresql/docs/02-roles.md
+  - Enable PostgreSQL logs and investigate slow sessions: postgresql/docs/03-observability.md
+  - Restore a PostgreSQL database and plan point-in-time recovery: postgresql/docs/04-recovery.md
+- MySQL and MariaDB:
+  - Install MySQL or MariaDB and create a reader: mysql/docs/01-install-users.md
+  - SQL Basics — CREATE, INSERT, UPDATE, SELECT: sql/docs/02-sql-basics.md
+  - Trace errors, slow SQL and account activity: mysql/docs/02-logs.md
+  - Back up and restore MySQL and MariaDB: mysql/docs/03-recovery.md
+- SQL Server and Oracle:
+  - SQL Server on Windows and Active Directory access: sql-server/docs/01-access.md
+  - Enable SQL Server Audit and prove a table read: sql-server/docs/02-audit.md
+  - SQL Server performance and recovery: sql-server/docs/03-recovery.md
+  - Oracle services, pluggable databases and Unified Auditing: oracle/docs/01-pdb-audit.md
+- Operations and security:
+  - Secure database clients, roles and connection pools: security/docs/01-clients.md
+  - Capacity, maintenance and safe schema changes: operations/docs/01-maintenance.md
+  - Replication, failover and disaster recovery: operations/docs/02-availability.md
+- Documents, caching and analytics:
+  - Model documents and inspect a MongoDB query: nosql/docs/01-mongodb.md
+  - Use Redis keys, expiry and persistence: nosql/docs/02-redis.md
+  - From operational tables to log analytics: analytics/docs/01-warehouse.md
+- Logs and investigations:
+  - Enable database auditing and verify collection: logging/docs/01-audit-pipeline.md
+  - Investigate database activity and missing logs: logging/docs/02-detections.md
+  - Final lab — prove a sign-in sequence: labs/docs/02-investigation.md

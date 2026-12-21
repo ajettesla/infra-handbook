@@ -8,6 +8,7 @@ A lab handbook for building infrastructure, operating it and understanding the l
 | [Windows](02-windows/overview/docs/00-index.md) | Follow a sign-in from the host to the collector. |
 | [PowerShell](02-windows/powershell/docs/00-index.md) | Turn event records into a report, then check whether a machine is ready to collect them. |
 | [Helm](04-kubernetes/helm/docs/00-start.md) | Inspect the local example before installing anything in Minikube. |
+| [Databases](12-databases/overview/docs/00-index.md) | [Investigate nine sign-ins offline](12-databases/labs/docs/01-event-lab.md), then test database access, logging and restores. |
 | [Version Control](13-version-control/overview/docs/00-index.md) | [Practice a rejected push and restore a backup](13-version-control/labs/docs/01-team-lab.md) using two local Git copies. |
 | [All sections](docs/index.md) | Browse the 15 subject areas. |
 

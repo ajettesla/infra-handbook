@@ -105,3 +105,7 @@ The summary gives 8, 2, 8.60 and 10.00. The temporary delete reduces the count t
 ## References
 
 [MySQL table creation](https://dev.mysql.com/doc/refman/8.4/en/create-table.html) · [Statements causing implicit commits](https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html) · [MariaDB transactions](https://mariadb.com/docs/server/reference/sql-statements/transactions) · [Database concepts](../../fundamentals/docs/01-dbms-basics.md)
+
+---
+
+**Course** · [All database guides](../../overview/docs/00-index.md) · [Previous · Install MySQL or MariaDB and create a reader](../../mysql/docs/01-install-users.md) · [Next · Trace errors, slow SQL and account activity](../../mysql/docs/02-logs.md)

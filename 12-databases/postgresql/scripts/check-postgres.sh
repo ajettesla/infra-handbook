@@ -26,12 +26,8 @@ initdb -D "$tmp/data" --no-locale -E UTF8 --auth-local=peer --auth-host=reject >
 cat >> "$tmp/data/postgresql.conf" <<EOF
 listen_addresses = ''
 unix_socket_directories = '$tmp'
-log_line_prefix = '%m [%p] %u@%d %a '
-log_connections = on
-log_disconnections = on
-log_lock_waits = on
-log_statement = 'none'
 EOF
+cat "$here/config/logging-16.conf" >> "$tmp/data/postgresql.conf"
 if ! pg_ctl -D "$tmp/data" -l "$tmp/server.log" -w -s start; then
   tail -20 "$tmp/server.log" >&2
   exit 1
@@ -52,6 +48,9 @@ run_sql -c "BEGIN; SET LOCAL ROLE lab_writer;
   ROLLBACK;"
 run_sql -c "SET ROLE lab_owner; CREATE TABLE telemetry.later (id int);"
 [[ $(run_sql -Atc "SELECT has_table_privilege('lab_reader','telemetry.later','SELECT')") == t ]]
+run_sql -c 'SELECT pg_sleep(0.65)' >/dev/null
+grep -E 'duration: .*statement: SELECT pg_sleep' "$tmp/server.log" >/dev/null
+echo 'PASS slow query captured with the handbook logging configuration'
 echo 'PASS reader, denied delete, writer rollback and future grants'
 report() {
   run_sql -At -c 'SET ROLE lab_app; SET search_path TO telemetry,pg_catalog' -f "$samples/$1.sql"

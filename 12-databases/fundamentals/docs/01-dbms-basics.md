@@ -84,3 +84,7 @@ A table can be absent from the current database, outside the active schema or hi
 ## References
 
 [PostgreSQL concepts](https://www.postgresql.org/docs/16/tutorial-concepts.html) · [SQLite architecture](https://www.sqlite.org/arch.html) · [MySQL introduction](https://dev.mysql.com/doc/refman/8.4/en/introduction.html) · [SQL basics](../../sql/docs/02-sql-basics.md)
+
+---
+
+**Course** · [All database guides](../../overview/docs/00-index.md) · [Next · Start the offline SQLite database lab](../../labs/docs/01-event-lab.md)

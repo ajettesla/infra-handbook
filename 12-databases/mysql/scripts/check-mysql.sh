@@ -70,3 +70,31 @@ db telemetry < "$base/labs/config/04-delay.sql" >"$tmp/delay"
 grep -qx $'3\t107\t90\tNULL\t70' "$tmp/delay"
 [[ $(db telemetry < "$base/labs/config/05-sequence.sql") == $'104\t1\talex\t192.0.2.10\t3' ]]
 echo 'PASS coverage, timing and security reports'
+
+# Test a limited account on the private socket and restore to an unused schema.
+# This container has no network, no other clients and a private temporary data dir.
+db -e "CREATE USER 'lesson_reader'@'localhost';
+       GRANT SELECT ON telemetry.auth_events TO 'lesson_reader'@'localhost';"
+reader() {
+  "$DB_CLIENT" --no-defaults --protocol=SOCKET --socket="$MYSQL_UNIX_PORT" \
+    --user=lesson_reader --batch --skip-column-names telemetry "$@"
+}
+[[ $(reader -e 'SELECT COUNT(*) FROM auth_events') == 9 ]]
+if reader -e 'DELETE FROM auth_events WHERE event_id=101' 2>"$tmp/denied"; then exit 1; fi
+grep -q '1142' "$tmp/denied"
+echo 'PASS limited reader and denied delete'
+if [[ "$DB_CLIENT" == mariadb ]]; then
+  dump=mariadb-dump
+else
+  dump=mysqldump
+fi
+"$dump" --no-defaults --protocol=SOCKET --socket="$MYSQL_UNIX_PORT" --user="$admin" \
+  --single-transaction --routines --events --triggers --skip-add-drop-table telemetry >"$tmp/telemetry.sql"
+db -e 'CREATE DATABASE restored'
+db restored <"$tmp/telemetry.sql"
+[[ $(db restored -e 'SELECT COUNT(*) FROM auth_events') == 9 ]]
+[[ $(db restored < "$base/labs/config/05-sequence.sql") == $'104\t1\talex\t192.0.2.10\t3' ]]
+if reader -e 'SELECT COUNT(*) FROM restored.auth_events' 2>"$tmp/denied"; then exit 1; fi
+grep -q '1142' "$tmp/denied"
+echo 'PASS dump, independent restore and database-specific grant boundary'
+

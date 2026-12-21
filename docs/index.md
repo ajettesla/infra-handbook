@@ -18,7 +18,7 @@ Practical guides for the whole infrastructure stack — from a fresh Linux box t
 | [Monitoring](../09-monitoring/overview/docs/00-index.md) | Prometheus/Grafana, Zabbix, logging |
 | [Virtualization](../10-virtualization/overview/docs/00-index.md) | Proxmox, VMware, Hyper-V |
 | [Scripting](../11-scripting/overview/docs/00-index.md) | Bash, Python, PowerShell |
-| [Databases](../12-databases/overview/docs/00-index.md) | DBMS basics, SQL |
+| [Databases](../12-databases/overview/docs/00-index.md) | [Offline SQL lab](../12-databases/labs/docs/01-event-lab.md), PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, NoSQL, analytics, [audit logs](../12-databases/logging/docs/01-audit-pipeline.md) and recovery |
 | [Version Control](../13-version-control/overview/docs/00-index.md) | [First Git commit](../13-version-control/git/docs/00-first-repository.md), collaboration, recovery, GitHub, GitLab, [audit logs](../13-version-control/logging/docs/01-audit-and-detection.md) and releases |
 | [Reference](../99-reference/overview/docs/00-index.md) | Cheatsheets, command index, glossary |
 
