@@ -54,7 +54,7 @@ For point-in-time recovery, arrange a consistent baseline with recorded binary l
 
 ## References
 
-[MySQL dump](https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html) · [Point-in-time recovery](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html) · [MariaDB dump](https://mariadb.com/docs/server/server-usage/backing-up-and-restoring-databases/mariadb-dump)
+[MySQL dump](https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html) · [Point-in-time recovery](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html) · [MariaDB dump](https://mariadb.com/docs/server/clients-and-utilities/backup-restore-and-import-clients/mariadb-dump)
 
 ---
 
