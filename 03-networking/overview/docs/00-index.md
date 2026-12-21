@@ -425,9 +425,125 @@ A typical Linux route result contains `via 10.77.10.1 dev eth0 src 10.77.10.10`.
 **Read further** · [DHCP](https://www.rfc-editor.org/rfc/rfc2131.html) · [DHCP options](https://www.rfc-editor.org/rfc/rfc2132.html) · [DNS concepts](https://www.rfc-editor.org/rfc/rfc1034.html) · [DNS over TCP](https://www.rfc-editor.org/rfc/rfc7766.html) · [TCP](https://www.rfc-editor.org/rfc/rfc9293.html) · [UDP](https://www.rfc-editor.org/rfc/rfc768.html) · [QUIC](https://www.rfc-editor.org/rfc/rfc9000.html) · [HTTP](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 
-## Device exercises
+## Part 4 Build
 
-- [Cisco IOS](../../cisco-ios/docs/00-index.md) — AAA, NTP, SNMP, QoS, NAT, DHCP snooping, GRE, HSRP, GLBP, SPAN
-- [Firewalls](../../firewalls/docs/00-index.md) — ASA, Fortinet, Palo Alto
-- [VPN](../../vpn/docs/00-index.md) — site-to-site IPsec, IPsec over GRE
-- [Linux bridge lab](../../../01-linux/networking/docs/06-bridges.md) and [GNS3 gateway](../../../01-linux/networking/docs/17-gns3.md)
+### 4.1 Make a private network on one Linux machine
+
+**Goal.** Get `network-book-ok` from W. Remove W's path back to A. Prove DNS still answers and the page fails. Repair that one route.
+
+A **network namespace** is a separate set of interfaces, addresses, routes and sockets inside Linux. A **veth pair** is a virtual cable with two ends. A **bridge** is a software switch. A **VLAN** [virtual LAN] separates a switch into distinct local networks.
+
+An **access port** connects one ordinary device to one VLAN in our lab. A **trunk** carries several VLANs. A **tag** is a number added to the frame to identify its VLAN on the trunk. A router **subinterface** handles one tagged network on a shared interface.
+
+```mermaid
+flowchart TD
+    A["A · static browser"] -->|"pa · VLAN 10"| S["SW · Linux bridge"]
+    D["D · lease test"] -->|"pd · VLAN 10"| S
+    W["W · web server"] -->|"pw · VLAN 20"| S
+    S <-->|"pr · tagged 10 and 20"| R["R · one router"]
+    R --- X["eth0.10 · DNS and DHCP"]
+    R --- Y["eth0.20 · server gateway"]
+```
+
+A and W share a physical design but belong to different local networks. Frames cross the router link twice, first on VLAN 10 and then on VLAN 20. D replaces the spare local laptop in Part 1 and exercises DHCP separately.
+
+#### Run the exercise
+
+Use a disposable Ubuntu virtual machine with administrator access. Run from the top of a downloaded [infra-handbook](https://github.com/ajettesla/infra-handbook) checkout [local copy]. The package installation changes that VM. The [lab script](https://github.com/ajettesla/infra-handbook/blob/main/03-networking/labs/scripts/path-lab.sh) creates its own virtual links and never connects them to a physical port.
+
+```bash
+sudo apt-get update
+sudo apt-get install iproute2 iputils-ping dnsmasq-base dnsutils busybox curl python3 procps
+sudo bash 03-networking/labs/scripts/path-lab.sh --inspect
+```
+
+Read the file before running it. Without `--inspect` the script checks the results and cleans up immediately. With it, the script pauses **after recovery**. A separate terminal lets you inspect the running network.
+
+| Stage | Action and expected evidence |
+|---|---|
+| Connect | Access ports belong to 10 or 20. Port pr lists both tagged networks |
+| Route | A selects `10.77.10.1` and receives a ping reply from W |
+| Look up | DNS returns `10.77.20.10` over UDP and TCP |
+| Transfer | The web body equals `network-book-ok` |
+| Lease | D obtains an address in .100–.150 with router and resolver `10.77.10.1` |
+| Fault | W loses its default route. A can still resolve the name, but a new web request fails |
+| Recovery | W's route returns. A new web request succeeds |
+
+The script captures the offered settings on D after the acknowledgement. Its test hook [program called when the lease arrives] leaves the host resolver untouched. It checks the answer with `dig` and supplies that address directly to `curl --resolve`. This tests DNS and HTTP separately. It does not test the host's automatic DNS configuration.
+
+### 4.2 Inspect the working path
+
+Copy the printed assignment line beginning `A=hbnet-...` into the second terminal. Use your actual line. The following commands need its variables.
+
+```bash
+sudo ip netns exec "$SW" bridge vlan show
+sudo ip netns exec "$SW" bridge fdb show br br0
+sudo ip -n "$A" route get 10.77.20.10
+sudo ip -n "$A" neigh show
+sudo ip -n "$R" -br address
+sudo ip -n "$W" route get 10.77.10.10
+sudo ip netns exec "$W" ss -lnt
+sudo ip netns exec "$A" dig @10.77.10.1 book.lab.test. A +short
+sudo ip netns exec "$A" curl --noproxy '*' --max-time 4 --resolve book.lab.test:8080:10.77.20.10 http://book.lab.test:8080/
+```
+
+`ip -n` chooses a namespace for an IP command. `ip netns exec` runs another program there. `fdb` is the forwarding database [MAC-to-port table]. `ss -lnt` shows listening TCP sockets using numbers.
+
+A shortened example follows. Match the meaning rather than the spacing.
+
+```text
+A   10.77.20.10 via 10.77.10.1 dev eth0 src 10.77.10.10
+W   10.77.10.10 via 10.77.20.1 dev eth0 src 10.77.20.10
+DNS 10.77.20.10
+HTTP network-book-ok
+```
+
+A should learn the router's MAC. If you expect W's MAC in A's neighbour table, revisit the route decision. On the switch, A's address belongs to VLAN 10 on pa. W's belongs to VLAN 20 on pw.
+
+### 4.3 Repeat one failure by hand
+
+Only use the labels printed by this running exercise. These route commands target W's private namespace. Keep the first terminal open.
+
+1. Confirm the page loads. Record the two route lookups above.
+2. Remove W's default. Repeat the lookup from W. The second command should report no path.
+
+```bash
+sudo ip -n "$W" route del default via 10.77.20.1
+sudo ip -n "$W" route get 10.77.10.10
+```
+
+3. Repeat A's DNS and web tests. The name still resolves. The server lacks a route to the client. Changing the DNS record would leave this fault in place.
+4. Restore the saved route and repeat the page request.
+
+```bash
+sudo ip -n "$W" route add default via 10.77.20.1
+sudo ip -n "$W" route get 10.77.10.10
+sudo ip netns exec "$A" curl --noproxy '*' --max-time 4 --resolve book.lab.test:8080:10.77.20.10 http://book.lab.test:8080/
+```
+
+5. Close any extra commands running inside the lab. Press Enter in the original terminal. Check `ip netns list`. Only the five names printed by this run should disappear. Package removal is outside the script.
+
+| Problem | First check |
+|---|---|
+| Permission denied creating namespaces | Use a full Linux VM that permits network administration |
+| DHCP test fails | Check VLAN 10 on pd and pr, the running DNS/DHCP process and the installed BusyBox client |
+| No DNS answer | Query `10.77.10.1` explicitly from A. The host resolver sits outside the lab |
+| No local listener | On W check `ss -lnt` and the server process before investigating routing |
+
+### 4.4 Rebuild the diagram in GNS3
+
+**GNS3** lets you connect virtual devices on a canvas. Start with an isolated project and no external cloud link. Use images you are licensed to run. Built-in switches and vendor images support different features.
+
+1. Add a switch with VLAN support, one router and two Linux hosts. Add a DHCP client when ready.
+2. Connect A and D to user ports, W to the server port, and R to the trunk. Label each cable with both interface names.
+3. Set A and W to the static values in Part 2. Use the matching router side for each default gateway.
+4. Apply Part 5's switch and router settings. Check both local gateways before attempting cross-network traffic.
+5. On W create an empty private test folder containing only `index.html` with the text `network-book-ok`. In that folder run `python3 -m http.server 8080 --bind 10.77.20.10`. Test by IP first.
+6. Use a lab DNS service with the A record above or the explicit `curl --resolve` test. The Cisco router example supplies DHCP. Configure DNS separately before expecting name resolution.
+7. Capture the same request on A's cable, the trunk and W's cable. Predict the MAC addresses and tags before opening each capture.
+8. Stop the server with Ctrl+C. Return the project to its saved state. Keep the diagram and sanitised results [private details removed].
+
+**Check yourself.** If A can ping R and R can ping W from its server-side address, is A guaranteed access to W? No. Neither test needs W's return route to the users network.
+
+**Read further** · [Linux bridges](https://man7.org/linux/man-pages/man8/bridge.8.html) · [IP links](https://man7.org/linux/man-pages/man8/ip-link.8.html) · [Routing](https://man7.org/linux/man-pages/man8/ip-route.8.html) · [dnsmasq](https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html) · [curl options](https://curl.se/docs/manpage.html) · [GNS3 gateway lab](../../../01-linux/networking/docs/17-gns3.md)
+

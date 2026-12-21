@@ -103,7 +103,8 @@ jobs:
           n=01-linux/networking
           sudo bash "$n/scripts/bridge-lab.sh"
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends bind9-utils nftables
+          sudo apt-get install -y --no-install-recommends bind9-utils nftables dnsmasq-base dnsutils busybox curl iputils-ping
+          sudo bash 03-networking/labs/scripts/path-lab.sh
           # The utilities package does not provision a running server's cache.
           sudo mkdir -p /var/cache/bind
           named-checkconf "$n/config/named.conf.lab"
