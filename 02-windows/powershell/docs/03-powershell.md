@@ -1,6 +1,6 @@
 # PowerShell and automation
 
-Continue with the [twelve PowerShell labs](00-index.md).
+Continue with the [thirteen PowerShell labs](00-index.md).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >

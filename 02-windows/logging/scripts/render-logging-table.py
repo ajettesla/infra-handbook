@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     '01': 'Log health',
+    '20': 'Desktop, devices, network and clock',
     '02': 'AD accounts, groups and policy',
     '03': 'AD object access and changes',
     '09': 'Directory scope and replication',
@@ -23,7 +24,7 @@ GROUPS = {
 }
 HEADER = """# Windows logging settings by event ID
 
-**[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Logging lab and scripts](README.md)
+[Interpret individual Security and System IDs](21-event-catalogue.md) · **[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Logging lab and scripts](README.md)
 
 Search for an event number or the activity, then follow the linked source for the commands, prerequisites [conditions that must be met], test and cleanup. The host column identifies the machine making the decision. **S** means Success, **F** Failure and **SF** both in the audit policy. A setting can cover events with different outcomes. An enabled policy only affects future activity.
 
@@ -35,7 +36,7 @@ Search for an event number or the activity, then follow the linked source for th
 
 These are lab priorities. Volume is an estimate of relative load for a busy role. The reference scope is Server 2022 and Windows 11, with exceptions noted. The CSV distinguishes a known starting state from a setting that must be measured. Domain policy, product version and prior changes can override a default. Read [effective policy](01-log-types.md) before applying any configuration. Do not execute the CSV as a script.
 
-## Read a row from left to right
+**4772 and 4773** are defined but not generated. Use [the Kerberos failure paths](06-authentication.md) instead. For lock, unlock and system time see [the source inventory](20-source-inventory.md).\n\n## Read a row from left to right
 
 1. For **5136**, go to the writing DC, check Directory Service Changes and verify a matching SACL [object audit rules]. Change a disposable user's description. A read alone is the negative test.
 2. For **1203**, check the AD FS node's service right and Application Generated policy, then both farm audit selections and level. Verify an actual failed fresh credential check. An existing sign-in session may skip that step.

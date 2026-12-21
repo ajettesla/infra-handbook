@@ -1,5 +1,7 @@
 # Trace a service from configuration to events
 
+[Execution context](../../powershell/docs/13-execution-context.md)
+
 > **Draft lab** · Windows Server 2022 · Live test pending
 
 A service has a configuration, a logon identity and possibly a running process. LocalSystem has broad local rights. NetworkService has limited local rights and presents the computer account to remote services. LocalService normally presents anonymous credentials remotely. A gMSA [managed domain service account with an automatically maintained password] is useful when an application needs its own domain identity.

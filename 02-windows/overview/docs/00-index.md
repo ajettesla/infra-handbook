@@ -1,5 +1,7 @@
 # Windows
 
+[67-module Windows course map](01-course-map.md) · [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Detection cases](../../detections/docs/01-catalogue.md) · [Investigation guide](../../forensics/docs/01-evidence.md)
+
 **[Windows logging lab](../../logging/docs/README.md)** · [Settings by event ID](../../logging/docs/19-logging-matrix.md) · [AD DS](../../logging/docs/02-domain-controller.md) · [AD FS](../../logging/docs/05-adfs-auditing.md) · [Test delivery](../../logging/docs/08-delivery.md)
 
 Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sign-in and a process event. Then trace one user's request across a domain controller, a file server and a log collector.

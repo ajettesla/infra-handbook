@@ -1,5 +1,7 @@
 # Additional server roles and cloud identity
 
+[Service roles](19-service-boundaries.md) · [Hybrid identity](../../hybrid-identity/docs/01-signin-and-cloud-logs.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

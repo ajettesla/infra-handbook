@@ -1,5 +1,7 @@
 # Active Directory and Group Policy
 
+[Directory operations](10-directory-operations.md)
+
 **Logging exercise** · [DC audit policy and user changes](../../logging/docs/02-domain-controller.md) · [Object audit rules for 5136 and 4662](../../logging/docs/03-directory-objects.md)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
@@ -64,9 +66,9 @@ Resolve the LDAP and Kerberos SRV records in [Networking](../../networking/docs/
 
 ### 3. Organize computers and users
 
-In `dsa.msc` right-click the domain → New → Organizational Unit. Create Lab and four child OUs for People, Groups, Workstations and Servers. Keep protection against accidental deletion. Or use the following example on a new lab. Stop at conflicts instead of reusing existing objects silently.
+Choose **one** setup method. For the scripted lab below, start with no Lab OU [organizational unit, a container for directory objects]. If you already created it manually, skip the script. In `dsa.msc` check the Lab OU and its People, Groups, Workstations and Servers children. Use New → Organizational Unit only for missing containers. Keep accidental deletion protection. For manual setup create `priya` under People and the two security groups under Groups. Add Priya to the global `GG_ReportReaders` group, then nest it in domain-local `DL_FS01_Reports_Read`. Require an initial password change. Review existing objects before making changes.
 
-From a management shell with the AD module, review and run `02-windows/active-directory/scripts/New-LabDirectory.ps1` once. It creates the Lab OU tree, prompts for Priya’s initial password, creates the two security groups and checks nested membership.
+**Scripted setup on an empty lab.** From a management shell with the AD module, review and run `02-windows/active-directory/scripts/New-LabDirectory.ps1` once. It creates the Lab OU tree, prompts for Priya’s initial password, creates the two security groups and checks nested membership.
 
 ```powershell
 .\02-windows\active-directory\scripts\New-LabDirectory.ps1

@@ -1,5 +1,7 @@
 # Server editions and first lab
 
+[KVM and GNS3](../../labs/docs/20-enterprise-network.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

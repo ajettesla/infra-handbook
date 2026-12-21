@@ -1,5 +1,7 @@
 # Investigation workbook
 
+[Investigation guide](../../forensics/docs/01-evidence.md) · [Sequence tests](../../detections/docs/02-event-sequences.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

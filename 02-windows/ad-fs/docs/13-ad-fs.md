@@ -1,5 +1,7 @@
 # AD FS and application sign-in
 
+[Federation](14-protocols-and-operations.md) · [AD FS audit controls](../../logging/docs/05-adfs-auditing.md)
+
 **[Set up AD FS auditing](../../logging/docs/05-adfs-auditing.md)** to check the service right, Windows policy, service settings, 1200–1207, 364 and the proxy.
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
@@ -52,7 +54,9 @@ On ADFS01 install the role with `Install-WindowsFeature ADFS-Federation -Include
 Get-Service adfssrv
 Get-AdfsProperties | Select-Object HostName, AuditLevel, AutoCertificateRollover
 Get-AdfsSslCertificate
-Get-AdfsCertificate | Select-Object CertificateType, IsPrimary, Thumbprint
+Get-AdfsCertificate | Select-Object CertificateType,IsPrimary,
+    @{Name="Thumbprint";Expression={$_.Certificate.Thumbprint}},
+    @{Name="NotAfter";Expression={$_.Certificate.NotAfter}}
 Get-AdfsEndpoint | Select-Object AddressPath, Enabled, Proxy
 Get-AdfsRelyingPartyTrust | Select-Object Name, Enabled, Identifier
 ```

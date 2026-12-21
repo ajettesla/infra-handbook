@@ -1,6 +1,6 @@
 # Windows logging settings by event ID
 
-**[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Logging lab and scripts](README.md)
+[Interpret individual Security and System IDs](21-event-catalogue.md) · **[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Logging lab and scripts](README.md)
 
 Search for an event number or the activity, then follow the linked source for the commands, prerequisites [conditions that must be met], test and cleanup. The host column identifies the machine making the decision. **S** means Success, **F** Failure and **SF** both in the audit policy. A setting can cover events with different outcomes. An enabled policy only affects future activity.
 
@@ -11,6 +11,8 @@ Search for an event number or the activity, then follow the linked source for th
 | Diagnostic | Enable briefly for one issue, cap disk usage, restore the original settings |
 
 These are lab priorities. Volume is an estimate of relative load for a busy role. The reference scope is Server 2022 and Windows 11, with exceptions noted. The CSV distinguishes a known starting state from a setting that must be measured. Domain policy, product version and prior changes can override a default. Read [effective policy](01-log-types.md) before applying any configuration. Do not execute the CSV as a script.
+
+**4772 and 4773** are defined but not generated. Use [the Kerberos failure paths](06-authentication.md) instead. For lock, unlock and system time see [the source inventory](20-source-inventory.md).
 
 ## Read a row from left to right
 
@@ -24,13 +26,29 @@ Import the CSV as UTF-8 with the event column treated as text. Filter Host, Tier
 
 Bindplane and Splunk columns describe the input for **direct** reads. For forwarded copies select ForwardedEvents on the collector instead. UDM [Unified Data Model] cells identify checks and a few documented mappings. Verify against the chosen feed and actual parsed data. A suggested field, sample or test is not proof of live coverage. Keep raw logs and local test results out of this public sheet.
 
-**130 entries** grouped by source. The short view omits the Microsoft-Windows- prefix. Use full names from the CSV or installed host.
+**141 entries** grouped by source. The short view omits the Microsoft-Windows- prefix. Use full names from the CSV or installed host.
 
 ## Log health
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
 | [Log integrity](01-log-types.md) · Any | Log health. Dropped events, clear or full log | Security · 1101 1102 1104 | Essential · Low |
+
+## Desktop, devices, network and clock
+
+| Source and host | Control and extra condition | Channel and records | Class and volume |
+|---|---|---|---|
+| [Desktop lock and unlock](20-source-inventory.md) · Client | Audit Other Logon/Logoff Events (S). Interactive desktop. Compare session ID | Security · 4800 4801 | Essential · Low |
+| [System time](20-source-inventory.md) · Any | Review Audit Security State Change. 4616 recorded independently of subcategory | Security · 4616 | Essential · Low |
+| [NetworkProfile](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *NetworkProfile* · 10000 10001 | Extended · Medium |
+| [WLAN-AutoConfig](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 8002 8003 | Extended · Medium |
+| [User Device Registration](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *User Device Registration* · By join path | Extended · Medium |
+| [HelloForBusiness](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *HelloForBusiness* · By method | Extended · Medium |
+| [AAD](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *AAD* · By provider | Extended · Medium |
+| [Kernel-PnP](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Kernel-PnP* · By instance | Extended · Medium |
+| [DriverFrameworks-UserMode](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *DriverFrameworks-UserMode* · By driver | Extended · Medium |
+| [Time-Service](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Time-Service* · By provider | Extended · Medium |
+| [Windows Firewall With Advanced Security](20-source-inventory.md) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Windows Firewall With Advanced Security* · By provider | Extended · Medium |
 
 ## AD accounts, groups and policy
 
@@ -100,9 +118,9 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [Logoff](06-authentication.md) · Target | Audit Logoff (S). Join same host and logon ID | Security · 4634 4647 | Extended · Medium |
 | [Special logon](06-authentication.md) · Target | Audit Special Logon (S). Privileges assigned to session | Security · 4672 | Essential · Medium |
 | [Locked logon](06-authentication.md) · Target | Audit Account Lockout (F). Review locked status and DC 4740 separately | Security · 4625 | Essential · Low |
-| [NTLM client](06-authentication.md) · Client | Outgoing NTLM traffic to remote servers. Audit all, no deny | NTLM/Operational · 8001 | Extended · Medium |
-| [NTLM server](06-authentication.md) · Server | Audit Incoming NTLM Traffic. Enable auditing for all accounts | NTLM/Operational · 8002 | Extended · Medium |
-| [NTLM domain](06-authentication.md) · DC | Audit NTLM authentication in this domain. Enable all. Inspect actual emitting machine and message | NTLM/Operational · 8003 8004 | Extended · Medium |
+| [NTLM client](06-authentication.md) · Client | Outgoing NTLM traffic to remote servers. Audit all, no deny | NTLM/Operational · 8001 + 4020 4021 on supported newer builds | Extended · Medium |
+| [NTLM server](06-authentication.md) · Server | Audit Incoming NTLM Traffic. Enable auditing for all accounts | NTLM/Operational · 8002 + 4022 4023 on supported newer builds | Extended · Medium |
+| [NTLM domain](06-authentication.md) · DC | Audit NTLM authentication in this domain. Enable all. Inspect actual emitting machine and message | NTLM/Operational · 8003 8004 + 4032 4033 on supported newer builds | Extended · Medium |
 
 ## Authentication and policy diagnostics
 

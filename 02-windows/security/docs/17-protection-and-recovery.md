@@ -1,5 +1,7 @@
 # Host protection and recovery
 
+[Security controls](18-baseline-and-controls.md) · [Restore exercises](../../recovery/docs/01-restore-drills.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

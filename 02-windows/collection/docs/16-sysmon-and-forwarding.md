@@ -1,5 +1,7 @@
 # Sysmon, forwarding and SIEM
 
+[Sysmon IDs and Defender](17-sysmon-and-defender.md) · [Collection checks](18-collection-quality.md)
+
 [Verify source generation](../../logging/docs/README.md) and [test a detection against raw and parsed events](../../logging/docs/08-delivery.md).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11

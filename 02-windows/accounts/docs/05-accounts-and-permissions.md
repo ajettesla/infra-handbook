@@ -1,5 +1,7 @@
 # Users, groups and permissions
 
+[Tokens and rights](06-tokens-and-rights.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

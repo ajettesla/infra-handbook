@@ -1,8 +1,10 @@
 # Windows logging lab
 
+[67-module Windows course map](../../overview/docs/01-course-map.md) · [Source inventory](20-source-inventory.md) · [Sysmon IDs and Defender](../../collection/docs/17-sysmon-and-defender.md) · [Detection cases](../../detections/docs/01-catalogue.md) · [Sequence tests](../../detections/docs/02-event-sequences.md)
+
 Choose the **event you want to see**. Go to the computer that makes that decision, enable its policy, perform one new action and find the record there. Then check the collector. The examples target Windows Server 2022, Windows PowerShell 5.1 and an isolated lab. The policy names in the commands are English.
 
-**[Search the event and settings table](19-logging-matrix.md)** or [open the CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv) for filtering by host, audit choice, event, test or collection type.
+[Interpret 74 event IDs](21-event-catalogue.md) · **[Search the event and settings table](19-logging-matrix.md)** or [open the CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv) for filtering by host, audit choice, event, test or collection type.
 
 ## Find a missing event
 

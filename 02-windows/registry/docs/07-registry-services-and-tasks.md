@@ -1,5 +1,7 @@
 # Registry, services and scheduled tasks
 
+[Registry security settings and auditing](08-security-reference.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >
 > **Files:** [`02-windows/powershell/scripts/ChannelHealth.ps1`](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/powershell/scripts/ChannelHealth.ps1)

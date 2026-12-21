@@ -1,5 +1,7 @@
 # Trace a task from registration to output
 
+[Execution context](../../powershell/docs/13-execution-context.md)
+
 > **Draft lab** · Windows Server 2022 · Live test pending
 
 Follow the [lab registration](../../registry/docs/07-registry-services-and-tasks.md). A trigger makes a task eligible. The principal determines its access and the conditions determine whether it can start. A successful process launch still leaves the application result to verify. Check All Tasks History in Task Scheduler and note its prior setting.
