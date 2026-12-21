@@ -1,5 +1,7 @@
 # Audit settings by role
 
+**[Windows logging lab](README.md)** · [Settings by ID](19-logging-matrix.md) · [AD DS object changes](03-directory-objects.md) · [AD FS controls](05-adfs-auditing.md) · [Validate delivery](08-delivery.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

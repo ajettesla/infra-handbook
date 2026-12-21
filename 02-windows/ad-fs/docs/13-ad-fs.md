@@ -1,5 +1,7 @@
 # AD FS and application sign-in
 
+**[Set up AD FS auditing](../../logging/docs/05-adfs-auditing.md)** to check the service right, Windows policy, service settings, 1200–1207, 364 and the proxy.
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

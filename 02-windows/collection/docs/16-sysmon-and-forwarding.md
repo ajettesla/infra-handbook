@@ -1,5 +1,7 @@
 # Sysmon, forwarding and SIEM
 
+[Verify source generation](../../logging/docs/README.md) and [test a detection against raw and parsed events](../../logging/docs/08-delivery.md).
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >
 > **Files:** [`02-windows/collection/config/sysmon-lab.xml`](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/collection/config/sysmon-lab.xml), [`02-windows/collection/config/wef-process.xml`](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/collection/config/wef-process.xml), [`02-windows/collection/config/inputs.conf`](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/collection/config/inputs.conf)

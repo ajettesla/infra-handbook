@@ -1,0 +1,8 @@
+<QueryList>
+  <Query Id="0" Path="Security">
+    <Select Path="Security">*[System[Provider[@Name='AD FS Auditing'] and (EventID=1200 or EventID=1201 or EventID=1202 or EventID=1203 or EventID=1204 or EventID=1205 or EventID=1206 or EventID=1207)]]</Select>
+  </Query>
+  <Query Id="1" Path="AD FS/Admin">
+    <Select Path="AD FS/Admin">*[System[Level=1 or Level=2 or Level=3]]</Select>
+  </Query>
+</QueryList>

@@ -12,6 +12,7 @@
   "02-windows/collection/docs/16-sysmon-and-forwarding.md": "02-windows/16-sysmon-and-forwarding.md",
   "02-windows/internals/docs/02-boot-and-performance.md": "02-windows/02-boot-and-performance.md",
   "02-windows/labs/docs/19-investigation-workbook.md": "02-windows/19-investigation-workbook.md",
+  "02-windows/logging/docs/README.md": "02-windows/logging/index.md",
   "02-windows/logging/docs/04-event-logs.md": "02-windows/04-event-logs.md",
   "02-windows/logging/docs/14-audit-settings.md": "02-windows/14-audit-settings.md",
   "02-windows/logging/docs/15-event-xml.md": "02-windows/15-event-xml.md",

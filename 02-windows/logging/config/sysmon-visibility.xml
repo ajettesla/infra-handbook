@@ -1,0 +1,22 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <EventFiltering>
+    <RuleGroup name="Lab processes" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="end with">\powershell.exe</Image>
+        <Image condition="end with">\pwsh.exe</Image>
+        <Image condition="end with">\cmd.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <FileCreate onmatch="include">
+      <TargetFilename condition="begin with">C:\LabAudit\</TargetFilename>
+    </FileCreate>
+    <RegistryEvent onmatch="include">
+      <TargetObject condition="begin with">HKLM\SOFTWARE\HandbookAudit</TargetObject>
+    </RegistryEvent>
+    <WmiEvent onmatch="exclude" />
+    <DnsQuery onmatch="include">
+      <QueryName condition="end with">.lab.example</QueryName>
+    </DnsQuery>
+  </EventFiltering>
+</Sysmon>

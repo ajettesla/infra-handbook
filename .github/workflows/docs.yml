@@ -46,6 +46,7 @@ jobs:
         run: |
           find . -type f -path "*/scripts/*.sh" -print0 | xargs -0 -n1 bash -n
           python tools/check.py
+          python 02-windows/logging/scripts/render-logging-table.py --check
 
       - name: Check SQLite queries, concurrency and recovery
         run: |
@@ -116,6 +117,10 @@ jobs:
           Import-Module Pester -MinimumVersion 5.5.0
           $result = Invoke-Pester -Path ./02-windows/powershell/scripts/AuditXml.Tests.ps1 -PassThru
           if ($result.FailedCount -or $result.PassedCount -lt 2) { throw 'Event XML tests failed' }
+
+      - name: Check audit previews, simulated AD FS settings and log filters
+        shell: pwsh
+        run: ./02-windows/logging/scripts/Test-LoggingExamples.ps1
 
       - name: Build (strict)
         run: mkdocs build --strict
@@ -188,7 +193,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $root = '02-windows'
           foreach ($file in Get-ChildItem -Path $root -Recurse -Filter '*.md') {
-            $blocks = [regex]::Matches((Get-Content -Raw -LiteralPath $file.FullName), '(?ms)^```powershell\r?\n(.*?)^```')
+            $blocks = [regex]::Matches((Get-Content -Raw -Encoding UTF8 -LiteralPath $file.FullName), '(?ms)^```powershell\r?\n(.*?)^```')
             foreach ($block in $blocks) {
               $tokens = $null
               $errors = $null
@@ -196,6 +201,32 @@ jobs:
               if ($errors.Count) { throw "$($file.Name): $errors" }
             }
           }
+          $audit = "$root/logging/scripts"
+          $preview = @(& "$audit/Set-LabAuditPolicy.ps1" -Area DCAccounts -Plan)
+          if ($preview.Count -ne 3) { throw 'Expected three DC account policy settings' }
+          & "$audit/Set-LabAuditPolicy.ps1" -Area Logon
+          $evidence = @(& "$audit/Get-IdentityAuditEvidence.ps1" -Role Logon)
+          if ($evidence.Count -ne 7 -or ($evidence | Where-Object { $_.State -notin 'Observed','NoEvents' })) {
+            $evidence | Format-Table -Property Id, State, Detail
+            throw 'Read-only Security checks failed'
+          }
+          Write-Output 'PASS read-only policy and Security log checks on Windows'
+          $sample = Get-WinEvent -LogName System -MaxEvents 1
+          $capture = @{
+            LogName='System'
+            RecordId=$sample.RecordId
+            EventId=$sample.Id
+            Provider=$sample.ProviderName
+            OutputDirectory=$env:RUNNER_TEMP
+          }
+          $file = & "$audit/Export-LabEvent.ps1" @capture
+          try {
+            [xml]$saved = Get-Content -Raw -LiteralPath $file.FullName
+            if ([long]$saved.Event.System.EventRecordID -ne $sample.RecordId) { throw 'Record ID mismatch' }
+          } finally {
+            Remove-Item -LiteralPath $file.FullName
+          }
+          Write-Output 'PASS private export and local XML readback on Windows'
           $storage = @(./02-windows/storage/scripts/Get-StorageInventory.ps1)
           if (!$storage.Count) { throw 'No Windows storage rows returned' }
           $report = @(./02-windows/powershell/scripts/Get-AuditReadiness.ps1 -Role Member)

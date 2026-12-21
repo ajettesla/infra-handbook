@@ -1,5 +1,7 @@
 # Certificates and AD CS
 
+[Enable CA auditing, template monitoring and enrollment logs](../../logging/docs/12-certificates.md).
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

@@ -35,6 +35,24 @@ nav:
   - WMI, WinRM, RDP and SSH: remote-management/docs/11-remote-management.md
   - Certificates and AD CS: certificates/docs/12-certificate-services.md
   - AD FS and application sign-in: ad-fs/docs/13-ad-fs.md
+- Windows logging lab:
+  - Start here and download scripts: logging/docs/README.md
+  - Settings and event ID table: logging/docs/19-logging-matrix.md
+  - Log types and effective policy: logging/docs/01-log-types.md
+  - AD DS accounts and groups: logging/docs/02-domain-controller.md
+  - Object auditing for 5136 and 4662: logging/docs/03-directory-objects.md
+  - Directory objects and replication: logging/docs/09-directory-scope.md
+  - NTDS and LDAP diagnostics: logging/docs/10-ntds-ldap.md
+  - AD FS from sign-in to token: logging/docs/05-adfs-auditing.md
+  - NTLM and Kerberos by machine: logging/docs/06-authentication.md
+  - KDC, Netlogon, Group Policy and TLS: logging/docs/11-auth-traces.md
+  - AD CS, templates and enrollment: logging/docs/12-certificates.md
+  - WMI, RDP, firewall, NPS and VPN: logging/docs/13-remote-access.md
+  - PowerShell, processes, services and tasks: logging/docs/07-more-sources.md
+  - Registry, files, shares and USB: logging/docs/16-registry-files.md
+  - DNS and DHCP: logging/docs/17-dns-dhcp.md
+  - Server roles and application logs: logging/docs/18-server-sources.md
+  - From source XML to a detection: logging/docs/08-delivery.md
 - Auditing and detection:
   - Audit settings by role: logging/docs/14-audit-settings.md
   - Read XML and follow a session: logging/docs/15-event-xml.md

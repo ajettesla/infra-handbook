@@ -1,5 +1,7 @@
 # DNS, DHCP and time
 
+[Trace a DNS lookup and a DHCP lease](../../logging/docs/17-dns-dhcp.md) on the client and server.
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

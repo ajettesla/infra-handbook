@@ -1,5 +1,7 @@
 # Active Directory and Group Policy
 
+**Logging exercise** · [DC audit policy and user changes](../../logging/docs/02-domain-controller.md) · [Object audit rules for 5136 and 4662](../../logging/docs/03-directory-objects.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >
 > **Files:** [`02-windows/active-directory/scripts/New-LabDirectory.ps1`](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/active-directory/scripts/New-LabDirectory.ps1)

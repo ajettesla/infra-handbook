@@ -1,5 +1,7 @@
 # Kerberos, NTLM and LDAP
 
+[Compare Kerberos and NTLM events](../../logging/docs/06-authentication.md) and [diagnose LDAP binds](../../logging/docs/10-ntds-ldap.md).
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

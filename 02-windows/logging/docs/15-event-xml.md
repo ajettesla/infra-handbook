@@ -1,5 +1,7 @@
 # Read XML and follow a session
 
+**[Windows logging lab](README.md)** · [Settings by ID](19-logging-matrix.md) · [AD DS object changes](03-directory-objects.md) · [AD FS controls](05-adfs-auditing.md) · [Validate delivery](08-delivery.md)
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >
 > **Files:** [`02-windows/logging/scripts/Get-LogonTimeline.ps1`](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/scripts/Get-LogonTimeline.ps1)
