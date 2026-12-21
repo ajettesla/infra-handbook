@@ -7,6 +7,25 @@
 
 A copy of the starting state tells you precisely what you can restore. Capture it on the machine you plan to change.
 
+## Choose one exercise
+
+Use a spare Windows machine. Do not run this book as one script. **Elevated** means you started PowerShell using Run as administrator. Read the output after each block.
+
+A **backup** saves settings you might need again. A **rollback** restores only your change. A read-only report can prove the old state even when the report cannot restore it.
+
+| Situation | Where to go after saving the current state |
+|---|---|
+| One standalone Windows computer | [Local policy exercise](local-policy.md) |
+| Domain test computer managed by a GPO | [Group Policy exercise](group-policy.md) |
+| Read access only | [Read existing records](query-events.md) |
+| A server whose owner or policy you cannot identify | Keep the read-only result. Establish who manages it before making changes |
+
+The **repository root** is the top folder of a downloaded copy of [infra-handbook](https://github.com/ajettesla/infra-handbook). The PowerShell examples using `$tools` need its [scripts](https://github.com/ajettesla/infra-handbook/tree/main/02-windows/logging/scripts). You can use the built-in Windows commands without those helpers. Treat script examples as separate choices.
+
+`$out` is your private evidence folder. `$tools` points to the scripts. Define both again when you change machines or start a different PowerShell window. Never reuse a backup from another machine.
+
+> **Privacy before collection.** A process command line [program name and supplied arguments] can include passwords or customer data. Scripts and identity records can expose people and private paths. Use made-up data, limit access and agree on deletion dates. Check your organisation's legal and privacy requirements before expanding collection.
+
 ## Prerequisites
 
 Use a private lab. For the scripts, start at the repository root. The next pages reuse `$tools` and `$out` in this PowerShell session.

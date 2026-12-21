@@ -7,15 +7,25 @@ A domain policy sets the same choice on a defined group of computers. Start with
 
 ## Prerequisites
 
-Use a delegated policy editor. Prepare [the existing settings report](01-log-types.md) and a separate lab computer OU [directory container]. Avoid changing default domain policies.
+Use an account allowed to create, edit and link the test policy. Prepare [the existing settings report](01-log-types.md) and a separate lab computer OU [directory container]. Avoid changing default domain policies.
+
+## Link a test policy to one computer group
+
+1. Open Group Policy Management (`gpmc.msc`) on the machine used for domain administration.
+2. Locate the lab OU containing the test computer account. Check which computers would receive a new policy.
+3. Right-click that OU. Choose **Create a GPO in this domain, and Link it here**. Name it `Lab-Process-Audit`.
+4. Confirm the link and its security filtering [which computers can apply the policy]. Keep the required read permissions. Stop if any production computer could receive the change.
+5. Right-click the new GPO and select **Edit**. Use the computer settings below.
+
+Do this once in a test domain. **Replication** means that domain controllers share changes. It may take time for a computer to see the latest policy.
 
 ## Steps
 
-**Domain-managed servers.** Use `gpmc.msc` from an authorized management station. Create a separate lab GPO [Group Policy Object] for the target computers. Use a lab domain or filter the link to a test computer with Read and Apply Group Policy. Keep the permissions required for computer policy processing. Confirm that an unrelated machine stays unchanged. Keep DCs in their normal OU [organizational unit]. Give AD FS member servers a different policy. Record Link, Security Filtering and a before report. Do not edit the default domain policies for these exercises.
+Keep DCs in their normal OU. Use a separate policy for AD FS servers. Leave the default domain policies unchanged. Save the link, filtering and previous settings for comparison.
 
 1. Open **Computer Configuration → Policies → Windows Settings → Security Settings**.
 2. Under **Local Policies → Security Options**, enable **Audit: Force audit policy subcategory settings (Windows Vista or later) to override audit policy category settings** for this advanced-policy design. Resolve any legacy category policies first.
-3. Go to **Advanced Audit Policy Configuration → Audit Policies**. Choose the category and subcategory from the role lesson. Select **Configure the following audit events**, then Success, Failure or both. Preserve any existing approved coverage.
+3. Go to **Advanced Audit Policy Configuration → Audit Policies**. For this first test choose **Detailed Tracking → Audit Process Creation**. Select **Configure the following audit events** and Success. Preserve any existing approved coverage.
 4. On the target run the checks below. Inspect the applied GPOs and the winning value. If excluded, check filtering, replication, link scope and **Microsoft-Windows-GroupPolicy/Operational** before changing anything locally.
 
 ```powershell

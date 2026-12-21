@@ -9,6 +9,47 @@ Look up a channel, choose a time window and read only the records you need.
 
 Use the same local machine and readable System channel as the first exercise. Each query is read-only.
 
+## Compare two readers
+
+`Get-WinEvent` returns objects [records with named properties]. `wevtutil.exe` is Windows' command-line event utility. Here it displays text or XML. Neither reader requires you to enable a new provider for these queries.
+
+| Command | Question |
+|---|---|
+| `wevtutil.exe el` | Which channels exist? |
+| `wevtutil.exe gl System` | What settings apply to System? |
+| `wevtutil.exe gli System` | What is the current state of its log file? |
+| `wevtutil.exe qe System /c:1 /rd:true /f:xml` | What does the latest record look like as XML? |
+
+### Find the component responsible for storage
+
+Run these read-only commands locally. The first checks the Windows service. The next two inspect the destination and one record.
+
+```powershell
+Get-Service -Name EventLog | Select-Object Name, DisplayName, Status
+Get-WinEvent -ListLog System | Format-List LogName, IsEnabled, LogType, LogMode, LogFilePath
+Get-WinEvent -LogName System -MaxEvents 1 |
+    Format-List ProviderName, Id, RecordId, TimeCreated
+```
+
+Example output, shortened to show the three layers.
+
+```text
+Name       DisplayName        Status
+EventLog   Windows Event Log  Running
+
+LogName     : System
+IsEnabled   : True
+LogFilePath : %SystemRoot%\System32\Winevt\Logs\System.evtx
+
+ProviderName : Service Control Manager
+Id           : 7036
+RecordId     : 812
+```
+
+`Running` tells you the service is active. `True` describes one channel. Only the third result identifies a saved event. A working service cannot guarantee every provider wrote something. Keep the service running throughout these exercises.
+
+A **log mode** decides how Windows handles a full log. The **record count** is how many entries remain now. A missing count can mean the information was unavailable. Avoid interpreting a blank as zero.
+
 ## Steps
 
 ### List channels and inspect their state

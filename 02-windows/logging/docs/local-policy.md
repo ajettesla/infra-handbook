@@ -9,6 +9,14 @@ A local experiment shows which setting produces an event without changing a doma
 
 Use an elevated Windows PowerShell session on an unmanaged practice computer. Complete [the backup](01-log-types.md) in this session. Stop if a domain policy controls the setting.
 
+## Understand the preview
+
+A **marker** [unique harmless text used to find your test] helps distinguish the new run. `cmd.exe` is the Windows command interpreter. `/d` skips its automatic startup commands. `/c` runs one command and exits. `echo` prints your text.
+
+For this helper, `-Plan` prints proposed commands. Running without `-Apply` reads policy. `-WhatIf` previews a proposed change. The later `-Apply` example writes settings. A preview alone cannot produce the promised event.
+
+The local graphical policy editor is available only on supported editions. A managed computer belongs in the domain procedure. A command-line field may still be empty after a successful 4688. The process exercise explains that separate option.
+
 ## Steps
 
 **Local lab alternative.** Use `secpol.msc` → Advanced Audit Policy Configuration → System Audit Policies, or the local `auditpol.exe /set` commands in each lesson. A managed refresh can overwrite them. Use one owner for each setting. On a non-English installation find the local name or GUID [unique setting identifier] with the list command. The sample helper uses English names and stops if a selected name cannot be read.

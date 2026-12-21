@@ -5,6 +5,18 @@
 
 A busy computer can replace the evidence you need before a collector reconnects. Measure how many hours your log can hold.
 
+## Decide what must survive
+
+**Retention** means how long you can still retrieve a record. **Rotation** means what happens as storage fills. **Archiving** means keeping completed files separately. A fixed file size buys different amounts of time on quiet and busy machines.
+
+| Setting | When the maximum is reached | Operational cost |
+|---|---|---|
+| Circular | Replace the oldest records first | Older evidence can disappear |
+| Retain without automatic backup | Keep old entries and stop accepting new ones when full | Someone must handle capacity before it fills |
+| AutoBackup | Save a full log and start another where supported | Archived files require space, access controls and cleanup |
+
+The capacity is measured in bytes. One KiB is 1,024 bytes. One MiB is 1,024 KiB. **EPS** means events per second. A busy minute can be more important than the daily average.
+
 ## Prerequisites
 
 Use a disposable lab computer. Inspect live channels read-only first. Changing size requires authorization and a protected copy of existing records.

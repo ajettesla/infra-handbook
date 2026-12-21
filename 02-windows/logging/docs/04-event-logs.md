@@ -7,6 +7,25 @@
 
 See what your computer already recorded before choosing anything new to log.
 
+## Understand the command before running it
+
+A **query** [request for matching records] leaves the stored events unchanged. A **filter** [rule for including results] narrows what you see. Here the first filter chooses System. The second finds one specific record by its number.
+
+| PowerShell notation | How to read it |
+|---|---|
+| `Get-WinEvent` | Ask Windows for event records |
+| `-LogName System` | Choose the local System channel |
+| `-MaxEvents 1` | Return at most one record. This channel is read newest first by default |
+| `-ErrorAction Stop` | Stop on an error so the example cannot silently continue with a bad result |
+| `$event =` | Keep the result under a name for the current PowerShell window |
+| `$event.RecordId` | Read one property [named value] of that result |
+| `\|` | Pass the result to the next command |
+| `Format-List` | Display selected properties one per line |
+| `-FilterXPath` | Match a path through the XML. Here the condition is inside System |
+| `-eq` and `-and` | Compare for equality and require both tests to pass |
+
+**Server Core** is a Windows Server installation without the usual desktop tools. A **shell** is the program interpreting your commands. Start one PowerShell window and keep it open. Variables such as `$event` disappear when that session closes.
+
 ## Goal
 
 Match one existing System event in PowerShell and Event Viewer without creating new activity or changing auditing.

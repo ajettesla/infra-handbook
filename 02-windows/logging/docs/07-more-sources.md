@@ -7,6 +7,19 @@
 
 Windows PowerShell and PowerShell 7 can write to different channels. Process creation alone cannot show which script blocks ran.
 
+## Three different records of a command
+
+A **module** packages PowerShell commands. A **script block** is a unit of PowerShell code. A **transcript** is a text record of a shell session.
+
+| Question | Evidence | What it misses |
+|---|---|---|
+| Did the shell start? | Security 4688 for the shell process | Commands later typed into that session |
+| Which selected module command ran? | Module logging, 4103 where enabled | Other modules outside the selection |
+| What code did the engine process? | Script block logging, 4104 | Successful completion of every operation |
+| What appeared in the shell? | Transcript text file | A complete account of every background operation |
+
+Do not collect real secrets. Review access to both event channels and transcript folders.
+
 ## Prerequisites
 
 Start on a Windows practice host with Windows PowerShell 5.1. PowerShell 7 is optional. Check [privacy controls](protect-logs.md) first.

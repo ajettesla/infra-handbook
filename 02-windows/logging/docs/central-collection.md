@@ -5,6 +5,16 @@
 
 A local log answers questions about one computer. A central copy lets you compare several computers after a machine disconnects.
 
+## Learn the parts of a collection route
+
+A **source** is the original computer or file. An **agent** reads data on a machine and sends it. A **receiver** accepts the data. A **parser** converts the raw record into named fields. A **detection rule** checks whether those fields meet a condition.
+
+An **index** is a searchable destination. **Ingestion time** is when a platform accepts data. **Event time** is when the source says the activity occurred. Their difference includes transport, processing and any clock error.
+
+A **client** asks a server for a service. A **ticket** is reusable proof that the client can present to a service. **Kerberos** is a sign-in protocol [set of rules for communication] using tickets. **NTLM** uses a challenge and a response instead. Windows Remote Management **(WinRM)** supports remote management and Windows event forwarding.
+
+A service account is the identity a background service uses. An agent can run under a different account from the person testing a query.
+
 ## One request, three decisions
 
 A client asks for a file. A directory server may issue a ticket. The file server checks access. An investigator needs the time, user, source and result from different machines.
