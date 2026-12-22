@@ -16,6 +16,12 @@ A **listener** is a program waiting for a connection. The address `127.0.0.1` me
 
 Expect one listener, a connection shown from both ends, a reply of `reports-ok` and a cleanup check. The address never leaves your machine. This exercise needs no domain, router or firewall changes.
 
+To inspect the selected route [path Windows plans to use], try the [read-only helper](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/scripts/Get-LabPath.ps1). It accepts a single IP address. It makes no connection.
+
+```powershell
+.\02-windows\networking\scripts\Get-LabPath.ps1 -Destination 127.0.0.1
+```
+
 ## Goal
 
 Configure a lab network and verify name resolution, lease assignment, DC discovery and time sources.

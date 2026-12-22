@@ -223,6 +223,19 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           & ./02-windows/networking/scripts/Test-LocalConnection.ps1
+      - name: Verify read-only Windows route selection
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $helper = './02-windows/networking/scripts/Get-LabPath.ps1'
+          foreach ($ip in @('127.0.0.1','::1')) {
+            $answer = & $helper -Destination $ip
+            if ($answer.SourceAddress -ne $ip -or $answer.Destination -ne $ip -or
+                $answer.CombinedMetric -ne ($answer.RouteMetric + $answer.InterfaceMetric)) {
+              throw 'Unexpected loopback source or metric'
+            }
+            Write-Output "PASS $($answer.AddressFamily) loopback source and route metric"
+          }
       - name: Check lesson examples in Windows PowerShell
         shell: powershell
         run: |
