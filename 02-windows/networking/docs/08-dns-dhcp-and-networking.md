@@ -6,6 +6,16 @@
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
+## Start on one computer
+
+A **listener** is a program waiting for a connection. The address `127.0.0.1` means this computer. A **port** is a number selecting a service. In Windows PowerShell 5.1, run the [local connection exercise](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/scripts/Test-LocalConnection.ps1) from your repository folder.
+
+```powershell
+.\02-windows\networking\scripts\Test-LocalConnection.ps1
+```
+
+Expect one listener, a connection shown from both ends, a reply of `reports-ok` and a cleanup check. The address never leaves your machine. This exercise needs no domain, router or firewall changes.
+
 ## Goal
 
 Configure a lab network and verify name resolution, lease assignment, DC discovery and time sources.

@@ -218,6 +218,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Test the Windows loopback connection and cleanup
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./02-windows/networking/scripts/Test-LocalConnection.ps1
       - name: Check lesson examples in Windows PowerShell
         shell: powershell
         run: |
