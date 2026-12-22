@@ -43,10 +43,11 @@ Use the [service lab](../../services/docs/01-service-identity.md). For a real in
 
 ## Explain a task from its XML
 
-Complete the [scheduled task exercise](../../registry/docs/07-registry-services-and-tasks.md). Substitute its exact name and folder, then examine the registered definition.
+Pause after registration in the [scheduled task exercise](../../scheduled-tasks/docs/01-task-history.md). Use the same PowerShell window so the unique task name is still set.
 
 ```powershell
-$task = Get-ScheduledTask | Where-Object TaskName -eq 'LabChannelHealth' | Select-Object -First 1
+if (!$taskName) { throw 'Use the registration window' }
+$task = Get-ScheduledTask -TaskPath '\' -TaskName $taskName -ErrorAction Stop
 if (!$task) { throw 'Select the actual lab task name first.' }
 [xml]$xml = Export-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath
 $xml.Task.Principals.Principal | Format-List *

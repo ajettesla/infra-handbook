@@ -66,48 +66,11 @@ For a real change export the narrow key using Registry Editor → Export → Sel
 
 ### 2. Services
 
-The Service Control Manager maintains registered services, starts dependencies and records state transitions. A service can run in its own process or share `svchost.exe`. Driver services load kernel components. Automatic, delayed automatic, manual, trigger start and disabled affect startup. A manual service can start when a trigger fires. “Stopped” is not by itself a fault.
-
-```powershell
-Get-CimInstance Win32_Service -Filter "Name='W32Time'" |
-    Select-Object Name, State, StartMode, StartName, PathName, ProcessId
-Get-Service W32Time -RequiredServices
-Get-Service W32Time -DependentServices
-sc.exe qc W32Time
-sc.exe qtriggerinfo W32Time
-Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time'
-```
-
-Use `sc.exe` explicitly because `sc` can resolve to a PowerShell alias. In `services.msc` inspect General, Log On, Recovery and Dependencies. The account must have sign-in rights and access to the executable, files, certificates and network resources it uses. A service control ACL governs who may change or start it. The binary and configuration files have their own ACLs. Review all three before trusting a privileged service.
-
-For a controlled state change use a disposable application service installed through its vendor installer. Record current status, dependencies and user impact. Restart it from Services with permission. Compare System Service Control Manager 7036 state events where emitted, 7040 start-type changes and 7045 installation. Security 4697 requires Audit Security System Extension. Installation and successful start are separate facts. A 7000-series error can indicate a missing binary, logon failure, timeout or dependency. Read the full message. Avoid restarting core identity or time services for a demonstration.
+Read the saved service key with `Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time'`. Compare the program path with the running process. Use supported service controls for changes. Follow [Windows services](../../services/docs/01-service-identity.md) to check startup, account rights, time accuracy and event history.
 
 ### 3. Task Scheduler exercise
 
-A task combines a principal [execution identity], trigger, action, conditions and retry rules. A trigger can be time, boot, logon or matching event XML. Choose Task Scheduler for finite jobs. A service is usually a better fit for an always-on process that accepts control requests.
-
-1. Prepare `ChannelHealth.ps1` and both folders as described in [PowerShell](../../powershell/docs/03-powershell.md). Run it successfully under the chosen ordinary account. In Task Scheduler enable **All Tasks History** for the lab if permitted. Enable Security → Advanced Audit Policy → Object Access → Audit Other Object Access Events, Success.
-2. In `taskschd.msc` choose Create Task → General → LabChannelHealth. Set the ordinary test user. For the first test choose **Run only when user is logged on**. Leave highest privileges unchecked.
-3. Triggers → New → Daily at 09:00 local time. Actions → Start a program. Program is `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`. Arguments are `-NoProfile -NonInteractive -File "C:\LabScripts\ChannelHealth.ps1"`. Start in is `C:\LabScripts`. Avoid mapped drives.
-4. Review battery, idle, missed-start and network conditions. Set a short maximum runtime and choose Do not start a new instance. Save, right-click Run, wait for completion and inspect the new report. Check its identity and timestamp.
-5. Change only the start time and inspect 4702. Disable and re-enable the test task, then export XML and delete the disposable registration when finished. A saved task XML can contain sensitive arguments. It cannot serve as a password backup.
-
-The following is an alternative registration in the current test user's session. Use it **instead of** the GUI creation.
-
-```powershell
-$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument '-NoProfile -NonInteractive -File "C:\LabScripts\ChannelHealth.ps1"' -WorkingDirectory 'C:\LabScripts'
-$trigger = New-ScheduledTaskTrigger -Daily -At '09:00'
-$principal = New-ScheduledTaskPrincipal -UserId (whoami.exe) -LogonType Interactive -RunLevel Limited
-$settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-Register-ScheduledTask -TaskName LabChannelHealth -Action $action -Trigger $trigger -Principal $principal -Settings $settings
-Start-ScheduledTask -TaskName LabChannelHealth
-Get-ScheduledTask -TaskName LabChannelHealth
-Get-ScheduledTaskInfo -TaskName LabChannelHealth
-```
-
-Interactive execution requires an existing session. For unattended scheduling select an appropriate noninteractive identity with batch rights. S4U [a passwordless task logon mechanism] generally lacks network and encrypted-file access. A password-backed task can fail after password changes. Use supported managed accounts for suitable recurring workloads. Never store a password in arguments.
-
-Compare 4698 creation, 4699 deletion, 4700 enabling, 4701 disabling and 4702 change with TaskScheduler/Operational 106 registration, 100 start, 200 action start, 201 action finish and 102 completion when present. Join by task name, instance identifier and time. Capture XML command, arguments, principal and author separately. LastTaskResult 0 means the action reported success. Verify the file is fresh, has both rows and the intended identity. A stale CSV can otherwise disguise a failed task.
+A task can read another user's Registry settings. Compare the signed-in account with the identity recorded in the output. The [scheduled report exercise](../../scheduled-tasks/docs/01-task-history.md) covers folder permissions, registration, timed and manual runs, XML, Security auditing and cleanup. Use its unique task name throughout.
 
 ## Verify
 

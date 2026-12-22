@@ -191,7 +191,7 @@ Get-ChildItem C:\LabReports | Sort-Object LastWriteTime -Descending |
     Select-Object -First 2
 ```
 
-The call operator `&` launches an executable whose path is held in a variable. A successful run creates a two-row report. Test a missing output directory to verify exit 1. Follow the [scheduler exercise](../../registry/docs/07-registry-services-and-tasks.md) to run it daily. Restrict access to error logs, define a retention period and ensure a task cannot edit the script it runs.
+The call operator `&` launches an executable whose path is held in a variable. A successful run creates a two-row report. Test a missing output directory to verify exit 1. Follow the [scheduler exercise](../../scheduled-tasks/docs/01-task-history.md) for the separate one-time trial. Restrict access to error logs, define a retention period and ensure a task cannot edit the script it runs.
 
 ### 7. Remote work and logging
 

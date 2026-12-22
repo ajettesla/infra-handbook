@@ -256,6 +256,9 @@ jobs:
             Write-Output 'PASS running service mapped to host process'
           }
           Write-Output "PASS Windows Time configuration and dependencies (state $($svc.State))"
+      - name: Verify scheduled report output and reject eight invalid samples
+        shell: powershell
+        run: ./02-windows/scheduled-tasks/scripts/Test-ReportExamples.ps1
       - name: Check lesson examples in Windows PowerShell
         shell: powershell
         run: |
