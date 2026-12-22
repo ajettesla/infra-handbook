@@ -240,6 +240,22 @@ jobs:
       - name: Validate the Windows networking book against installed command parameters
         shell: powershell
         run: ./02-windows/networking/scripts/Test-NetworkBook.ps1
+      - name: Read Windows Time service state without changing it
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $svc = Get-CimInstance Win32_Service -Filter "Name='W32Time'"
+          if ($svc.Name -ne 'W32Time' -or !$svc.StartName -or !$svc.StartMode) {
+            throw 'Windows Time service configuration missing'
+          }
+          $null = Get-Service -Name W32Time -RequiredServices
+          $null = Get-Service -Name W32Time -DependentServices
+          if ($svc.State -eq 'Running' -and $svc.ProcessId -gt 0) {
+            $group = @(Get-CimInstance Win32_Service -Filter "ProcessId=$($svc.ProcessId)")
+            if ('W32Time' -notin $group.Name) { throw 'Service to process mapping changed' }
+            Write-Output 'PASS running service mapped to host process'
+          }
+          Write-Output "PASS Windows Time configuration and dependencies (state $($svc.State))"
       - name: Check lesson examples in Windows PowerShell
         shell: powershell
         run: |
