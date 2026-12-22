@@ -15,7 +15,7 @@
   "02-windows/logging/docs/README.md": "02-windows/logging/index.md",
   "02-windows/networking/docs/README.md": "02-windows/networking/index.md",
   "02-windows/overview/docs/00-index.md": "02-windows/00-index.md",
-  "02-windows/powershell/docs/03-powershell.md": "02-windows/03-powershell.md",
+  "02-windows/powershell/docs/README.md": "02-windows/powershell/index.md",
   "02-windows/registry/docs/07-registry-services-and-tasks.md": "02-windows/07-registry-services-and-tasks.md",
   "02-windows/remote-management/docs/11-remote-management.md": "02-windows/11-remote-management.md",
   "02-windows/security/docs/17-protection-and-recovery.md": "02-windows/17-protection-and-recovery.md",

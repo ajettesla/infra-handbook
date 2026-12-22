@@ -11,6 +11,7 @@ from mkdocs.structure.files import File
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "tools/routes.json"
 BOOKS = {
+    "02-windows/powershell/index.md": (ROOT / "tools/windows-powershell-redirects.json", "PowerShell book"),
     "02-windows/networking/index.md": (ROOT / "tools/windows-network-redirects.json", "Windows networking book"),
     "02-windows/logging/index.md": (ROOT / "tools/logging-redirects.json", "Windows logging book"),
     "03-networking/index.md": (ROOT / "tools/networking-redirects.json", "Networking book"),
@@ -140,7 +141,10 @@ def write_redirects(config, book, urls, title):
         return  # Incremental rebuild with no change to this book.
     category = book.split("/", 1)[0]
     for old, target in aliases.items():
-        short_url = book == "02-windows/networking/index.md" and old == "windows/network"
+        short_url = (book, old) in {
+            ("02-windows/networking/index.md", "windows/network"),
+            ("02-windows/powershell/index.md", "windows/powershell"),
+        }
         scoped_url = re.fullmatch(rf"{category}/[\w-]+(?:/[\w-]+)*", old)
         if not (scoped_url or short_url) or target not in sections:
             raise PluginError(f"Invalid {title} redirect {old} to {target}")

@@ -41,6 +41,22 @@ def check_course():
                 and not any(record[4:]), f"Inconsistent or populated worksheet for {num}")
 
 
+def check_books():
+    for path, counts in [
+        ("services/docs/01-service-identity.md", [2, 3, 2, 2, 3]),
+        ("scheduled-tasks/docs/01-task-history.md", [2, 2, 2, 2, 3, 3]),
+        ("powershell/docs/README.md", [3, 4, 3, 2, 5, 5, 4, 4, 3, 3]),
+    ]:
+        source = read(path)
+        parts = re.split(r"^## Part (\d+) .+$", source, flags=re.M)
+        require(parts[1::2] == [str(i) for i in range(1, len(counts)+1)], path)
+        for i, (part, size) in enumerate(zip(parts[2::2], counts), 1):
+            sections = re.findall(r"^### (\d+\.\d+) ", part, re.M)
+            require(sections == [f"{i}.{j}" for j in range(1, size+1)], f"{path} part {i}")
+        require(source.count("```") % 2 == 0 and "```powershell" in source, path)
+    print("PASS Windows services, Task Scheduler and PowerShell chapter order")
+
+
 def check_logging():
     with (ROOT / "logging/config/windows-logging-matrix.csv").open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -81,6 +97,7 @@ def check_detections():
 
 if __name__ == "__main__":
     check_course()
+    check_books()
     check_logging()
     check_detections()
     print("PASS 67 modules, 74 requested IDs, 30 Sysmon entries, 94 cases and sample Sigma YAML")

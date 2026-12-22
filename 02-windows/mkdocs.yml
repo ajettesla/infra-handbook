@@ -7,26 +7,11 @@ nav:
   - KVM and GNS3 enterprise lab: labs/docs/20-enterprise-network.md
   - Boot and performance: internals/docs/02-boot-and-performance.md
   - Processes, sessions and startup failures: internals/docs/03-processes-and-startup.md
-  - PowerShell and automation: powershell/docs/03-powershell.md
-- PowerShell course:
-  - Course index: powershell/docs/00-index.md
-  - 01 · Choose the shell and find commands: powershell/docs/01-shell.md
-  - 02 · Keep objects through the pipeline: powershell/docs/02-objects.md
-  - 03 · Build structured results with functions: powershell/docs/03-language.md
-  - 04 · Work with paths, Registry and certificates: powershell/docs/04-providers.md
-  - 05 · Validate input and package a command: powershell/docs/05-functions.md
-  - 06 · Handle errors and preview changes: powershell/docs/06-errors.md
-  - 07 · Inventory local access and resources: powershell/docs/07-local.md
-  - 08 · Remote work, sessions and the second hop: powershell/docs/08-remoting.md
-  - 09 · Parse Windows events by field name: powershell/docs/09-events.md
-  - 10 · Schedule a report and detect stale output: powershell/docs/10-automation.md
-  - 11 · Test and protect scripts: powershell/docs/11-quality.md
-  - 12 · Report audit readiness on each host: powershell/docs/12-readiness.md
-  - 13 · Shell, service and task execution contexts: powershell/docs/13-execution-context.md
+- PowerShell book: powershell/docs/README.md
 - Services:
-  - Trace a service from configuration to events: services/docs/01-service-identity.md
+  - Windows services book: services/docs/01-service-identity.md
 - Scheduled tasks:
-  - Trace a task from registration to output: scheduled-tasks/docs/01-task-history.md
+  - Task Scheduler book: scheduled-tasks/docs/01-task-history.md
 - Local administration:
   - Users, groups and permissions: accounts/docs/05-accounts-and-permissions.md
   - Access tokens, group scope and rights: accounts/docs/06-tokens-and-rights.md

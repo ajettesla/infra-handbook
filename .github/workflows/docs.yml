@@ -146,6 +146,9 @@ jobs:
 
           for directory, source_path, minimum in [
               ('02-windows/logging', '02-windows/logging/docs/README.md', 6),
+              ('02-windows/powershell', '02-windows/powershell/docs/README.md', 2),
+              ('02-windows/services/01-service-identity', '02-windows/services/docs/01-service-identity.md', 1),
+              ('02-windows/scheduled-tasks/01-task-history', '02-windows/scheduled-tasks/docs/01-task-history.md', 1),
               ('02-windows/networking', '02-windows/networking/docs/README.md', 9),
               ('03-networking', '03-networking/overview/docs/00-index.md', 7),
           ]:
@@ -259,6 +262,12 @@ jobs:
       - name: Verify scheduled report output and reject eight invalid samples
         shell: powershell
         run: ./02-windows/scheduled-tasks/scripts/Test-ReportExamples.ps1
+      - name: Test the practice module under Windows PowerShell
+        shell: powershell
+        run: ./02-windows/powershell/scripts/Test-PowerShellBook.ps1
+      - name: Test the practice module under PowerShell 7
+        shell: pwsh
+        run: ./02-windows/powershell/scripts/Test-PowerShellBook.ps1
       - name: Check lesson examples in Windows PowerShell
         shell: powershell
         run: |

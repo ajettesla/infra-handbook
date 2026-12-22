@@ -111,7 +111,7 @@ Compare process creation times with the parent, and convert a measured disk late
 
 ## References
 
-- Continue with [PowerShell and automation](../../powershell/docs/03-powershell.md).
+- Continue with [PowerShell and automation](../../powershell/docs/README.md).
 - [Windows startup issues troubleshooting - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/advanced-troubleshooting-boot-problems) · Microsoft
 - [User Mode and Kernel Mode - Windows drivers](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode) · Microsoft
 - [About Processes and Threads - Win32 apps](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads) · Microsoft

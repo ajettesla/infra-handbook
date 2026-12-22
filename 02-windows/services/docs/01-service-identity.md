@@ -250,4 +250,4 @@ Use a separate, vendor-supported lab application with a documented health check.
 
 **Test scope.** The Windows check reads service information and dependencies. It leaves service settings unchanged. The restart, audit changes and application checks require a separate lab.
 
-[Windows course map](../../overview/docs/01-course-map.md) · [Execution context](../../powershell/docs/13-execution-context.md) · [Service detection exercise](../../detections/docs/02-event-sequences.md)
+[Windows course map](../../overview/docs/01-course-map.md) · [Execution context](../../powershell/docs/README.md#71-compare-execution-contexts) · [Service detection exercise](../../detections/docs/02-event-sequences.md)
