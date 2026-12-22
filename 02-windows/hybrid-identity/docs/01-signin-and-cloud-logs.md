@@ -1,8 +1,22 @@
-# Follow an identity from AD to a cloud application
+# Entra, hybrid sign-in and cloud logs
+
+> **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
+
+## Goal
+
+Trace federation from an application request through credential validation and token issuance. Distinguish cloud-only, synchronized, federated and pass-through identities.
+
+## Prerequisites
+
+- One authorized Microsoft Entra ID test tenant with a low-privilege reader role.
+- [Windows lab overview](../../overview/docs/00-index.md) and [AD FS and application sign-in](../ad-fs/docs/13-ad-fs.md).
+- [AD FS audit controls](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing).
+
+## Steps
 
 Microsoft Entra ID is the current name for Azure AD. A tenant [an organization's cloud directory boundary] can contain cloud-only users, synchronized users, guests, groups, devices and workload identities. An on-premises domain controller handles Windows directory protocols. Microsoft Entra Domain Services provides a separate managed domain for compatible workloads. Distinguish these systems before investigating a missing sign-in.
 
-## Decide which identity and scope matter
+### 1. Decide which identity and scope matter
 
 | Decision | Inspect in the test tenant | Evidence |
 |---|---|---|
@@ -16,18 +30,23 @@ Microsoft Entra ID is the current name for Azure AD. A tenant [an organization's
 
 For a lab use an authorized test tenant and a low-privilege reader. Review a test user and one enterprise application. Compare assigned user, requested resource, sign-in result and application audit. If evaluating Conditional Access, use What If and report-only on a pilot group first. Preserve emergency access. Do not enable tenant-wide restrictions during a logging test.
 
-## Check the Windows device
+### 2. Check the Windows device
 
 ```powershell
+# Check current user context
 whoami.exe /upn
+
+# Check device registration state
 dsregcmd.exe /status
-Get-WinEvent -ListLog '*AAD*','*User Device Registration*','*HelloForBusiness*' -Force -ErrorAction Continue |
-    Select-Object LogName,IsEnabled,RecordCount
+
+# Check relevant event channels
+Get-WinEvent -ListLog '*AAD*', '*User Device Registration*', '*HelloForBusiness*' -Force -ErrorAction Continue |
+    Select-Object LogName, IsEnabled, RecordCount
 ```
 
 Run in the actual signed-in user context. Keep the output private. DomainJoined and AzureAdJoined together can indicate hybrid join. AzureAdJoined without DomainJoined is consistent with cloud join. WorkplaceJoined is a user registration state. Review tenant and device IDs, device authentication status and AzureAdPrt [primary refresh token state] separately. A joined device need not be compliant, and a signed-in user need not have working SSO.
 
-## Locate the identity decision
+### 3. Locate the identity decision
 
 | Path | What actually occurs | When an event seems missing |
 |---|---|---|
@@ -42,7 +61,7 @@ Synchronization and authentication are independent choices. Before provisioning,
 
 Password writeback sends eligible cloud password changes back to AD and has separate permissions. For cloud groups provisioned to AD review current Cloud Sync support and migration from the retired Connect Sync group writeback v2 preview. Verify group scope, supported memberships and destination OU. Device synchronization depends on join design. Do not infer device provisioning from a successfully synchronized user. For Defender for Identity verify sensor support for each role, connectivity, service permissions, monitoring health and event prerequisites.
 
-## Locate the correct audit plane
+### 4. Locate the correct audit plane
 
 | Activity | Source to query | Important fields |
 |---|---|---|
@@ -58,6 +77,8 @@ Password writeback sends eligible cloud password changes back to AD and has sepa
 
 In Entra diagnostic settings select available categories for an authorized lab destination. Choose Log Analytics for interactive KQL, Event Hubs for streaming, or storage for retention. Azure Monitor settings for a subscription or individual resource have their own scope. Check licensing, required permissions, region and cost. A new export may have no historical backlog.
 
+### 5. Query sign-in logs
+
 ```kusto
 SigninLogs
 | where TimeGenerated > ago(1h)
@@ -67,13 +88,34 @@ SigninLogs
 
 This query uses a Log Analytics workspace receiving interactive sign-ins. Check AuditLogs, AADNonInteractiveUserSignInLogs, AADServicePrincipalSignInLogs and AADManagedIdentitySignInLogs separately when available. For Microsoft Graph, supported read endpoints include `/v1.0/auditLogs/signIns` and `/v1.0/auditLogs/directoryAudits`. Use approved least-privilege access, time filters, pagination and throttling handling. For Google SecOps verify the actual source-specific feed, raw event, parsed actor and result. Do not route Azure resource events and Entra sign-ins through one assumed parser.
 
-## Sources and next steps
+## Verify
 
-- [Application objects and service principals](https://learn.microsoft.com/en-us/entra/identity-platform/app-objects-and-service-principals)
-- [Choose hybrid authentication](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn)
-- [Group provisioning with Cloud Sync](https://learn.microsoft.com/en-us/entra/identity/hybrid/group-writeback-cloud-sync)
-- [Entra diagnostic destinations](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options)
-- [Reporting API access](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-configure-prerequisites-for-reporting-api)
-- [Defender for Identity deployment](https://learn.microsoft.com/en-us/defender-for-identity/deploy/prerequisites)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- The identity type (cloud-only, synchronized, federated, pass-through) is identified.
+- Device registration state is checked in the actual signed-in user context.
+- The identity decision path is located and the relevant logs are queried.
+- Sign-in logs show the expected user, app, resource and result.
+- Diagnostic settings are configured for an authorized lab destination.
+- A sync test uses one disposable user and a harmless attribute.
+- Emergency access and report-only policies are preserved.
 
+## Troubleshooting
+
+| Symptom | Likely cause | First check |
+|---|---|---|
+| Sign-in succeeds on-premises but fails in cloud | Different identity, missing synchronization, or Conditional Access | Compare object IDs, check sync scope, review Conditional Access policies |
+| No sign-in log for a known attempt | Wrong log type, time range, or licensing | Check interactive vs non-interactive logs, verify diagnostic settings, confirm licensing |
+| Device shows hybrid join but SSO fails | Device state, browser policy, or domain connectivity | Check `dsregcmd /status`, browser settings, and domain connectivity |
+| Sync run succeeds but attribute not updated | Filtered attribute, staging vs active server, or export error | Check connector scope, staging mode, export errors, and attribute filtering |
+| Pass-through agent healthy but sign-in fails | Network, DC decision, or tenant correlation | Check agent status, network path, DC logs, and tenant correlation ID |
+| Managed identity token issued but resource access denied | Wrong scope, missing role assignment, or consent not granted | Check app registration, enterprise application, role assignments, and consent |
+
+## References
+
+- [Application objects and service principals](https://learn.microsoft.com/en-us/entra/identity-platform/app-objects-and-service-principals) · Microsoft
+- [Choose hybrid authentication](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn) · Microsoft
+- [Group provisioning with Cloud Sync](https://learn.microsoft.com/en-us/entra/identity/hybrid/group-writeback-cloud-sync) · Microsoft
+- [Entra diagnostic destinations](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options) · Microsoft
+- [Reporting API access](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-configure-prerequisites-for-reporting-api) · Microsoft
+- [Defender for Identity deployment](https://learn.microsoft.com/en-us/defender-for-identity/deploy/prerequisites) · Microsoft
+- Continue with [Investigation workbook](../labs/docs/19-investigation-workbook.md).
+- [Windows course map](../overview/docs/01-course-map.md) · [Windows logging book](../logging/docs/README.md)

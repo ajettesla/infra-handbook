@@ -1,8 +1,22 @@
-# Measure Windows log delivery and field quality
+# Forwarding reliability and parser checks
 
-Start with [one known source event](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection) and an independent count at the source. Test one agent path at a time or use separate destination indexes. Keep local, forwarded and parsed records distinct.
+> **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
-## Choose a forwarding model
+## Goal
+
+Compare source, forwarded and parsed copies, timing and event counts. Save the query, expected fields, actual positive and negative results and known exceptions.
+
+## Prerequisites
+
+- One Windows member server or workstation with a collector or agent installed.
+- [Windows lab overview](../../overview/docs/00-index.md) and [Sysmon, forwarding and SIEM](16-sysmon-and-forwarding.md).
+- [Prove delivery from source to detection](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+
+## Steps
+
+Start with one known source event and an independent count at the source. Test one agent path at a time or use separate destination indexes. Keep local, forwarded and parsed records distinct.
+
+### 1. Choose a forwarding model
 
 | Model | Where the selection lives | Operational check |
 |---|---|---|
@@ -15,17 +29,21 @@ In a trusted domain use the approved Kerberos service name and scoped WinRM list
 
 Use `wecutil.exe es`, `wecutil.exe gs LabDC /f:xml` and `wecutil.exe gr LabDC`. Inspect filter, transport, enabled state, read-existing-events setting, delivery mode, batch size, maximum latency and heartbeat. Normal delivery balances overhead and latency. Minimize Latency can increase traffic. Minimize Bandwidth increases batching. A heartbeat indicates communication, even when the selected activity is absent.
 
-## Test the failure boundary
+### 2. Test the failure boundary
 
 1. Record the oldest retained event and latest record number, subscription runtime, source and destination UTC clocks. Send a unique lab marker after activation. On first use confirm whether older records are intentionally skipped.
+
 2. Compare one raw event with its forwarded copy, including source computer, provider, channel where preserved, ID, version, original event time and marker. A collector-local ID can differ. An XPath filter that omits the marker is a configuration result.
+
 3. On a disposable collector path only, use an approved short maintenance interruption with the source log still recording. Generate distinct before, during and after markers. Restore the path, allow queues to drain and check recovery of the middle marker. Do not interrupt real monitoring.
+
 4. Check whether bookmark persistence survives restart. A bookmark remembers a position. It cannot recover a source record overwritten before reading. A persistent export queue can hold data already read if configured, sized and supported. It cannot help when local access failed.
+
 5. For higher availability split computer groups across collectors or deliberately duplicate specific subscriptions and deduplicate downstream. Two collectors need separate capacity, state and failure monitoring. Record source coverage and reconcile host moves. Test restoration after one collector returns.
 
 A Bindplane Windows Events configuration wraps a collector implementation. In a standalone OpenTelemetry Collector verify the installed distribution includes the Windows event log receiver, the receiver is attached to a logs pipeline, its channel is the internal name, and storage extensions are active. Compare raw XML against structured output and rendered text. File inputs require independent multiline, timestamp and rotation rules. Use [the Windows filter](../../logging/docs/README.md#52-forward-windows-events-to-a-collector) and [Splunk examples](../../logging/docs/README.md#54-configure-one-splunk-forwarder-input) as a starting point.
 
-## Measure resource cost fairly
+### 3. Measure resource cost fairly
 
 Use the same VM allocation, source query, markers, time interval, network path and retention period. Compare CPU seconds, working set, private bytes, process read/write rates, disk latency, queue size and agent errors over a quiet period and a burst. PID and process start time matter when an agent has several workers. See [the counter exercise](../../recovery/docs/02-performance.md).
 
@@ -48,7 +66,7 @@ index=winlab earliest=-30m
 
 Splunk index time has second-level precision. For Google SecOps calculate `(ingested.seconds - event.seconds) + (ingested.nanos - event.nanos) / 1000000000` using the actual metadata timestamps available in the search or export tool. Distinguish a per-event delay from a gap between arrivals. Keep a stable tie-breaker for equally timed records.
 
-## Verify Google SecOps by payload
+### 4. Verify Google SecOps by payload
 
 | Input | Inspect before building the rule |
 |---|---|
@@ -62,13 +80,34 @@ UDM [Unified Data Model] roles depend on event semantics. Principal commonly rep
 
 In a test feed compare raw and parsed records. Start with a time window and confirmed log type. Add the product event type, then one mapped field at a time. For missing fields check original presence, XML rendering, truncation and parser support. Test any parser extension against a representative positive and negative set, preserve the original mapping and compare error counts before promotion. Track devices missing expected logs and last successful arrival separately from parser failure rates. Review the [AD FS search and rule](../../logging/docs/README.md#55-check-the-google-secops-parser).
 
-## Sources and next steps
+## Verify
 
-- [Forwarding performance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/configure-eventlog-forwarding-performance)
-- [WEF design](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection)
-- [Supported Google SecOps parsers](https://docs.cloud.google.com/chronicle/docs/ingestion/parser-list/supported-default-parsers)
-- [DHCP parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/windows-dhcp)
-- [Defender parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/msdefender-atp)
-- [Parser extension examples](https://docs.cloud.google.com/chronicle/docs/event-processing/parser-extension-examples)
+- The forwarding model is chosen and the subscription or agent configuration is recorded.
+- A unique lab marker appears in the source, forwarded and parsed copies.
+- Source computer, provider, channel, ID, version and original event time are preserved.
+- A short maintenance interruption does not cause permanent loss of the middle marker.
+- Bookmark persistence survives a collector restart where configured.
+- Resource cost is measured fairly with the same workload and time interval.
+- Parser output matches the expected UDM fields for the payload type.
+
+## Troubleshooting
+
+| Symptom | Likely cause | First check |
+|---|---|---|
+| ForwardedEvents empty | Subscription or reader authorization failed | Inspect subscription runtime, source forwarding events and Security log access |
+| Raw record present but detection empty | Parser or field mapping differs | Compare original XML with the normalized record |
+| Delay is negative | Clock skew or timestamp precision | Inspect source and destination clocks, check fractional seconds |
+| Duplicates after failover | Deliberate duplication without deduplication | Compare source keys, check deduplication logic downstream |
+| Agent healthy but no logs | Query filter, channel name, or read access | Verify the channel internal name, query scope and service identity |
+| Parser extension fails | Missing field, wrong type, or unsupported payload | Test against a representative positive and negative set, compare error counts |
+
+## References
+
+- [Forwarding performance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/configure-eventlog-forwarding-performance) · Microsoft
+- [WEF design](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection) · Microsoft
+- [Supported Google SecOps parsers](https://docs.cloud.google.com/chronicle/docs/ingestion/parser-list/supported-default-parsers) · Google Cloud
+- [DHCP parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/windows-dhcp) · Google Cloud
+- [Defender parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/msdefender-atp) · Google Cloud
+- [Parser extension examples](https://docs.cloud.google.com/chronicle/docs/event-processing/parser-extension-examples) · Google Cloud
+- Continue with [94 detection ideas and false-positive checks](../detections/docs/01-catalogue.md).
 - [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
-

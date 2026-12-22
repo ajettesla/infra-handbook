@@ -1,12 +1,29 @@
-# Reconstruct a Windows event without overstating the evidence
+# Windows evidence and investigation playbook
+
+> **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
+
+## Goal
+
+Reconstruct a Windows event without overstating the evidence. Distinguish what the records prove from what remains possible, and identify where a missing result first disappears.
+
+## Prerequisites
+
+- One Windows member server or workstation with an authorized evidence directory.
+- [Windows lab overview](../../overview/docs/00-index.md) and [Sysmon, forwarding and SIEM](../collection/docs/16-sysmon-and-forwarding.md).
+- [Prove delivery from source to detection](../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+
+## Steps
 
 A report claims that a user downloaded, ran and copied a file. Treat those as three distinct questions. Work only with authorized data. Prefer already collected records or a read-only copy. Reading files on a running machine can change state. Do not run an unknown program to see what it does.
 
-## Preserve the minimum useful set
+### 1. Preserve the minimum useful set
 
 1. Record case owner, scope, source computer, original timezone, UTC offset, clock health, relevant user SID, suspected time and collection method. A reported local time is ambiguous around daylight saving changes.
+
 2. Check retention and potential rollover. Preserve time-sensitive logs and obtain specialist approval for any live response or memory acquisition. Dumps, hibernation data, browser history and transcripts can contain secrets.
+
 3. Use a fresh restricted evidence directory. Export selected logs in native format and compute hashes. Preserve originals separately, track access and work on copies. Document gaps, tool versions and every transformation.
+
 4. Build an ordered timeline with original time, converted UTC, provider, channel, record number, user, host, object and source file. Keep event time and collection time in separate columns.
 
 ```powershell
@@ -17,12 +34,12 @@ wevtutil.exe epl System $dest '/q:*[System[TimeCreated[timediff(@SystemTime) <= 
 if ($LASTEXITCODE -ne 0) { throw 'Event export failed' }
 Get-FileHash -LiteralPath $dest -Algorithm SHA256
 Get-WinEvent -Path $dest -Oldest -MaxEvents 5 |
-    Select-Object TimeCreated,MachineName,ProviderName,Id,RecordId
+    Select-Object TimeCreated, MachineName, ProviderName, Id, RecordId
 ```
 
-The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
 
-## Evidence by question
+### 2. Evidence by question
 
 | Evidence | Possible contribution | Important limit |
 |---|---|---|
@@ -46,23 +63,23 @@ The hash checks whether the copy changed later. It cannot prove the source was c
 | Windows Error Reporting and crash dumps | Faulting process, module, crash context | A crash is not proof of compromise |
 | Memory, page file and hibernation | Potential runtime context with stale fragments | Highly sensitive, version-dependent and incomplete. Use authorized forensic handling only |
 
-## Understand the file beneath the path
+### 3. Understand the file beneath the path
 
 NTFS provides access lists, multiple data streams, hard links and journaling. ReFS capabilities vary by Windows release and workload. FAT32 and exFAT are common on removable media and do not preserve NTFS security and stream semantics. A hard link names the same file record on one volume. A symbolic link points to another path. A junction redirects a directory through a reparse point [filesystem redirection metadata]. Inspect the target before recursive collection. Hidden or System attributes affect display independently of access rights.
 
 ```powershell
 # Disposable local file from the recovery exercise, not original incident media
 Get-Item -LiteralPath $source -Force |
-    Select-Object FullName,Length,Attributes,CreationTimeUtc,LastWriteTimeUtc,LinkType,Target
+    Select-Object FullName, Length, Attributes, CreationTimeUtc, LastWriteTimeUtc, LinkType, Target
 Get-Item -LiteralPath $source -Stream *
-Get-Acl -LiteralPath $source | Select-Object Owner,AreAccessRulesProtected
+Get-Acl -LiteralPath $source | Select-Object Owner, AreAccessRulesProtected
 fsutil.exe hardlink list $source
 fsutil.exe usn queryjournal C:
 ```
 
-Use NTFS and the correct volume. The journal query reads configuration. It does not enable a missing journal. Compare the [before and restored copy](../../recovery/docs/01-restore-drills.md), including owner, inheritance and streams. A default stream hash does not cover every alternate stream.
+Use NTFS and the correct volume. The journal query reads configuration. It does not enable a missing journal. Compare the [before and restored copy](../recovery/docs/01-restore-drills.md), including owner, inheritance and streams. A default stream hash does not cover every alternate stream.
 
-## Select a tool with a specific question
+### 4. Select a tool with a specific question
 
 | Need | Starting point |
 |---|---|
@@ -72,20 +89,41 @@ Use NTFS and the correct volume. The journal query reads configuration. It does 
 | Network and performance | TCPView for current endpoints, Sysmon for selected history, Wireshark and Pktmon for authorized captures, Windows Performance Recorder and Analyzer for time-based activity. These replace many retired Message Analyzer workflows |
 | Offline analysis | KAPE for approved evidence collection, Eric Zimmerman tools for matching formats, Velociraptor for scoped endpoint queries, Volatility for approved memory images and timeline tools for comparison. Validate each parser on a known sample |
 
-## Worked investigation
+### 5. Worked investigation
 
 A file path appears in a browser download and Sysmon 11 at 09:01. At 09:03 the same path appears in 4688. A USB device appears at 09:05. That supports a download, a process launch and device arrival. It leaves the proposed copy unresolved. Compare file identity, logged-on session, device mapping and an actual write on the removable volume. Check whether a software installer or a redirected path explains the evidence.
 
 Record observation, source, confidence, missing data, competing explanation, scope, approved response and follow-up. Preserve the original before containment where incident procedure permits. Escalate an active incident through the response owner. Never treat an automatic tool label alone as proof of user intent.
 
-## Sources and next steps
+## Verify
 
-- [SANS Windows forensic analysis poster](https://www.sans.org/posters/windows-forensic-analysis)
-- [Windows execution evidence](https://docs.velociraptor.app/docs/forensic/evidence_of_execution/)
-- [Prefetch interpretation](https://docs.velociraptor.app/artifact_references/pages/windows.forensics.prefetch/)
-- [File streams](https://learn.microsoft.com/en-us/windows/desktop/FileIO/file-streams)
-- [Change journals](https://learn.microsoft.com/en-us/windows/desktop/FileIO/change-journals)
-- [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns)
-- [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- The evidence directory is fresh, restricted and documented with tool versions.
+- Exported logs have computed hashes and preserved originals.
+- The timeline separates event time from collection time and converts to UTC.
+- Each evidence source is paired with its important limit.
+- File inspection covers attributes, streams, ACLs and hard links.
+- The worked investigation distinguishes what the records prove from what remains possible.
+- Missing data and competing explanations are recorded.
 
+## Troubleshooting
+
+| Symptom | Likely cause | First check |
+|---|---|---|
+| Prefetch empty or missing | Feature disabled, retention expired, or system configured differently | Check `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters`, compare 4688 or Sysmon 1 |
+| No 4688 for a known launch | Process Creation auditing not enabled | `auditpol /get /subcategory:"Process Creation"`, check command-line capture policy |
+| USB event but no file copy evidence | Device arrival alone does not prove transfer | Compare SRUM, USN journal, and actual write on the removable volume |
+| Browser history shows download but no execution | Download alone does not prove launch | Compare Prefetch, Amcache, 4688, and Sysmon 1 for the same path |
+| Timeline has duplicate or conflicting records | Multiple sources with different clocks or collection times | Compare UTC conversion, source timestamps, and collection method |
+| Tool label claims compromise but evidence is weak | Automatic classification without corroboration | Verify each claim against original XML, check competing explanations |
+
+## References
+
+- [SANS Windows forensic analysis poster](https://www.sans.org/posters/windows-forensic-analysis) · SANS
+- [Windows execution evidence](https://docs.velociraptor.app/docs/forensic/evidence-of-execution/) · Velociraptor
+- [Prefetch interpretation](https://docs.velociraptor.app/artifact_references/pages/windows.forensics.prefetch/) · Velociraptor
+- [File streams](https://learn.microsoft.com/en-us/windows/desktop/FileIO/file-streams) · Microsoft
+- [Change journals](https://learn.microsoft.com/en-us/windows/desktop/FileIO/change-journals) · Microsoft
+- [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
+- [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) · Microsoft
+- Continue with [Investigation workbook](../labs/docs/19-investigation-workbook.md).
+- [Windows course map](../overview/docs/01-course-map.md) · [Windows logging book](../logging/docs/README.md)
