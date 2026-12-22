@@ -122,7 +122,7 @@ Inspect 4657 and compare the task execution identity, fresh output file and acti
 
 ## References
 
-- Continue with [DNS, DHCP and time](../../networking/docs/08-dns-dhcp-and-networking.md).
+- Continue with [Windows networking book](../../networking/docs/README.md).
 - [Registry Hives - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives) · Microsoft
 - [Registry Redirector - Win32 apps](https://learn.microsoft.com/en-us/windows/desktop/WinProg64/registry-redirector) · Microsoft
 - [Audit Registry - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-registry) · Microsoft

@@ -55,10 +55,10 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
-| 13 | Networking | [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) | Draw the route from client to server and identify each DNS server and gateway |
-| 14 | DNS | [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) · [DNS logs](../../logging/docs/README.md#617-dns-changes-queries-and-debug-files) · [DHCP logs](../../logging/docs/README.md#618-dhcp-lease-and-configuration-logging) | Resolve a domain service record and distinguish a zone change from a client query |
-| 15 | DHCP | [6.18 · DHCP lease and configuration logging](../../logging/docs/README.md#618-dhcp-lease-and-configuration-logging) · [Network setup](../../networking/docs/08-dns-dhcp-and-networking.md) | Match one client lease to the intended scope, gateway, DNS options and audit file |
-| 16 | Network protocols | [Ports and capture](../../networking/docs/09-protocols.md) | Map a request to endpoints, transport, ports and identity checks |
+| 13 | Networking | [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Network setup](../../networking/docs/README.md#22-choose-an-isolated-lab) | Draw the route from client to server and identify each DNS server and gateway |
+| 14 | DNS | [DNS record lab](../../networking/docs/README.md#44-create-a-forward-and-reverse-test-pair) · [DNS logs](../../logging/docs/README.md#617-dns-changes-queries-and-debug-files) · [DHCP logs](../../logging/docs/README.md#618-dhcp-lease-and-configuration-logging) | Resolve a domain service record and distinguish a zone change from a client query |
+| 15 | DHCP | [6.18 · DHCP lease and configuration logging](../../logging/docs/README.md#618-dhcp-lease-and-configuration-logging) · [DHCP scope lab](../../networking/docs/README.md#53-create-the-first-scope-in-a-stopped-state) | Match one client lease to the intended scope, gateway, DNS options and audit file |
+| 16 | Network protocols | [Ports](../../networking/docs/README.md#65-map-requests-to-the-right-destination) · [Capture](../../networking/docs/README.md#95-capture-a-single-dns-exchange) | Map a request to endpoints, transport, ports and identity checks |
 
 ## Part 4 · Active Directory
 

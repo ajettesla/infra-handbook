@@ -15,7 +15,7 @@ Build a forest, join a client, create users and groups, scope policy and verify 
 ## Prerequisites
 
 - Server 2022 with a fixed IP, a domain-capable client and a separate recovery password.
-- [Windows lab overview](../../overview/docs/00-index.md) and [DNS, DHCP and time](../../networking/docs/08-dns-dhcp-and-networking.md).
+- [Windows lab overview](../../overview/docs/00-index.md) and [Windows networking book](../../networking/docs/README.md).
 
 ## Steps
 
@@ -62,7 +62,7 @@ dcdiag.exe /test:DNS
 dcdiag.exe /test:Advertising /test:SysVolCheck
 ```
 
-Resolve the LDAP and Kerberos SRV records in [Networking](../../networking/docs/08-dns-dhcp-and-networking.md). If missing, check the DNS client on the DC, Netlogon, DNS Server and Directory Service logs before troubleshooting client passwords.
+Resolve the LDAP and Kerberos SRV records in [Networking](../../networking/docs/README.md#45-find-a-domain-controller-before-joining). If missing, check the DNS client on the DC, Netlogon, DNS Server and Directory Service logs before troubleshooting client passwords.
 
 ### 3. Organize computers and users
 

@@ -34,8 +34,7 @@ nav:
   - Registry, services and scheduled tasks: registry/docs/07-registry-services-and-tasks.md
   - Registry paths, views and change evidence: registry/docs/08-security-reference.md
 - Networking and identity:
-  - DNS, DHCP and time: networking/docs/08-dns-dhcp-and-networking.md
-  - Protocol paths, ports and capture: networking/docs/09-protocols.md
+  - Windows networking book: networking/docs/README.md
   - Active Directory and Group Policy: active-directory/docs/09-active-directory.md
   - Replication, trusts, delegation and GPO: active-directory/docs/10-directory-operations.md
   - Kerberos, NTLM and LDAP: authentication/docs/10-windows-authentication.md

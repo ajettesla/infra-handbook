@@ -3576,7 +3576,7 @@ A zone edit, a DNS question and a packet trace answer different questions. Selec
 
 #### Prerequisites
 
-Use a lab DNS server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/08-dns-dhcp-and-networking.md). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. For a [DHCP lease](#618-dhcp-lease-and-configuration-logging) use its own file and channels.
+Use a lab DNS server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/README.md#44-create-a-forward-and-reverse-test-pair). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. For a [DHCP lease](#618-dhcp-lease-and-configuration-logging) use its own file and channels.
 
 #### Steps
 
@@ -3706,7 +3706,7 @@ A lease tells you which device received an address during an interval. A user si
 
 #### Prerequisites
 
-Use a lab DHCP server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/08-dns-dhcp-and-networking.md). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. Identify a disposable client with local console access.
+Use a lab DHCP server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/README.md#53-create-the-first-scope-in-a-stopped-state). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. Identify a disposable client with local console access.
 
 #### Steps
 

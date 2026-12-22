@@ -13,7 +13,7 @@
   "02-windows/internals/docs/02-boot-and-performance.md": "02-windows/02-boot-and-performance.md",
   "02-windows/labs/docs/19-investigation-workbook.md": "02-windows/19-investigation-workbook.md",
   "02-windows/logging/docs/README.md": "02-windows/logging/index.md",
-  "02-windows/networking/docs/08-dns-dhcp-and-networking.md": "02-windows/08-dns-dhcp-and-networking.md",
+  "02-windows/networking/docs/README.md": "02-windows/networking/index.md",
   "02-windows/overview/docs/00-index.md": "02-windows/00-index.md",
   "02-windows/powershell/docs/03-powershell.md": "02-windows/03-powershell.md",
   "02-windows/registry/docs/07-registry-services-and-tasks.md": "02-windows/07-registry-services-and-tasks.md",

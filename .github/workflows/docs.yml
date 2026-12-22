@@ -146,6 +146,7 @@ jobs:
 
           for directory, source_path, minimum in [
               ('02-windows/logging', '02-windows/logging/docs/README.md', 6),
+              ('02-windows/networking', '02-windows/networking/docs/README.md', 9),
               ('03-networking', '03-networking/overview/docs/00-index.md', 7),
           ]:
               check = Diagrams()
@@ -236,6 +237,9 @@ jobs:
             }
             Write-Output "PASS $($answer.AddressFamily) loopback source and route metric"
           }
+      - name: Validate the Windows networking book against installed command parameters
+        shell: powershell
+        run: ./02-windows/networking/scripts/Test-NetworkBook.ps1
       - name: Check lesson examples in Windows PowerShell
         shell: powershell
         run: |

@@ -7,7 +7,7 @@ Begin with [the single network](../../basics/docs/01-server-basics.md) on Ubuntu
 1. In virt-manager choose an isolated network or the dedicated GNS3 virtual segment. A Linux bridge joins Ethernet ports. A TAP interface presents an Ethernet connection to a guest. A virtual switch can separate VLANs [logical network segments]. A routed boundary separates broadcasts. Attach **one** intended guest adapter to each segment.
 2. Check the libvirt network's DHCP setting. Only one intended DHCP service should answer this lab scope. Do not bridge the lab DHCP server to the home or office LAN. Inspect `virsh net-list --all`, `ip -brief link` and `bridge link` on Ubuntu. Keep host management separate.
 3. Give R1 an optional upstream NAT [network address translation] connection for approved updates. The host's Wi-Fi adapter stays upstream. Keep unsolicited inbound connections closed. Use a VM console for address changes. Confirm the current scope and DNS address with `ipconfig.exe /all`.
-4. Follow [server address, domain DNS and DHCP setup](../../networking/docs/08-dns-dhcp-and-networking.md). Confirm name resolution and time before joining CL01. Keep an installation image, initial settings and a tested recovery method. Use supported backups for directory state.
+4. Follow [server address, domain DNS and DHCP setup](../../networking/docs/README.md#33-set-the-first-server-address). Confirm name resolution and time before joining CL01. Keep an installation image, initial settings and a tested recovery method. Use supported backups for directory state.
 
 ## Expand only when a lesson needs it
 
@@ -57,7 +57,7 @@ nltest.exe /dsgetsite
 
 A /24 keeps the first 24 address bits as the network. CL02 resolves the gateway's address with ARP for remote IPv4 traffic. IPv6 uses Neighbor Discovery. Longest matching prefix wins before metric. A default route is the fallback. For a static route exercise preview `New-NetRoute -DestinationPrefix 10.10.40.0/24 -InterfaceAlias Ethernet -NextHop 10.10.20.1 -PolicyStore ActiveStore -WhatIf` on VLAN 20. A working default gateway already provides this path when the router knows the destination.
 
-Network Location Awareness and domain detection influence the firewall profile. Check DNS and domain connectivity if DomainAuthenticated is missing. A failed ping may mean ICMP filtering. A successful TCP test proves a transport connection only. Inspect the [protocol table](../../networking/docs/09-protocols.md) before testing an application.
+Network Location Awareness and domain detection influence the firewall profile. Check DNS and domain connectivity if DomainAuthenticated is missing. A failed ping may mean ICMP filtering. A successful TCP test proves a transport connection only. Inspect the [protocol table](../../networking/docs/README.md#65-map-requests-to-the-right-destination) before testing an application.
 
 ## Decision points in DNS and DHCP
 

@@ -2,6 +2,8 @@
 
 [67-module Windows course map](01-course-map.md) · [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Detection cases](../../detections/docs/01-catalogue.md) · [Investigation guide](../../forensics/docs/01-evidence.md)
 
+**[Windows networking book](../../networking/docs/README.md)** · [First connection](../../networking/docs/README.md#13-make-one-connection-and-watch-it-close) · [Ports](../../networking/docs/README.md#65-map-requests-to-the-right-destination) · [Network evidence](../../networking/docs/README.md#part-9-network-evidence)
+
 **[Windows logging book](../../logging/docs/README.md)** · [Settings by event ID](../../logging/docs/README.md#72-windows-logging-settings-by-event-id) · [AD DS](../../logging/docs/README.md#62-ad-accounts-computers-and-groups) · [AD FS](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing) · [Test delivery](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection)
 
 Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sign-in and a process event. Then trace one user's request across a domain controller, a file server and a log collector.
@@ -9,7 +11,7 @@ Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sig
 ## Reading order
 
 - **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell basics](../../powershell/docs/03-powershell.md), [the PowerShell course](../../powershell/docs/00-index.md) and [event logging](../../logging/docs/README.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
-- **Domain lab** — assign the [server address](../../networking/docs/08-dns-dhcp-and-networking.md), [create the forest](../../active-directory/docs/09-active-directory.md), then return to DHCP authorization and client enrollment. Add FS01 before testing group permissions on a share.
+- **Domain lab** — assign the [server address](../../networking/docs/README.md#33-set-the-first-server-address), [create the forest](../../active-directory/docs/09-active-directory.md), then return to DHCP authorization and client enrollment. Add FS01 before testing group permissions on a share.
 - **Security monitoring** — choose the [audit settings](../../logging/docs/README.md#75-audit-settings-by-role) that match your server role. Compare [raw events](../../logging/docs/README.md#81-read-xml-and-follow-a-session) with their [forwarded copies](../../collection/docs/16-sysmon-and-forwarding.md).
 - **Investigation practice** — use the [workbook](../../labs/docs/19-investigation-workbook.md) to distinguish failed authentication, denied access and missing logs.
 
@@ -38,7 +40,7 @@ The examples use an isolated network and disposable identities. Review commands 
 
 | # | Guide | What you will do | Status |
 |---|---|---|---|
-| 08 | [DNS, DHCP and time](../../networking/docs/08-dns-dhcp-and-networking.md) | Configure a lab network and verify name resolution, lease assignment, DC discovery and time sources. | draft |
+| 08 | [Windows networking book](../../networking/docs/README.md) | Follow a connection through DNS, DHCP, domain access, firewall decisions and packet capture. | Local exercises checked |
 | 09 | [Active Directory and Group Policy](../../active-directory/docs/09-active-directory.md) | Build a forest, join a client, create users and groups, scope policy and verify changes on a DC. | draft |
 | 10 | [Kerberos, NTLM and LDAP](../../authentication/docs/10-windows-authentication.md) | Trace one user from desktop sign-in to a remote service and identify where credentials were checked. | draft |
 | 11 | [WMI, WinRM, RDP and SSH](../../remote-management/docs/11-remote-management.md) | Authorize scoped management access and separate host reachability from authentication and namespace rights. | draft |
