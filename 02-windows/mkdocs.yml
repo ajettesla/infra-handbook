@@ -28,37 +28,36 @@ nav:
 - Scheduled tasks:
   - Trace a task from registration to output: scheduled-tasks/docs/01-task-history.md
 - Local administration:
-  - Users, groups and permissions: accounts/docs/05-accounts-and-permissions.md
-  - Access tokens, group scope and rights: accounts/docs/06-tokens-and-rights.md
   - Storage, file systems and SMB: storage/docs/06-storage-and-shares.md
   - Registry, services and scheduled tasks: registry/docs/07-registry-services-and-tasks.md
   - Registry paths, views and change evidence: registry/docs/08-security-reference.md
 - Networking and identity:
   - Windows networking book: networking/docs/README.md
-  - Active Directory and Group Policy: active-directory/docs/09-active-directory.md
-  - Replication, trusts, delegation and GPO: active-directory/docs/10-directory-operations.md
+  - Active Directory: active-directory/docs/active-directory-complete.md
   - Kerberos, NTLM and LDAP: authentication/docs/10-windows-authentication.md
   - Logon types, delegation and NTLM reduction: authentication/docs/11-logon-paths.md
   - WMI, WinRM, RDP and SSH: remote-management/docs/11-remote-management.md
-  - Certificates and AD CS: certificates/docs/12-certificate-services.md
-  - Certificate lifecycle and identity mapping: certificates/docs/13-issuance-and-mapping.md
+  - Certificates: certificates/docs/certificates-complete.md
   - AD FS and application sign-in: ad-fs/docs/13-ad-fs.md
   - SAML, OIDC, proxy and certificate changes: ad-fs/docs/14-protocols-and-operations.md
 - Windows logging book: logging/docs/README.md
 - Collection and endpoint monitoring:
-  - Sysmon, forwarding and SIEM: collection/docs/16-sysmon-and-forwarding.md
-  - Sysmon event reference and Defender hunting: collection/docs/17-sysmon-and-defender.md
-  - Forwarding reliability and parser checks: collection/docs/18-collection-quality.md
+  - Collection: collection/docs/collection-complete.md
 - Detection and investigation:
   - 94 detection ideas and false-positive checks: detections/docs/01-catalogue.md
   - Test three event sequences and compare rule languages: detections/docs/02-event-sequences.md
   - Windows evidence and investigation playbook: forensics/docs/01-evidence.md
 - Operations and practice:
-  - Host protection and recovery: security/docs/17-protection-and-recovery.md
-  - Defender, firewall and security baselines: security/docs/18-baseline-and-controls.md
-  - Additional server roles and cloud identity: server-roles/docs/18-server-roles.md
-  - Web, file, RADIUS and infrastructure roles: server-roles/docs/19-service-boundaries.md
+  - Host protection and recovery: security/docs/security-complete.md
   - Entra, hybrid sign-in and cloud logs: hybrid-identity/docs/01-signin-and-cloud-logs.md
   - Investigation workbook: labs/docs/19-investigation-workbook.md
-  - Role-specific backup and restore drills: recovery/docs/01-restore-drills.md
-  - Measure host and collector health: recovery/docs/02-performance.md
+  - Role-specific backup and restore drills: recovery/docs/recovery-complete.md
+- Complete references:
+  - Accounts: accounts/docs/accounts-complete.md
+  - Active Directory: active-directory/docs/active-directory-complete.md
+  - Certificates: certificates/docs/certificates-complete.md
+  - Collection: collection/docs/collection-complete.md
+  - Recovery: recovery/docs/recovery-complete.md
+  - Server roles: server-roles/docs/server-roles-complete.md
+  - Security: security/docs/security-complete.md
+  - PowerShell course: powershell/docs/powershell-course.md
