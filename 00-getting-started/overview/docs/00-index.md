@@ -13,7 +13,7 @@ Choose a topic first. The same structure applies across all platforms.
 | File | Location |
 |---|---|
 | Category reading order | `01-linux/overview/docs/00-index.md` |
-| Guide | `02-windows/storage/docs/06-storage-and-shares.md` |
+| Guide | `02-windows/storage/docs/storage-complete.md` |
 | Complete example | `04-kubernetes/helm/config/demo-app/Chart.yaml` |
 | Helper | `04-kubernetes/helm/scripts/helm-lab.sh` |
 | Nested exercise | `03-networking/cisco-ios/aaa/config/r1-tacacs.cfg` |

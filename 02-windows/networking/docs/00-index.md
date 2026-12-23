@@ -1075,7 +1075,7 @@ If retiring the practice member, confirm local login first. Use System Propertie
 
 Windows uses the computer account for some operations before anyone signs in. Priya has a separate user account and group memberships. A background service can use yet another identity.
 
-On DC01 follow [the directory exercise](../../active-directory/docs/09-active-directory.md#3-organize-computers-and-users) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/06-storage-and-shares.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
+On DC01 follow [the directory exercise](../../active-directory/docs/09-active-directory.md#3-organize-computers-and-users) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/storage-complete.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
 
 | Object | Role in this request |
 |---|---|

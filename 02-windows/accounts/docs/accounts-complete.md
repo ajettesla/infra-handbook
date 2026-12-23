@@ -126,7 +126,7 @@ Compare the ordinary user's group SIDs with effective access and verify the expe
 
 ## References
 
-- Continue with [Storage, file systems and SMB](../../storage/docs/06-storage-and-shares.md).
+- Continue with [Storage, file systems and SMB](../../storage/docs/storage-complete.md).
 - [Local accounts](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts) · Microsoft
 - [Active Directory Security Groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups?src=ME_User_Academy) · Microsoft
 - [About Services - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/Services/about-services) · Microsoft
@@ -302,5 +302,5 @@ Protected administrative objects can have permissions reset by the directory's A
 - [Mandatory integrity control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) · Microsoft
 - [Security identifiers](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-identifiers) · Microsoft
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
-- Continue with [Storage, file systems and SMB](../storage/docs/06-storage-and-shares.md).
+- Continue with [Storage, file systems and SMB](../storage/docs/storage-complete.md).
 - [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

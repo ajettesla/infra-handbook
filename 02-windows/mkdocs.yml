@@ -1,46 +1,29 @@
 site_name: 02-windows
 nav:
 - Overview: overview/docs/00-index.md
-- 67-module Windows course map: overview/docs/01-course-map.md
 - Getting started:
   - Server editions and first lab: basics/docs/01-server-basics.md
-  - KVM and GNS3 enterprise lab: labs/docs/20-enterprise-network.md
-  - Boot and performance: internals/docs/01-internals.md
-  - Boot and performance: internals/docs/02-boot-and-performance.md
-  - Processes, sessions and startup failures: internals/docs/03-processes-and-startup.md
-- PowerShell book: powershell/docs/00-index.md
+  - Boot and performance: internals/docs/internals-complete.md
+- PowerShell book: powershell/docs/powershell-complete.md
 - Services:
-  - Windows services book: services/docs/00-index.md
-  - Service identity: services/docs/01-service-identity.md
+  - Windows services book: services/docs/services-complete.md
 - Scheduled tasks:
-  - Task Scheduler book: scheduled-tasks/docs/00-index.md
-  - Task history: scheduled-tasks/docs/01-task-history.md
+  - Task Scheduler book: scheduled-tasks/docs/scheduled-tasks-complete.md
 - Local administration:
-  - Storage, file systems and SMB: storage/docs/00-index.md
-  - Storage and shares: storage/docs/06-storage-and-shares.md
-  - Registry, services and scheduled tasks: registry/docs/01-registry.md
-  - Registry, services and scheduled tasks: registry/docs/07-registry-services-and-tasks.md
-  - Registry paths, views and change evidence: registry/docs/08-security-reference.md
+  - Storage, file systems and SMB: storage/docs/storage-complete.md
+  - Registry, services and scheduled tasks: registry/docs/registry-complete.md
 - Networking and identity:
   - Windows networking book: networking/docs/00-index.md
-  - Authentication: authentication/docs/01-authentication.md
-  - Kerberos, NTLM and LDAP: authentication/docs/10-windows-authentication.md
-  - Logon types, delegation and NTLM reduction: authentication/docs/11-logon-paths.md
-  - WMI, WinRM, RDP and SSH: remote-management/docs/11-remote-management.md
-  - AD FS and application sign-in: ad-fs/docs/01-ad-fs.md
-  - AD FS details: ad-fs/docs/13-ad-fs.md
-  - SAML, OIDC, proxy and certificate changes: ad-fs/docs/14-protocols-and-operations.md
+  - Authentication: authentication/docs/authentication-complete.md
+  - WMI, WinRM, RDP and SSH: remote-management/docs/00-index.md
+  - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
 - Windows logging book: logging/docs/00-index.md
 - Detection and investigation:
-  - 94 detection ideas and false-positive checks: detections/docs/01-detections.md
-  - Detection cases catalogue: detections/docs/01-catalogue.md
-  - Test three event sequences and compare rule languages: detections/docs/02-event-sequences.md
-  - Windows evidence and investigation playbook: forensics/docs/01-forensics.md
-  - Windows evidence: forensics/docs/01-evidence.md
+  - Detection catalogue: detections/docs/detections-complete.md
+  - Windows evidence and investigation playbook: forensics/docs/forensics-complete.md
 - Operations and practice:
-  - Hybrid identity: hybrid-identity/docs/01-hybrid-identity.md
-  - Entra, hybrid sign-in and cloud logs: hybrid-identity/docs/01-signin-and-cloud-logs.md
-  - Investigation workbook: labs/docs/19-investigation-workbook.md
+  - Hybrid identity: hybrid-identity/docs/hybrid-identity-complete.md
+  - Investigation workbook: labs/docs/labs-complete.md
 - Complete references:
   - Accounts: accounts/docs/accounts-complete.md
   - Active Directory: active-directory/docs/active-directory-complete.md
@@ -49,4 +32,3 @@ nav:
   - Recovery: recovery/docs/recovery-complete.md
   - Server roles: server-roles/docs/server-roles-complete.md
   - Security: security/docs/security-complete.md
-  - PowerShell course: powershell/docs/powershell-course.md

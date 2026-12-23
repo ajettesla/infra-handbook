@@ -1,12 +1,10 @@
-# PowerShell from your first command to a reliable Windows report
+# PowerShell from First Command to Reliable Windows Report
 
-At 09:00 Mina receives a report. It says **0 errors**. Did Windows find no errors, or did the report fail to read the log?
+> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
-**PowerShell** is a way to give the computer instructions. You can type one command, inspect the answer and save several instructions in a **script** [a text file of commands]. This book builds a report that can say “I couldn't check” without turning that answer into zero.
+**PowerShell** is a way to give the computer instructions. You can type one command, inspect the answer and save several instructions in a **script** [a text file of commands]. This book builds a report that can say "I couldn't check" without turning that answer into zero.
 
-Start with one Windows 11 or Windows Server 2022 computer. Use a normal account. The first three parts need no administrator access, extra software or server role. Some later examples use a downloaded copy of this handbook. Part 8 needs another machine. Server roles in Part 10 are optional.
-
-[One Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/powershell/docs/00-index.md) · [Offline text](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/powershell/docs/00-index.md) · [Scripts](https://github.com/ajettesla/infra-handbook/tree/main/02-windows/powershell/scripts) · [Quick reference](#quick-reference)
+Start with one Windows 11 or Windows Server 2022 computer. Use a normal account. The first parts need no administrator access, extra software or server role. Some later examples use a downloaded copy of this handbook. Part 8 needs another machine. Server roles in Part 10 are optional.
 
 ## Contents
 
@@ -27,7 +25,9 @@ Start with one Windows 11 or Windows Server 2022 computer. Use a normal account.
 
 **Already operating a system?** Jump to [a failed read](#52-return-one-row-even-when-a-read-fails), [execution context](#71-compare-execution-contexts), [PowerShell events](#92-find-the-right-powershell-log) or [a symptom](#102-locate-the-first-missing-result). Use the administration guides linked there for live changes.
 
-## Part 1 First command
+---
+
+## Part 1 · First command
 
 ### 1.1 Ask one question
 
@@ -51,7 +51,7 @@ Example output
 
 `Get-Date` is a **cmdlet** [a PowerShell command]. The verb describes the action. The noun names its subject. `-Format` is a **parameter** [named input]. The quoted value chooses a 24-hour clock. The command reads the clock. It makes no change.
 
-If you see “not recognized,” check which program received the instruction.
+If you see "not recognized," check which program received the instruction.
 
 ### 1.2 Identify the shell
 
@@ -97,7 +97,9 @@ If local help is incomplete, consult the matching version on Microsoft Learn. If
 
 [Engine differences](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell) · [How names resolve](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_precedence?view=powershell-5.1)
 
-## Part 2 Objects
+---
+
+## Part 2 · Objects
 
 ### 2.1 Keep the original answer
 
@@ -113,7 +115,7 @@ $when.GetType().Name
 
 Expect a year, tomorrow's date, `DateTime` and `String`. A string is text. `AddDays` returns another date and leaves `$when` unchanged. Keep the original date for calculations. Choose a display format at the end.
 
-The **pipeline** [the `|` symbol between commands] passes results to the next command. Ask what properties a date carries.
+The **pipeline** [the `\|` symbol between commands] passes results to the next command. Ask what properties a date carries.
 
 ```powershell
 $when | Get-Member -MemberType Property
@@ -173,7 +175,9 @@ Expect `10, 2, 9` as text and `2, 9, 10` as numbers. A text column imported from
 
 [Objects](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_objects?view=powershell-5.1) · [Pipelines](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines?view=powershell-5.1)
 
-## Part 3 Decisions
+---
+
+## Part 3 · Decisions
 
 ### 3.1 Keep a list and look up a value
 
@@ -251,7 +255,9 @@ A function normally has its own **scope** [area where a variable is defined]. It
 
 [Quoting](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_quoting_rules?view=powershell-5.1) · [Arrays](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_arrays?view=powershell-5.1) · [Hashtables](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_hash_tables?view=powershell-5.1) · [Functions](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions?view=powershell-5.1)
 
-## Part 4 Paths and files
+---
+
+## Part 4 · Paths and files
 
 ### 4.1 Find the store behind a path
 
@@ -309,7 +315,9 @@ The new file has a random identifier. `-NoClobber` protects an existing file. `[
 
 [Providers](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_providers) · [Text encoding](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding) · [CSV import](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/import-csv) · [JSON conversion](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json)
 
-## Part 5 Reusable commands
+---
+
+## Part 5 · Reusable commands
 
 The [practice module](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/powershell/scripts/LabTools.psm1) contains the same three functions as sections 3.2, 5.2 and 5.4. Use it to compare your own work. The examples below work without downloading the module.
 
@@ -446,7 +454,9 @@ Keep success objects separate from errors, warnings, detailed progress and debug
 
 [Parameter validation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_advanced_parameters) · [Error handling](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally) · [Preview changes](https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-shouldprocess) · [Output streams](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_output_streams) · [Module manifests](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_module_manifests)
 
-## Part 6 Windows records
+---
+
+## Part 6 · Windows records
 
 ### 6.1 Identify the local computer and account
 
@@ -460,7 +470,7 @@ Get-LocalGroupMember -Group $admins | Select-Object Name, ObjectClass, Principal
 Get-Acl -LiteralPath $env:TEMP | Select-Object Owner, AccessToString
 ```
 
-Compare your current identity with the listed members. A group can contain another group. Direct membership alone does not describe every active permission. A domain controller [server holding the domain directory] has a different account model. Use the [directory exercise](../../active-directory/docs/09-active-directory.md) there.
+Compare your current identity with the listed members. A group can contain another group. Direct membership alone does not describe every active permission. A domain controller [server holding the domain directory] has a different account model. Use the [directory exercise](../../active-directory/docs/active-directory-complete.md) there.
 
 CIM [Common Information Model] describes managed objects such as operating systems and services. Windows Management Instrumentation (WMI) supplies Windows management information. A **class** describes what properties exist. An **instance** is an actual item.
 
@@ -474,9 +484,9 @@ Get-ScheduledTask | Group-Object State
 Get-NetIPConfiguration
 ```
 
-An automatic service can stop after it finishes its work. Check [startup triggers and the actual result](../../services/docs/01-service-identity.md) before calling it broken. Unavailable commands can indicate missing management tools. An access error never means the machine has zero accounts.
+An automatic service can stop after it finishes its work. Check [startup triggers and the actual result](../../services/docs/00-index.md) before calling it broken. Unavailable commands can indicate missing management tools. An access error never means the machine has zero accounts.
 
-For disk inventory, inspect [Get-StorageInventory.ps1](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/storage/scripts/Get-StorageInventory.ps1) and follow [the storage exercise](../../storage/docs/06-storage-and-shares.md). Match a volume to its partition and disk. Some partitions have no drive letter.
+For disk inventory, inspect [Get-StorageInventory.ps1](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/storage/scripts/Get-StorageInventory.ps1) and follow [the storage exercise](../../storage/docs/00-index.md). Match a volume to its partition and disk. Some partitions have no drive letter.
 
 ### 6.2 Recover the same record twice
 
@@ -577,7 +587,9 @@ This is a sample of up to 25 recent matches. An empty search may raise the no-ma
 
 [Windows management queries](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance) · [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent)
 
-## Part 7 Automation
+---
+
+## Part 7 · Automation
 
 ### 7.1 Compare execution contexts
 
@@ -659,7 +671,7 @@ Expect `False`. If the writer failed before creating a report, inspect `$folder`
 
 A **trigger** makes the job eligible. A **principal** identifies the account. An **action** specifies the executable and its input. Copying a command from your open window omits the surrounding settings.
 
-Complete [one timed run and its cleanup](../../scheduled-tasks/docs/01-task-history.md). Keep the script and output directories separate. Inspect the exact account, full path, arguments, exit code and new rows. A test under a signed-in user leaves one more question for a job that must run after sign-out.
+Complete [one timed run and its cleanup](../../scheduled-tasks/docs/00-index.md). Keep the script and output directories separate. Inspect the exact account, full path, arguments, exit code and new rows. A test under a signed-in user leaves one more question for a job that must run after sign-out.
 
 | Requirement | Check before calling it ready |
 |---|---|
@@ -670,13 +682,15 @@ Complete [one timed run and its cleanup](../../scheduled-tasks/docs/01-task-hist
 
 `-NonInteractive` prevents prompts. It does not grant an unattended sign-in. Test a real signed-out run separately on a private lab system. Verify the account recorded inside the report before relying on it.
 
-## Part 8 Remote work
+---
+
+## Part 8 · Remote work
 
 ### 8.1 Decide where a command runs
 
 A **session** holds state between commands. Windows Remote Management (WinRM) can accept requests for a remote PowerShell session. An **endpoint** [configured place where the remote command runs] controls who connects and which commands are allowed.
 
-Use the [remote management lab](../../remote-management/docs/11-remote-management.md) first. Use an approved member server with working domain name resolution, time and remote access. Kerberos [the domain's ticket-based sign-in method] lets this exercise use your current domain identity. Run the following from the client.
+Use the [remote management lab](../../remote-management/docs/00-index.md) first. Use an approved member server with working domain name resolution, time and remote access. Kerberos [the domain's ticket-based sign-in method] lets this exercise use your current domain identity. Run the following from the client.
 
 ```powershell
 $node = Read-Host 'Enter the approved full server name'
@@ -770,7 +784,9 @@ Where possible, return the report to the authorized caller. Let that caller save
 
 [Sessions](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pssessions) · [Remote jobs](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_jobs) · [Remote output](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_output) · [Second hop](https://learn.microsoft.com/en-us/powershell/scripting/learn/remoting/ps-remoting-second-hop)
 
-## Part 9 Trust and logging
+---
+
+## Part 9 · Trust and logging
 
 ### 9.1 Review a file before using it
 
@@ -854,7 +870,9 @@ The sample tests check separate actor and target names, missing fields and alter
 
 [Security features](https://learn.microsoft.com/en-us/powershell/scripting/security/security-features) · [Execution policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies) · [5.1 logging](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging?view=powershell-5.1) · [7 logging](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows) · [Pester](https://pester.dev/docs/quick-start) · [PSScriptAnalyzer](https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/overview)
 
-## Part 10 Investigation
+---
+
+## Part 10 · Investigation
 
 ### 10.1 Check the expected sources for each role
 
@@ -885,58 +903,83 @@ All roles include the six base checks. A single recent 1200 cannot establish cov
 | NoEvents | No match within the chosen window | Check time, filter, retention and whether the action occurred |
 | Disabled | This destination is disabled | Check the recording policy and owner |
 | ChannelMissing or RoleMissing | The expected log or service was unavailable | Confirm machine, installed role and shell |
-| AccessDenied | The reader lacks access | Repeat under an approved reader and record the difference |
-| QueryFailed | The call failed for another reason | Inspect Detail and repeat the narrow query locally |
-| CSV contains display instructions | Formatted output entered the export | Export original objects and format last |
-| Works manually, fails at night | Execution conditions changed | Compare account, paths, program version and run history |
-| Original event exists, central copy absent | The failure lies after local recording | Trace [collection and delivery](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection) |
 
-### 10.3 Solve Mina's report
+---
 
-Try the questions before reading the answers.
+## PowerShell Course Reference
 
-1. The report lists 290 Application records. Does that mean 290 errors this hour?
-2. The service account receives access denied. Should the chart show zero?
-3. The search succeeds with no matches. Can Mina claim that the application was healthy?
-4. The scheduled process returns zero. Is yesterday's CSV acceptable?
+This section combines lesson-based material from the PowerShell course, covering lessons 01 through 12.
 
-**1.** The channel count includes retained records across levels and time. Use the level and time filter in 6.3.
+### Lesson 01: Choose the shell and find commands
 
-**2.** Record Unknown and the access error. Keep a separate count of failed checks. Losing the failed row overstates coverage.
+Compare engine paths and command sources. Identify which PowerShell version runs a command and where it comes from.
 
-**3.** Report the computer, log, level, window and zero matching retained records. Check that the application writes there and the interval is still available. Confirm health through an independent application test.
+### Lesson 02: Keep objects through the pipeline
 
-**4.** Check the new filename, embedded time, account, computer and expected channels. A successful earlier file cannot stand in for today's result.
+Sort actual numbers, not display strings. Inspect object properties and preserve structured data through the pipeline.
 
-## Quick reference
+### Lesson 03: Build structured results with functions
 
-| Need | Starting expression |
-|---|---|
-| Discover a command and its source | `Get-Command Get-Date -All` |
-| See what a result contains | `Get-Date | Get-Member` |
-| Keep an individual property | `(Get-Date).Year` |
-| Ask whether a read failed | `try { Get-Item -LiteralPath $path -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }` with an assigned path |
-| Find help for a parameter | `Get-Help Get-WinEvent -Parameter FilterHashtable` |
-| Compare launch identities | `whoami.exe /user` on each machine |
-| Review an original event | `$first.ToXml()` after section 6.2, in a private window |
+Write a function that accepts a hashtable and returns one custom object per entry. Distinguish a missing sample from zero.
 
-## Glossary
+### Lesson 04: Work with paths, Registry and certificates
 
-| Term | Plain meaning |
-|---|---|
-| Channel | Named place where Windows stores events |
-| Cmdlet | A PowerShell command, usually named with a verb and noun |
-| Function | Instructions you can call by name |
-| Module | Package that makes commands available |
-| Object | A value with named details and sometimes operations |
-| Parameter | Input that controls a command |
-| Pipeline | Connection that passes results between commands |
-| Process | Running program with its own identity and environment |
-| Provider | In paths, an interface to a store. In an event, the component that wrote it |
-| Session | A working environment that can retain variables and functions |
+Use the file system, Registry and certificate store providers through a common interface. Handle literal paths, CSV type conversion and encoding differences.
 
-## Test status
+### Lesson 05: Validate input and package a command
 
-The [Windows checks](https://github.com/ajettesla/infra-handbook/blob/main/.github/workflows/docs.yml) distinguish parsing from execution. Parsing checks whether the code follows language rules. Separate examples exercise object handling, event reading and local report files. The remote, signed-out, policy and server-role exercises need their matching lab. Keep real findings private.
+Write an advanced function that accepts pipeline input, validates parameter values and packages into a module. Document accepted input so future users know whether the command needs elevated access.
 
-[Contents](#contents) · [Windows overview](../../overview/docs/00-index.md) · [Logging book](../../logging/docs/00-index.md) · [Networking book](../../networking/docs/00-index.md)
+### Lesson 06: Handle errors and preview changes
+
+Use `-ErrorAction Stop` when a missing input makes the remaining operation invalid. Preview changes with `-WhatIf`. Capture native executable exit codes immediately.
+
+### Lesson 07: Inventory local access and resources
+
+Inventory local accounts, groups, services, scheduled tasks, network configuration and storage on a member VM. Follow a system volume from disk number to partition and file system.
+
+### Lesson 08: Remote work, sessions and the second hop
+
+Prepare a scoped WinRM endpoint on an authorized domain lab member. Create persistent PowerShell sessions, CIM sessions and background jobs. Understand the second hop problem and avoid wildcard TrustedHosts.
+
+### Lesson 09: Parse Windows events by field name
+
+Query Security events by field name using a helper script. Compare 4624 logon sessions with 4688 process creation. Inspect 5136 directory changes and AD FS federation events.
+
+### Lesson 10: Schedule a report and detect stale output
+
+Schedule a daily report using a registered task. Detect stale or incomplete output. Confirm the selected engine, working directory, time zone, profile and maximum run time.
+
+### Lesson 11: Test and protect scripts
+
+Use Pester 5 and PSScriptAnalyzer to test and protect scripts. Verify named actor and target fields, missing process fields and alternate payloads. Sign reviewed release files with the organization's approved code-signing identity.
+
+### Lesson 12: Report audit readiness on each host
+
+Run the audit readiness script on each authorized lab host. Interpret the report states and verify each audit source separately. Retain only authorized evidence.
+
+---
+
+## References
+
+- [About Pipelines](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines) · Microsoft
+- [About Calculated Properties](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_calculated_properties) · Microsoft
+- [About Functions](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions) · Microsoft
+- [About Common Parameters](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_commonparameters) · Microsoft
+- [About Providers](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_providers) · Microsoft
+- [About wildcard characters](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_wildcard_characters) · Microsoft
+- [Parameter validation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_advanced_parameters) · Microsoft
+- [About Comment-Based Help](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comment_based_help) · Microsoft
+- [About ShouldProcess](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_shouldprocess) · Microsoft
+- [About Try Catch Finally](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally) · Microsoft
+- [About Automatic Variables](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables) · Microsoft
+- [About Execution Order](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_execution_order) · Microsoft
+- [PowerShell Security Features](https://learn.microsoft.com/en-us/powershell/scripting/security/security-features) · Microsoft
+- [Scripting Guidance](https://learn.microsoft.com/en-us/powershell/scripting/dev-cross-plat/scripting-guidance) · Microsoft
+- [Pester](https://github.com/pester/Pester) · Pester
+- [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) · PSScriptAnalyzer
+- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/00-index.md]
+
+---
+
+*This chapter consolidates PowerShell fundamentals, objects, decisions, paths and files, reusable commands, Windows records, automation, remote work, trust and logging, and investigation into one complete guide for PowerShell administrators and investigators.*

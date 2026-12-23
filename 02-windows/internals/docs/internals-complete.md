@@ -1,6 +1,6 @@
 # Windows Internals: Boot, Processes and Performance
 
-**Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
+> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows internals, from boot through process life cycle to performance monitoring. Follow one realistic problem from power-on to a running service, understanding every stage along the way.
 
@@ -19,7 +19,6 @@ Get-ComputerInfo -Property WindowsProductName,WindowsInstallationType,OsBuildNum
 Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,LastBootUpTime
 cscript.exe //Nologo "$env:windir\system32\slmgr.vbs" /xpr
 Get-ChildItem Env: | Where-Object Name -in 'SystemRoot','COMPUTERNAME','USERDOMAIN','PROCESSOR_ARCHITECTURE'
-Get-ChildItem Env: | Where-Object Name -in 'SystemRoot','COMPUTERNAME','USERDOMAIN','PROCESSOR_ARCHITECTURE'
 Get-WindowsFeature | Where-Object Installed
 ```
 
@@ -34,6 +33,8 @@ Use the last command on Server with ServerManager. Use `Get-WindowsOptionalFeatu
 | **Loader and kernel** | Loader brings in the kernel and initial drivers. Trusted Boot verifies successive startup components. ELAM [early launch antimalware] evaluates boot drivers. Measured Boot records measurements using the TPM [trusted platform module] for later checking | Review `Get-Tpm` and boot/CodeIntegrity evidence. Record recovery key custody before considering firmware changes |
 | **Services** | Session Manager starts system sessions. Service Control Manager evaluates service types, triggers and dependencies | Compare System 7000, 7001, 7009, 7031 and application logs. A timeout is a symptom |
 | **User** | A credential provider gathers input, LSASS checks identity, a profile loads and the interactive shell starts | Compare Security 4624 with User Profile Service and GroupPolicy logs. A successful logon can precede a broken desktop |
+
+Secure Boot checks trusted startup signatures. Trusted Boot continues validation inside Windows. ELAM [early-launch antimalware] classifies early drivers. Measured Boot records measurements in the TPM [protected hardware or virtual security component] so another system can evaluate the startup state. Recording a measurement and blocking an untrusted component are separate actions. BitLocker can depend on those measurements. Before planned firmware changes, confirm the recovery key is available outside the VM.
 
 #### Read-Only Lab
 
@@ -71,7 +72,7 @@ Get-Process -Id $PID | Select-Object Id,Handles,WorkingSet64,PrivateMemorySize64
 [Environment]::Is64BitProcess
 ```
 
-Find your own shell. Compare its start time to the supposed parent's. A newer parent with the same number indicates reuse. Use Security 4688 or Sysmon 1 for historical relationships. Check path, signature and account together. Missing path access or a familiar name cannot establish trust. WOW64 [the compatibility layer for 32-bit programs on 64-bit Windows] affects file and [Registry views](../../registry/docs/08-security-reference.md).
+Find your own shell. Compare its start time to the supposed parent's. A newer parent with the same number indicates reuse. Use Security 4688 or Sysmon 1 for historical relationships. Check path, signature and account together. Missing path access or a familiar name cannot establish trust. WOW64 [the compatibility layer for 32-bit programs on 64-bit Windows] affects file and [Registry views](../../registry/docs/01-registry.md).
 
 ### Reconstruct a Restart
 
@@ -114,14 +115,14 @@ Get-Counter -Counter $counters -SampleInterval 5 -MaxSamples 12
 
 Counter names are localized. `Get-Counter -ListSet *` lists the installed sets. Multiply seconds per operation by 1,000 for milliseconds. A guest reporting 0.044 seconds per read reports 44 ms. Compare queue length, throughput and the host before deciding whether storage is limiting performance. For Splunk versus Bindplane record `Process(*)\ID Process` alongside CPU and working set. Classic per-process CPU counters can exceed 100% across cores. Divide by logical processor count only for a whole-machine percentage. Compare the same event rate and filters. A process working set sum can double-count shared memory.
 
-### 3. Shutdown, Updates and Failures
+## 3. Shutdown, Updates and Failures
 
 Restart performs a full Windows restart. On eligible clients Fast Startup can preserve kernel state across shutdown. Use Restart for driver and boot comparisons. In System, User32 1074 often names the requester, EventLog 6005 and 6006 describe the logging service, 6008 indicates an unexpected previous shutdown and Kernel-Power 41 tells you the prior shutdown was incomplete. Event 41 alone cannot distinguish host power loss from a crash.
 
 ```powershell
 Get-WinEvent -FilterHashtable @{
     LogName='System'
-    Id=41, 1074, 6005, 6006
+    Id=41, 1074, 6005, 6006, 6008
     StartTime=(Get-Date).AddDays(-7)
 } -MaxEvents 30 | Select-Object TimeCreated, ProviderName, Id, Message
 ```
@@ -130,25 +131,42 @@ Compare Reliability Monitor (`perfmon /rel` where installed), System and Applica
 
 ## Verify
 
-Compare process creation times with the parent, and convert a measured disk latency from seconds to milliseconds.
+- Edition, installation type, build, activation and installed features are recorded independently.
+- Each boot stage is localized with the appropriate evidence.
+- A file open is traced through handle, rights and I/O path.
+- Process family and session ownership are identified.
+- Current shell resources and architecture are checked.
+- A restart is reconstructed with event IDs, dump settings and timeline.
+- A measured disk latency is converted from seconds to milliseconds.
 
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| No startup events | The guest failed before logging started | Check VM firmware, disk attachment and controller first. |
+| No bootable device | Firmware, boot order, or missing storage driver | Check `msinfo32`, VM firmware, boot disk order, `bcdedit /enum` |
+| Safe Mode works but normal start fails | Third-party driver or service | Compare loaded drivers and services, check System 7000/7001/7009 |
+| Logon succeeds but desktop is broken | Profile load error, shell policy, or Explorer crash | Compare Security 4624 with User Profile Service and GroupPolicy logs |
+| Service host PID changes frequently | Multiple services in one svchost, or rapid restart | Map PID to service name with `tasklist /svc`, check 7031/7034 |
+| Unexpected shutdown with no dump | Power loss, hardware fault, or dump disabled | Check `CrashDumpEnabled`, hypervisor logs, update history |
+| Handle reuse confuses timeline | Handle number reused after close | Compare host, process lifetime, logon ID, object and time across 4656/4663/4658 |
 | CPU exceeds 100 percent | Process counter spans multiple cores | Compare counter type and logical processor count. |
+| No startup events | The guest failed before logging started | Check VM firmware, disk attachment and controller first. |
 
 ## References
 
-- [Processes and threads](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads)
-- [Object handles](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/object-handles)
-- [Boot protection](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process)
-- [Windows recovery environment](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md]
+- [Processes and threads](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads) · Microsoft
+- [Object handles](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/object-handles) · Microsoft
+- [Boot protection](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
+- [Windows recovery environment](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference) · Microsoft
+- [User Mode and Kernel Mode - Windows drivers](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode) · Microsoft
+- [About Processes and Threads - Win32 apps](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads) · Microsoft
+- [Troubleshoot performance problems in Windows - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows) · Microsoft
+- [About Services - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/Services/about-services) · Microsoft
+- [Secure the Windows boot process](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
+- [Introduction to the page file - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/introduction-page-file) · Microsoft
+- [Event ID 41 The system has rebooted without cleanly shutting down first - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/troubleshoot-event-id-41-restart) · Microsoft
+- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/00-index.md]
 
 ---
 
-*This chapter consolidates and expands upon the following source materials:*
-- *02-boot-and-performance.md: Boot stages, process inside, memory/CPU/disk activity, shutdown/failures*
-- *03-processes-and-startup.md: From power-on to first desktop, localize boot problem, follow ordinary file open, process family, restart reconstruction*
+*This chapter consolidates boot stages, process family, memory/CPU/disk activity, shutdown/failures and restart reconstruction into one complete guide for Windows internals investigation.*

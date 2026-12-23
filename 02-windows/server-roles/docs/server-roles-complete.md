@@ -176,7 +176,7 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 
 | Storage feature | Failure boundary | Verify on a disposable lab |
 |---|---|---|
-| Storage Spaces | Local disk pool and virtual disks | [Local disk and pool exercise](../../storage/docs/06-storage-and-shares.md), `Get-StoragePool`, `Get-VirtualDisk` |
+| Storage Spaces | Local disk pool and virtual disks | [Local disk and pool exercise](../../storage/docs/storage-complete.md), `Get-StoragePool`, `Get-VirtualDisk` |
 | Storage Spaces Direct | Clustered storage built from eligible local devices | Check hardware support, cluster health and repair backlog before maintenance |
 | Storage Replica | Block replication across volumes, synchronous or asynchronous | Review partnerships, latency, log volumes and last known healthy destination. Replication can carry deletions |
 | VSS, EFS and BitLocker | Point-in-time copies, file encryption and volume protection respectively | Verify writers, recovery credentials and an independent restore |

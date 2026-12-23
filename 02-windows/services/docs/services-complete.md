@@ -1,8 +1,18 @@
 # Windows Services: From Startup to a Working Result
 
-**Status:** draft · **Applies to:** Windows 11 and Windows Server 2022
+> **Status:** draft · **Applies to:** Windows 11 and Windows Server 2022
 
 This chapter provides a complete guide to Windows services, from identifying a service and understanding its startup behavior to checking its work, reconstructing its history and recovering from failures. Follow one service from registration through startup to verified operation.
+
+## Goal
+
+Resolve a running service to its account, start type, process and state history. Explain which identity the service uses when it accesses a local or network resource.
+
+## Prerequisites
+
+- One Windows member server or workstation with an elevated console.
+- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Execution contexts](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) for the difference between a shell identity and a service identity.
 
 ## 1. Identify the Service
 
@@ -194,9 +204,106 @@ Compare `SubjectUserName`, `ServiceName`, `ServiceFileName` and `ServiceAccount`
 
 If you alone enabled success for this lab, restore it with `auditpol.exe /set /subcategory:"Security System Extension" /success:disable`. Repeat `/get` and compare both flags. Leave any pre-existing setting in place. Keep sensitive program arguments out of shared notes.
 
-## 5. Recover and Verify
+## 5. Service Accounts and Their Network Identity
 
-### 5.1 Test One Change on a Disposable Application
+Every service runs under an account. The account determines local privileges and the credentials presented to remote systems.
+
+| Account | Local rights | Network identity | Typical use |
+|---|---|---|---|
+| LocalSystem (SYSTEM, S-1-5-18) | Extensive machine privileges | Computer account | Core OS services, agents |
+| LocalService (S-1-5-19) | Limited local authority | Anonymous by default | Low-privilege background work |
+| NetworkService (S-1-5-20) | Limited local authority | Computer account | Services that need network access without a user password |
+| Virtual account (`NT SERVICE\Name`) | OS-managed, isolated | Computer account | Grants a resource to one service without sharing a password |
+| gMSA [group Managed Service Account] | Domain-managed password rotation | Named domain identity | Applications needing their own accountable domain identity |
+| Conventional domain user | Password owned by an administrator | Named domain user | Legacy applications, test services |
+
+A service SID can isolate a service even when the underlying logon account is shared. A program running as SYSTEM on FS01 appears as `FS01$` at another file server. Giving that computer account broad access can benefit several services at once. Prefer a managed identity when separate network accountability matters.
+
+**Key rules:**
+
+- A service needs **Log on as a service** user right. A password-backed scheduled task usually needs **Log on as a batch job**.
+- An explicit deny right overrides a grant.
+- Changing the account of a running service requires a restart.
+- A gMSA password is maintained by AD. No human rotates it. Authorized hosts can read it through KRS [Key Distribution Service].
+
+## 6. Shared Service Hosts
+
+On modern Windows many services share one `svchost.exe` process. The process name alone does not identify which services run inside it.
+
+```powershell
+# Map PIDs to service names on a shared host
+tasklist.exe /svc | Select-String "svchost"
+
+# Or use CIM for structured output
+Get-CimInstance Win32_Service |
+    Where-Object { $_.ProcessId -eq (Get-Process -Name svchost -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Id) } |
+    Select-Object Name, State, StartName, ProcessId
+```
+
+Counting host processes gives the wrong service count. Always map PID to service name before investigation.
+
+## 7. Controlled Change on a Lab Service
+
+Use a disposable application service on an isolated lab member. Never change a core OS service on a working machine.
+
+1. Record the current configuration:
+
+```powershell
+$name = 'W32Time'  # Replace with your lab service name
+$before = Get-CimInstance Win32_Service -Filter "Name='$name'"
+$before | Select-Object Name, State, StartMode, StartName, PathName, DelayedAutoStart |
+    Export-Csv "$HOME\service-before.csv" -NoTypeInformation
+```
+
+2. Change one setting. For example, switch from Automatic to Manual:
+
+```powershell
+Set-Service -Name $name -StartupType Manual
+Get-Service -Name $name | Select-Object Name, StartType, Status
+```
+
+3. Confirm the change took effect:
+
+```powershell
+sc.exe qc $name
+Get-WinEvent -FilterHashtable @{
+    LogName='System'
+    ProviderName='Service Control Manager'
+    Id=7040
+    StartTime=(Get-Date).AddMinutes(-5)
+} | Select-Object TimeCreated, Message
+```
+
+4. Restore the original setting:
+
+```powershell
+Set-Service -Name $name -StartupType Automatic
+Get-Service -Name $name | Select-Object Name, StartType, Status
+```
+
+## 8. Service Dependencies and Recovery
+
+A service can depend on other services. If a dependency fails, the dependent service may not start even when its own binary and account are correct.
+
+```powershell
+# Check dependencies
+Get-Service -Name $name -RequiredServices | Select-Object Name, Status, DisplayName
+
+# Check recovery actions
+sc.exe qfailure $name
+```
+
+Recovery actions define what happens after a failure: take no action, restart the service, run a command, or reboot. Record the configured actions before testing. A restart of a core service can interrupt dependent work.
+
+## 9. Log on as a Service Right
+
+A service account must hold the **Log on as a service** user right. Without it, the Service Control Manager refuses to start the service even when the password is correct.
+
+In a domain, a GPO can overwrite a local setting. Check which policy owns the right before changing it. An explicit deny overrides an allow.
+
+## 10. Recover and Verify
+
+### 10.1 Test One Change on a Disposable Application
 
 Use a separate, vendor-supported lab application with a documented health check. Leave Windows Time, identity, networking and security services alone. Skip this exercise when you have no disposable service.
 
@@ -206,7 +313,7 @@ Use a separate, vendor-supported lab application with a documented health check.
 4. For a separate start-type exercise, record the exact old choice. If the product supports it, change **Automatic** to **Manual** and apply without restarting. Verify `StartMode` and check 7040. The process can keep running. Immediately restore the original choice, including any delayed start.
 5. Confirm the original running state, start type and successful application response. If the restart failed, preserve the error and follow the vendor recovery instructions before making another change.
 
-### 5.2 Locate the First Failure
+### 10.2 Locate the First Failure
 
 | Observation | First check | Next move |
 |---|---|---|
@@ -218,20 +325,45 @@ Use a separate, vendor-supported lab application with a documented health check.
 | **Running, output stale** | Destination access, last application error and time | Test a fresh request through the intended path |
 | **7045 exists, 4697 missing** | Policy at installation time, log retention and reading rights | Compare local Security history before checking a collected copy |
 
-### 5.3 Check Your Reasoning
+### 10.3 Check Your Reasoning
 
 **A server shows Manual and Running. Is that inconsistent?** A trigger or another program may have asked for a start. Inspect the trigger list and earlier events.
 
 **A service runs as NetworkService. Who installed it?** Its running identity cannot answer that. Inspect 4697 and the approved deployment record.
 
-**The clock matched its source at 09:00. Did that prove a report ran at 09:01?** Check the [task run and file](../../scheduled-tasks/docs/01-task-history.md). A clock reading only helps compare times.
+**The clock matched its source at 09:00. Did that prove a report ran at 09:01?** Check the [task run and file](../../scheduled-tasks/docs/scheduled-tasks-complete.md). A clock reading only helps compare times.
 
 **Test scope.** The Windows check reads service information and dependencies. It leaves service settings unchanged. The restart, audit changes and application checks require a separate lab.
 
-## Sources and Next Steps
+## Verify
 
-- [Windows course map](../../overview/docs/01-course-map.md] · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts] · [Service detection exercise](../../detections/docs/02-event-sequences.md]
+- The configured binary path matches the actual running process.
+- The start mode and account are recorded before and after any change.
+- A state change appears in the System channel with the correct event ID.
+- A startup-type change produces a 7040 record.
+- The service reaches the expected state after a controlled restart.
+- Dependencies are healthy and recovery actions are documented.
+
+## Troubleshooting
+
+| Symptom | Likely cause | First check |
+|---|---|---|
+| Service will not start | Missing logon right, wrong password, or dependency failure | `sc.exe qc` for the account, Event ID 7000 or 7001 in System |
+| Service starts then stops | Application crash, missing file, or immediate exit | Check Application log, `PathName` exists, and the process PID appears briefly |
+| No 4697 for a known installation | Audit Security System Extension not enabled | `auditpol.exe /get /subcategory:"Security System Extension"` |
+| Shared host shows wrong service count | Multiple services in one svchost | Map PID to service name with `tasklist /svc` |
+| Service runs but cannot reach a share | Computer account or gMSA lacks permission | Check the remote ACL for `DOMAIN\MachineName$` or the gMSA name |
+
+## References
+
+- [Service user accounts](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts) · Microsoft
+- [Configuring a service to run under a user account](https://learn.microsoft.com/en-us/windows/win32/services/configuring-a-service-to-run-under-a-user-account) · Microsoft
+- [Group Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/group-managed-service-accounts-overview) · Microsoft
+- [4697: A service was installed in the system](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) · Microsoft
+- [Service Control Manager events](https://learn.microsoft.com/en-us/windows/win32/eventlog/service-control-manager-events) · Microsoft
+- Continue with [Trace a task from registration to output](../../scheduled-tasks/docs/scheduled-tasks-complete.md).
+- [Windows course map](../../overview/docs/00-index.md)
 
 ---
 
-*This chapter consolidates and expands upon the source material from 01-service-identity.md, providing a complete textbook-style guide to Windows services from identification through recovery.*
+*This chapter consolidates service identification, startup behavior, work verification, history reconstruction, accounts, shared hosts, controlled changes, dependencies and recovery into one complete guide for Windows services administration.*

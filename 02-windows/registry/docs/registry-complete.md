@@ -1,0 +1,209 @@
+# Windows Registry: Services, Security and Change Evidence
+
+> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
+
+This chapter provides a complete guide to the Windows Registry, from understanding its hierarchy and value types to observing writes and capturing audit evidence (4657). Learn how to identify the owner and view, read paths with context, and exercise with a safe target.
+
+## Goal
+
+Compare both Registry views and capture a change to a disposable value. Identify the owner, view, permission and audit evidence for a key or value change. Observe a Registry write and verify a scheduled report under a known identity.
+
+## Prerequisites
+
+- One Windows member server or workstation with an elevated console.
+- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Registry value auditing](../../logging/docs/00-index.md#614-registry-value-auditing) for the 4657 exercise.
+
+## 1. Identify the Owner and View
+
+### Root Scopes
+
+| Root | Scope and backing data |
+|---|---|
+| **HKLM, HKEY_LOCAL_MACHINE** | Machine configuration. SYSTEM, SOFTWARE, SAM and SECURITY use separate files under `%SystemRoot%\System32\Config`. Use supported account and policy tools for protected data |
+| **HKU, HKEY_USERS** | Loaded profiles by SID. `.DEFAULT` is the system default desktop context backed by DEFAULT. The default new user profile is separate |
+| **HKCU, HKEY_CURRENT_USER** | Current process user's profile. Most settings come from NTUSER.DAT. Class registrations can involve `AppData\Local\Microsoft\Windows\UsrClass.dat` |
+| **HKCR, HKEY_CLASSES_ROOT** | Merged classes view from machine and user software registrations. Inspect both origins when explaining file associations or COM activation |
+| **HKCC, HKEY_CURRENT_CONFIG** | Current hardware configuration view under SYSTEM |
+
+A key resembles a folder. A value has a name, type and data. The default value is unnamed. A **hive** [related keys stored as one logical unit] is loaded into a larger view. HKLM and HKCU are views, not single files to copy from a live system.
+
+| View | Contents and common confusion |
+|---|---|
+| `HKLM\SYSTEM` | Hardware, services, boot configuration dependencies. `CurrentControlSet` points to the active numbered control set. Inspect `HKLM\SYSTEM\Select` when interpreting an offline SYSTEM hive. |
+| `HKLM\SOFTWARE` | Machine application settings and policy. Selected areas have separate 32-bit and 64-bit views. |
+| `HKLM\SAM`, `HKLM\SECURITY` | Protected account and local security information. Use supported administration tools. |
+| `HKEY_USERS` | Loaded user hives by SID. An absent SID may mean a profile is unloaded. `.DEFAULT` is not the new-user template. |
+| `HKCU` | Current user's view, mostly from NTUSER.DAT. Another account, including a scheduled task, can see different values. |
+| `HKCR` | Combined user and machine class registrations for file associations and COM. Check the originating key before editing. |
+| `HKCC` | Current hardware profile view. |
+
+Machine hive files commonly reside under `%SystemRoot%\System32\Config`. User class settings can come from `AppData\Local\Microsoft\Windows\UsrClass.dat`. Transaction logs help recover consistent changes. A key's last-write time does not establish who changed a particular value. `REG_SZ` stores text, `REG_EXPAND_SZ` can contain variables, `REG_MULTI_SZ` stores several strings, `DWORD` and `QWORD` store 32 and 64 bit integers, `BINARY` holds bytes. An application expecting DWORD 1 may ignore the text "1".
+
+### Hive Transaction Logs
+
+A hive [related keys stored as one logical unit] can have transaction logs such as LOG1 and LOG2 for recovery of pending changes. These files do not provide a complete change history or a dependable operator identity. Preserve a consistent copy with associated logs during an authorized investigation. A key's last-write timestamp does not uniquely identify a changed value.
+
+### Value Types
+
+REG_SZ is text, REG_EXPAND_SZ holds references such as `%SystemRoot%`, REG_MULTI_SZ holds multiple strings, DWORD and QWORD hold 32-bit and 64-bit numbers, and REG_BINARY contains bytes with component-specific meaning. Compare kind and unexpanded data as well as display text. A missing value can cause the application to use a default different from an explicitly stored zero.
+
+```powershell
+# Inspect value kinds
+$k = Get-Item 'HKLM:\SYSTEM\CurrentControlSet\Services\EventLog'
+$k.GetValueNames() | ForEach-Object {
+    [pscustomobject]@{Name=$_;Kind=$k.GetValueKind($_)}
+}
+
+# Query uninstall registry keys
+reg.exe query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /reg:64
+reg.exe query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /reg:32
+
+# Check current user
+whoami.exe /user
+```
+
+Compare the two queries on a 64-bit host. Selected software keys are redirected and others are shared. Virtualization can redirect certain denied legacy application writes into a per-user virtual store. It has eligibility restrictions and is unsuitable for new applications. A service running as SYSTEM sees its own HKCU. Check process architecture, identity and effective policy before declaring a value missing.
+
+## 2. Compare 64-bit and 32-bit Views
+
+Selected software keys are redirected and others are shared. Separately, virtualization can redirect certain denied legacy application writes into a per-user virtual store. It has eligibility restrictions and is unsuitable for new applications. A service running as SYSTEM sees its own HKCU. Check process architecture, identity and effective policy before declaring a value missing.
+
+```powershell
+# Inspect value kinds on a key
+$k = Get-Item 'HKLM:\SYSTEM\CurrentControlSet\Services\EventLog'
+$k.GetValueNames() | ForEach-Object {
+    [pscustomobject]@{Name=$_; Kind=$k.GetValueKind($_)}
+}
+
+# Compare the two views on a 64-bit host
+reg.exe query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /reg:64
+reg.exe query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /reg:32
+
+# Confirm the current identity
+whoami.exe /user
+```
+
+## 3. Read Paths with Context
+
+Unless otherwise marked the following paths are relative to HKLM. These are inspection points. Managed policy, runtime services, protected storage and version differences can change interpretation.
+
+### Inspection Point Table
+
+| Area | Key or branch | Independent evidence |
+|---|---|---|
+| **Startup** | `SOFTWARE\Microsoft\Windows\CurrentVersion\Run` and `RunOnce`, also HKCU | Compare publisher, approved software and next interactive sign-in |
+| **User shell** | `SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | Compare shell and profile behavior with managed desktop baseline |
+| **Service and driver** | `SYSTEM\CurrentControlSet\Services\<name>` | Check ImagePath, Start, ObjectName where present, `sc.exe qc` and 7040/7045 |
+| **Security authority** | `SYSTEM\CurrentControlSet\Control\Lsa` | Compare authentication package configuration and NTLM policy with security baseline. Avoid reading protected secrets |
+| **Kerberos** | `SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters` and `SYSTEM\CurrentControlSet\Services\Kdc` | Compare log level, ticket events and role |
+| **Defender** | `SOFTWARE\Policies\Microsoft\Windows Defender` | Confirm with Get-MpPreference, product state and 5007 |
+| **Firewall** | `SOFTWARE\Policies\Microsoft\WindowsFirewall` | Query active firewall profiles and effective policy store |
+| **Remote Desktop** | `SYSTEM\CurrentControlSet\Control\Terminal Server` and `WinStations\RDP-Tcp` below it | Compare fDenyTSConnections, UserAuthentication, service, listener and firewall |
+| **PowerShell** | `SOFTWARE\Policies\Microsoft\Windows\PowerShell` and `SOFTWARE\Policies\Microsoft\PowerShellCore` | New process, relevant provider and 4103/4104 |
+| **Event service** | `SYSTEM\CurrentControlSet\Services\EventLog` and `SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels` | Compare `wevtutil gl` with actual channel settings |
+| **Audit and UAC** | `SYSTEM\CurrentControlSet\Control\Lsa`, `SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System` | Check SCENoApplyLegacyAuditPolicy and EnableLUA where present. Confirm with auditpol and token |
+| **DNS** | `SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\<GUID>` | Compare effective adapters, DHCP and name resolution policy |
+| **Proxy** | HKCU `Software\Microsoft\Windows\CurrentVersion\Internet Settings` | Compare user proxy with `netsh winhttp show proxy` for services |
+| **Certificate stores** | `SOFTWARE\Microsoft\SystemCertificates` and user counterpart | Check `Cert:\LocalMachine` and `Cert:\CurrentUser` separately |
+| **Program overrides** | `SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options` and sibling `Windows` for AppInit settings | Review approved debugging and compatibility tooling before alerting |
+| **COM registrations** | `SOFTWARE\Classes\CLSID` and user counterpart | Compare both views, approved binary and signature |
+| **Updates and software** | `SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` and `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall` | Compare service logs and inventory. An uninstall entry alone cannot prove execution |
+| **Devices** | `SYSTEM\CurrentControlSet\Enum\USB` and `USBSTOR` | Compare device IDs, SetupAPI and 6416. Presence does not establish file transfer |
+| **Networks** | `SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList\Profiles` | Compare NetworkProfile events and adapter state before attributing a connection |
+
+## 4. Exercise with a Safe Target
+
+### Using the 4657 Lab
+
+Use only the disposable key in [the 4657 lab](../../logging/docs/00-index.md#614-registry-value-auditing). Inspect `(Get-Acl $testKey).Access` and, with the right to read auditing, `(Get-Acl $testKey -Audit).Audit`. A value write uses the key's Set Value permission. An audited permissions change can produce 4670. A SACL change can produce 4907 with the relevant Audit Policy Change coverage. Verify the event's object name and outcome.
+
+```powershell
+# Check access rules
+(Get-Acl $testKey).Access | Select-Object IdentityReference, RegistryRights, AccessControlType, IsInherited
+
+# Check audit rules (requires right to read auditing)
+(Get-Acl $testKey -Audit).Audit | Select-Object IdentityReference, RegistryRights, AccessControlType
+```
+
+### Observe one change
+
+Use an elevated member lab. Enable Object Access → Audit Registry → Success beforehand. Confirm `HKLM:\SOFTWARE\WinLabOnly` is unused. Use 64-bit PowerShell.
+
+```powershell
+$key = 'HKLM:\SOFTWARE\WinLabOnly'
+if (Test-Path $key) { throw 'Choose an unused exercise key' }
+New-Item -Path $key
+New-ItemProperty -Path $key -Name SampleLevel -PropertyType DWord -Value 1
+Get-ItemProperty -Path $key
+```
+
+Open `regedit.exe` at that exact key → Permissions → Advanced → Auditing → Add. Select your test operator, successful **Set Value**, This key only. Record current settings. Then run the following in the same console.
+
+```powershell
+$start = Get-Date
+Set-ItemProperty -Path $key -Name SampleLevel -Value 2
+Get-ItemPropertyValue -Path $key -Name SampleLevel
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4657;StartTime=$start} |
+    Where-Object { $_.ToXml() -match 'WinLabOnly' } |
+    Select-Object TimeCreated, RecordId, Message
+reg.exe query HKLM\SOFTWARE\WinLabOnly /reg:64
+reg.exe query HKLM\SOFTWARE\WinLabOnly /reg:32
+```
+
+Expect 2 from the PowerShell read. The 32-bit query may find no key. Check `ObjectName` for a native path like `\REGISTRY\MACHINE\SOFTWARE\WinLabOnly`, plus ObjectValueName, process, previous and new data. 4657 is about a value operation. For key creation or renaming compare filtered Sysmon 12–14. Restore SampleLevel to 1, remove only the test audit entry, then remove the disposable value and empty key with `Remove-ItemProperty -Path $key -Name SampleLevel` and `Remove-Item -Path $key` after verifying no other entries exist.
+
+For a real change export the narrow key using Registry Editor → Export → Selected branch. Document type, missing versus present state and permissions separately. Importing a REG file merges entries, can leave new entries in place and is not a complete ACL backup. Prefer the supported policy or service interface. A value below Policies can return on refresh. A running program can cache a setting. Compare active behavior, the effective policy and the correct user and bitness before restarting anything.
+
+## 5. Services
+
+Read the saved service key with `Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time'`. Compare the program path with the running process. Use supported service controls for changes. Follow [Windows services](../../services/docs/00-index.md) to check startup, account rights, time accuracy and event history.
+
+## 6. Task Scheduler Exercise
+
+A task can read another user's Registry settings. Compare the signed-in account with the identity recorded in the output. The [scheduled report exercise](../../scheduled-tasks/docs/00-index.md) covers folder permissions, registration, timed and manual runs, XML, Security auditing and cleanup. Use its unique task name throughout.
+
+## 7. Group Policy Preferences and Registry
+
+For Group Policy Preferences use **Computer Configuration → Preferences → Windows Settings → Registry** on a test OU. Create an Update action setting a harmless string on that disposable key.
+
+1. Record the value before refresh.
+2. Apply the GPO and compare 4657 and Sysmon 13 with the GroupPolicy activity.
+3. Compare Defender DeviceRegistryEvents if available.
+4. The actor can be the policy service. Use the GPO change record to identify the administrator.
+5. A preference can leave the value behind after unlinking. Remove the test item, restore the old value and verify another refresh.
+6. Avoid Replace on shared keys.
+
+## Verify
+
+- The key owner, view and permission are recorded before any change.
+- Both 64-bit and 32-bit views are compared where redirection applies.
+- A value write produces the expected 4657 event with the correct object name and outcome.
+- A permission change produces 4670 where audited.
+- A SACL change produces 4907 where audited.
+- The disposable test key is restored or removed after testing.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Value appears missing | Wrong view (64 vs 32), wrong identity, or virtualization redirect | Compare `/reg:64` and `/reg:32`, check `whoami /user` |
+| No 4657 for a known write | Audit Object Access not enabled, or SACL missing on the key | `auditpol /get /subcategory:"Registry"`, check `(Get-Acl $key -Audit).Audit` |
+| 4657 shows wrong actor | Policy service or SYSTEM wrote the value | Compare GPO change record, check the subject SID in the event |
+| Value reverts after change | GPO preference overwrites local setting | Check Group Policy Results, unlink the test GPO, restore the value |
+| Last-write timestamp unchanged | Key-level timestamp does not track individual value writes | Compare value-specific evidence, not just the key timestamp |
+| Task runs manually only | Missing interactive session or batch right | Check the task principal and trigger conditions. |
+
+## References
+
+- [Registry hives](https://learn.microsoft.com/en-us/windows/desktop/SysInfo/registry-hives) · Microsoft
+- [Registry redirector](https://learn.microsoft.com/en-us/windows/desktop/WinProg64/registry-redirector) · Microsoft
+- [Registry virtualization](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-virtualization) · Microsoft
+- [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
+- [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
+- Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
+- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/00-index.md]
+
+---
+
+*This chapter consolidates Registry hierarchy, value types, observing changes, services, task scheduling, security reference paths, and Group Policy Preferences into one complete guide for Windows Registry investigation.*

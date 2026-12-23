@@ -1,14 +1,19 @@
 # Windows Storage, File Systems and SMB: Complete Guide
 
-**Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
+> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows storage, from mapping Linux LVM concepts to Windows disks and pools to publishing read-only shares. Learn how to manage volumes, file systems and SMB shares, understand NTFS internals and troubleshoot common storage problems.
 
-## 1. Map Linux LVM Concepts to Windows
-
-### Goal
+## Goal
 
 Map Linux LVM concepts to Windows disks and pools, then publish a read-only share. Understand the building blocks and operational differences between Linux and Windows storage concepts.
+
+## Prerequisites
+
+- A disposable data disk for volume practice, and two more blank disks only for the mirror exercise.
+- [Windows lab overview](../../overview/docs/00-index.md) and [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
+
+## 1. Map Linux LVM Concepts to Windows
 
 ### 1.1 Linux Concept vs. Windows Building Block
 
@@ -86,7 +91,7 @@ ReFS [Resilient File System] emphasizes integrity, scale and supported data work
 
 ### 5.1 Create a Read-Only Share
 
-On FS01 use an ordinary member server with the AD groups from [Active Directory](../../active-directory/docs/09-active-directory.md). Create a **new** `C:\LabShares\Reports`. Open Properties → Security → Advanced. Review inherited access. For the lab folder only, preserve SYSTEM and Administrators Full Control, give `LAB\DL_FS01_Reports_Read` Read & execute on the folder and contents, remove unintended broad grants after checking the effective result. Place a harmless `sample.txt` there.
+On FS01 use an ordinary member server with the AD groups from [Active Directory](../../active-directory/docs/active-directory-complete.md). Create a **new** `C:\LabShares\Reports`. Open Properties → Security → Advanced. Review inherited access. For the lab folder only, preserve SYSTEM and Administrators Full Control, give `LAB\DL_FS01_Reports_Read` Read & execute on the folder and contents, remove unintended broad grants after checking the effective result. Place a harmless `sample.txt` there.
 
 ```powershell
 New-SmbShare -Name Reports -Path C:\LabShares\Reports -ReadAccess 'LAB\DL_FS01_Reports_Read' -FullAccess 'BUILTIN\Administrators'
@@ -119,9 +124,13 @@ Compare volume size and the test file hash after growth. Verify read success and
 | **Extend Volume unavailable** | No adjacent free space | Inspect partition order and rescan without touching recovery partitions. |
 | **Share permissions look correct but reads fail** | NTFS or cached credentials restrict access | Check both DACLs and Get-SmbConnection. |
 
-### Sources and Next Steps
+## Read-only Inventory
 
-- [Continue with Registry, services and scheduled tasks](../../registry/docs/07-registry-services-and-tasks.md).
+Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows checkout. Match DiskNumber to Disk Management, then check partition number, file system and free bytes. An offline disk, an empty disk and a partition without an accessible volume produce different results. VolumeQueryFailed needs investigation before drawing a conclusion about storage. This report makes no disk changes.
+
+## References
+
+- Continue with [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md).
 - [Deploy Storage Spaces on a stand-alone server](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/deploy-standalone-storage-spaces) · Microsoft
 - [Basic and Dynamic Disks - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/fileio/basic-and-dynamic-disks) · Microsoft
 - [Resilient File System (ReFS) overview](https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview) · Microsoft
@@ -136,4 +145,4 @@ Compare volume size and the test file hash after growth. Verify read success and
 
 ---
 
-*This chapter provides comprehensive coverage of Windows storage from Linux LVM concepts through disk pooling, file systems, SMB sharing and forensic considerations, consolidating all exercise stages into one complete guide for administrators and investigators.*
+*This chapter consolidates Linux LVM concepts mapping, disk pooling, file systems, SMB sharing and forensic considerations into one complete guide for Windows storage administration.*

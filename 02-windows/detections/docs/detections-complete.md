@@ -1,15 +1,157 @@
-# Windows detection catalogue
+# Windows Detection Engineering: Complete Guide
+
+> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
+
+This chapter provides a complete guide to Windows detection engineering, from understanding the detection catalogue to testing event sequences offline. Learn how to follow one event to the collector, then test three related event sequences offline. A SIEM [system that collects and searches security events] can only check the fields it receives.
+
+## 1. Detection Catalogue
+
+### 53. Accounts and Authentication
+
+| Detection case | Event IDs to check | What it proves |
+|---|---|---|
+| Multiple failed logons for one user | 4625, 4672, 4624 (failure) | Possible password brute-force or misuse |
+| Failures across distinct users from one address | 4624, 4625, 4688 | Possible credential stuffing or compromised machine |
+| Legitimate sign-in pattern | 4624 (success), 4688 (process creation) | Normal sign-in with expected process |
+
+### 54. Directory and Trust Changes
+
+| Detection case | Event IDs to check | What it proves |
+|---|---|---|
+| AD object created | 5136, 4662, 4663 | New user, group or computer object |
+| AD object deleted | 5136 with deletion, 4660, 4661 | Removed directory object |
+| Trust relationship changed | 4668, 4672, 4717 | Domain trust modification |
+
+### 55. Endpoint Changes
+
+| Detection case | Event IDs to check | What it proves |
+|---|---|---|
+| Legitimate software installation | 4688 (signed image), 4663 (file write), 1116 (defender) | Approved application installation |
+| Process parent-child relationship | 4688, Sysmon 1, 2 | Legitimate update chain or suspicious chain |
+| Defender detection event | 5007 (config change), 1116 (detection), 1117 (action) | Antivirus detection and action |
+
+### 56. Network and Remote Access
+
+| Detection case | Event IDs to check | What it proves |
+|---|---|---|
+| Remote session records | 4624 with LogonType 3, 5156/5157 (firewall) | Remote interactive or network logon |
+| Sequence of remote events | 4624 (multiple types), 5156, 5158 | Same session across multiple hosts |
+
+### 57. Data Access and Movement
+
+| Detection case | Event IDs to check | What it proves |
+|---|---|---|
+| Share check without read | 5156, 5158, 4663 | Client queried share metadata |
+| File read event | 4663, 4656, 4658 | Actual file data read |
+| Evidence of data transfer | 5156, 5158, network connection events | Data likely moved off system |
+
+### 58. Multi-Event Detections
+
+| Detection case | Event sequence | What it proves |
+|---|---|---|
+| Chain of three events | 4624 → 4688 → 4656 | User signed in, created process, accessed file |
+| One rejected match for each chain | Same as above but with denied access | Legitimate action vs. suspicious chain |
+
+## 2. Follow One Event to the Collector
+
+### Prove Delivery from Source to Detection
+
+1. Source machine: Enable the required audit category and verify event 4624 appears in Security log.
+2. Forwarding: Configure Windows Event Forwarding (WEF) or a custom collector subscription.
+3. Collector: Verify the event appears in the SIEM/collector with expected fields (Actor, Target, Session, Product).
+4. Parse: Use `ConvertFrom-AuditXml` to extract named fields from the event XML.
+5. Negative test: Verify that a deliberately missing event (e.g., 4688 without 4624) is not flagged.
+
+```powershell
+# Source: Enable audit and verify
+auditpol.exe /set /subcategory:"Logon/Logoff" /success:enable
+Get-WinEvent -LogName Security -FilterHashtable @{Id=4624; StartTime=(Get-Date).AddHours(-1)} | Select-Object TimeCreated, Id, RecordId
+
+# Forward: Check subscription health
+wevtutil es | Select-Object Name, State, SubscriptionType, EventSource
+
+# Collector: Parse the event
+$filter = @{LogName='Security'; ProviderName='Microsoft-Windows-Security-Auditing'; Id=4624}
+$event = @(Get-WinEvent -FilterHashtable $filter -MaxEvents 1) | ForEach-Object { ConvertFrom-AuditXml -Document $_.ToXml() }
+$event.Actor, $event.Target, $event.Session
+```
+
+### Test Three Related Event Sequences Offline
+
+```powershell
+# Load three events from a single machine's Security log
+$since = (Get-Date).AddHours(-24)
+$filter = @{LogName='Security'; StartTime=$since}
+$events = @(Get-WinEvent -FilterHashtable $filter -MaxEvents 100)
+
+# Look for the sequence: sign-in → process creation → file access
+$signIn = $events | Where-Object { $_.Id -eq 4624 }
+$process = $events | Where-Object { $_.Id -eq 4688 }
+$fileAccess = $events | Where-Object { $_.Id -eq 4663 }
+
+Write-Host "Sign-in events: $($signIn.Count)"
+Write-Host "Process creation events: $($process.Count)"
+Write-Host "File access events: $($fileAccess.Count)"
+
+# Verify temporal ordering
+if ($signIn.Count -gt 0 -and $process.Count -gt 0) {
+    $firstSignIn = $signIn | Sort-Object TimeCreated | Select-Object -First 1
+    $firstProcess = $process | Where-Object { $_.TimeCreated -ge $firstSignIn.TimeCreated } | Sort-Object TimeCreated | Select-Object -First 1
+    Write-Host "First sign-in at: $($firstSignIn.TimeCreated)"
+    Write-Host "First process after sign-in at: $($firstProcess.TimeCreated)"
+}
+```
+
+## 3. Sequence Tests
+
+### 58. Multi-Event Detections
+
+Run three offline examples and explain one rejected match for each chain.
+
+```powershell
+# Example chain: 4624 → 4688 → 4656 (sign-in → process → registry change)
+$since = (Get-Date).AddHours(-1)
+$filter = @{LogName='Security'; StartTime=$since}
+$events = @(Get-WinEvent -FilterHashtable $filter)
+
+# Step 1: Find a 4624 event
+$signIn = $events | Where-Object { $_.Id -eq 4624 } | Select-Object -First 1
+if (-not $signIn) { throw 'No 4624 event found' }
+
+# Step 2: Find a 4688 event within 5 minutes after the sign-in
+$process = $events | Where-Object { 
+    $_.TimeCreated -ge $signIn.TimeCreated -and $_.TimeCreated -le $signIn.TimeCreated.AddMinutes(5) -and $_.Id -eq 4688
+} | Select-Object -First 1
+if (-not $process) { throw 'No 4688 event found within 5 minutes' }
+
+# Step 3: Find a 4656 event within 5 minutes after the process creation
+$registryChange = $events | Where-Object {
+    $_.TimeCreated -ge $process.TimeCreated -and $_.TimeCreated -le $process.TimeCreated.AddMinutes(5) -and $_.Id -eq 4656
+} | Select-Object -First 1
+if (-not $registryChange) { throw 'No 4656 event found within 5 minutes' }
+
+Write-Host "Complete chain found:"
+Write-Host "  Sign-in: $($signIn.TimeCreated) by $($signIn.Actor)"
+Write-Host "  Process: $($process.TimeCreated) by $($process.SubjectUserName)"
+Write-Host "  Registry change: $($registryChange.TimeCreated) with $($registryChange.Details)"
+```
+
+### Rejected Match Example
+
+Explain why one chain was rejected: perhaps the events were from different users, the time gap was too large, or the process was signed by a different account.
+
+## 3. Windows Detection Catalogue: Investigation Ideas
 
 **94 investigation ideas** for modules 53–57. Each row is a starting point to test. The ATT&CK column describes a possible behavior when the supporting evidence exists. A dash means the observation alone is too general to justify a specific mapping. IDs refer to Security unless the source is named. Verify the provider and [enable the controls](../../logging/docs/00-index.md#72-windows-logging-settings-by-event-id) before counting events.
 
 1. Define the expected decision, source role, account, group or object and time window. Keep event time and arrival time separately. Validate real fields against [XML and parsed data](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
 2. Start with one expected positive, one permitted near miss, a duplicate copy, a missing join key and a late event. Test historical or invented records for disruptive actions. A source with no required audit coverage is unknown.
 3. Compare against peers by role. Record sample size, threshold, reason, test period, expected exceptions and review date. Run without automated response until false positives and missing evidence are understood.
-4. For an alert preserve original records and collect independent evidence before attributing a change to a user. Record what was observed, alternative explanations, unresolved questions and the next approved action. See [tested event chains](02-event-sequences.md) and [the evidence guide](../../forensics/docs/01-evidence.md).
+4. For an alert preserve original records and collect independent evidence before attributing a change to a user. Record what was observed, alternative explanations, unresolved questions and the next approved action. See [tested event chains](#3-sequence-tests) and [the evidence guide](../../forensics/docs/01-forensics.md).
 
 ## 53. Accounts and authentication
 
-[Source setup and event interpretation](../../authentication/docs/11-logon-paths.md)
+[Source setup and event interpretation](../../authentication/docs/authentication-complete.md)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -65,7 +207,7 @@
 
 ## 55. Endpoint changes
 
-[Source setup and event interpretation](../../collection/docs/17-sysmon-and-defender.md)
+[Source setup and event interpretation](../../collection/docs/collection-complete.md)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -109,7 +251,7 @@
 | 56.8 DCOM activity | RPC activity, target provider and matching source account | Routine COM applications | [T1021.003](https://attack.mitre.org/techniques/T1021/003/) |
 | 56.9 Remote Registry | Registry change, RemoteRegistry state and network session | Local write close in time | [T1112](https://attack.mitre.org/techniques/T1112/) |
 | 56.10 LDAP search | 1644 client, scope, duration, entries visited and identity | Indexing and directory sync | [T1087.002](https://attack.mitre.org/techniques/T1087/002/) |
-| 56.11 DNS patterns | Client query diversity, lengths, NXDOMAIN fraction and process, minimum count | CDNs, telemetry and suffix retries | [T1071.004](https://attack.mitre.org/techniques/T1071/004/) |
+| 56.11 DNS patterns | Client query diversity, lengths, NXDOMAIN fraction and process, minimum count | CDNs, telemetry and suffix retries | [T1071.004](https://attack.mitre.org/techniques/T1071.004/) |
 | 56.12 Outbound connection | Sysmon 3 initiated or WFP 5156, process and rare destination | Update servers and proxies | — |
 | 56.13 Many destinations | Distinct target hosts per process and short time with service context | Monitoring or discovery service | [T1046](https://attack.mitre.org/techniques/T1046/) |
 | 56.14 Workstation to workstation | First observed administrative traffic between managed clients | Peer support tools | [T1021](https://attack.mitre.org/techniques/T1021/) |
@@ -146,11 +288,146 @@ For suspected Golden SAML examine token-signing certificate custody, trusted iss
 
 For a change to publication, signing or MFA policy, compare the actor and exact setting in the management audit with the authorized plan. Confirm policy propagation, an affected transaction and the observed result. Keep the detection inactive when essential join fields are absent.
 
-## Sources and next steps
+## Test the joins before writing a multi-event alert
 
+An event sequence is useful only when the identifiers describe the same action. This lab separates a matching sequence from proof of intent. All three examples use invented records. They run without domain access or tenant credentials.
+
+```bash
+python 02-windows/detections/scripts/check-sequences.py
+```
+
+The [offline exercise](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/detections/scripts/check-sequences.py) runs 43 checks including positive examples, missing stages, wrong identifiers, out-of-order timestamps and a ten-minute boundary. It accepts one already selected candidate chain at a time. It does not search arbitrary streams. Use the repository root with Python 3.10 or later.
+
+### 1. New account, privileged membership and logon
+
+| Step | Source and required fields | Check |
+|---|---|---|
+| 4720 | Writing DC, TargetSid | Preserve SubjectUserSid separately as the creator |
+| 4728 | DC, MemberSid equals created TargetSid. TargetSid identifies the group | Compare group SID to a controlled list. For different group scopes use 4732/4756 |
+| 4624 | Destination, TargetUserSid equals member, retain TargetLogonId | Check host, boot period, session type and success |
+| 4672 | Same destination, SubjectUserSid and SubjectLogonId | Indicates assigned privileges. Confirm which privileges matter |
+| 4688 | Same host and relevant session, creator or applicable target context | Inspect event version and process identity. A child can run under a different identity |
+
+The test uses a fictitious group named `pilot-group`. Do not put a real test user into an administrative group. The [disabled user exercise](../../logging/docs/00-index.md#62-ad-accounts-computers-and-groups) exercises provisioning and membership only. Its lack of a later logon is expected. In a production design allow authenticated event ordering, account for clock uncertainty and require a populated session on the same destination. Compare approval, owner and first observed session before escalating.
+
+### 2. Remote administration
+
+Begin with a type 3 logon and 5140 on the destination. Require the same user SID, host and logon ID. Inspect share and client address. Compare a System 7045 service registration with the installed image and Sysmon 1. Join Sysmon 3 by **ProcessGuid and host**. Check quoting, environment expansion, file identity and service wrapper when matching an image.
+
+Expected offline outcome is **review only**. A 7045 record lacks a dependable link to this particular incoming session. An unrelated installer can run concurrently. Look for Security 4697 with an applicable subject logon, source-side management history, service path and signed deployment record. Sysmon 3 is not enabled by the minimal shell sample. A missing network stage says nothing until coverage is verified.
+
+### 3. Certificate change to later authentication
+
+Compare 5136 on the exact template with its publication and load history. Resolve template DN, OID [object identifier] or internal name to one versioned inventory. Join 4886 and 4887 by issuing CA and request number. The same number can occur on two CAs. Use the CA database to supply the issued serial and actual subject when the event lacks them.
+
+For 4768 confirm successful certificate-based authentication and populated certificate fields. Compare issuer and normalized serial or the same certificate fingerprint. Account for enrollment on behalf of another user. The fixture's `owner` is an already resolved identity. A matching template name and a nearby timestamp do not prove that the change enabled that sign-in. Review [issuance and strong mapping](../../certificates/docs/certificates-complete.md).
+
+## Move one signal between languages
+
+Use one **successful addition to a global security group** as the first stage. These are candidate queries for specific schemas. They deliberately omit a real privileged group list. Confirm provider, 4728, group SID, member SID, actor, host and time in a real record. Check the field name and casing in the installed parser first. One matching addition and one 4729 removal make a safe positive and negative test.
+
+### Splunk SPL
+
+```spl
+index=winlab earliest=-30m EventCode=4728
+| where isnotnull(TargetSid) AND isnotnull(MemberSid)
+| table _time Computer SubjectUserSid TargetSid MemberSid
+```
+
+This requires named field extraction. If renderXml preserves only raw values, first compare [the raw event](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection). Add a managed lookup keyed by the group SID before treating it as a privileged change.
+
+### Microsoft Sentinel KQL
+
+```kusto
+SecurityEvent
+| where TimeGenerated >= ago(30m) and EventID == 4728
+| where isnotempty(MemberSid) and isnotempty(TargetSid)
+| project TimeGenerated, Computer, SubjectUserSid, TargetSid, MemberSid
+```
+
+SecurityEvent and Defender DeviceEvents have different schemas. Check whether the connector uses WindowsEvent with EventData fields instead.
+
+### CrowdStrike LogScale CQL
+
+```text
+EventID=4728
+| TargetSid=* MemberSid=*
+| groupBy([Computer, TargetSid, MemberSid, SubjectUserSid], function=count())
+```
+
+This assumes the input parser extracted these names. Inspect the original events before grouping. A group count alone no longer carries the original sequence.
+
+### Google SecOps YARA-L 2.0
+
+```yaral
+rule Lab_Windows_Global_Group_Addition {
+  meta:
+    author = "Infra handbook"
+    description = "Identify the 4728 stage for a lab field check"
+    severity = "LOW"
+  events:
+    $e.metadata.log_type = "WINEVTLOG"
+    $e.metadata.product_event_type = "4728"
+  condition:
+    $e
+}
+```
+
+Use Test Rule over a bounded lab time. Inspect the mapped group, member and actor separately before adding variables. The rule above tests only the ID and log type. A full chain may require staged searches, reference lists or a query engine that supports the required joins. Never collapse unrelated machine-local logon numbers into one global key.
+
+### Sigma
+
+```yaml
+title: Lab global security group member added
+status: test
+description: Observe one addition before applying the managed group SID list.
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4728
+  condition: selection
+falsepositives:
+  - Approved membership administration
+level: low
+```
+
+Translate for the destination backend and verify provider and field mappings after conversion. A Sigma selection describes a portable filter. The backend determines execution and correlation support.
+
+### Elastic EQL and ES|QL
+
+For Elastic Common Schema with raw Windows fields use the following starting searches. Confirm event.code is a string and host.name refers to the source.
+
+```text
+any where event.code == "4728" and winlog.channel == "Security"
+```
+
+```text
+FROM logs-*
+| WHERE event.code == "4728" AND winlog.channel == "Security"
+| KEEP @timestamp, host.name, winlog.event_data.TargetSid, winlog.event_data.MemberSid
+| SORT @timestamp ASC
+```
+
+## Acceptance record
+
+For each query save engine and schema version, exact inputs, observed count, negative control, missing keys, duplicate behavior and action. Compare the **same** source record in each backend. Keep the exercise in test mode until it can distinguish a group member from the group itself. The Python test validates the join design only. It cannot compile platform rules or prove tenant coverage.
+
+## Sources and Next Steps
+
+- [Detection cases catalogue](#3-windows-detection-catalogue-investigation-ideas) · [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md]
 - [ATT&CK scheduled tasks](https://attack.mitre.org/techniques/T1053/005/)
 - [ATT&CK defense impairment and event logs](https://attack.mitre.org/tactics/TA0112/)
 - [Logon attributes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
 - [Sysmon event definitions](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)
+- [Google SecOps YARA-L examples](https://docs.cloud.google.com/chronicle/docs/yara-l/yara-l-2-0-examples)
+- [LogScale query syntax](https://library.humio.com/data-analysis/syntax.html)
+- [Sigma rule structure](https://sigmahq.io/docs/basics/rules.html)
+- [Elastic EQL syntax](https://www.elastic.co/docs/reference/query-languages/eql/eql-syntax)
+- [Microsoft SecurityEvent columns](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/securityevent)
+- [4768 certificate information](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768)
 
+---
+
+*This chapter consolidates detection catalogue, event sequence testing, investigation ideas, and multi-platform query examples into one complete guide for detection engineers and investigators.*
