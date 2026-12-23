@@ -6,7 +6,7 @@ At 09:00 Mina receives a report. It says **0 errors**. Did Windows find no error
 
 Start with one Windows 11 or Windows Server 2022 computer. Use a normal account. The first three parts need no administrator access, extra software or server role. Some later examples use a downloaded copy of this handbook. Part 8 needs another machine. Server roles in Part 10 are optional.
 
-[One Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/powershell/docs/README.md) · [Offline text](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/powershell/docs/README.md) · [Scripts](https://github.com/ajettesla/infra-handbook/tree/main/02-windows/powershell/scripts) · [Quick reference](#quick-reference)
+[One Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/powershell/docs/00-index.md) · [Offline text](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/powershell/docs/00-index.md) · [Scripts](https://github.com/ajettesla/infra-handbook/tree/main/02-windows/powershell/scripts) · [Quick reference](#quick-reference)
 
 ## Contents
 
@@ -571,9 +571,9 @@ This is a sample of up to 25 recent matches. An empty search may raise the no-ma
 
 | Question | Which details to compare | Where to continue |
 |---|---|---|
-| Which session started a program? | 4624 target logon ID and 4688 subject logon ID on the same host and boot. Check alternative process identities | [Session walkthrough](../../logging/docs/README.md#81-read-xml-and-follow-a-session) |
-| Which directory property changed? | 5136 object, attribute and corresponding added or deleted values on the recording controller | [Directory audit rules](../../logging/docs/README.md#63-ad-object-changes-and-access) |
-| Did an application sign-in reach token issuance? | Active Directory Federation Services (AD FS) events 1200–1203 on the serving node. Inspect the actual provider and activity ID | [Federation checks](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing) |
+| Which session started a program? | 4624 target logon ID and 4688 subject logon ID on the same host and boot. Check alternative process identities | [Session walkthrough](../../logging/docs/00-index.md#81-read-xml-and-follow-a-session) |
+| Which directory property changed? | 5136 object, attribute and corresponding added or deleted values on the recording controller | [Directory audit rules](../../logging/docs/00-index.md#63-ad-object-changes-and-access) |
+| Did an application sign-in reach token issuance? | Active Directory Federation Services (AD FS) events 1200–1203 on the serving node. Inspect the actual provider and activity ID | [Federation checks](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing) |
 
 [Windows management queries](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance) · [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent)
 
@@ -809,7 +809,7 @@ $channel = if ($PSVersionTable.PSEdition -eq 'Desktop') {
 Get-WinEvent -ListLog $channel -ErrorAction Stop | Select-Object LogName, IsEnabled, RecordCount
 ```
 
-An enabled destination can still lack records about your script. For an authorized local test follow [the full settings, backup and restoration procedure](../../logging/docs/README.md#37-powershell-logging-across-two-shells). For Windows PowerShell 5.1 choose **Computer Configuration → Administrative Templates → Windows Components → Windows PowerShell** in local policy. Enable script block logging and select `Microsoft.PowerShell.Management` under module logging. Use the corresponding PowerShell Core policies for 7 and verify the provider is registered.
+An enabled destination can still lack records about your script. For an authorized local test follow [the full settings, backup and restoration procedure](../../logging/docs/00-index.md#37-powershell-logging-across-two-shells). For Windows PowerShell 5.1 choose **Computer Configuration → Administrative Templates → Windows Components → Windows PowerShell** in local policy. Enable script block logging and select `Microsoft.PowerShell.Management` under module logging. Use the corresponding PowerShell Core policies for 7 and verify the provider is registered.
 
 Start a fresh shell after applying the trial. Paste these lines separately. Keep the lookup separate from the line containing the marker.
 
@@ -875,7 +875,7 @@ Expect six checks for a member. They cover System, sign-ins, process creation, T
 | `-Role DC` on a directory controller | Security 5136 and directory service presence | Verify the chosen object has the required audit entry |
 | `-Role ADFS` on a federation node | AD FS/Admin and Security 1200–1203 with the federation service | Match one sign-in to the node that handled it |
 
-All roles include the six base checks. A single recent 1200 cannot establish coverage for 1201, 1202 and 1203. Inspect each required outcome separately. Compare with [audit settings by role](../../logging/docs/README.md#75-audit-settings-by-role).
+All roles include the six base checks. A single recent 1200 cannot establish coverage for 1201, 1202 and 1203. Inspect each required outcome separately. Compare with [audit settings by role](../../logging/docs/00-index.md#75-audit-settings-by-role).
 
 ### 10.2 Locate the first missing result
 
@@ -889,7 +889,7 @@ All roles include the six base checks. A single recent 1200 cannot establish cov
 | QueryFailed | The call failed for another reason | Inspect Detail and repeat the narrow query locally |
 | CSV contains display instructions | Formatted output entered the export | Export original objects and format last |
 | Works manually, fails at night | Execution conditions changed | Compare account, paths, program version and run history |
-| Original event exists, central copy absent | The failure lies after local recording | Trace [collection and delivery](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection) |
+| Original event exists, central copy absent | The failure lies after local recording | Trace [collection and delivery](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection) |
 
 ### 10.3 Solve Mina's report
 
@@ -939,4 +939,4 @@ Try the questions before reading the answers.
 
 The [Windows checks](https://github.com/ajettesla/infra-handbook/blob/main/.github/workflows/docs.yml) distinguish parsing from execution. Parsing checks whether the code follows language rules. Separate examples exercise object handling, event reading and local report files. The remote, signed-out, policy and server-role exercises need their matching lab. Keep real findings private.
 
-[Contents](#contents) · [Windows overview](../../overview/docs/00-index.md) · [Logging book](../../logging/docs/README.md) · [Networking book](../../networking/docs/README.md)
+[Contents](#contents) · [Windows overview](../../overview/docs/00-index.md) · [Logging book](../../logging/docs/00-index.md) · [Networking book](../../networking/docs/00-index.md)

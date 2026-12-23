@@ -142,4 +142,4 @@ Explain why one chain was rejected: perhaps the events were from different users
 
 ## Sources and Next Steps
 
-- [Detection cases catalogue](../../detections/docs/01-catalogue.md) · [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/README.md]
+- [Detection cases catalogue](../../detections/docs/01-catalogue.md) · [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/00-index.md]

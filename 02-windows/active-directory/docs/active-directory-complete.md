@@ -2,7 +2,7 @@
 
 [Directory operations](10-directory-operations.md)
 
-**Logging exercise** · [DC audit policy and user changes](../../logging/docs/README.md#62-ad-accounts-computers-and-groups) · [Object audit rules for 5136 and 4662](../../logging/docs/README.md#63-ad-object-changes-and-access)
+**Logging exercise** · [DC audit policy and user changes](../../logging/docs/00-index.md#62-ad-accounts-computers-and-groups) · [Object audit rules for 5136 and 4662](../../logging/docs/00-index.md#63-ad-object-changes-and-access)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >
@@ -15,7 +15,7 @@ Build a forest, join a client, create users and groups, scope policy and verify 
 ## Prerequisites
 
 - Server 2022 with a fixed IP, a domain-capable client and a separate recovery password.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Windows networking book](../../networking/docs/README.md).
+- [Windows lab overview](../../overview/docs/00-index.md) and [Windows networking book](../../networking/docs/00-index.md).
 
 ## Steps
 
@@ -62,7 +62,7 @@ dcdiag.exe /test:DNS
 dcdiag.exe /test:Advertising /test:SysVolCheck
 ```
 
-Resolve the LDAP and Kerberos SRV records in [Networking](../../networking/docs/README.md#45-find-a-domain-controller-before-joining). If missing, check the DNS client on the DC, Netlogon, DNS Server and Directory Service logs before troubleshooting client passwords.
+Resolve the LDAP and Kerberos SRV records in [Networking](../../networking/docs/00-index.md#45-find-a-domain-controller-before-joining). If missing, check the DNS client on the DC, Netlogon, DNS Server and Directory Service logs before troubleshooting client passwords.
 
 ### 3. Organize computers and users
 
@@ -108,7 +108,7 @@ if ($null -eq $old) { Set-ADUser priya -Server $dc -Clear description }
 else { Set-ADUser priya -Server $dc -Description $old }
 ```
 
-Set the SACL first using [AD object auditing](../../logging/docs/README.md#63-ad-object-changes-and-access). For normal administration, use `Disable-ADAccount`, `Enable-ADAccount`, `Unlock-ADAccount`, `Set-ADAccountExpiration`, `Set-ADAccountPassword -Reset` with a secure prompt, and `Set-ADUser -ChangePasswordAtLogon $true` against an approved identity. Unlocking without finding an old saved credential can cause immediate relock. Look at 4740 CallerComputerName and subsequent 4771, 4776 or 4625 failures. Check service, scheduled task, mapped drive and mobile clients. Review impact before resetting any application account.
+Set the SACL first using [AD object auditing](../../logging/docs/00-index.md#63-ad-object-changes-and-access). For normal administration, use `Disable-ADAccount`, `Enable-ADAccount`, `Unlock-ADAccount`, `Set-ADAccountExpiration`, `Set-ADAccountPassword -Reset` with a secure prompt, and `Set-ADUser -ChangePasswordAtLogon $true` against an approved identity. Unlocking without finding an old saved credential can cause immediate relock. Look at 4740 CallerComputerName and subsequent 4771, 4776 or 4625 failures. Check service, scheduled task, mapped drive and mobile clients. Review impact before resetting any application account.
 
 For limited help desk rights create a global security group GG_LabHelpdesk. Right-click **People** → Delegate Control → select the group → Reset user passwords and force password change at next logon. Use a separate support user in that group. Test a disposable ordinary account inside People and verify an outside account is denied. Audit 4724 and the delegation ACL change. Remove the exact delegated entries through Advanced Security when the exercise ends. Delegating on an OU applies to its permitted descendants, unlike adding someone to Domain Admins.
 
@@ -116,7 +116,7 @@ Domain password and lockout rules normally come from domain-level account policy
 
 ### 5. Group Policy processing
 
-In Group Policy Management create `LAB-Workstation-Audit` linked only to Workstations. Edit the computer-side Process Creation settings in [process creation logging](../../logging/docs/README.md#36-record-process-creation-and-arguments). A GPO has a directory object and a file part in SYSVOL. Check both if one DC applies an older version.
+In Group Policy Management create `LAB-Workstation-Audit` linked only to Workstations. Edit the computer-side Process Creation settings in [process creation logging](../../logging/docs/00-index.md#36-record-process-creation-and-arguments). A GPO has a directory object and a file part in SYSVOL. Check both if one DC applies an older version.
 
 - Processing normally runs local, site, domain, then parent to child OU. Lower link order wins among conflicting links at one location. Enforced links and blocked inheritance modify this. Settings can also accumulate.
 - Computer policy follows the computer object. User policy normally follows the person. Loopback Merge appends the computer location's user policy. Replace uses that location's user list instead. Useful for shared kiosks.
@@ -177,7 +177,7 @@ Build a forest, join a client, create users and groups, scope policy and verify 
 
 - One Windows member server or workstation with access to a lab domain.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Active Directory and Group Policy](09-active-directory.md).
-- [AD accounts, computers and groups](../../logging/docs/README.md#62-ad-accounts-computers-and-groups).
+- [AD accounts, computers and groups](../../logging/docs/00-index.md#62-ad-accounts-computers-and-groups).
 
 ## Steps
 
@@ -210,7 +210,7 @@ Functional levels govern supported directory features independently of the OS ed
 
 ### 2. Prove replication
 
-Use the [disabled-user exercise](../../logging/docs/README.md#62-ad-accounts-computers-and-groups) and preserve `$u`. This test needs a healthy second DC with the same partition. Before cleanup compare the object by GUID.
+Use the [disabled-user exercise](../../logging/docs/00-index.md#62-ad-accounts-computers-and-groups) and preserve `$u`. This test needs a healthy second DC with the same partition. Before cleanup compare the object by GUID.
 
 ```powershell
 foreach ($node in 'DC01.lab.example', 'DC02.lab.example') {
@@ -263,7 +263,7 @@ Get-GPInheritance -Target 'OU=Workstations, OU=Lab, DC=lab, DC=example'
 Get-GPOReport -All -ReportType Html -Path "$out\gpos.html"
 ```
 
-Use a new protected `$out` folder and the GroupPolicy module. A 5136 on the GPO or OU proves a specific directory change. It cannot prove a client received that setting. Compare the [object and file audit sources](../../logging/docs/README.md#64-ad-scope-and-replication).
+Use a new protected `$out` folder and the GroupPolicy module. A 5136 on the GPO or OU proves a specific directory change. It cannot prove a client received that setting. Compare the [object and file audit sources](../../logging/docs/00-index.md#64-ad-scope-and-replication).
 
 ### 6. Retire a lab controller deliberately
 
@@ -300,4 +300,4 @@ Before normal demotion verify another writable DC, recent backups, DNS and Globa
 - [Loopback](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy) · Microsoft
 - [Planned DC removal](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/Demoting-Domain-Controllers-and-Domains--Level-200-) · Microsoft
 - Continue with [Kerberos, NTLM and LDAP](../authentication/docs/10-windows-authentication.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

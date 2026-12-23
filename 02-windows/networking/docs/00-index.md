@@ -6,7 +6,7 @@ Do they have the same problem? Before you change a password or a firewall rule, 
 
 A **network** connects devices so their programs can exchange information. Windows decides where to send each message, which program may receive it and which user may open the file. This book follows those decisions from both computers.
 
-[Single Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/docs/README.md) · [Offline copy](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/networking/docs/README.md) · [Glossary](#glossary)
+[Single Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/docs/00-index.md) · [Offline copy](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/networking/docs/00-index.md) · [Glossary](#glossary)
 
 ## Contents
 
@@ -1299,7 +1299,7 @@ auditpol.exe /get /subcategory:"Filtering Platform Packet Drop"
 auditpol.exe /get /subcategory:"MPSSVC Rule-Level Policy Change"
 ```
 
-Record each success and failure setting. For this short example use an unmanaged disposable member where **all three started at No Auditing**. If a setting was already enabled, preserve it and use the [audit backup and restore instructions](../../logging/docs/README.md#32-save-settings-before-a-change).
+Record each success and failure setting. For this short example use an unmanaged disposable member where **all three started at No Auditing**. If a setting was already enabled, preserve it and use the [audit backup and restore instructions](../../logging/docs/00-index.md#32-save-settings-before-a-change).
 
 ```powershell
 auditpol.exe /set /subcategory:"Filtering Platform Connection" /success:enable /failure:enable
@@ -1509,7 +1509,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=6272,6273,6274; StartTime
 
 Look for 6272 granted, 6273 denied or 6274 discarded. Match the RADIUS client, account, policy and reason code. A grant can still land the endpoint in the wrong VLAN. On wired Windows clients check `Microsoft-Windows-Wired-AutoConfig/Operational`.
 
-Restore the earlier audit state. For example, if both were previously disabled, run `auditpol.exe /set /subcategory:"Network Policy Server" /success:disable /failure:disable`. Restore the prior access profile before removing any temporary NPS policy or test client. See [NPS accounting](../../logging/docs/README.md#612-nps-radius-and-vpn-accounting) for session files.
+Restore the earlier audit state. For example, if both were previously disabled, run `auditpol.exe /set /subcategory:"Network Policy Server" /success:disable /failure:disable`. Restore the prior access profile before removing any temporary NPS policy or test client. See [NPS accounting](../../logging/docs/00-index.md#612-nps-radius-and-vpn-accounting) for session files.
 
 ### 8.3 Compare a browser with a background service
 
@@ -1868,7 +1868,7 @@ Use FS01. A security event is recorded where the action is checked. The workstat
 | Check the requested relative file path and rights | Detailed File Share, Success and Failure | 5145. A failure reflects the share check |
 | Observe local file use | File System plus a matching SACL [object audit rule] on the lab folder | 4663 for an audited right actually exercised |
 
-Record the initial policy using `auditpol.exe /get`. Use the [logging book's backup procedure](../../logging/docs/README.md#32-save-settings-before-a-change). Apply only missing settings on the test file server.
+Record the initial policy using `auditpol.exe /get`. Use the [logging book's backup procedure](../../logging/docs/00-index.md#32-save-settings-before-a-change). Apply only missing settings on the test file server.
 
 ```powershell
 auditpol.exe /get /subcategory:"Logon"
@@ -1890,7 +1890,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625,5140,5145,4663;
 
 On the **same server**, compare 4624's `TargetLogonId` with `SubjectLogonId` in the share events. Use the account, source IP, share name, relative target and time. A logon ID has local meaning. Avoid joining by that number across different computers.
 
-An older SMB session can place 4624 and 5140 before your test window. Expand the search to the session start. A 5145 success alone does not prove an NTFS operation succeeded. For file-level proof follow [the folder audit exercise](../../logging/docs/README.md#615-ntfs-files-and-network-shares).
+An older SMB session can place 4624 and 5140 before your test window. Expand the search to the session start. A 5145 success alone does not prove an NTFS operation succeeded. For file-level proof follow [the folder audit exercise](../../logging/docs/00-index.md#615-ntfs-files-and-network-shares).
 
 Restore only the subcategories you changed to their saved success and failure values. Remove any test SACL using its exact lab entry. Never clear the Security log as cleanup.
 
@@ -1970,7 +1970,7 @@ A central **SIEM** [security event search and analysis system] may receive recor
 | Closed analytical trace | Confirm ETL support. Retain the original and convert only when needed |
 | Packet capture | Store securely for a defined investigation. Limit distribution and duration |
 
-Use the [Windows logging book](../../logging/docs/README.md) for retention, forwarding, collector configuration and event fields. These network exercises identify which machine should have produced each record.
+Use the [Windows logging book](../../logging/docs/00-index.md) for retention, forwarding, collector configuration and event fields. These network exercises identify which machine should have produced each record.
 
 **Check yourself.** You recorded a DNS change but no packet trace. What is missing? Audit records changes. Query evidence requires a separate trace or packet capture.
 
@@ -2077,4 +2077,4 @@ Use disposable guests and console access. Start with a working test. Save the re
 | Session | Saved state for an ongoing exchange |
 | Zone | Portion of the DNS name tree managed together |
 
-[Contents](#contents) · [General networking](../../../03-networking/overview/docs/00-index.md) · [Windows laboratory](../../labs/docs/20-enterprise-network.md) · [Windows logging](../../logging/docs/README.md) · [Windows course map](../../overview/docs/01-course-map.md)
+[Contents](#contents) · [General networking](../../../03-networking/overview/docs/00-index.md) · [Windows laboratory](../../labs/docs/20-enterprise-network.md) · [Windows logging](../../logging/docs/00-index.md) · [Windows course map](../../overview/docs/01-course-map.md)

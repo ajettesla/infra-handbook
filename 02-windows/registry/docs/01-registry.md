@@ -73,7 +73,7 @@ Unless otherwise marked the following paths are relative to HKLM. These are insp
 
 ### Using the 4657 Lab
 
-Use only the disposable key in [the 4657 lab](../../logging/docs/README.md#614-registry-value-auditing). Inspect `(Get-Acl $testKey).Access` and, with the right to read auditing, `(Get-Acl $testKey -Audit).Audit`. A value write uses the key's Set Value permission. An audited permissions change can produce 4670. A SACL change can produce 4907 with the relevant Audit Policy Change coverage. Verify the event's object name and outcome.
+Use only the disposable key in [the 4657 lab](../../logging/docs/00-index.md#614-registry-value-auditing). Inspect `(Get-Acl $testKey).Access` and, with the right to read auditing, `(Get-Acl $testKey -Audit).Audit`. A value write uses the key's Set Value permission. An audited permissions change can produce 4670. A SACL change can produce 4907 with the relevant Audit Policy Change coverage. Verify the event's object name and outcome.
 
 ### Group Policy Preferences
 
@@ -86,7 +86,7 @@ For Group Policy Preferences use **Computer Configuration → Preferences → Wi
 - [Registry virtualization](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-virtualization) · Microsoft
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/README.md]
+- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/00-index.md]
 
 ---
 

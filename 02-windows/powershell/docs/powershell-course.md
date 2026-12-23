@@ -758,11 +758,11 @@ Query Security events by field name using a helper script. Compare 4624 logon se
 
 - One Windows member server or workstation with authorized log access.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Lesson 08](#lesson-08-remote-work-sessions-and-the-second-hop).
-- [Audit policy matrix](../../logging/docs/README.md#75-audit-settings-by-role) to create evidence first.
+- [Audit policy matrix](../../logging/docs/00-index.md#75-audit-settings-by-role) to create evidence first.
 
 ### Steps
 
-Use the [audit policy matrix](../../logging/docs/README.md#75-audit-settings-by-role) to create evidence first. Generate a lab sign-in and a harmless process. On the DC, Directory Service Changes also needs an appropriate object SACL [audit entries describing which access to record]. On the federation node verify the [AD FS service rights, checkboxes and audit level](../../ad-fs/docs/13-ad-fs.md). Query each host separately with authorized log access.
+Use the [audit policy matrix](../../logging/docs/00-index.md#75-audit-settings-by-role) to create evidence first. Generate a lab sign-in and a harmless process. On the DC, Directory Service Changes also needs an appropriate object SACL [audit entries describing which access to record]. On the federation node verify the [AD FS service rights, checkboxes and audit level](../../ad-fs/docs/13-ad-fs.md). Query each host separately with authorized log access.
 
 #### 1. Load the helper script
 
@@ -798,7 +798,7 @@ AD FS events can use another payload structure. Check the provider and XML local
 
 #### 6. Handle high-volume events
 
-High-volume process events can crowd out rare events in a 200-record sample. Repeat with one provider and ID before concluding a source was silent. Record IDs are local to a log. See [the session workbook](../../logging/docs/README.md#81-read-xml-and-follow-a-session).
+High-volume process events can crowd out rare events in a 200-record sample. Repeat with one provider and ID before concluding a source was silent. Record IDs are local to a log. See [the session workbook](../../logging/docs/00-index.md#81-read-xml-and-follow-a-session).
 
 ### Verify
 
@@ -1114,7 +1114,7 @@ Get-WinEvent -FilterHashtable @{LogName='Windows PowerShell'; Id=400, 403, 600} 
 
 CMD expands percent-delimited environment variables. A batch program should propagate the child exit code and quote paths. Windows PowerShell 5.1 uses .NET Framework. PowerShell 7 has a separate executable, module compatibility rules, runtime and provider. Both can exchange .NET objects in a pipeline. Compare `Get-Command Get-Process` with `Get-Process | Get-Member`. Use `-NoProfile` for predictable scheduled execution and specify absolute paths.
 
-Windows Script Host runs installed engines such as VBScript or JScript through WScript (windowed) or CScript (console). Availability differs by release and installed feature. Inventory existing jobs before retiring an engine. PowerShell 4104 cannot account for every script host. Inspect process creation, signer, parent, command line and file evidence. Classic Windows PowerShell 400/403 can show engine transitions and 600 provider activity. Use [module, script block and transcript settings](../../logging/docs/README.md#37-powershell-logging-across-two-shells) separately.
+Windows Script Host runs installed engines such as VBScript or JScript through WScript (windowed) or CScript (console). Availability differs by release and installed feature. Inventory existing jobs before retiring an engine. PowerShell 4104 cannot account for every script host. Inspect process creation, signer, parent, command line and file evidence. Classic Windows PowerShell 400/403 can show engine transitions and 600 provider activity. Use [module, script block and transcript settings](../../logging/docs/00-index.md#37-powershell-logging-across-two-shells) separately.
 
 #### 2. Check language mode and security controls
 
@@ -1168,7 +1168,7 @@ A BootTrigger needs no interactive user. A LogonTrigger can select one user. An 
 | RDP, Remote Assistance, Quick Assist | Separate interactive sessions from user-consented support. Verify identity, consent and approved support tooling. Quick Assist does not imply an RDP listener |
 | OpenSSH and Windows Admin Center | Check the SSH service and key policy or gateway role and managed-node credentials. A gateway can change which host appears as the source |
 
-Use `Get-CimClass -Namespace root/cimv2 -ClassName Win32_OperatingSystem` followed by `Get-CimInstance -Query 'SELECT Caption,Version FROM Win32_OperatingSystem'` instead of depending on WMIC. A temporary event listener ends with its session. A permanent WMI definition links a filter, consumer and binding in the repository. Inspect [namespace security and evidence](../../logging/docs/README.md#610-wmi-and-winrm-logging). For a process attributed to WMI verify provider activity, client machine, user, timestamp, parent process and approved job history. A provider process alone cannot establish remote execution.
+Use `Get-CimClass -Namespace root/cimv2 -ClassName Win32_OperatingSystem` followed by `Get-CimInstance -Query 'SELECT Caption,Version FROM Win32_OperatingSystem'` instead of depending on WMIC. A temporary event listener ends with its session. A permanent WMI definition links a filter, consumer and binding in the repository. Inspect [namespace security and evidence](../../logging/docs/00-index.md#610-wmi-and-winrm-logging). For a process attributed to WMI verify provider activity, client machine, user, timestamp, parent process and approved job history. A provider process alone cannot establish remote execution.
 
 ### Verify
 
@@ -1219,4 +1219,4 @@ You have completed all 13 PowerShell lessons. You should now be able to:
 - Report audit readiness on each host
 - Distinguish shell, service and task execution contexts
 
-**Next steps:** Continue with [Windows logging](../../logging/docs/README.md), [Active Directory](../../active-directory/docs/09-active-directory.md), or [Security](../../security/docs/17-protection-and-recovery.md).
+**Next steps:** Continue with [Windows logging](../../logging/docs/00-index.md), [Active Directory](../../active-directory/docs/09-active-directory.md), or [Security](../../security/docs/17-protection-and-recovery.md).

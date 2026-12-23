@@ -1,8 +1,8 @@
 # AD FS and application sign-in
 
-[Federation](14-protocols-and-operations.md) · [AD FS audit controls](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing)
+[Federation](14-protocols-and-operations.md) · [AD FS audit controls](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing)
 
-**[Set up AD FS auditing](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing)** to check the service right, Windows policy, service settings, 1200–1207, 364 and the proxy.
+**[Set up AD FS auditing](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing)** to check the service right, Windows policy, service settings, 1200–1207, 364 and the proxy.
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -138,7 +138,7 @@ Compare AD FS audit events, the service node and the relying application's accep
 
 ## References
 
-- Continue with [Audit settings by role](../../logging/docs/README.md#75-audit-settings-by-role).
+- Continue with [Audit settings by role](../../logging/docs/00-index.md#75-audit-settings-by-role).
 - [Troubleshoot Active Directory Federation Services with events and logging](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · Microsoft
 - [Set up AD FS federation - Microsoft Entra External ID](https://learn.microsoft.com/en-us/entra/external-id/direct-federation-adfs) · Microsoft
 - [Manage TLS/SSL Certificates in AD FS and WAP in Windows Server 2016](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/manage-ssl-certificates-ad-fs-wap) · Microsoft

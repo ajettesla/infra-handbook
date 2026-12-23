@@ -6,7 +6,7 @@ A **log** [a history of recorded activity] can answer part of that question. **L
 
 By the end of this book you can explain what Windows recorded, find the original record and test a missing one. The first two parts need only one Windows computer. They make no changes to its logging settings.
 
-**Windows 11 and Windows Server 2022** · [Read as one Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/docs/README.md) · [Raw text for offline reading](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/docs/README.md)
+**Windows 11 and Windows Server 2022** · [Read as one Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/docs/00-index.md) · [Raw text for offline reading](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/docs/00-index.md)
 
 ## Contents
 
@@ -3576,7 +3576,7 @@ A zone edit, a DNS question and a packet trace answer different questions. Selec
 
 #### Prerequisites
 
-Use a lab DNS server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/README.md#44-create-a-forward-and-reverse-test-pair). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. For a [DHCP lease](#618-dhcp-lease-and-configuration-logging) use its own file and channels.
+Use a lab DNS server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/00-index.md#44-create-a-forward-and-reverse-test-pair). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. For a [DHCP lease](#618-dhcp-lease-and-configuration-logging) use its own file and channels.
 
 #### Steps
 
@@ -3706,7 +3706,7 @@ A lease tells you which device received an address during an interval. A user si
 
 #### Prerequisites
 
-Use a lab DHCP server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/README.md#53-create-the-first-scope-in-a-stopped-state). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. Identify a disposable client with local console access.
+Use a lab DHCP server and a console-connected test client on the same isolated network. Verify the roles and scope in [the network lab](../../networking/docs/00-index.md#53-create-the-first-scope-in-a-stopped-state). Use a delegated DNS or DHCP administrator for service settings and a local administrator for channel changes. Store [the baseline](#32-save-settings-before-a-change) in `$out` first. Identify a disposable client with local console access.
 
 #### Steps
 
@@ -5223,7 +5223,7 @@ The remaining audit families matter when an application needs them. Inspect `aud
 
 | Component | Enable or inspect | Controlled test |
 |---|---|---|
-| PowerShell | [5.1 vs 7 module, script and transcript settings](../../powershell/docs/README.md#92-find-the-right-powershell-log) | Record a unique marker. Match 4104 fragments by host, ScriptBlockId and sequence. |
+| PowerShell | [5.1 vs 7 module, script and transcript settings](../../powershell/docs/00-index.md#92-find-the-right-powershell-log) | Record a unique marker. Match 4104 fragments by host, ScriptBlockId and sequence. |
 | WMI | [WMI Activity, namespace auditing and Sysmon](../../remote-management/docs/11-remote-management.md) | Compare a read, a permission denial and registration inventory. Do not expect a full query log in Operational. |
 | WinRM | Microsoft-Windows-WinRM/Operational on both ends | Compare Test-WSMan with an actual authorized session. |
 | RDP | TerminalServices-RemoteConnectionManager and LocalSessionManager Operational | Separate authentication, session creation, disconnect and reconnect. |

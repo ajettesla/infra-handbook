@@ -10,7 +10,7 @@ Trace federation from an application request through credential validation and t
 
 - One authorized Microsoft Entra ID test tenant with a low-privilege reader role.
 - [Windows lab overview](../../overview/docs/00-index.md) and [AD FS and application sign-in](../ad-fs/docs/13-ad-fs.md).
-- [AD FS audit controls](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing).
+- [AD FS audit controls](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing).
 
 ## Steps
 
@@ -54,10 +54,10 @@ Run in the actual signed-in user context. Keep the output private. DomainJoined 
 | Cloud Sync | Cloud provisioning service uses local provisioning agents | Review agent health, configuration assignment, scoping and provisioning logs |
 | Password hash synchronization | Cloud checks a derived representation synchronized from AD | Check last password synchronization separately from object synchronization. A fresh on-premises 4624 is not required for each cloud sign-in |
 | Pass-through authentication | Local agents validate applicable sign-ins against the directory | Check available agents, network, DC decision and tenant correlation |
-| Federation | Tenant redirects to the configured issuer | Compare [AD FS and proxy records](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing) with Entra sign-in and downstream app records |
+| Federation | Tenant redirects to the configured issuer | Compare [AD FS and proxy records](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing) with Entra sign-in and downstream app records |
 | Seamless SSO | Eligible intranet clients can use integrated sign-in | Check domain connectivity, browser policy, device state and real authentication method |
 
-Synchronization and authentication are independent choices. Before provisioning, inventory matching identifiers, verified UPN suffix, OU scope, duplicate objects and source of authority. Grant the connector only required permissions. Use one disposable synced user. Record a harmless attribute already included in the mapping, change it once in the authoritative directory, follow the [sync run](../../logging/docs/README.md#632-entra-connect-sync-operations), verify the target value and restore the source. A filtered attribute is a useful negative control.
+Synchronization and authentication are independent choices. Before provisioning, inventory matching identifiers, verified UPN suffix, OU scope, duplicate objects and source of authority. Grant the connector only required permissions. Use one disposable synced user. Record a harmless attribute already included in the mapping, change it once in the authoritative directory, follow the [sync run](../../logging/docs/00-index.md#632-entra-connect-sync-operations), verify the target value and restore the source. A filtered attribute is a useful negative control.
 
 Password writeback sends eligible cloud password changes back to AD and has separate permissions. For cloud groups provisioned to AD review current Cloud Sync support and migration from the retired Connect Sync group writeback v2 preview. Verify group scope, supported memberships and destination OU. Device synchronization depends on join design. Do not infer device provisioning from a successfully synchronized user. For Defender for Identity verify sensor support for each role, connectivity, service permissions, monitoring health and event prerequisites.
 
@@ -118,4 +118,4 @@ This query uses a Log Analytics workspace receiving interactive sign-ins. Check 
 - [Reporting API access](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-configure-prerequisites-for-reporting-api) · Microsoft
 - [Defender for Identity deployment](https://learn.microsoft.com/en-us/defender-for-identity/deploy/prerequisites) · Microsoft
 - Continue with [Investigation workbook](../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../overview/docs/01-course-map.md) · [Windows logging book](../logging/docs/README.md)
+- [Windows course map](../overview/docs/01-course-map.md) · [Windows logging book](../logging/docs/00-index.md)

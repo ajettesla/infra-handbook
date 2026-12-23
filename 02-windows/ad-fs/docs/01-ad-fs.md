@@ -93,7 +93,7 @@ Write-Host "Session: $($event.Session)"
 
 ## Sources and Next Steps
 
-- [AD FS and application sign-in](../../ad-fs/docs/13-ad-fs.md) · [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/README.md]
+- [AD FS and application sign-in](../../ad-fs/docs/13-ad-fs.md) · [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/00-index.md]
 
 ---
 

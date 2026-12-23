@@ -10,7 +10,7 @@ Prepare two isolated virtual machines for Windows Server 2022 and Windows 11. Bu
 
 - One Ubuntu host with KVM and libvirt installed.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
-- [Windows networking book](../../networking/docs/README.md) for DNS, DHCP and routing context.
+- [Windows networking book](../../networking/docs/00-index.md) for DNS, DHCP and routing context.
 
 ## Steps
 
@@ -24,7 +24,7 @@ Begin with [the single network](../../basics/docs/01-server-basics.md) on Ubuntu
 
 3. Give R1 an optional upstream NAT [network address translation] connection for approved updates. The host's Wi-Fi adapter stays upstream. Keep unsolicited inbound connections closed. Use a VM console for address changes. Confirm the current scope and DNS address with `ipconfig.exe /all`.
 
-4. Follow [server address, domain DNS and DHCP setup](../../networking/docs/README.md#33-set-the-first-server-address). Confirm name resolution and time before joining CL01. Keep an installation image, initial settings and a tested recovery method. Use supported backups for directory state.
+4. Follow [server address, domain DNS and DHCP setup](../../networking/docs/00-index.md#33-set-the-first-server-address). Confirm name resolution and time before joining CL01. Keep an installation image, initial settings and a tested recovery method. Use supported backups for directory state.
 
 ### 2. Expand only when a lesson needs it
 
@@ -74,7 +74,7 @@ nltest.exe /dsgetsite
 
 A /24 keeps the first 24 address bits as the network. CL02 resolves the gateway's address with ARP for remote IPv4 traffic. IPv6 uses Neighbor Discovery. Longest matching prefix wins before metric. A default route is the fallback. For a static route exercise preview `New-NetRoute -DestinationPrefix 10.10.40.0/24 -InterfaceAlias Ethernet -NextHop 10.10.20.1 -PolicyStore ActiveStore -WhatIf` on VLAN 20. A working default gateway already provides this path when the router knows the destination.
 
-Network Location Awareness and domain detection influence the firewall profile. Check DNS and domain connectivity if DomainAuthenticated is missing. A failed ping may mean ICMP filtering. A successful TCP test proves a transport connection only. Inspect the [protocol table](../../networking/docs/README.md#65-map-requests-to-the-right-destination) before testing an application.
+Network Location Awareness and domain detection influence the firewall profile. Check DNS and domain connectivity if DomainAuthenticated is missing. A failed ping may mean ICMP filtering. A successful TCP test proves a transport connection only. Inspect the [protocol table](../../networking/docs/00-index.md#65-map-requests-to-the-right-destination) before testing an application.
 
 ### 5. Decision points in DNS and DHCP
 
@@ -93,7 +93,7 @@ Network Location Awareness and domain detection influence the firewall profile. 
 
 In DNS Manager inspect the lab zone's type, dynamic updates, replication scope and transfer settings. Compare `Get-DnsServerZone`, `Get-DnsServerForwarder`, `Get-DnsServerRootHint` and `Get-DnsServerQueryResolutionPolicy`. Query the same test record against each active DC, then compare cached answers with `Get-DnsClientCache`. A hosts file or application resolver can change the client result.
 
-In DHCP Manager inspect lease duration, exclusions, reservations, policies, DNS settings and failover on both partners. Check `Get-DhcpServerv4DnsSetting -ScopeId $scope` on DHCP01. A client can obtain an IP while the service fails to update a record it does not own. Match actual client ID, lease interval and update result in [DNS logs](../../logging/docs/README.md#617-dns-changes-queries-and-debug-files) · [DHCP logs](../../logging/docs/README.md#618-dhcp-lease-and-configuration-logging). Conflict and declined addresses require checking static assignments, competing servers and exclusions. See [restore testing](../../recovery/docs/01-restore-drills.md) before changing the database.
+In DHCP Manager inspect lease duration, exclusions, reservations, policies, DNS settings and failover on both partners. Check `Get-DhcpServerv4DnsSetting -ScopeId $scope` on DHCP01. A client can obtain an IP while the service fails to update a record it does not own. Match actual client ID, lease interval and update result in [DNS logs](../../logging/docs/00-index.md#617-dns-changes-queries-and-debug-files) · [DHCP logs](../../logging/docs/00-index.md#618-dhcp-lease-and-configuration-logging). Conflict and declined addresses require checking static assignments, competing servers and exclusions. See [restore testing](../../recovery/docs/01-restore-drills.md) before changing the database.
 
 ## Verify
 
@@ -125,4 +125,4 @@ In DHCP Manager inspect lease duration, exclusions, reservations, policies, DNS 
 - [Encrypted DNS clients](https://learn.microsoft.com/en-us/windows-server/networking/dns/doh-client-support) · Microsoft
 - [DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/dnssec-overview) · Microsoft
 - Continue with [Investigation workbook](19-investigation-workbook.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

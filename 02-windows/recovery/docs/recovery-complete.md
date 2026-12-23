@@ -131,7 +131,7 @@ After any isolated restore, verify the service actually works:
 - [CA migration](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/migrate-certification-authority) · Microsoft
 - [AD FS rapid restore](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-rapid-restore-tool) · Microsoft
 - Continue with [Measure host and collector health](02-performance.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)# Measure host and collector health
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)# Measure host and collector health
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -268,4 +268,4 @@ Use [delivery calculations](../../collection/docs/18-collection-quality.md) befo
 - [Performance counters](https://learn.microsoft.com/en-us/windows/win32/perfctrs/about-performance-counters) · Microsoft
 - [Forwarding performance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/configure-eventlog-forwarding-performance) · Microsoft
 - Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

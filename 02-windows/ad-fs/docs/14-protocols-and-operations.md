@@ -10,7 +10,7 @@ Compare SAML assertions, ID tokens and access tokens and identify the intended c
 
 - One AD FS farm with at least one relying party trust and one claims provider trust.
 - [Windows lab overview](../../overview/docs/00-index.md) and [AD FS and application sign-in](13-ad-fs.md).
-- [AD FS audit controls](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing).
+- [AD FS audit controls](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing).
 
 ## Steps
 
@@ -74,7 +74,7 @@ Internal DNS for `fs.lab.example` should resolve to the internal federation serv
 
 On the test proxy use Server Manager → Remote Access → Web Application Proxy → post-deployment configuration. Enter the federation service name, authorized setup identity and matching endpoint certificate. Publish only intended services. Verify external routing, proxy trust and health without exposing the internal farm directly.
 
-Internal integrated authentication can reuse Windows sign-in. Forms, certificate sign-in, MFA and device registration depend on enabled methods and access policy. Confirm device registration separately. Match the actual external address through a trusted proxy chain. Use [Extranet Smart Lockout diagnostics](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing) before interpreting 1210 or 4740.
+Internal integrated authentication can reuse Windows sign-in. Forms, certificate sign-in, MFA and device registration depend on enabled methods and access policy. Confirm device registration separately. Match the actual external address through a trusted proxy chain. Use [Extranet Smart Lockout diagnostics](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing) before interpreting 1210 or 4740.
 
 ### 5. Change one trust dependency at a time
 
@@ -118,4 +118,4 @@ For suspicious federation changes compare an approved before/after configuration
 - [Token certificates](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs) · Microsoft
 - [AD FS recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-rapid-restore-tool) · Microsoft
 - Continue with [Server roles](../server-roles/docs/18-server-roles.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

@@ -131,7 +131,7 @@ Record the history setting and both audit flags. On a localized system find the 
 
 #### 3.2 Enable Missing Evidence Only in a Local Trial
 
-History affects every task on this computer. Task definitions can include sensitive arguments. Keep logs private. On managed computers request the change from the [policy owner](../../logging/docs/README.md#33-apply-one-domain-audit-policy).
+History affects every task on this computer. Task definitions can include sensitive arguments. Keep logs private. On managed computers request the change from the [policy owner](../../logging/docs/00-index.md#33-apply-one-domain-audit-policy).
 
 On a private, locally managed lab, run only the lines needed for missing settings. Record what you changed.
 

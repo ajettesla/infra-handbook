@@ -2,7 +2,7 @@
 
 [Sysmon IDs and Defender](17-sysmon-and-defender.md) · [Collection checks](18-collection-quality.md)
 
-[Verify source generation](../../logging/docs/README.md) and [test a detection against raw and parsed events](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+[Verify source generation](../../logging/docs/00-index.md) and [test a detection against raw and parsed events](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 >
@@ -15,7 +15,7 @@ Compare source XML with received data in Windows Event Collector, Bindplane, Spl
 ## Prerequisites
 
 - A monitored Windows member and one chosen collector or test destination.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Read XML and follow a session](../../logging/docs/README.md#81-read-xml-and-follow-a-session).
+- [Windows lab overview](../../overview/docs/00-index.md) and [Read XML and follow a session](../../logging/docs/00-index.md#81-read-xml-and-follow-a-session).
 
 ## Steps
 
@@ -152,7 +152,7 @@ $provider = Get-WinEvent -ListProvider 'Microsoft-Windows-Sysmon'
 $provider.Events | Sort-Object Id,Version | Select-Object Id,Version
 ```
 
-On the standalone Sysinternals edition inspect `.\Sysmon64.exe -s` for its schema and `.\Sysmon64.exe -c` for its configuration. Keep a restorable copy of the original managed XML. The [scoped sample](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/sysmon-visibility.xml) selects specific shells, a test directory, a Registry branch, permanent WMI registrations and a DNS suffix. Check compatibility before applying the [configuration exercise](../../logging/docs/README.md#38-choose-a-sysmon-test-configuration). A configuration update replaces the active filter set.
+On the standalone Sysinternals edition inspect `.\Sysmon64.exe -s` for its schema and `.\Sysmon64.exe -c` for its configuration. Keep a restorable copy of the original managed XML. The [scoped sample](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/sysmon-visibility.xml) selects specific shells, a test directory, a Registry branch, permanent WMI registrations and a DNS suffix. Check compatibility before applying the [configuration exercise](../../logging/docs/00-index.md#38-choose-a-sysmon-test-configuration). A configuration update replaces the active filter set.
 
 An include rule selects matches. Exclude rules remove matches and take priority where both match. Set groupRelation deliberately. With no child conditions an exclude list excludes nothing for that event type. Test one included and one outside-scope object. Check hashes configured for the use case. A hash can identify a file version. It cannot establish trust on its own. High-rate image loads and network events deserve a separate volume test.
 
@@ -250,7 +250,7 @@ For export choose a supported event streaming configuration and select only requ
 - [DeviceProcessEvents](https://learn.microsoft.com/en-us/microsoft-365/security/defender/advanced-hunting-deviceprocessevents-table)
 - [Stream to Event Hubs](https://learn.microsoft.com/en-us/defender-xdr/streaming-api-event-hub)
 - [Stream to storage](https://learn.microsoft.com/en-us/defender-xdr/streaming-api-storage)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)
 
 # Forwarding reliability and parser checks
 
@@ -264,7 +264,7 @@ Compare source, forwarded and parsed copies, timing and event counts. Save the q
 
 - One Windows member server or workstation with a collector or agent installed.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Sysmon, forwarding and SIEM](16-sysmon-and-forwarding.md).
-- [Prove delivery from source to detection](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+- [Prove delivery from source to detection](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
 
 ## Steps
 
@@ -295,7 +295,7 @@ Use `wecutil.exe es`, `wecutil.exe gs LabDC /f:xml` and `wecutil.exe gr LabDC`. 
 
 5. For higher availability split computer groups across collectors or deliberately duplicate specific subscriptions and deduplicate downstream. Two collectors need separate capacity, state and failure monitoring. Record source coverage and reconcile host moves. Test restoration after one collector returns.
 
-A Bindplane Windows Events configuration wraps a collector implementation. In a standalone OpenTelemetry Collector verify the installed distribution includes the Windows event log receiver, the receiver is attached to a logs pipeline, its channel is the internal name, and storage extensions are active. Compare raw XML against structured output and rendered text. File inputs require independent multiline, timestamp and rotation rules. Use [the Windows filter](../../logging/docs/README.md#52-forward-windows-events-to-a-collector) and [Splunk examples](../../logging/docs/README.md#54-configure-one-splunk-forwarder-input) as a starting point.
+A Bindplane Windows Events configuration wraps a collector implementation. In a standalone OpenTelemetry Collector verify the installed distribution includes the Windows event log receiver, the receiver is attached to a logs pipeline, its channel is the internal name, and storage extensions are active. Compare raw XML against structured output and rendered text. File inputs require independent multiline, timestamp and rotation rules. Use [the Windows filter](../../logging/docs/00-index.md#52-forward-windows-events-to-a-collector) and [Splunk examples](../../logging/docs/00-index.md#54-configure-one-splunk-forwarder-input) as a starting point.
 
 ### 3. Measure resource cost fairly
 
@@ -332,7 +332,7 @@ Splunk index time has second-level precision. For Google SecOps calculate `(inge
 
 UDM [Unified Data Model] roles depend on event semantics. Principal commonly represents the initiator, target the affected resource, observer an intermediate witness and source the originating entity for applicable event types. A collector host is not automatically the initiating workstation. Check security_result, authentication fields and object types. Entity records describe context and have a different lifecycle from events.
 
-In a test feed compare raw and parsed records. Start with a time window and confirmed log type. Add the product event type, then one mapped field at a time. For missing fields check original presence, XML rendering, truncation and parser support. Test any parser extension against a representative positive and negative set, preserve the original mapping and compare error counts before promotion. Track devices missing expected logs and last successful arrival separately from parser failure rates. Review the [AD FS search and rule](../../logging/docs/README.md#55-check-the-google-secops-parser).
+In a test feed compare raw and parsed records. Start with a time window and confirmed log type. Add the product event type, then one mapped field at a time. For missing fields check original presence, XML rendering, truncation and parser support. Test any parser extension against a representative positive and negative set, preserve the original mapping and compare error counts before promotion. Track devices missing expected logs and last successful arrival separately from parser failure rates. Review the [AD FS search and rule](../../logging/docs/00-index.md#55-check-the-google-secops-parser).
 
 ## Verify
 
@@ -364,4 +364,4 @@ In a test feed compare raw and parsed records. Start with a time window and conf
 - [Defender parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/msdefender-atp) · Google Cloud
 - [Parser extension examples](https://docs.cloud.google.com/chronicle/docs/event-processing/parser-extension-examples) · Google Cloud
 - Continue with [94 detection ideas and false-positive checks](../detections/docs/01-catalogue.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

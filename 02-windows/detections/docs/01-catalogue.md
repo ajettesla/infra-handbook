@@ -1,8 +1,8 @@
 # Windows detection catalogue
 
-**94 investigation ideas** for modules 53–57. Each row is a starting point to test. The ATT&CK column describes a possible behavior when the supporting evidence exists. A dash means the observation alone is too general to justify a specific mapping. IDs refer to Security unless the source is named. Verify the provider and [enable the controls](../../logging/docs/README.md#72-windows-logging-settings-by-event-id) before counting events.
+**94 investigation ideas** for modules 53–57. Each row is a starting point to test. The ATT&CK column describes a possible behavior when the supporting evidence exists. A dash means the observation alone is too general to justify a specific mapping. IDs refer to Security unless the source is named. Verify the provider and [enable the controls](../../logging/docs/00-index.md#72-windows-logging-settings-by-event-id) before counting events.
 
-1. Define the expected decision, source role, account, group or object and time window. Keep event time and arrival time separately. Validate real fields against [XML and parsed data](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+1. Define the expected decision, source role, account, group or object and time window. Keep event time and arrival time separately. Validate real fields against [XML and parsed data](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
 2. Start with one expected positive, one permitted near miss, a duplicate copy, a missing join key and a late event. Test historical or invented records for disruptive actions. A source with no required audit coverage is unknown.
 3. Compare against peers by role. Record sample size, threshold, reason, test period, expected exceptions and review date. Run without automated response until false positives and missing evidence are understood.
 4. For an alert preserve original records and collect independent evidence before attributing a change to a user. Record what was observed, alternative explanations, unresolved questions and the next approved action. See [tested event chains](02-event-sequences.md) and [the evidence guide](../../forensics/docs/01-evidence.md).
@@ -34,7 +34,7 @@
 
 ## 54. Directory and trust changes
 
-[Source setup and event interpretation](../../logging/docs/README.md#64-ad-scope-and-replication)
+[Source setup and event interpretation](../../logging/docs/00-index.md#64-ad-scope-and-replication)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -95,7 +95,7 @@
 
 ## 56. Remote activity
 
-[Management requests](../../logging/docs/README.md#610-wmi-and-winrm-logging) · [Remote Desktop](../../logging/docs/README.md#611-remote-desktop-and-gateway-sessions) · [Firewall](../../logging/docs/README.md#613-firewall-decisions-and-changes)
+[Management requests](../../logging/docs/00-index.md#610-wmi-and-winrm-logging) · [Remote Desktop](../../logging/docs/00-index.md#611-remote-desktop-and-gateway-sessions) · [Firewall](../../logging/docs/00-index.md#613-firewall-decisions-and-changes)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -118,7 +118,7 @@
 
 ## 57. Data access and movement
 
-[Source setup and event interpretation](../../logging/docs/README.md#615-ntfs-files-and-network-shares)
+[Source setup and event interpretation](../../logging/docs/00-index.md#615-ntfs-files-and-network-shares)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -152,5 +152,5 @@ For a change to publication, signing or MFA policy, compare the actor and exact 
 - [ATT&CK defense impairment and event logs](https://attack.mitre.org/tactics/TA0112/)
 - [Logon attributes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
 - [Sysmon event definitions](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)
 

@@ -10,7 +10,7 @@ Reconstruct a Windows event without overstating the evidence. Distinguish what t
 
 - One Windows member server or workstation with an authorized evidence directory.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Sysmon, forwarding and SIEM](../collection/docs/16-sysmon-and-forwarding.md).
-- [Prove delivery from source to detection](../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+- [Prove delivery from source to detection](../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
 
 ## Steps
 
@@ -37,7 +37,7 @@ Get-WinEvent -Path $dest -Oldest -MaxEvents 5 |
     Select-Object TimeCreated, MachineName, ProviderName, Id, RecordId
 ```
 
-The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../logging/docs/README.md#56-prove-delivery-from-source-to-detection).
+The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
 
 ### 2. Evidence by question
 
@@ -126,4 +126,4 @@ Record observation, source, confidence, missing data, competing explanation, sco
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) · Microsoft
 - Continue with [Investigation workbook](../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../overview/docs/01-course-map.md) · [Windows logging book](../logging/docs/README.md)
+- [Windows course map](../overview/docs/01-course-map.md) · [Windows logging book](../logging/docs/00-index.md)

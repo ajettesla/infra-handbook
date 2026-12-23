@@ -10,7 +10,7 @@ Compare both Registry views and capture a change to a disposable value. Identify
 
 - One Windows member server or workstation with an elevated console.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
-- [Registry value auditing](../../logging/docs/README.md#614-registry-value-auditing) for the 4657 exercise.
+- [Registry value auditing](../../logging/docs/00-index.md#614-registry-value-auditing) for the 4657 exercise.
 
 ## Steps
 
@@ -77,7 +77,7 @@ Unless otherwise marked the following paths are relative to HKLM. These are insp
 
 ### 4. Exercise with a safe target
 
-Use only the disposable key in [the 4657 lab](../../logging/docs/README.md#614-registry-value-auditing). Inspect permissions and audit rules:
+Use only the disposable key in [the 4657 lab](../../logging/docs/00-index.md#614-registry-value-auditing). Inspect permissions and audit rules:
 
 ```powershell
 # Check access rules
@@ -127,4 +127,4 @@ For Group Policy Preferences use **Computer Configuration → Preferences → Wi
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
 - Continue with [Users, groups and permissions](../accounts/docs/05-accounts-and-permissions.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

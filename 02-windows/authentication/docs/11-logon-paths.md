@@ -10,7 +10,7 @@ Trace one user from desktop sign-in to a remote service and identify where crede
 
 - One Windows member server or workstation with a domain account and access to Security logs.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Kerberos, NTLM and LDAP](10-windows-authentication.md).
-- [Read XML and follow a session](../../logging/docs/README.md#81-read-xml-and-follow-a-session).
+- [Read XML and follow a session](../../logging/docs/00-index.md#81-read-xml-and-follow-a-session).
 
 ## Steps
 
@@ -73,13 +73,13 @@ Credential Manager and Windows Vault store selected credentials for later use. D
 
 When APP01 needs to reach a second service on behalf of a user, identify both service accounts. Unconstrained delegation has broad scope. Traditional constrained delegation limits destination SPNs on the caller. Resource-based constrained delegation (RBCD) is controlled by the receiving resource. S4U2Self can obtain a service ticket to the service for a user. S4U2Proxy can request a permitted backend ticket using evidence of that user.
 
-Review account protection, authentication policies, silos and allowed destinations. Use [scoped 5136 auditing](../../logging/docs/README.md#64-ad-scope-and-replication) on SPN, userAccountControl, msDS-AllowedToDelegateTo and msDS-AllowedToActOnBehalfOfOtherIdentity. Do not grant delegation just to test visibility.
+Review account protection, authentication policies, silos and allowed destinations. Use [scoped 5136 auditing](../../logging/docs/00-index.md#64-ad-scope-and-replication) on SPN, userAccountControl, msDS-AllowedToDelegateTo and msDS-AllowedToActOnBehalfOfOtherIdentity. Do not grant delegation just to test visibility.
 
 ### 5. Reduce NTLM in stages
 
 NTLM uses Negotiate, Challenge and Authenticate messages. A member server can pass domain validation through Netlogon to a DC. A local authority can validate its own accounts. LM and NTLMv1 are legacy methods. NTLMv2 improves the exchange but still merits a dependency review. Signing protects integrity, sealing adds confidentiality where negotiated and Extended Protection can bind authentication to a service or protected channel.
 
-1. Turn on the [three audit options](../../logging/docs/README.md#67-ntlm-kerberos-and-logon-results) first. Inventory client process, target service, account, destination, validation host and observed protocol version. A 4776 alone cannot establish NTLMv1.
+1. Turn on the [three audit options](../../logging/docs/00-index.md#67-ntlm-kerberos-and-logon-results) first. Inventory client process, target service, account, destination, validation host and observed protocol version. A 4776 alone cannot establish NTLMv1.
 
 2. Compare hostname, expected SPN owner, aliases, DNS, time, trusts and service support. Logons using IP addresses or local accounts can follow other paths. Use the application's supported service name.
 
@@ -91,7 +91,7 @@ NTLM uses Negotiate, Challenge and Authenticate messages. A member server can pa
 
 For LDAP, use `ldp.exe` with the approved FQDN, valid TLS trust and an authenticated bind. Compare a base search at RootDSE with a subtree search limited to the lab OU using `(&(objectCategory=person)(objectClass=user))` and only `sAMAccountName` and `objectGUID`. A simple bind needs transport protection. SASL can negotiate signing or sealing. Anonymous discovery may expose limited RootDSE data. StartTLS upgrades an existing LDAP connection. LDAPS starts with TLS.
 
-Compare the Global Catalog's partial attributes and [2889, 3039 and 1644](../../logging/docs/README.md#65-ldap-and-directory-diagnostics) before diagnosing a missing object.
+Compare the Global Catalog's partial attributes and [2889, 3039 and 1644](../../logging/docs/00-index.md#65-ldap-and-directory-diagnostics) before diagnosing a missing object.
 
 ## Verify
 
@@ -122,4 +122,4 @@ Compare the Global Catalog's partial attributes and [2889, 3039 and 1644](../../
 - [Delegation](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview) · Microsoft
 - [4768 versions and fields](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768) · Microsoft
 - Continue with [WMI, WinRM, RDP and SSH](../remote-management/docs/11-remote-management.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)

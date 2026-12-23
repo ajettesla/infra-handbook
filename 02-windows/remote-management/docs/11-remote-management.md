@@ -1,6 +1,6 @@
 # WMI, WinRM, RDP and SSH
 
-[WMI and WinRM](../../logging/docs/README.md#610-wmi-and-winrm-logging), [RDP](../../logging/docs/README.md#611-remote-desktop-and-gateway-sessions) and [firewall logging](../../logging/docs/README.md#613-firewall-decisions-and-changes).
+[WMI and WinRM](../../logging/docs/00-index.md#610-wmi-and-winrm-logging), [RDP](../../logging/docs/00-index.md#611-remote-desktop-and-gateway-sessions) and [firewall logging](../../logging/docs/00-index.md#613-firewall-decisions-and-changes).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 

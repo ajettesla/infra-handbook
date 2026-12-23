@@ -102,7 +102,7 @@ On CL01 sign out and back in as Priya. Read `\\FS01.lab.example\Reports\sample.t
 
 ### 5.3 SMB Auditing
 
-On FS01 inspect Security 4624 type 3, 5140, 5145 and 4663 according to [Audit Labs](../../logging/docs/README.md#75-audit-settings-by-role). Record user, share, relative name and underlying local path. SMB signing protects message integrity. Encryption also hides content in transit. Neither substitutes for a DACL. Remove the lab share through Shared Folders → Shares → Stop Sharing after closing test handles. Removing a share leaves the underlying data.
+On FS01 inspect Security 4624 type 3, 5140, 5145 and 4663 according to [Audit Labs](../../logging/docs/00-index.md#75-audit-settings-by-role). Record user, share, relative name and underlying local path. SMB signing protects message integrity. Encryption also hides content in transit. Neither substitutes for a DACL. Remove the lab share through Shared Folders → Shares → Stop Sharing after closing test handles. Removing a share leaves the underlying data.
 
 ## 6. Restore One File Before Relying on Backups
 

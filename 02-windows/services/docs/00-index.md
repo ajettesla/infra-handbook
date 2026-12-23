@@ -176,7 +176,7 @@ If PowerShell reports no matches, confirm the time and retained history. If it r
 
 ### 4.2 Enable Installation Evidence Only Where It Is Needed
 
-Use a private, locally managed member computer. A domain administrator should set managed policy through [Group Policy](../../logging/docs/README.md#33-apply-one-domain-audit-policy). The System records above are independent of this Security setting.
+Use a private, locally managed member computer. A domain administrator should set managed policy through [Group Policy](../../logging/docs/00-index.md#33-apply-one-domain-audit-policy). The System records above are independent of this Security setting.
 
 1. In an elevated console, run `auditpol.exe /get /subcategory:"Security System Extension"`. Record the exact success and failure settings. On another language build, find the local name with `auditpol.exe /list /subcategory:*`.
 2. If success auditing is off and the lab permits it, run `auditpol.exe /set /subcategory:"Security System Extension" /success:enable`. Repeat the first check. Leave the failure setting alone.
@@ -230,7 +230,7 @@ Use a separate, vendor-supported lab application with a documented health check.
 
 ## Sources and Next Steps
 
-- [Windows course map](../../overview/docs/01-course-map.md] · [Execution context](../../powershell/docs/README.md#71-compare-execution-contexts] · [Service detection exercise](../../detections/docs/02-event-sequences.md]
+- [Windows course map](../../overview/docs/01-course-map.md] · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts] · [Service detection exercise](../../detections/docs/02-event-sequences.md]
 
 ---
 

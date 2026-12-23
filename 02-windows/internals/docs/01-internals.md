@@ -145,7 +145,7 @@ Compare process creation times with the parent, and convert a measured disk late
 - [Object handles](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/object-handles)
 - [Boot protection](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process)
 - [Windows recovery environment](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/README.md]
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md]
 
 ---
 
