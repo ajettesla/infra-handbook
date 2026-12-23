@@ -2,6 +2,8 @@
 
 [67-module Windows course map](01-course-map.md) · [KVM and GNS3](../../labs/docs/20-enterprise-network.md) · [Detection cases](../../detections/docs/01-catalogue.md) · [Investigation guide](../../forensics/docs/01-evidence.md)
 
+**[PowerShell book](../../powershell/docs/README.md)** · [First command](../../powershell/docs/README.md#11-ask-one-question) · [Services](../../services/docs/01-service-identity.md) · [Scheduled reports](../../scheduled-tasks/docs/01-task-history.md) · [Shell logging](../../powershell/docs/README.md#92-find-the-right-powershell-log)
+
 **[Windows networking book](../../networking/docs/README.md)** · [First connection](../../networking/docs/README.md#13-make-one-connection-and-watch-it-close) · [Ports](../../networking/docs/README.md#65-map-requests-to-the-right-destination) · [Network evidence](../../networking/docs/README.md#part-9-network-evidence)
 
 **[Windows logging book](../../logging/docs/README.md)** · [Settings by event ID](../../logging/docs/README.md#72-windows-logging-settings-by-event-id) · [AD DS](../../logging/docs/README.md#62-ad-accounts-computers-and-groups) · [AD FS](../../logging/docs/README.md#66-ad-fs-sign-in-and-token-auditing) · [Test delivery](../../logging/docs/README.md#56-prove-delivery-from-source-to-detection)
@@ -10,7 +12,7 @@ Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sig
 
 ## Reading order
 
-- **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell basics](../../powershell/docs/03-powershell.md), [the PowerShell course](../../powershell/docs/00-index.md) and [event logging](../../logging/docs/README.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
+- **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell from your first command](../../powershell/docs/README.md) and [event logging](../../logging/docs/README.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
 - **Domain lab** — assign the [server address](../../networking/docs/README.md#33-set-the-first-server-address), [create the forest](../../active-directory/docs/09-active-directory.md), then return to DHCP authorization and client enrollment. Add FS01 before testing group permissions on a share.
 - **Security monitoring** — choose the [audit settings](../../logging/docs/README.md#75-audit-settings-by-role) that match your server role. Compare [raw events](../../logging/docs/README.md#81-read-xml-and-follow-a-session) with their [forwarded copies](../../collection/docs/16-sysmon-and-forwarding.md).
 - **Investigation practice** — use the [workbook](../../labs/docs/19-investigation-workbook.md) to distinguish failed authentication, denied access and missing logs.
@@ -25,7 +27,7 @@ The examples use an isolated network and disposable identities. Review commands 
 |---|---|---|---|
 | 01 | [Server editions and first lab](../../basics/docs/01-server-basics.md) | Select a Windows edition and prepare an isolated Windows Server 2022 lab on KVM. | draft |
 | 02 | [Boot and performance](../../internals/docs/02-boot-and-performance.md) | Locate a startup problem and connect a running service to its process, CPU, memory and disk activity. | draft |
-| 03 | [PowerShell and automation](../../powershell/docs/03-powershell.md) | Work with PowerShell objects, read named XML fields and produce a daily channel report. | draft |
+| 03 | [PowerShell and automation](../../powershell/docs/README.md) | Work with PowerShell objects, read named XML fields and verify a two-channel report. | Local report checked |
 | 04 | [First Windows event](../../logging/docs/README.md#21-find-your-first-windows-event) | Read an existing System event in PowerShell and Event Viewer. | draft |
 
 ### Local administration
@@ -69,7 +71,3 @@ The examples use an isolated network and disposable identities. Review commands 
 - [Scripting](../../../11-scripting/overview/docs/00-index.md)
 - [Security](../../../08-security/overview/docs/00-index.md)
 - [SIEM and detection engineering](../../../08-security/siem/docs/00-index.md)
-
-## Practice tracks
-
-[PowerShell course](../../powershell/docs/00-index.md) · [Services](../../services/docs/01-service-identity.md) · [Scheduled tasks](../../scheduled-tasks/docs/01-task-history.md)

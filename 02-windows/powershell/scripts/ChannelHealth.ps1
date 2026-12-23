@@ -2,7 +2,7 @@
 param([string]$OutputDirectory='C:\LabReports')
 $ErrorActionPreference = 'Stop'
 try {
-    $stamp = [datetime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
+    $stamp = [datetime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ',[Globalization.CultureInfo]::InvariantCulture)
     $rows = foreach ($name in 'System','Application') {
         $c = Get-WinEvent -ListLog $name
         [pscustomobject]@{

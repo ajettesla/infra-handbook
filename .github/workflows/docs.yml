@@ -146,6 +146,9 @@ jobs:
 
           for directory, source_path, minimum in [
               ('02-windows/logging', '02-windows/logging/docs/README.md', 6),
+              ('02-windows/powershell', '02-windows/powershell/docs/README.md', 2),
+              ('02-windows/services/01-service-identity', '02-windows/services/docs/01-service-identity.md', 1),
+              ('02-windows/scheduled-tasks/01-task-history', '02-windows/scheduled-tasks/docs/01-task-history.md', 1),
               ('02-windows/networking', '02-windows/networking/docs/README.md', 9),
               ('03-networking', '03-networking/overview/docs/00-index.md', 7),
           ]:
@@ -240,6 +243,31 @@ jobs:
       - name: Validate the Windows networking book against installed command parameters
         shell: powershell
         run: ./02-windows/networking/scripts/Test-NetworkBook.ps1
+      - name: Read Windows Time service state without changing it
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $svc = Get-CimInstance Win32_Service -Filter "Name='W32Time'"
+          if ($svc.Name -ne 'W32Time' -or !$svc.StartName -or !$svc.StartMode) {
+            throw 'Windows Time service configuration missing'
+          }
+          $null = Get-Service -Name W32Time -RequiredServices
+          $null = Get-Service -Name W32Time -DependentServices
+          if ($svc.State -eq 'Running' -and $svc.ProcessId -gt 0) {
+            $group = @(Get-CimInstance Win32_Service -Filter "ProcessId=$($svc.ProcessId)")
+            if ('W32Time' -notin $group.Name) { throw 'Service to process mapping changed' }
+            Write-Output 'PASS running service mapped to host process'
+          }
+          Write-Output "PASS Windows Time configuration and dependencies (state $($svc.State))"
+      - name: Verify scheduled report output and reject eight invalid samples
+        shell: powershell
+        run: ./02-windows/scheduled-tasks/scripts/Test-ReportExamples.ps1
+      - name: Test the practice module under Windows PowerShell
+        shell: powershell
+        run: ./02-windows/powershell/scripts/Test-PowerShellBook.ps1
+      - name: Test the practice module under PowerShell 7
+        shell: pwsh
+        run: ./02-windows/powershell/scripts/Test-PowerShellBook.ps1
       - name: Check lesson examples in Windows PowerShell
         shell: powershell
         run: |

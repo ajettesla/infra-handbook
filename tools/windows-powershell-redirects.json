@@ -1,0 +1,18 @@
+{
+  "02-windows/03-powershell": "contents",
+  "02-windows/powershell/00-index": "contents",
+  "02-windows/powershell/01-shell": "12-identify-the-shell",
+  "02-windows/powershell/02-objects": "21-keep-the-original-answer",
+  "02-windows/powershell/03-language": "32-turn-three-readings-into-a-report",
+  "02-windows/powershell/04-providers": "41-find-the-store-behind-a-path",
+  "02-windows/powershell/05-functions": "52-return-one-row-even-when-a-read-fails",
+  "02-windows/powershell/06-errors": "54-preview-a-change-and-check-that-nothing-happened",
+  "02-windows/powershell/07-local": "61-identify-the-local-computer-and-account",
+  "02-windows/powershell/08-remoting": "81-decide-where-a-command-runs",
+  "02-windows/powershell/09-events": "64-extract-named-fields-from-xml",
+  "02-windows/powershell/10-automation": "72-run-the-report-outside-your-current-session",
+  "02-windows/powershell/11-quality": "93-test-the-reader-against-known-answers",
+  "02-windows/powershell/12-readiness": "101-check-the-expected-sources-for-each-role",
+  "02-windows/powershell/13-execution-context": "71-compare-execution-contexts",
+  "windows/powershell": "contents"
+}

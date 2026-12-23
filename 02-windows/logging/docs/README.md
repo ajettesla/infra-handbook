@@ -5223,7 +5223,7 @@ The remaining audit families matter when an application needs them. Inspect `aud
 
 | Component | Enable or inspect | Controlled test |
 |---|---|---|
-| PowerShell | [5.1 vs 7 module, script and transcript settings](../../powershell/docs/03-powershell.md) | Record a unique marker. Match 4104 fragments by host, ScriptBlockId and sequence. |
+| PowerShell | [5.1 vs 7 module, script and transcript settings](../../powershell/docs/README.md#92-find-the-right-powershell-log) | Record a unique marker. Match 4104 fragments by host, ScriptBlockId and sequence. |
 | WMI | [WMI Activity, namespace auditing and Sysmon](../../remote-management/docs/11-remote-management.md) | Compare a read, a permission denial and registration inventory. Do not expect a full query log in Operational. |
 | WinRM | Microsoft-Windows-WinRM/Operational on both ends | Compare Test-WSMan with an actual authorized session. |
 | RDP | TerminalServices-RemoteConnectionManager and LocalSessionManager Operational | Separate authentication, session creation, disconnect and reconnect. |
