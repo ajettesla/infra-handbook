@@ -114,7 +114,7 @@ Closing Event Viewer leaves the background service running. Opening the viewer c
 
 **Modern Windows events.** A provider can publish a **manifest** [description of its events, fields and destinations]. This gives Windows the layout of an event. A **template** [field list and data types] might specify a service name and a state.
 
-A program can register its provider with `EventRegister` and report an event with `EventWrite`. These are programming functions. You do not run them in Event Viewer. A provider definition tells you what *could* be reported. It proves nothing about which actions occurred.
+A provider definition tells you what *could* be reported. It proves nothing about which actions occurred.
 
 **Classic application events.** Older applications may register an event source and call `ReportEvent`. The source identifies the program and its message resources [text used to display an event]. Windows still supports reading these records. Their fields may be less descriptive than modern named fields.
 
@@ -135,11 +135,11 @@ The provider name on a sign-in record may be `Microsoft-Windows-Security-Auditin
 
 A **buffer** [temporary memory for waiting data] can fill when a reader or disk falls behind. A trace can lose events. Review capture statistics before treating a gap as proof of inactivity.
 
-**Service-owned files.** A web server may write a line for each request to a text file. Its own settings choose the path, fields and file lifetime. Enabling the Application log alone will not collect those lines.
-
 #### Follow the possible paths
 
 A **subscription** selects existing or new matching channel records for delivery. A **SIEM** [central system for searching security data and raising alerts] can receive copies from several paths.
+
+A provider can feed both an event channel and a trace. A service can also keep its own text log. Each arrow represents a possible path. No single Windows switch enables every path.
 
 ```mermaid
 flowchart TD
@@ -155,8 +155,6 @@ flowchart TD
     I --> J
     J --> K["SIEM search"]
 ```
-
-A provider can feed both an event channel and a trace. A service can also keep its own text log. Each arrow represents a possible path. No single Windows switch enables every path.
 
 | Format | What it holds | Suitable reader |
 |---|---|---|

@@ -444,15 +444,15 @@ Routing diagnosis may require elevation. It predicts a path. It does not require
 
 #### Read the route as one report
 
-The [Get-LabPath.ps1 helper](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/scripts/Get-LabPath.ps1) combines the selected source address, route and interface cost. It expects one literal IP address. It performs no name resolution or remote connection.
+`Find-NetRoute` combines the selected source address, route and interface cost. It expects one literal IP address. It performs no name resolution or remote connection.
 
 ```powershell
-.\02-windows\networking\scripts\Get-LabPath.ps1 -Destination 127.0.0.1
-.\02-windows\networking\scripts\Get-LabPath.ps1 -Destination ::1
-.\02-windows\networking\scripts\Get-LabPath.ps1 -Destination 10.10.10.20
+Find-NetRoute -RemoteIPAddress 127.0.0.1
+Find-NetRoute -RemoteIPAddress ::1
+Find-NetRoute -RemoteIPAddress 10.10.10.20
 ```
 
-Run from the repository's top folder. The first two examples use loopback and [passed on a Windows runner](https://github.com/ajettesla/infra-handbook/actions/runs/50952283659). The last example assumes CL01 has its lab address. Expect the selected source to match that address. A next hop of `0.0.0.0` on a local IPv4 route means direct delivery.
+Run from an administrator console. The first two examples use loopback. The last example assumes CL01 has its lab address. Expect the selected source to match that address. A next hop of `0.0.0.0` on a local IPv4 route means direct delivery.
 
 Compare the same fields on the server for a reply to the actual client. The table below predicts the outgoing path.
 
