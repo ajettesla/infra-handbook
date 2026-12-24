@@ -11,7 +11,7 @@ Select a Windows edition and prepare an isolated Windows Server 2022 lab on KVM.
 ## Prerequisites
 
 - A supported Windows installer and a private virtual network.
-- [Windows lab overview](../../overview/docs/00-index.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md).
 
 ## Steps
 

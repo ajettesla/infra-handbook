@@ -11,7 +11,7 @@ Create local identities and design group-based access for a file server and a ma
 ## Prerequisites
 
 - One workstation or member server for local users, with AD required only for the later exercises.
-- [Windows lab overview](../../overview/docs/00-index.md) and [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
 
 ## Steps
 
@@ -149,7 +149,7 @@ Identify a local user, domain user and service by SID and show group membership.
 ## Prerequisites
 
 - One workstation or member server with local users, and AD required only for the later exercises.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Users, groups and permissions](05-accounts-and-permissions.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permissions](05-accounts-and-permissions.md).
 - [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
 
 ## Steps

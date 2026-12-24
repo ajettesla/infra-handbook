@@ -5,7 +5,7 @@ A lab handbook for building infrastructure, operating it and understanding the l
 | Start here | First exercise |
 |---|---|
 | [Linux](01-linux/overview/docs/00-index.md) | Identify the host, check package sources and build a private virtual network. |
-| [Windows](02-windows/overview/docs/00-index.md) | [67-module course map](02-windows/overview/docs/00-index.md) · [Windows logging book](02-windows/logging/docs/logging.md) and [audit settings by event ID](02-windows/logging/docs/logging.md#72-windows-logging-settings-by-event-id) for AD, AD FS and member servers. |
+| [Windows](02-windows/overview/docs/overview-complete.md) | [67-module course map](02-windows/overview/docs/overview-complete.md) · [Windows logging book](02-windows/logging/docs/logging.md) and [audit settings by event ID](02-windows/logging/docs/logging.md#72-windows-logging-settings-by-event-id) for AD, AD FS and member servers. |
 | [Windows networking](02-windows/networking/docs/networking.md) | Observe a local connection, build a domain lab and trace a file request from client to server. |
 | [PowerShell](02-windows/powershell/docs/powershell-complete.md) | Turn event records into a report, then check whether a machine is ready to collect them. |
 | [Networking book](03-networking/overview/docs/00-index.md) | Follow a web request, [build the private network](03-networking/overview/docs/00-index.md#part-4-build), then break and repair the return path. |

@@ -11,7 +11,7 @@ Reconstruct a Windows event without overstating the evidence. Distinguish what t
 ## Prerequisites
 
 - One Windows member server or workstation with an authorized evidence directory.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Windows logging book](../../logging/docs/logging.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Windows logging book](../../logging/docs/logging.md).
 
 ## 1. Preserve the Minimum Useful Set
 

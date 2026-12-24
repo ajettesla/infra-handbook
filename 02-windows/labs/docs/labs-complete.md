@@ -13,7 +13,7 @@ Test a complete workflow from an authorized action to its local event, collected
 ### Prerequisites
 
 - Use the earlier chapters to prepare the machines required by each selected exercise.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Additional server roles and cloud identity](../../server-roles/docs/server-roles-complete.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Additional server roles and cloud identity](../../server-roles/docs/server-roles-complete.md).
 
 ### Steps
 
@@ -136,7 +136,7 @@ Prepare two isolated virtual machines for Windows Server 2022 and Windows 11. Bu
 ### Prerequisites
 
 - One Ubuntu host with KVM and libvirt installed.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Windows networking book](../../networking/docs/networking.md) for DNS, DHCP and routing context.
 
 ### Steps

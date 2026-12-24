@@ -320,7 +320,7 @@ An IPv4 address has four numbers. Each number represents eight bits [binary digi
 | `10.10.20.101/24` | Client on a different network |
 | `0.0.0.0/0` in a route | Fallback for IPv4 destinations without a more specific route |
 
-To see why the mask matters, split the first network into two `/25` networks. The mask becomes `255.255.255.128`. The blocks start at 0 and 128. Addresses `.20` and `.150` are now on different networks. A device using the old mask might still try local delivery. Read [the subnet calculations](../../../03-networking/overview/docs/00-index.md#part-2-address) for more examples.
+To see why the mask matters, split the first network into two `/25` networks. The mask becomes `255.255.255.128`. The blocks start at 0 and 128. Addresses `.20` and `.150` are now on different networks. A device using the old mask might still try local delivery. Read [the subnet calculations](../../../03-networking/overview/docs/overview-complete.md#part-2-address) for more examples.
 
 A **static address** is entered by an administrator. DHCP supplies an automatic address for a limited time. An automatic private address in `169.254.0.0/16` can appear when a Windows client cannot obtain an IPv4 lease. This fallback is called **APIPA** [Automatic Private IP Addressing]. Check the adapter and DHCP evidence before assigning a replacement.
 
@@ -1075,7 +1075,7 @@ If retiring the practice member, confirm local login first. Use System Propertie
 
 Windows uses the computer account for some operations before anyone signs in. Priya has a separate user account and group memberships. A background service can use yet another identity.
 
-On DC01 follow [the directory exercise](../../active-directory/docs/09-active-directory.md#3-organize-computers-and-users) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/storage-complete.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
+On DC01 follow [the directory exercise](../../active-directory/docs/09-active-directory.md#3-organize-computers-and-users) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/06-storage-and-shares.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
 
 | Object | Role in this request |
 |---|---|
@@ -2077,4 +2077,4 @@ Use disposable guests and console access. Start with a working test. Save the re
 | Session | Saved state for an ongoing exchange |
 | Zone | Portion of the DNS name tree managed together |
 
-[Contents](#contents) · [General networking](../../../03-networking/overview/docs/00-index.md) · [Windows laboratory](../../labs/docs/20-enterprise-network.md) · [Windows logging](../../logging/docs/README.md) · [Windows course map](../../overview/docs/01-course-map.md)
+[Contents](#contents) · [General networking](../../../03-networking/overview/docs/overview-complete.md) · [Windows laboratory](../../labs/docs/20-enterprise-network.md) · [Windows logging](../../logging/docs/README.md) · [Windows course map](../../overview/docs/01-course-map.md)

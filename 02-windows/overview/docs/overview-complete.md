@@ -47,7 +47,7 @@ The examples use an isolated network and disposable identities. Review commands 
 | 08 | [Windows networking book](../../networking/docs/networking.md) | Follow a connection through DNS, DHCP, domain access, firewall decisions and packet capture. | Local exercises checked |
 | 09 | [Active Directory and Group Policy](../../active-directory/docs/active-directory-complete.md) | Build a forest, join a client, create users and groups, scope policy and verify changes on a DC. | draft |
 | 10 | [Kerberos, NTLM and LDAP](../../authentication/docs/authentication-complete.md) | Trace one user from desktop sign-in to a remote service and identify where credentials were checked. | draft |
-| 11 | [WMI, WinRM, RDP and SSH](../../remote-management/docs/00-index.md) | Authorize scoped management access and separate host reachability from authentication and namespace rights. | draft |
+| 11 | [WMI, WinRM, RDP and SSH](../../remote-management/docs/remote-management.md) | Authorize scoped management access and separate host reachability from authentication and namespace rights. | draft |
 | 12 | [Certificates and AD CS](../../certificates/docs/certificates-complete.md) | Configure an isolated certification authority, issue a machine certificate and follow the request into the audit log. | draft |
 | 13 | [AD FS and application sign-in](../../ad-fs/docs/ad-fs-complete.md) | Trace federation from an application request through credential validation and token issuance. | draft |
 
@@ -70,8 +70,8 @@ The examples use an isolated network and disposable identities. Review commands 
 ## Related
 
 - [Linux storage and LVM](../../../01-linux/storage/docs/03-storage-and-lvm.md)
-- [Scripting](../../../11-scripting/overview/docs/00-index.md)
-- [Security](../../../08-security/overview/docs/00-index.md)
+- [Scripting](../../../11-scripting/overview/docs/overview-complete.md)
+- [Security](../../../08-security/overview/docs/overview-complete.md)
 - [SIEM and detection engineering](../../../08-security/siem/docs/00-index.md)
 
 ---
@@ -125,8 +125,8 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | 8 | Windows services | [6.19 · Service installation and state](../../logging/docs/logging.md#619-service-installation-and-state) · [Service identity](../../services/docs/00-index.md) · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts) | Resolve a service to its account, start type, process and state history |
 | 9 | Task Scheduler | [6.20 · Scheduled task changes and execution](../../logging/docs/logging.md#620-scheduled-task-changes-and-execution) · [Task history](../../scheduled-tasks/docs/00-index.md) · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts) | Compare task registration, actual execution and a fresh output file |
 | 10 | PowerShell and scripting | [PowerShell book](../../powershell/docs/00-index.md) · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts) | Create a report from named XML fields and run it in an unattended session |
-| 11 | WMI and CIM | [Remote access](../../remote-management/docs/00-index.md) · [Remote logs](../../logging/docs/logging.md#610-wmi-and-winrm-logging) | Record the transport, namespace permission and result of a read-only query |
-| 12 | Remote management | [6.11 · Remote Desktop and gateway sessions](../../logging/docs/logging.md#611-remote-desktop-and-gateway-sessions) · [Remote access](../../remote-management/docs/00-index.md) · [Remote logs](../../logging/docs/logging.md#610-wmi-and-winrm-logging) | Distinguish a listener failure from an authentication or permission failure |
+| 11 | WMI and CIM | [Remote access](../../remote-management/docs/remote-management.md) · [Remote logs](../../logging/docs/logging.md#610-wmi-and-winrm-logging) | Record the transport, namespace permission and result of a read-only query |
+| 12 | Remote management | [6.11 · Remote Desktop and gateway sessions](../../logging/docs/logging.md#611-remote-desktop-and-gateway-sessions) · [Remote access](../../remote-management/docs/remote-management.md) · [Remote logs](../../logging/docs/logging.md#610-wmi-and-winrm-logging) | Distinguish a listener failure from an authentication or permission failure |
 
 ## Part 3 · Networking
 

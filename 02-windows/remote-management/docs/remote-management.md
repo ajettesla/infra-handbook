@@ -11,7 +11,7 @@ Authorize scoped management access and separate host reachability from authentic
 ## Prerequisites
 
 - Two connected lab hosts, an ordinary management user and console access to the destination.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Kerberos, NTLM and LDAP](../../authentication/docs/10-windows-authentication.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Kerberos, NTLM and LDAP](../../authentication/docs/10-windows-authentication.md).
 
 ## Steps
 

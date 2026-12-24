@@ -9,7 +9,7 @@ Prove that a backup can restore the service. Verify contents, permissions, owner
 ## Prerequisites
 
 - One isolated member server with independent dedicated backup disk.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Host protection and recovery](../security/docs/17-protection-and-recovery.md) for baseline security context.
 
 ## Steps
@@ -142,7 +142,7 @@ Compare guest and hypervisor performance at the same time. Capture a repeatable 
 ## Prerequisites
 
 - One Windows member server or workstation with access to performance counters.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Boot and performance](../../internals/docs/02-boot-and-performance.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Boot and performance](../../internals/docs/02-boot-and-performance.md).
 - [Forwarding reliability and parser checks](../../collection/docs/18-collection-quality.md) for delivery calculations.
 
 ## Steps

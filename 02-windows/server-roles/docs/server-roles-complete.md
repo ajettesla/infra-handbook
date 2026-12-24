@@ -11,7 +11,7 @@ Follow the request and identity across IIS, RADIUS, file services and a hybrid d
 ## Prerequisites
 
 - Only the roles selected for the exercise. Cloud identity tests need an authorized tenant.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Host protection and recovery](../../security/docs/17-protection-and-recovery.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Host protection and recovery](../../security/docs/17-protection-and-recovery.md).
 
 ## Steps
 
@@ -124,7 +124,7 @@ Follow the request and identity across IIS, RADIUS, file services and a hybrid d
 ## Prerequisites
 
 - One Windows member server or workstation with access to the relevant role services.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Additional server roles and cloud identity](18-server-roles.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Additional server roles and cloud identity](18-server-roles.md).
 - [IIS access logs and request tracing](../../logging/docs/logging.md#622-iis-access-logs-and-request-tracing).
 
 ## Steps

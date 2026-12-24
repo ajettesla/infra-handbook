@@ -1,6 +1,6 @@
 site_name: 02-windows
 nav:
-- Overview: overview/docs/00-index.md
+- Overview: overview/docs/overview-complete.md
 - Getting started:
   - Server editions and first lab: basics/docs/01-server-basics.md
   - Boot and performance: internals/docs/internals-complete.md
@@ -15,7 +15,7 @@ nav:
 - Networking and identity:
   - Windows networking book: networking/docs/networking.md
   - Authentication: authentication/docs/authentication-complete.md
-  - WMI, WinRM, RDP and SSH: remote-management/docs/00-index.md
+  - WMI, WinRM, RDP and SSH: remote-management/docs/remote-management.md
   - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
 - Windows logging book: logging/docs/logging.md
 - Detection and investigation:

@@ -15,7 +15,7 @@ Compare source XML with received data in Windows Event Collector, Bindplane, Spl
 ## Prerequisites
 
 - A monitored Windows member and one chosen collector or test destination.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Read XML and follow a session](../../logging/docs/logging.md#81-read-xml-and-follow-a-session).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Read XML and follow a session](../../logging/docs/logging.md#81-read-xml-and-follow-a-session).
 
 ## Steps
 
@@ -263,7 +263,7 @@ Compare source, forwarded and parsed copies, timing and event counts. Save the q
 ## Prerequisites
 
 - One Windows member server or workstation with a collector or agent installed.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Sysmon, forwarding and SIEM](16-sysmon-and-forwarding.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Sysmon, forwarding and SIEM](16-sysmon-and-forwarding.md).
 - [Prove delivery from source to detection](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection).
 
 ## Steps

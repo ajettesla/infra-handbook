@@ -11,7 +11,7 @@ Resolve a running service to its account, start type, process and state history.
 ## Prerequisites
 
 - One Windows member server or workstation with an elevated console.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Execution contexts](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) for the difference between a shell identity and a service identity.
 
 ## 1. Identify the Service
@@ -362,7 +362,7 @@ Use a separate, vendor-supported lab application with a documented health check.
 - [4697: A service was installed in the system](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) · Microsoft
 - [Service Control Manager events](https://learn.microsoft.com/en-us/windows/win32/eventlog/service-control-manager-events) · Microsoft
 - Continue with [Trace a task from registration to output](../../scheduled-tasks/docs/scheduled-tasks-complete.md).
-- [Windows course map](../../overview/docs/00-index.md)
+- [Windows course map](../../overview/docs/overview-complete.md)
 
 ---
 

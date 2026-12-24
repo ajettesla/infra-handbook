@@ -11,7 +11,7 @@ Trace a task from registration to output. Explain which identity ran the task, w
 ## Prerequisites
 
 - One Windows member server or workstation with Task Scheduler access.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md) for the initial task registration.
 - [Execution contexts](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) for the difference between an interactive shell and a task principal.
 
@@ -498,7 +498,7 @@ Get-WinEvent -FilterHashtable @{LogName=$log; StartTime=(Get-Date).AddHours(-1)}
 - [4702: A scheduled task was updated](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4702) · Microsoft
 - [Task Scheduler operational channel](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-operational-channel) · Microsoft
 - Continue with [Host protection and recovery](../../security/docs/security-complete.md).
-- [Windows course map](../../overview/docs/00-index.md)
+- [Windows course map](../../overview/docs/overview-complete.md)
 
 ---
 

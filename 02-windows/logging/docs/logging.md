@@ -3509,7 +3509,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4656,4658,4660,4663,4670;S
 
 For the deletion exercise record the path and handle before removing only the disposable note file with confirmation. Compare 4656 request, 4663 exercised right, 4658 handle closure where enabled, 4660 deletion and 4670 permissions. A permission change and ownership change require comparing before and after security descriptors. For continuous integrity monitoring keep an independently protected baseline, schedule an authorized comparison, validate expected updates and alert on unexplained changes. Hashes alone miss permission changes.
 
-On CL01 read an allowed test document via [the lab share](../../storage/docs/storage-complete.md). On FS01 check Security 5140 initial share access per session, 5145 per-object access checks, and NTFS outcomes separately. Share creation, modification and deletion can generate 5142–5144. A successful share check can precede an NTFS denial. Enable the selected installed SMBServer/Security or Operational channel and SMBClient/Connectivity only on the relevant side with `wevtutil.exe sl "Microsoft-Windows-SMBClient/Connectivity" /e:true` or the discovered server name. Confirm the channel was present first.
+On CL01 read an allowed test document via [the lab share](../../storage/docs/06-storage-and-shares.md). On FS01 check Security 5140 initial share access per session, 5145 per-object access checks, and NTFS outcomes separately. Share creation, modification and deletion can generate 5142–5144. A successful share check can precede an NTFS denial. Enable the selected installed SMBServer/Security or Operational channel and SMBClient/Connectivity only on the relevant side with `wevtutil.exe sl "Microsoft-Windows-SMBClient/Connectivity" /e:true` or the discovered server name. Confirm the channel was present first.
 
 #### What you should see
 
@@ -5131,7 +5131,7 @@ Select a source machine, policy, extra audit requirement and controlled test for
 #### Prerequisites
 
 - Permission to review the relevant policy and read the source channel.
-- [Windows lab overview](../../overview/docs/00-index.md) and [AD FS and application sign-in](../../ad-fs/docs/13-ad-fs.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [AD FS and application sign-in](../../ad-fs/docs/13-ad-fs.md).
 
 #### Steps
 
@@ -5223,7 +5223,7 @@ The remaining audit families matter when an application needs them. Inspect `aud
 
 | Component | Enable or inspect | Controlled test |
 |---|---|---|
-| PowerShell | [5.1 vs 7 module, script and transcript settings](../../powershell/docs/00-index.md#92-find-the-right-powershell-log) | Record a unique marker. Match 4104 fragments by host, ScriptBlockId and sequence. |
+| PowerShell | [5.1 vs 7 module, script and transcript settings](../../powershell/docs/README.md#92-find-the-right-powershell-log) | Record a unique marker. Match 4104 fragments by host, ScriptBlockId and sequence. |
 | WMI | [WMI Activity, namespace auditing and Sysmon](../../remote-management/docs/11-remote-management.md) | Compare a read, a permission denial and registration inventory. Do not expect a full query log in Operational. |
 | WinRM | Microsoft-Windows-WinRM/Operational on both ends | Compare Test-WSMan with an actual authorized session. |
 | RDP | TerminalServices-RemoteConnectionManager and LocalSessionManager Operational | Separate authentication, session creation, disconnect and reconnect. |
@@ -5318,7 +5318,7 @@ Connect a destination logon with share activity using named fields and a short l
 #### Prerequisites
 
 - A verified 4624 record on the test file server and read access to that Security log.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Audit settings by role](#75-audit-settings-by-role).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Audit settings by role](#75-audit-settings-by-role).
 
 #### Read a real local event
 

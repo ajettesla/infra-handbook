@@ -11,7 +11,7 @@ Pilot endpoint controls, preserve investigation evidence and test an independent
 ## Prerequisites
 
 - A disposable endpoint, an approved management path and separate recovery storage.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Sysmon, forwarding and SIEM](../../collection/docs/16-sysmon-and-forwarding.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Sysmon, forwarding and SIEM](../../collection/docs/16-sysmon-and-forwarding.md).
 
 ## Steps
 
@@ -133,7 +133,7 @@ Pilot endpoint controls, preserve investigation evidence and test an independent
 ## Prerequisites
 
 - One Windows member server or workstation with console access.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Host protection and recovery](17-protection-and-recovery.md) for baseline context.
 
 ## Steps

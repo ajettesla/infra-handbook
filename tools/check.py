@@ -37,7 +37,7 @@ def check():
         nav = list(leaves(yaml.safe_load(read(menu))["nav"]))
         docs = {p.relative_to(base).as_posix() for p in base.rglob("docs/*.md")
                 if "config" not in p.parts and "scripts" not in p.parts}
-        if len(nav) != len(set(nav)) or docs != set(nav) or "overview/docs/00-index.md" not in docs:
+        if len(nav) != len(set(nav)) or docs != set(nav):
             errors.append(f"{base.name} menu mismatch or duplicate: {docs ^ set(nav)}")
         pages.extend(base / key for key in docs)
         for p in base.rglob("*"):

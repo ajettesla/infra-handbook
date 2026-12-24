@@ -690,7 +690,7 @@ Complete [one timed run and its cleanup](../../scheduled-tasks/docs/00-index.md)
 
 A **session** holds state between commands. Windows Remote Management (WinRM) can accept requests for a remote PowerShell session. An **endpoint** [configured place where the remote command runs] controls who connects and which commands are allowed.
 
-Use the [remote management lab](../../remote-management/docs/00-index.md) first. Use an approved member server with working domain name resolution, time and remote access. Kerberos [the domain's ticket-based sign-in method] lets this exercise use your current domain identity. Run the following from the client.
+Use the [remote management lab](../../remote-management/docs/remote-management.md) first. Use an approved member server with working domain name resolution, time and remote access. Kerberos [the domain's ticket-based sign-in method] lets this exercise use your current domain identity. Run the following from the client.
 
 ```powershell
 $node = Read-Host 'Enter the approved full server name'
@@ -978,7 +978,7 @@ Run the audit readiness script on each authorized lab host. Interpret the report
 - [Scripting Guidance](https://learn.microsoft.com/en-us/powershell/scripting/dev-cross-plat/scripting-guidance) · Microsoft
 - [Pester](https://github.com/pester/Pester) · Pester
 - [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) · PSScriptAnalyzer
-- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/logging.md]
+- [Windows course map](../../overview/docs/overview-complete.md) · [Windows logging book](../../logging/docs/logging.md]
 
 ---
 

@@ -11,7 +11,7 @@ Compare both Registry views and capture a change to a disposable value. Identify
 ## Prerequisites
 
 - One Windows member server or workstation with an elevated console.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Registry value auditing](../../logging/docs/logging.md#614-registry-value-auditing) for the 4657 exercise.
 
 ## 1. Identify the Owner and View
@@ -202,7 +202,7 @@ For Group Policy Preferences use **Computer Configuration → Preferences → Wi
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
 - Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
-- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/logging.md]
+- [Windows course map](../../overview/docs/overview-complete.md) · [Windows logging book](../../logging/docs/logging.md]
 
 ---
 

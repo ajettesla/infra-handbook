@@ -15,7 +15,7 @@ Build a forest, join a client, create users and groups, scope policy and verify 
 ## Prerequisites
 
 - Server 2022 with a fixed IP, a domain-capable client and a separate recovery password.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Windows networking book](../../networking/docs/networking.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Windows networking book](../../networking/docs/networking.md).
 
 ## Steps
 
@@ -176,7 +176,7 @@ Build a forest, join a client, create users and groups, scope policy and verify 
 ## Prerequisites
 
 - One Windows member server or workstation with access to a lab domain.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Active Directory and Group Policy](09-active-directory.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Active Directory and Group Policy](09-active-directory.md).
 - [AD accounts, computers and groups](../../logging/docs/logging.md#62-ad-accounts-computers-and-groups).
 
 ## Steps

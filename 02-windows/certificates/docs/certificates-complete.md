@@ -13,7 +13,7 @@ Configure an isolated certification authority, issue a machine certificate and f
 ## Prerequisites
 
 - A dedicated domain member for the test CA and an authorized enrollment group.
-- [Windows lab overview](../../overview/docs/00-index.md) and [WMI, WinRM, RDP and SSH](../../remote-management/docs/11-remote-management.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [WMI, WinRM, RDP and SSH](../../remote-management/docs/11-remote-management.md).
 
 ## Steps
 
@@ -122,7 +122,7 @@ Identify certificate authority, template and request ID from request through iss
 ## Prerequisites
 
 - One Windows member server or workstation with access to a lab certification authority.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Certificates and AD CS](12-certificate-services.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Certificates and AD CS](12-certificate-services.md).
 - [AD CS issuance and template auditing](../../logging/docs/logging.md#69-ad-cs-issuance-and-template-auditing).
 
 ## Steps
