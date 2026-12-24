@@ -6,7 +6,7 @@ Do they have the same problem? Before you change a password or a firewall rule, 
 
 A **network** connects devices so their programs can exchange information. Windows decides where to send each message, which program may receive it and which user may open the file. This book follows those decisions from both computers.
 
-[Single Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/docs/README.md) · [Offline copy](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/networking/docs/README.md) · [Glossary](#glossary)
+[Single Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/docs/networking.md) · [Offline copy](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/networking/docs/networking.md) · [Glossary](#glossary)
 
 ## Contents
 
@@ -177,6 +177,8 @@ The picture describes a new connection. A cached answer or an existing session c
 
 ## Part 2 The local network
 
+Having confirmed how a single program opens and closes a connection on one computer, the next step is to connect several computers. A local network joins adapters through switches and routers, and Windows must choose the right adapter, address and route for each packet.
+
 ### 2.1 Identify the parts before wiring them
 
 An **adapter** is a connection point Windows can use. It can be a physical Ethernet card, a Wi-Fi radio or a virtual device. An **interface** is the connection as the operating system sees it. Its index is a number Windows uses in commands.
@@ -307,6 +309,8 @@ Run `ncpa.cpl` for Network Connections. Double-click the matching adapter to ins
 [Contents](#contents)
 
 ## Part 3 Addresses and paths
+
+Two computers on the same switch still need to know each other's addresses and how to reach them. This part explains how Windows assigns and uses IPv4 addresses, routes packets between networks, and resolves names to addresses.
 
 ### 3.1 Decide who lives on the local network
 
@@ -566,6 +570,8 @@ For an optional isolated exercise, use two fresh guests on the same private swit
 
 ## Part 4 Names and directory services
 
+IP addresses work for machines, but people and programs use names. This part explains how Windows resolves names to addresses through DNS, how domain controllers are located, and how the directory service fits into network access.
+
 ### 4.1 Understand the two jobs called DNS
 
 The **Domain Name System** (DNS) stores information under names. A **resolver** is software that looks up an answer. A **DNS server** can hold records itself or ask other servers for answers.
@@ -777,6 +783,8 @@ DNSSEC checks signed DNS data. DNS over HTTPS protects the connection to a resol
 
 ## Part 5 Automatic settings
 
+Static addresses work for servers, but workstations need simpler setup. This part explains how DHCP lends addresses and settings automatically, and how clients renew or lose their leases.
+
 ### 5.1 Follow a lease from the first packet
 
 A **lease** is permission to use an address for a limited time. A **scope** contains an address range and settings for one network. A **reservation** associates an address with a client identifier. An **exclusion** sets aside part of a range so the server will not lend it from the ordinary pool.
@@ -798,7 +806,7 @@ sequenceDiagram
 
 The first four messages form **DORA** [Discover, Offer, Request, Acknowledgement]. A new client can broadcast from `0.0.0.0`. DHCPv4 uses UDP 67 at the server and UDP 68 at the client. Renewal can take only a request and an acknowledgement.
 
-At the renewal time the client normally tries the current server first. If that fails it later asks other servers during **rebinding**. A valid lease may keep a computer working during an outage. A new client can fail immediately.
+At the renewal time the client normally tries the current server first. If that fails it later asks other servers during **rebinding** [asking any available DHCP server for a new lease]. A valid lease may keep a computer working during an outage. A new client can fail immediately.
 
 ### 5.2 Prepare DHCP01 without creating a competing service
 
@@ -976,6 +984,8 @@ For a disposable installation, save the lease evidence. Remove only the newly cr
 [Contents](#contents)
 
 ## Part 6 Domain access
+
+An address gets a packet to the right computer, but identity decides who may open the file. This part explains how Windows checks time, joins a domain, and authenticates a user on a file server.
 
 ### 6.1 Check time before interpreting a sign-in
 
@@ -1204,6 +1214,8 @@ Dynamic server ports and temporary client source ports can have the same numeric
 
 ## Part 7 Traffic controls
 
+Identity and addressing are not enough. Windows Firewall and other policy layers can allow or block traffic. This part explains how to find which rule applied and how to test a narrow rule.
+
 ### 7.1 Find the profile Windows actually applied
 
 A **firewall** evaluates network traffic against rules. **Inbound** means arriving at the computer you are inspecting. The same connection is outbound on the other computer. A **profile** is a group of settings Windows applies according to the network it detects.
@@ -1299,7 +1311,7 @@ auditpol.exe /get /subcategory:"Filtering Platform Packet Drop"
 auditpol.exe /get /subcategory:"MPSSVC Rule-Level Policy Change"
 ```
 
-Record each success and failure setting. For this short example use an unmanaged disposable member where **all three started at No Auditing**. If a setting was already enabled, preserve it and use the [audit backup and restore instructions](../../logging/docs/README.md#32-save-settings-before-a-change).
+Record each success and failure setting. For this short example use an unmanaged disposable member where **all three started at No Auditing**. If a setting was already enabled, preserve it and use the [audit backup and restore instructions](../../logging/docs/logging.md#32-save-settings-before-a-change).
 
 ```powershell
 auditpol.exe /set /subcategory:"Filtering Platform Connection" /success:enable /failure:enable
@@ -1440,6 +1452,8 @@ auditpol.exe /get /subcategory:"MPSSVC Rule-Level Policy Change"
 
 ## Part 8 Other paths
 
+Wired Ethernet and domain authentication cover the common case, but Wi-Fi, web traffic, remote management and virtual connections follow different rules. This part compares them and shows where their evidence appears.
+
 ### 8.1 Diagnose Wi-Fi before changing IP settings
 
 A wireless network has an **SSID** [name the user selects]. A **BSSID** identifies a specific access point's wireless network instance. **Association** connects the radio to an access point. A separate authentication exchange may then decide whether the user or device is admitted.
@@ -1509,7 +1523,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=6272,6273,6274; StartTime
 
 Look for 6272 granted, 6273 denied or 6274 discarded. Match the RADIUS client, account, policy and reason code. A grant can still land the endpoint in the wrong VLAN. On wired Windows clients check `Microsoft-Windows-Wired-AutoConfig/Operational`.
 
-Restore the earlier audit state. For example, if both were previously disabled, run `auditpol.exe /set /subcategory:"Network Policy Server" /success:disable /failure:disable`. Restore the prior access profile before removing any temporary NPS policy or test client. See [NPS accounting](../../logging/docs/README.md#612-nps-radius-and-vpn-accounting) for session files.
+Restore the earlier audit state. For example, if both were previously disabled, run `auditpol.exe /set /subcategory:"Network Policy Server" /success:disable /failure:disable`. Restore the prior access profile before removing any temporary NPS policy or test client. See [NPS accounting](../../logging/docs/logging.md#612-nps-radius-and-vpn-accounting) for session files.
 
 ### 8.3 Compare a browser with a background service
 
@@ -1697,6 +1711,8 @@ The result is average incoming megabits per second for **all traffic on the adap
 
 ## Part 9 Network evidence
 
+Every packet and every name lookup leaves a record somewhere. This part shows which Windows component records each step of a network request, and how to capture one lookup end to end.
+
 ### 9.1 Choose the computer and the kind of record
 
 A **log** records something that happened. A **provider** is the component that writes a Windows event. A **channel** is a named destination for those events. A provider and event ID together describe the event more accurately than the number alone.
@@ -1868,7 +1884,7 @@ Use FS01. A security event is recorded where the action is checked. The workstat
 | Check the requested relative file path and rights | Detailed File Share, Success and Failure | 5145. A failure reflects the share check |
 | Observe local file use | File System plus a matching SACL [object audit rule] on the lab folder | 4663 for an audited right actually exercised |
 
-Record the initial policy using `auditpol.exe /get`. Use the [logging book's backup procedure](../../logging/docs/README.md#32-save-settings-before-a-change). Apply only missing settings on the test file server.
+Record the initial policy using `auditpol.exe /get`. Use the [logging book's backup procedure](../../logging/docs/logging.md#32-save-settings-before-a-change). Apply only missing settings on the test file server.
 
 ```powershell
 auditpol.exe /get /subcategory:"Logon"
@@ -1890,7 +1906,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625,5140,5145,4663;
 
 On the **same server**, compare 4624's `TargetLogonId` with `SubjectLogonId` in the share events. Use the account, source IP, share name, relative target and time. A logon ID has local meaning. Avoid joining by that number across different computers.
 
-An older SMB session can place 4624 and 5140 before your test window. Expand the search to the session start. A 5145 success alone does not prove an NTFS operation succeeded. For file-level proof follow [the folder audit exercise](../../logging/docs/README.md#615-ntfs-files-and-network-shares).
+An older SMB session can place 4624 and 5140 before your test window. Expand the search to the session start. A 5145 success alone does not prove an NTFS operation succeeded. For file-level proof follow [the folder audit exercise](../../logging/docs/logging.md#615-ntfs-files-and-network-shares).
 
 Restore only the subcategories you changed to their saved success and failure values. Remove any test SACL using its exact lab entry. Never clear the Security log as cleanup.
 
@@ -1970,7 +1986,7 @@ A central **SIEM** [security event search and analysis system] may receive recor
 | Closed analytical trace | Confirm ETL support. Retain the original and convert only when needed |
 | Packet capture | Store securely for a defined investigation. Limit distribution and duration |
 
-Use the [Windows logging book](../../logging/docs/README.md) for retention, forwarding, collector configuration and event fields. These network exercises identify which machine should have produced each record.
+Use the [Windows logging book](../../logging/docs/logging.md) for retention, forwarding, collector configuration and event fields. These network exercises identify which machine should have produced each record.
 
 **Check yourself.** You recorded a DNS change but no packet trace. What is missing? Audit records changes. Query evidence requires a separate trace or packet capture.
 
@@ -1979,6 +1995,8 @@ Use the [Windows logging book](../../logging/docs/README.md) for retention, forw
 [Contents](#contents)
 
 ## Part 10 Troubleshooting
+
+When any step in the chain fails, the first missing result tells you where to look. This part works through common symptoms and how to recover from them.
 
 ### 10.1 Locate the first missing result
 
@@ -2077,4 +2095,4 @@ Use disposable guests and console access. Start with a working test. Save the re
 | Session | Saved state for an ongoing exchange |
 | Zone | Portion of the DNS name tree managed together |
 
-[Contents](#contents) · [General networking](../../../03-networking/overview/docs/overview-complete.md) · [Windows laboratory](../../labs/docs/20-enterprise-network.md) · [Windows logging](../../logging/docs/README.md) · [Windows course map](../../overview/docs/01-course-map.md)
+[Contents](#contents) · [General networking](../../../03-networking/overview/docs/overview-complete.md) · [Windows laboratory](../../labs/docs/20-enterprise-network.md) · [Windows logging](../../logging/docs/logging.md) · [Windows course map](../../overview/docs/01-course-map.md)
