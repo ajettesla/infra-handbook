@@ -142,7 +142,7 @@ A baseline is an approved set of settings for a role and version. A kiosk, file 
 
 ### 1. Prepare an evidence set
 
-Create a restricted folder using [the initial state procedure](../../logging/docs/00-index.md#32-save-settings-before-a-change). Protect the reports because they can reveal exclusions and account names.
+Create a restricted folder using [the initial state procedure](../../logging/docs/logging.md#32-save-settings-before-a-change). Protect the reports because they can reveal exclusions and account names.
 
 ```powershell
 Get-MpComputerStatus | Select-Object AMRunningMode, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IsTamperProtected, AntivirusSignatureLastUpdated
@@ -176,7 +176,7 @@ Check product mode, platform and antivirus provider first. A missing cmdlet on a
 
 ### 3. Understand additional controls
 
-Exploit Protection configures system or application mitigations [protections against unsafe program behavior]. SmartScreen assesses reputation. AppLocker and App Control determine application authorization. Windows Sandbox is a disposable environment subject to edition and virtualization requirements. Each has different evidence. Use [application control event tests](../../logging/docs/00-index.md#624-applocker-and-app-control-decisions).
+Exploit Protection configures system or application mitigations [protections against unsafe program behavior]. SmartScreen assesses reputation. AppLocker and App Control determine application authorization. Windows Sandbox is a disposable environment subject to edition and virtualization requirements. Each has different evidence. Use [application control event tests](../../logging/docs/logging.md#624-applocker-and-app-control-decisions).
 
 ### 4. Diagnose a firewall decision
 
@@ -191,7 +191,7 @@ Get-NetIPsecRule -PolicyStore ActiveStore
 Get-NetIPsecMainModeSA
 ```
 
-Display names vary by language. Inspect the relevant rule object's application, service and address filters. A connection security rule can require IPsec authentication independently of a firewall allow rule. In Windows Defender Firewall with Advanced Security → Properties inspect each profile's Logging settings. Follow [the WFP and file lab](../../logging/docs/00-index.md#613-firewall-decisions-and-changes). Compare 5156/5157 decisions, 5152 drops, rule changes and effective settings. A change in default action can be as important as a new rule. Check 4950 and applicable service events if supported. Never switch off a profile simply to test connectivity.
+Display names vary by language. Inspect the relevant rule object's application, service and address filters. A connection security rule can require IPsec authentication independently of a firewall allow rule. In Windows Defender Firewall with Advanced Security → Properties inspect each profile's Logging settings. Follow [the WFP and file lab](../../logging/docs/logging.md#613-firewall-decisions-and-changes). Compare 5156/5157 decisions, 5152 drops, rule changes and effective settings. A change in default action can be as important as a new rule. Check 4950 and applicable service events if supported. Never switch off a profile simply to test connectivity.
 
 ### 5. Review sign-in protection separately
 
@@ -250,4 +250,4 @@ No difference covers only those fields. Separately record password and lockout p
 - [Server 2025 OSConfig baselines](https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines) · Microsoft
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
 - Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)

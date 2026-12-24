@@ -581,9 +581,9 @@ This is a sample of up to 25 recent matches. An empty search may raise the no-ma
 
 | Question | Which details to compare | Where to continue |
 |---|---|---|
-| Which session started a program? | 4624 target logon ID and 4688 subject logon ID on the same host and boot. Check alternative process identities | [Session walkthrough](../../logging/docs/00-index.md#81-read-xml-and-follow-a-session) |
-| Which directory property changed? | 5136 object, attribute and corresponding added or deleted values on the recording controller | [Directory audit rules](../../logging/docs/00-index.md#63-ad-object-changes-and-access) |
-| Did an application sign-in reach token issuance? | Active Directory Federation Services (AD FS) events 1200–1203 on the serving node. Inspect the actual provider and activity ID | [Federation checks](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing) |
+| Which session started a program? | 4624 target logon ID and 4688 subject logon ID on the same host and boot. Check alternative process identities | [Session walkthrough](../../logging/docs/logging.md#81-read-xml-and-follow-a-session) |
+| Which directory property changed? | 5136 object, attribute and corresponding added or deleted values on the recording controller | [Directory audit rules](../../logging/docs/logging.md#63-ad-object-changes-and-access) |
+| Did an application sign-in reach token issuance? | Active Directory Federation Services (AD FS) events 1200–1203 on the serving node. Inspect the actual provider and activity ID | [Federation checks](../../logging/docs/logging.md#66-ad-fs-sign-in-and-token-auditing) |
 
 [Windows management queries](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance) · [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent)
 
@@ -825,7 +825,7 @@ $channel = if ($PSVersionTable.PSEdition -eq 'Desktop') {
 Get-WinEvent -ListLog $channel -ErrorAction Stop | Select-Object LogName, IsEnabled, RecordCount
 ```
 
-An enabled destination can still lack records about your script. For an authorized local test follow [the full settings, backup and restoration procedure](../../logging/docs/00-index.md#37-powershell-logging-across-two-shells). For Windows PowerShell 5.1 choose **Computer Configuration → Administrative Templates → Windows Components → Windows PowerShell** in local policy. Enable script block logging and select `Microsoft.PowerShell.Management` under module logging. Use the corresponding PowerShell Core policies for 7 and verify the provider is registered.
+An enabled destination can still lack records about your script. For an authorized local test follow [the full settings, backup and restoration procedure](../../logging/docs/logging.md#37-powershell-logging-across-two-shells). For Windows PowerShell 5.1 choose **Computer Configuration → Administrative Templates → Windows Components → Windows PowerShell** in local policy. Enable script block logging and select `Microsoft.PowerShell.Management` under module logging. Use the corresponding PowerShell Core policies for 7 and verify the provider is registered.
 
 Start a fresh shell after applying the trial. Paste these lines separately. Keep the lookup separate from the line containing the marker.
 
@@ -893,7 +893,7 @@ Expect six checks for a member. They cover System, sign-ins, process creation, T
 | `-Role DC` on a directory controller | Security 5136 and directory service presence | Verify the chosen object has the required audit entry |
 | `-Role ADFS` on a federation node | AD FS/Admin and Security 1200–1203 with the federation service | Match one sign-in to the node that handled it |
 
-All roles include the six base checks. A single recent 1200 cannot establish coverage for 1201, 1202 and 1203. Inspect each required outcome separately. Compare with [audit settings by role](../../logging/docs/00-index.md#75-audit-settings-by-role).
+All roles include the six base checks. A single recent 1200 cannot establish coverage for 1201, 1202 and 1203. Inspect each required outcome separately. Compare with [audit settings by role](../../logging/docs/logging.md#75-audit-settings-by-role).
 
 ### 10.2 Locate the first missing result
 
@@ -978,7 +978,7 @@ Run the audit readiness script on each authorized lab host. Interpret the report
 - [Scripting Guidance](https://learn.microsoft.com/en-us/powershell/scripting/dev-cross-plat/scripting-guidance) · Microsoft
 - [Pester](https://github.com/pester/Pester) · Pester
 - [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) · PSScriptAnalyzer
-- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/00-index.md]
+- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/logging.md]
 
 ---
 

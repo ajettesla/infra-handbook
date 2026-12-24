@@ -202,7 +202,7 @@ Internal DNS for `fs.lab.example` should resolve to the internal federation serv
 
 On the test proxy use Server Manager → Remote Access → Web Application Proxy → post-deployment configuration. Enter the federation service name, authorized setup identity and matching endpoint certificate. Publish only intended services. Verify external routing, proxy trust and health without exposing the internal farm directly.
 
-Internal integrated authentication can reuse Windows sign-in. Forms, certificate sign-in, MFA and device registration depend on enabled methods and access policy. Confirm device registration separately. Match the actual external address through a trusted proxy chain. Use [Extranet Smart Lockout diagnostics](../../logging/docs/00-index.md#66-ad-fs-sign-in-and-token-auditing) before interpreting 1210 or 4740.
+Internal integrated authentication can reuse Windows sign-in. Forms, certificate sign-in, MFA and device registration depend on enabled methods and access policy. Confirm device registration separately. Match the actual external address through a trusted proxy chain. Use [Extranet Smart Lockout diagnostics](../../logging/docs/logging.md#66-ad-fs-sign-in-and-token-auditing) before interpreting 1210 or 4740.
 
 ### 3.5 Change One Trust Dependency at a Time
 
@@ -249,7 +249,7 @@ Compare AD FS audit events, the service node and the relying application's accep
 
 ## References
 
-- Continue with [Audit settings by role](../../logging/docs/00-index.md#75-audit-settings-by-role).
+- Continue with [Audit settings by role](../../logging/docs/logging.md#75-audit-settings-by-role).
 - [Troubleshoot Active Directory Federation Services with events and logging](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · Microsoft
 - [Set up AD FS federation - Microsoft Entra External ID](https://learn.microsoft.com/en-us/entra/external-id/direct-federation-adfs) · Microsoft
 - [Manage TLS/SSL Certificates in AD FS and WAP in Windows Server 2016](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/manage-ssl-certificates-ad-fs-wap) · Microsoft

@@ -142,9 +142,9 @@ Explain why one chain was rejected: perhaps the events were from different users
 
 ## 3. Windows Detection Catalogue: Investigation Ideas
 
-**94 investigation ideas** for modules 53–57. Each row is a starting point to test. The ATT&CK column describes a possible behavior when the supporting evidence exists. A dash means the observation alone is too general to justify a specific mapping. IDs refer to Security unless the source is named. Verify the provider and [enable the controls](../../logging/docs/00-index.md#72-windows-logging-settings-by-event-id) before counting events.
+**94 investigation ideas** for modules 53–57. Each row is a starting point to test. The ATT&CK column describes a possible behavior when the supporting evidence exists. A dash means the observation alone is too general to justify a specific mapping. IDs refer to Security unless the source is named. Verify the provider and [enable the controls](../../logging/docs/logging.md#72-windows-logging-settings-by-event-id) before counting events.
 
-1. Define the expected decision, source role, account, group or object and time window. Keep event time and arrival time separately. Validate real fields against [XML and parsed data](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
+1. Define the expected decision, source role, account, group or object and time window. Keep event time and arrival time separately. Validate real fields against [XML and parsed data](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection).
 2. Start with one expected positive, one permitted near miss, a duplicate copy, a missing join key and a late event. Test historical or invented records for disruptive actions. A source with no required audit coverage is unknown.
 3. Compare against peers by role. Record sample size, threshold, reason, test period, expected exceptions and review date. Run without automated response until false positives and missing evidence are understood.
 4. For an alert preserve original records and collect independent evidence before attributing a change to a user. Record what was observed, alternative explanations, unresolved questions and the next approved action. See [tested event chains](#3-sequence-tests) and [the evidence guide](../../forensics/docs/01-forensics.md).
@@ -176,7 +176,7 @@ Explain why one chain was rejected: perhaps the events were from different users
 
 ## 54. Directory and trust changes
 
-[Source setup and event interpretation](../../logging/docs/00-index.md#64-ad-scope-and-replication)
+[Source setup and event interpretation](../../logging/docs/logging.md#64-ad-scope-and-replication)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -237,7 +237,7 @@ Explain why one chain was rejected: perhaps the events were from different users
 
 ## 56. Remote activity
 
-[Management requests](../../logging/docs/00-index.md#610-wmi-and-winrm-logging) · [Remote Desktop](../../logging/docs/00-index.md#611-remote-desktop-and-gateway-sessions) · [Firewall](../../logging/docs/00-index.md#613-firewall-decisions-and-changes)
+[Management requests](../../logging/docs/logging.md#610-wmi-and-winrm-logging) · [Remote Desktop](../../logging/docs/logging.md#611-remote-desktop-and-gateway-sessions) · [Firewall](../../logging/docs/logging.md#613-firewall-decisions-and-changes)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -260,7 +260,7 @@ Explain why one chain was rejected: perhaps the events were from different users
 
 ## 57. Data access and movement
 
-[Source setup and event interpretation](../../logging/docs/00-index.md#615-ntfs-files-and-network-shares)
+[Source setup and event interpretation](../../logging/docs/logging.md#615-ntfs-files-and-network-shares)
 
 | Case | Evidence to join | Check before escalating | ATT&CK |
 |---|---|---|---|
@@ -308,7 +308,7 @@ The [offline exercise](https://github.com/ajettesla/infra-handbook/blob/main/02-
 | 4672 | Same destination, SubjectUserSid and SubjectLogonId | Indicates assigned privileges. Confirm which privileges matter |
 | 4688 | Same host and relevant session, creator or applicable target context | Inspect event version and process identity. A child can run under a different identity |
 
-The test uses a fictitious group named `pilot-group`. Do not put a real test user into an administrative group. The [disabled user exercise](../../logging/docs/00-index.md#62-ad-accounts-computers-and-groups) exercises provisioning and membership only. Its lack of a later logon is expected. In a production design allow authenticated event ordering, account for clock uncertainty and require a populated session on the same destination. Compare approval, owner and first observed session before escalating.
+The test uses a fictitious group named `pilot-group`. Do not put a real test user into an administrative group. The [disabled user exercise](../../logging/docs/logging.md#62-ad-accounts-computers-and-groups) exercises provisioning and membership only. Its lack of a later logon is expected. In a production design allow authenticated event ordering, account for clock uncertainty and require a populated session on the same destination. Compare approval, owner and first observed session before escalating.
 
 ### 2. Remote administration
 
@@ -334,7 +334,7 @@ index=winlab earliest=-30m EventCode=4728
 | table _time Computer SubjectUserSid TargetSid MemberSid
 ```
 
-This requires named field extraction. If renderXml preserves only raw values, first compare [the raw event](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection). Add a managed lookup keyed by the group SID before treating it as a privileged change.
+This requires named field extraction. If renderXml preserves only raw values, first compare [the raw event](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection). Add a managed lookup keyed by the group SID before treating it as a privileged change.
 
 ### Microsoft Sentinel KQL
 
@@ -416,7 +416,7 @@ For each query save engine and schema version, exact inputs, observed count, neg
 
 ## Sources and Next Steps
 
-- [Detection cases catalogue](#3-windows-detection-catalogue-investigation-ideas) · [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md]
+- [Detection cases catalogue](#3-windows-detection-catalogue-investigation-ideas) · [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md]
 - [ATT&CK scheduled tasks](https://attack.mitre.org/techniques/T1053/005/)
 - [ATT&CK defense impairment and event logs](https://attack.mitre.org/tactics/TA0112/)
 - [Logon attributes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)

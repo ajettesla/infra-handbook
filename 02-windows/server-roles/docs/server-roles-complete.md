@@ -125,7 +125,7 @@ Follow the request and identity across IIS, RADIUS, file services and a hybrid d
 
 - One Windows member server or workstation with access to the relevant role services.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Additional server roles and cloud identity](18-server-roles.md).
-- [IIS access logs and request tracing](../../logging/docs/00-index.md#622-iis-access-logs-and-request-tracing).
+- [IIS access logs and request tracing](../../logging/docs/logging.md#622-iis-access-logs-and-request-tracing).
 
 ## Steps
 
@@ -148,7 +148,7 @@ Use the server installation exercises first. Read state on the host running the 
 
 2. In IIS Manager compare Authentication, Request Filtering and effective configuration for the lab site. Anonymous access, Windows authentication, Basic over protected TLS and client certificate mapping request different credentials. Disable features without a business need. Review inherited applicationHost.config and site web.config, installed URL Rewrite rules and WebDAV authoring rights when applicable.
 
-3. Request one static file, then a missing page. Check HTTPERR for early HTTP.sys rejection, W3C for site response and [failed request traces](../../logging/docs/00-index.md#622-iis-access-logs-and-request-tracing) for the module. Investigate unexpected worker child processes against application release records, account, path and timestamp. An HTTP status alone says little about process execution.
+3. Request one static file, then a missing page. Check HTTPERR for early HTTP.sys rejection, W3C for site response and [failed request traces](../../logging/docs/logging.md#622-iis-access-logs-and-request-tracing) for the module. Investigate unexpected worker child processes against application release records, account, path and timestamp. An HTTP status alone says little about process execution.
 
 ### 3. NPS and RADIUS exercises
 
@@ -172,7 +172,7 @@ Get-WindowsFeature FS-DFS-Namespace, FS-DFS-Replication, FS-Resource-Manager
 
 In DFS Management create a test domain namespace only with delegated rights. Add a folder target for the existing lab share. Compare opening the namespace path with the direct server share. A namespace supplies referrals [actual target paths]. DFS Replication copies data between separately configured members. Adding a second target alone cannot distribute files. Compare `Get-DfsnFolderTarget`, an approved marker file on each member, DFS Replication events and backlog. Avoid simultaneous edits to a shared test file.
 
-In File Server Resource Manager use a new empty test folder. Create a **soft** quota with a small threshold and event notification. Add a passive screen for a harmless lab file extension. Write a small test file and inspect usage, report and notification. A hard quota denies writes at its limit. An active screen denies matching names. Classification can label files for reporting or management tasks. Remove pilot rules before deleting your test data. Use [file access audits](../../logging/docs/00-index.md#615-ntfs-files-and-network-shares) and compare the share check with the actual file operation.
+In File Server Resource Manager use a new empty test folder. Create a **soft** quota with a small threshold and event notification. Add a passive screen for a harmless lab file extension. Write a small test file and inspect usage, report and notification. A hard quota denies writes at its limit. An active screen denies matching names. Classification can label files for reporting or management tasks. Remove pilot rules before deleting your test data. Use [file access audits](../../logging/docs/logging.md#615-ntfs-files-and-network-shares) and compare the share check with the actual file operation.
 
 | Storage feature | Failure boundary | Verify on a disposable lab |
 |---|---|---|
@@ -193,7 +193,7 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 | IPAM, Print Server, Windows Admin Center | Address management inventory, shared queues and management gateway respectively. Confirm real lease owner, print result or managed-node identity |
 | Windows containers | Check compatible host/image versions, process or Hyper-V isolation, service account, mounted data and host events. Container lifetime can be shorter than collection delay |
 | Windows Server Backup | Check scheduled jobs and recover data to a separate target. See [restore drills](../../recovery/docs/01-restore-drills.md) |
-| Exchange and SQL Server | Separate transport and mailbox access from database and OS actions. Follow [product audit paths](../../logging/docs/00-index.md#61-choose-a-service-and-check-its-channels) |
+| Exchange and SQL Server | Separate transport and mailbox access from database and OS actions. Follow [product audit paths](../../logging/docs/logging.md#61-choose-a-service-and-check-its-channels) |
 
 ## Verify
 
@@ -228,4 +228,4 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 - [WDS boot support](https://learn.microsoft.com/en-us/windows/deployment/wds-boot-support) · Microsoft
 - [Storage Spaces Direct](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-direct-overview) · Microsoft
 - Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)

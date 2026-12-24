@@ -11,7 +11,7 @@ Create local identities and design group-based access for a file server and a ma
 ## Prerequisites
 
 - One workstation or member server for local users, with AD required only for the later exercises.
-- [Windows lab overview](../../overview/docs/00-index.md) and [First Windows event](../../logging/docs/00-index.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/00-index.md#31-decide-which-actions-to-audit).
+- [Windows lab overview](../../overview/docs/00-index.md) and [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
 
 ## Steps
 
@@ -150,7 +150,7 @@ Identify a local user, domain user and service by SID and show group membership.
 
 - One workstation or member server with local users, and AD required only for the later exercises.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Users, groups and permissions](05-accounts-and-permissions.md).
-- [First Windows event](../../logging/docs/00-index.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/00-index.md#31-decide-which-actions-to-audit).
+- [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
 
 ## Steps
 
@@ -186,7 +186,7 @@ Get-CimInstance Win32_UserProfile | Select-Object SID, LocalPath, Loaded, Specia
 (Get-Acl 'C:\LabAudit') | Format-List Owner, AreAccessRulesProtected, AccessToString
 ```
 
-Use the [disposable folder](../../logging/docs/00-index.md#615-ntfs-files-and-network-shares). Run the identity commands once normally and once in an approved elevated shell. Compare user SID, Administrators group attributes, privileges and integrity label. A deny-only group can match a denial without granting access. Low, medium, high and system integrity levels separate trust levels. Mandatory Integrity Control can prevent a lower-integrity writer from changing a higher-integrity object even with apparently permissive file rules.
+Use the [disposable folder](../../logging/docs/logging.md#615-ntfs-files-and-network-shares). Run the identity commands once normally and once in an approved elevated shell. Compare user SID, Administrators group attributes, privileges and integrity label. A deny-only group can match a denial without granting access. Low, medium, high and system integrity levels separate trust levels. Mandatory Integrity Control can prevent a lower-integrity writer from changing a higher-integrity object even with apparently permissive file rules.
 
 ### 3. Read a security descriptor
 
@@ -239,7 +239,7 @@ Record the differences in user SID, group attributes and privileges. A filtered 
 
 ### 6. Close the account lifecycle
 
-Use [local users and managed identities](05-accounts-and-permissions.md) and [the DC group exercise](../../logging/docs/00-index.md#62-ad-accounts-computers-and-groups). For AD check:
+Use [local users and managed identities](05-accounts-and-permissions.md) and [the DC group exercise](../../logging/docs/logging.md#62-ad-accounts-computers-and-groups). For AD check:
 
 ```powershell
 # Domain user properties
@@ -303,4 +303,4 @@ Protected administrative objects can have permissions reset by the directory's A
 - [Security identifiers](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-identifiers) · Microsoft
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
 - Continue with [Storage, file systems and SMB](../storage/docs/storage-complete.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)

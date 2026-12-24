@@ -15,4 +15,4 @@ description: "Billing category — data transfer costs, compute pricing, storage
 
 **Content to be created** — 02, 03, 04, 05 to be created; 01 available
 
-**Cross-references**: Networking in [02-networking](../../networking/docs/00-index.md), Storage in [06-storage](../../storage/docs/00-index.md), Compute in [05-compute](../../compute/docs/00-index.md), Deployment in [08-deployment](../../deployment/docs/00-index.md)
+**Cross-references**: Networking in [02-networking](../../networking/docs/networking.md), Storage in [06-storage](../../storage/docs/00-index.md), Compute in [05-compute](../../compute/docs/00-index.md), Deployment in [08-deployment](../../deployment/docs/00-index.md)

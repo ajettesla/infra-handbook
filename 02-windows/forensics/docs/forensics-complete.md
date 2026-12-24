@@ -11,7 +11,7 @@ Reconstruct a Windows event without overstating the evidence. Distinguish what t
 ## Prerequisites
 
 - One Windows member server or workstation with an authorized evidence directory.
-- [Windows lab overview](../../overview/docs/00-index.md) and [Windows logging book](../../logging/docs/00-index.md).
+- [Windows lab overview](../../overview/docs/00-index.md) and [Windows logging book](../../logging/docs/logging.md).
 
 ## 1. Preserve the Minimum Useful Set
 
@@ -33,7 +33,7 @@ Get-WinEvent -Path $dest -Oldest -MaxEvents 5 |
     Select-Object TimeCreated,MachineName,ProviderName,Id,RecordId
 ```
 
-The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../../logging/docs/00-index.md#56-prove-delivery-from-source-to-detection).
+The hash checks whether the copy changed later. It cannot prove the source was complete or accurate. For a specific event use [single-record export](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection).
 
 ### 2. Evidence by Question
 
@@ -121,7 +121,7 @@ Record observation, source, confidence, missing data, competing explanation, sco
 - [Change journals](https://learn.microsoft.com/en-us/windows/desktop/FileIO/change-journals) · Microsoft
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/00-index.md]
+- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/logging.md]
 
 ---
 

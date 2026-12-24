@@ -2,7 +2,7 @@
 
 [Issuance and mapping](13-issuance-and-mapping.md)
 
-[Enable CA auditing, template monitoring and enrollment logs](../../logging/docs/00-index.md#69-ad-cs-issuance-and-template-auditing).
+[Enable CA auditing, template monitoring and enrollment logs](../../logging/docs/logging.md#69-ad-cs-issuance-and-template-auditing).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -123,7 +123,7 @@ Identify certificate authority, template and request ID from request through iss
 
 - One Windows member server or workstation with access to a lab certification authority.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Certificates and AD CS](12-certificate-services.md).
-- [AD CS issuance and template auditing](../../logging/docs/00-index.md#69-ad-cs-issuance-and-template-auditing).
+- [AD CS issuance and template auditing](../../logging/docs/logging.md#69-ad-cs-issuance-and-template-auditing).
 
 ## Steps
 
@@ -178,7 +178,7 @@ Separate CA administration, certificate management, enrollment and backup respon
 
 3. Reapply the test policy. Use the normal Certificates enrollment wizard or `certutil.exe -pulse` on a prepared client to trigger evaluation. A current valid certificate may require no new request. For an approved INF-based workflow, `certreq.exe -new` creates a request, `-submit` sends it, `-retrieve` obtains a pending result by request ID and `-accept` associates an issued certificate with the original key context.
 
-4. Follow [4886, 4887, 4888 and 4889](../../logging/docs/00-index.md#69-ad-cs-issuance-and-template-auditing) by CA and request ID. Compare the request, requester, template, subject, decision and serial in Issued Certificates. Compare client result with the intended binding and use.
+4. Follow [4886, 4887, 4888 and 4889](../../logging/docs/logging.md#69-ad-cs-issuance-and-template-auditing) by CA and request ID. Compare the request, requester, template, subject, decision and serial in Issued Certificates. Compare client result with the intended binding and use.
 
 5. After a planned lab renewal validate application use of the new serial before retiring the previous binding. For a disposable revoked certificate confirm updated CRL or OCSP information and how cached clients respond. Remove only the pilot policy and template assignment.
 
@@ -230,4 +230,4 @@ Pair template changes (5136) with CA reload evidence (4898–4900). Issuance alo
 - [Kerberos certificate fields](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768) · Microsoft
 - [CA migration and recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/migrate-certification-authority) · Microsoft
 - Continue with [AD FS and application sign-in](../ad-fs/docs/13-ad-fs.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/00-index.md)
+- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)

@@ -16,7 +16,7 @@ structured before the category deep dives (networking, IAM, security, billing, d
 | 4 | [03-service-mapping.md](03-service-mapping.md) | Service mapping across clouds: compute, storage, networking, IAM and managed Kubernetes equivalents |
 | 5 | [04-architecture-comparison.md](04-architecture-comparison.md) | Cross-cloud comparison: CSPM, productivity suites (M365 vs Workspace), governance, compliance |
 
-**Cross-references**: Networking in [02-networking](../../networking/docs/00-index.md), IAM in
+**Cross-references**: Networking in [02-networking](../../networking/docs/networking.md), IAM in
 [03-iam](../../iam/docs/00-index.md), Security in [04-security](../../security/docs/00-index.md),
 Billing in [07-billing](../../billing/docs/00-index.md), Deployment in
 [08-deployment](../../deployment/docs/00-index.md)

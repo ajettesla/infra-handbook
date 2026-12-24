@@ -165,7 +165,7 @@ Compare Reliability Monitor (`perfmon /rel` where installed), System and Applica
 - [Secure the Windows boot process](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
 - [Introduction to the page file - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/introduction-page-file) · Microsoft
 - [Event ID 41 The system has rebooted without cleanly shutting down first - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/troubleshoot-event-id-41-restart) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/00-index.md]
+- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/logging.md]
 
 ---
 

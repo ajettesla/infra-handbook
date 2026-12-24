@@ -14,7 +14,7 @@ ID as the identity provider) so the same scenario can be traced through every cl
 | # | Section | Focus | Status |
 |---|---|---|---|
 | 01 | [Cloud Architecture](../../cloud-architecture/docs/00-index.md) | Cloud basics, service models, global infrastructure, prerequisites, resource hierarchy, service mapping, comparison — **start here** | done |
-| 02 | [Networking](../../networking/docs/00-index.md) | Backbone, network security (VPN/SD-WAN/peering), components, DNS, load balancing, VPC peering | done |
+| 02 | [Networking](../../networking/docs/networking.md) | Backbone, network security (VPN/SD-WAN/peering), components, DNS, load balancing, VPC peering | done |
 | 03 | [IAM](../../iam/docs/00-index.md) | IAM at each governance level, then AWS IAM, GCP IAM, Azure IAM/Entra ID | done |
 | 04 | [Security](../../security/docs/00-index.md) | DDoS, WAF, NGFW, bastion/IAP, CSPM, security vendors | done |
 | 05 | [Compute](../../compute/docs/00-index.md) | VM, Kubernetes, serverless, specialized compute | planned |
@@ -30,7 +30,7 @@ ID as the identity provider) so the same scenario can be traced through every cl
 | Phase | Section | Start with |
 |---|---|---|
 | 1. Cloud basics | [01 Cloud Architecture](../../cloud-architecture/docs/00-index.md) | `01-cloud-overview.md` → `02-prerequisites.md` |
-| 2. Category deep dives | [02 Networking](../../networking/docs/00-index.md) → [03 IAM](../../iam/docs/00-index.md) → [04 Security](../../security/docs/00-index.md) → [07 Billing](../../billing/docs/00-index.md) | Each section's `00-index.md` |
+| 2. Category deep dives | [02 Networking](../../networking/docs/networking.md) → [03 IAM](../../iam/docs/00-index.md) → [04 Security](../../security/docs/00-index.md) → [07 Billing](../../billing/docs/00-index.md) | Each section's `00-index.md` |
 | 3. Identity fundamentals | [09 Identity Fundamentals](../../identity-fundamentals/docs/00-index.md) | `01-saml-oidc.md` |
 | 4. Cloud-specific IAM | [03 IAM](../../iam/docs/00-index.md) | `02-aws.md` → `03-gcp.md` → `04-azure.md` |
 | 5. Deployment | [08 Deployment](../../deployment/docs/00-index.md) | `01-patterns.md` → per-cloud tutorials |

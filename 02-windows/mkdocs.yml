@@ -13,11 +13,11 @@ nav:
   - Storage, file systems and SMB: storage/docs/storage-complete.md
   - Registry, services and scheduled tasks: registry/docs/registry-complete.md
 - Networking and identity:
-  - Windows networking book: networking/docs/00-index.md
+  - Windows networking book: networking/docs/networking.md
   - Authentication: authentication/docs/authentication-complete.md
   - WMI, WinRM, RDP and SSH: remote-management/docs/00-index.md
   - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
-- Windows logging book: logging/docs/00-index.md
+- Windows logging book: logging/docs/logging.md
 - Detection and investigation:
   - Detection catalogue: detections/docs/detections-complete.md
   - Windows evidence and investigation playbook: forensics/docs/forensics-complete.md

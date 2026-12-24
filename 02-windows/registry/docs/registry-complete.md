@@ -12,7 +12,7 @@ Compare both Registry views and capture a change to a disposable value. Identify
 
 - One Windows member server or workstation with an elevated console.
 - [Windows lab overview](../../overview/docs/00-index.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
-- [Registry value auditing](../../logging/docs/00-index.md#614-registry-value-auditing) for the 4657 exercise.
+- [Registry value auditing](../../logging/docs/logging.md#614-registry-value-auditing) for the 4657 exercise.
 
 ## 1. Identify the Owner and View
 
@@ -116,7 +116,7 @@ Unless otherwise marked the following paths are relative to HKLM. These are insp
 
 ### Using the 4657 Lab
 
-Use only the disposable key in [the 4657 lab](../../logging/docs/00-index.md#614-registry-value-auditing). Inspect `(Get-Acl $testKey).Access` and, with the right to read auditing, `(Get-Acl $testKey -Audit).Audit`. A value write uses the key's Set Value permission. An audited permissions change can produce 4670. A SACL change can produce 4907 with the relevant Audit Policy Change coverage. Verify the event's object name and outcome.
+Use only the disposable key in [the 4657 lab](../../logging/docs/logging.md#614-registry-value-auditing). Inspect `(Get-Acl $testKey).Access` and, with the right to read auditing, `(Get-Acl $testKey -Audit).Audit`. A value write uses the key's Set Value permission. An audited permissions change can produce 4670. A SACL change can produce 4907 with the relevant Audit Policy Change coverage. Verify the event's object name and outcome.
 
 ```powershell
 # Check access rules
@@ -202,7 +202,7 @@ For Group Policy Preferences use **Computer Configuration → Preferences → Wi
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
 - Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
-- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/00-index.md]
+- [Windows course map](../../overview/docs/00-index.md) · [Windows logging book](../../logging/docs/logging.md]
 
 ---
 
