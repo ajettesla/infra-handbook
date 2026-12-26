@@ -27,6 +27,58 @@ By the end of this book you can explain what Windows recorded, find the original
 
 **Quick lookups for returning readers** · [First exercise](#21-find-your-first-windows-event) · [Account changes](#62-ad-accounts-computers-and-groups) · [Directory changes](#63-ad-object-changes-and-access) · [Application sign-ins](#66-ad-fs-sign-in-and-token-auditing) · [Settings by number](#72-windows-logging-settings-by-event-id) · [Helper scripts](#74-scripts-and-sample-configurations) · [Self-test](#83-check-your-work-and-test-yourself)
 
+## Start here: Quick start
+
+**Goal:** Turn on the most useful logging first, on three kinds of machines.
+
+| Machine | Turn on first | Why | Starting log size |
+|---------|--------------|-----|-------------------|
+| PC (workstation) | Logon/Logoff → Audit Logon (Success + Failure) | See who signed in and when | Security: 100 MB, System: 50 MB |
+| Member server | Logon/Logoff → Audit Logon (S+F) + Object Access → Audit File System (S+F) | See sign-ins and file access | Security: 200 MB, System: 100 MB |
+| Domain controller | Account Management → Audit User Account Management (S+F) + Account Logon → Audit Kerberos Authentication Service (S+F) | See account changes and auth | Security: 500 MB, System: 100 MB |
+
+**Steps (same for all three):**
+
+1. **Check current audit policy:**
+
+```powershell
+auditpol.exe /get /category:*
+```
+
+2. **Check current log sizes:**
+
+```powershell
+Get-WinEvent -ListLog Security,System |
+    Select-Object LogName,MaximumSizeInBytes,RecordCount,IsEnabled
+```
+
+3. **Adjust Security log size** (run as administrator):
+
+```powershell
+wevtutil.exe sl Security "/ms:200MB"
+```
+
+4. **Enable one audit subcategory** (example: Logon on a member server):
+
+```powershell
+auditpol.exe /set /subcategory:"Logon" /success:enable /failure:enable
+```
+
+5. **Test it works** — sign in, then check:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624;StartTime=(Get-Date).AddMinutes(-10)} |
+    Select-Object TimeCreated,Id,Message
+```
+
+**Proves:** You can see sign-in events after enabling auditing.
+
+**Does not prove:** You have complete coverage. Start small, measure volume, then expand.
+
+**Undo:** Return audit subcategories to their previous values. Return log sizes to their original settings.
+
+---
+
 ## Part 1 Understand
 
 [1.1 One record](#11-what-a-log-records) · [1.2 Who writes it](#12-how-windows-writes-logs) · [1.3 Categories](#13-how-windows-groups-events) · [1.4 Fields](#14-read-the-parts-of-one-event)
@@ -6287,6 +6339,118 @@ Write one sentence describing what the records establish and one describing what
 **Answer.** Keep the source, settings, action, time range, comparison, result and cleanup check.
 
 [Back to contents](#contents)
+
+## Silent source detection: a computer stopped sending logs
+
+**Question:** Is a computer still sending logs, or has it gone silent?
+
+**Machine:** The collector or central system, compared against the source.
+
+**Turn on:** No new policy — compare what the source has vs. what the collector received.
+
+**Test:** Pick one known event on the source, then check if it arrived at the collector.
+
+**Find:**
+
+```powershell
+# On the source: last Security event
+$sourceLast = Get-WinEvent -FilterHashtable @{LogName='Security'} -MaxEvents 1 |
+    Select-Object TimeCreated,RecordId,MachineName
+
+# On the collector: same event in ForwardedEvents
+$collectorLast = Get-WinEvent -FilterHashtable @{LogName='ForwardedEvents'} -MaxEvents 1 |
+    Select-Object TimeCreated,RecordId,MachineName
+```
+
+| Check | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| Source has recent events | The source is generating logs | That logs are being collected |
+| Collector has matching events | Delivery is working at least sometimes | That ALL events are delivered |
+| Source last event newer than collector | A gap exists in delivery | The exact cause (network, agent, subscription) |
+
+**Proves:** Whether a source has stopped delivering logs to the collector.
+
+**Does not prove:** The root cause (could be network, subscription expiry, agent stopped, clock skew).
+
+**Undo:** No settings changed. Restore any temporary filters after testing.
+
+**Reference:** [Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection)
+
+**Steps:**
+
+1. **On the source**, record the time and ID of the most recent Security event.
+2. **On the collector**, search ForwardedEvents for that same event (match MachineName, ProviderName, Id, TimeCreated).
+3. **If not found**, check: subscription runtime status (`wecutil.exe gr <subscription>`), source enrollment, firewall (5985/5986), and whether the source log was cleared or full (1102, 1104).
+4. **Repeat** with a fresh test event after fixing the first gap.
+
+---
+
+## Investigation story: a new admin appeared in a security group
+
+**Scenario:** An alert fires: "A new member was added to the Domain Admins group."
+
+**Step 1: Confirm the alert at the source**
+
+On DC01, search Security for 4728 (member added to global group):
+
+```powershell
+Get-WinEvent -FilterHashtable @{
+    LogName='Security'
+    ProviderName='Microsoft-Windows-Security-Auditing'
+    Id=4728
+    StartTime=(Get-Date).AddHours(-1)
+} | Select-Object TimeCreated,MachineName,Id,RecordId,Message
+```
+
+Result: 4728 at 10:15:02 UTC, TargetSid = Domain Admins group, MemberSid = S-1-5-21-...-1107 (user "jdoe").
+
+**Step 2: Identify who made the change**
+
+In the 4728 XML, SubjectUserName = "lab-admin", SubjectLogonId = 0x3e7.
+
+**Step 3: Correlate with the admin's logon**
+
+Search for 4624 with matching SubjectLogonId on DC01:
+
+```powershell
+Get-WinEvent -FilterHashtable @{
+    LogName='Security'
+    Id=4624
+    StartTime=(Get-Date).AddHours(-1)
+} | Where-Object { $_.ToXml() -contains '0x3e7' } |
+    Select-Object TimeCreated,Id,Message
+```
+
+Result: 4624 at 10:14:50 UTC, network logon (Type 3) from 10.10.10.90 (CL01).
+
+**Step 4: Check what the new member can do**
+
+Domain Admins has broad rights. Review group membership before and after:
+
+```powershell
+Get-ADGroupMember -Identity "Domain Admins" | Select-Object Name,SID
+```
+
+**Step 5: Conclusion**
+
+The records prove: jdoe was added to Domain Admins by lab-admin at 10:15:02 UTC on DC01, following a network logon from CL01 at 10:14:50 UTC.
+
+**What remains unknown:** Whether lab-admin acted alone or under instruction, whether jdoe used the new membership, and whether this was an approved change. Check with the group owner and change ticket system.
+
+---
+
+## Detection examples: four common cases
+
+| Detection | Event ID | What to check | What it does NOT prove |
+|-----------|----------|---------------|------------------------|
+| Password guessing | 4771 (Kerberos pre-auth failed) or 4625 (logon failed) | Multiple failures from same source, different accounts → possible guessing. Single failure → likely typo. | That an attack succeeded. Check 4624 after failures to confirm compromise. |
+| New admin group member | 4728 (global group) or 4732 (local group) | MemberSid added to privileged group. Check operator (SubjectUserName) and whether change was approved. | That the new member abused privileges. Review subsequent 4624/4663 events. |
+| New service installed | 7045 (System) or 4697 (Security) | Service name, image path, service account. Compare with approved software inventory. | That the service is malicious. Legitimate software installs also produce 7045. |
+| Security log cleared | 1102 (Security log cleared) | Subject who cleared, time, and whether forwarding captured earlier records. | That someone is hiding evidence. Could be legitimate maintenance. Check 1101 (events dropped) and 1104 (log full) too. |
+
+**For each detection:** Confirm at the source first. Then check the collector. Then verify the field survived parsing. Then decide if it's a real incident or a false positive.
+
+**Reference:** [Find the first missing event](#82-find-the-first-missing-event) · [Windows detection cases](../../detections/docs/01-catalogue.md) · [Event sequences](../../detections/docs/02-event-sequences.md)
 
 ## Glossary
 

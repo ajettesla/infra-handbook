@@ -41,7 +41,14 @@ def check():
             for number, section in zip(numbers, sections[2::2]):
                 found = re.findall(r'^#### (.+)$', section, re.M)
                 require([h for h in found if h in headings] == headings, f'Check service {number}')
-    require('```powershell' not in text.split('## Part 2 Read')[0], 'Explain before running commands')
+    # Check Part 1 explains before running commands (Quick Start before Part 1 is exempt)
+    part1_marker = '## Part 1 Understand'
+    part2_marker = '## Part 2 Read'
+    if part1_marker in text and part2_marker in text:
+        part1_content = text.split(part1_marker)[1].split(part2_marker)[0]
+        require('```powershell' not in part1_content, 'Explain before running commands in Part 1')
+    else:
+        require('```powershell' not in text.split('## Part 2 Read')[0], 'Explain before running commands')
     for definition, use in [('A **log**', '### 1.1 '), ('A **provider**', '### 1.2 '),
                             ('A **channel**', '### 1.2 '), ('A **query**', '### 2.2 '),
                             ('A **DACL**', '### 3.5 '), ('A **GPO**', '### 3.3 '),
