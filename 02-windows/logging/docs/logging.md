@@ -4927,7 +4927,36 @@ End the temporary session and confirm automatic startup remains off. Follow the 
 
 ### 6.35 Windows Error Reporting
 
-Windows Error Reporting (WER) captures application crashes, hangs, and kernel errors. A crash report is not a security event. Use WER to diagnose application stability, not to prove unauthorized activity.
+**Question:** Did an application crash or stop responding?
+
+**Machine:** The endpoint where the application ran.
+
+**Turn on:** No audit policy needed — `Application` log and Windows Error Reporting are read-only inspection.
+
+**Test:** Check for an earlier crash, or reproduce a harmless crash/hang in a lab application.
+
+**Find:**
+
+```powershell
+Get-WinEvent -ListLog '*Windows Error Reporting*','*Application Error*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1002;StartTime=(Get-Date).AddHours(-1)} |
+    Select-Object TimeCreated,ProviderName,Id,Message
+```
+
+| Event | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| 1000 | Application crashed | The cause of the crash |
+| 1001 | Windows Error Reporting record generated | That the report was sent to Microsoft |
+| 1002 | Application stopped responding | That the app crashed |
+
+**Proves:** Windows recorded a problem with that application at this time.
+
+**Does not prove:** The cause, or that someone attacked it.
+
+**Undo:** Nothing changed. Keep crash dumps private — they can contain sensitive memory.
+
+**Reference:** [Windows Error Reporting](https://learn.microsoft.com/en-us/windows/win32/wer/windows-error-reporting) · [Event 1000](https://learn.microsoft.com/en-us/windows/win32/wer/event-1000)
 
 #### Prerequisites
 
@@ -4935,21 +4964,21 @@ Use a lab endpoint with local administrator access. Do not collect crash reports
 
 #### Steps
 
-1. Inspect installed WER channels:
+1. **Inspect installed WER channels:**
 
 ```powershell
 Get-WinEvent -ListLog '*Windows Error Reporting*','*Application Error*' -Force |
     Select-Object LogName,IsEnabled,RecordCount
 ```
 
-2. Reproduce a known harmless crash or hang in a lab application. Check `Application` log for Event ID 1000 (application crash), 1001 (Windows Error Reporting record), or 1002 (application hang).
+2. **Check Application log for crash/hang events:**
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1002;StartTime=(Get-Date).AddHours(-1)} |
     Select-Object TimeCreated,ProviderName,Id,Message
 ```
 
-3. Check WER metadata in `%ProgramData%\Microsoft\Windows\WER\` and `%LocalAppData%\CrashDumps\` for report cab files. Do not extract or share crash dumps containing sensitive memory.
+3. **Check WER metadata** in `%ProgramData%\Microsoft\Windows\WER\` and `%LocalAppData%\CrashDumps\` for report cab files. Do not extract or share crash dumps containing sensitive memory.
 
 #### What you should see
 
@@ -4970,7 +4999,35 @@ No settings need changing. Keep crash dumps private with a deletion date.
 
 ### 6.36 Application Compatibility
 
-Application Compatibility (AppCompat) logs record shims, blocks, and compatibility fixes applied to applications. A block prevents an application from running; a shim changes its behavior.
+**Question:** Did Windows apply a compatibility shim or block an application?
+
+**Machine:** The endpoint where the application ran.
+
+**Turn on:** No audit policy needed — Application Compatibility channels are read-only inspection.
+
+**Test:** Run an application known to have compatibility behavior on a lab machine.
+
+**Find:**
+
+```powershell
+Get-WinEvent -ListLog '*AppCompat*','*Compatibility*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+Get-WinEvent -FilterHashtable @{LogName='Application-Experience';StartTime=(Get-Date).AddHours(-1)} -ErrorAction SilentlyContinue |
+    Select-Object TimeCreated,Id,Message
+```
+
+| Term | Meaning |
+|------|---------|
+| Shim | A compatibility fix that changes how an application behaves |
+| Block | Prevents an application from running |
+
+**Proves:** Windows applied a compatibility shim or block at this time.
+
+**Does not prove:** Malware activity. A compatibility block is a normal Windows behavior.
+
+**Undo:** No settings need changing. Preserve existing compatibility fixes.
+
+**Reference:** [Application Compatibility](https://learn.microsoft.com/en-us/windows/application-management/application-compatibility) · [Application Experience](https://learn.microsoft.com/en-us/windows/win32/wer/app-experience)
 
 #### Prerequisites
 
@@ -4978,16 +5035,16 @@ Use a lab endpoint with Application Compatibility telemetry enabled. Do not remo
 
 #### Steps
 
-1. Inspect installed channels:
+1. **Inspect installed channels:**
 
 ```powershell
 Get-WinEvent -ListLog '*AppCompat*','*Compatibility*' -Force |
     Select-Object LogName,IsEnabled,RecordCount
 ```
 
-2. Run an application known to have compatibility behavior. Check for AppCompat events in the `Applications and Services Logs → Microsoft → Windows → Application-Experience` or `Application-Compatibility` channels.
+2. **Run an application known to have compatibility behavior.** Check for AppCompat events in `Applications and Services Logs → Microsoft → Windows → Application-Experience` or `Application-Compatibility`.
 
-3. Review the `Compatibility Administrator` database (`sdbinst.exe`) for installed shims on the lab machine only.
+3. **Review the Compatibility Administrator database** (`sdbinst.exe`) for installed shims on the lab machine only.
 
 #### What you should see
 
@@ -5008,7 +5065,37 @@ No settings need changing. Preserve existing compatibility fixes.
 
 ### 6.37 Windows Hello for Business
 
-Windows Hello for Business replaces passwords with biometric or PIN-based authentication tied to a device. Sign-in and provisioning events are separate from traditional Kerberos or NTLM events.
+**Question:** Did a user sign in with Windows Hello (PIN or biometric)?
+
+**Machine:** The endpoint where the sign-in occurred.
+
+**Turn on:** No audit policy needed — HelloForBusiness channel is read-only inspection.
+
+**Test:** Perform a Windows Hello for Business sign-in or PIN setup on the lab machine.
+
+**Find:**
+
+```powershell
+Get-WinEvent -ListLog '*HelloForBusiness*','*Microsoft-Windows-User Device Registration*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+Get-WinEvent -FilterHashtable @{LogName='HelloForBusiness';StartTime=(Get-Date).AddHours(-1)} -ErrorAction SilentlyContinue |
+    Select-Object TimeCreated,Id,Message
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624;StartTime=(Get-Date).AddHours(-1)} -MaxEvents 5 |
+    Select-Object TimeCreated,Id,Message
+```
+
+| Event | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| HelloForBusiness | PIN setup, biometric enrollment, or sign-in attempt | That Kerberos was used |
+| 4624 | A logon session was created | That Hello was the authentication method |
+
+**Proves:** Windows Hello for Business recorded a sign-in or provisioning event at this time.
+
+**Does not prove:** That a traditional Kerberos TGT was issued (Hello sign-ins may use cloud trust instead).
+
+**Undo:** No settings need changing. Remove only lab test biometric or PIN data.
+
+**Reference:** [Windows Hello for Business](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-identity-verification) · [HelloForBusiness event channel](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-event-channel)
 
 #### Prerequisites
 
@@ -5016,16 +5103,16 @@ Use a domain-joined Windows 11 or Server 2022 lab machine with Windows Hello for
 
 #### Steps
 
-1. Inspect installed channels:
+1. **Inspect installed channels:**
 
 ```powershell
 Get-WinEvent -ListLog '*HelloForBusiness*','*Microsoft-Windows-User Device Registration*' -Force |
     Select-Object LogName,IsEnabled,RecordCount
 ```
 
-2. Perform a Windows Hello for Business sign-in or PIN setup on the lab machine. Check the HelloForBusiness channel for provisioning and sign-in events.
+2. **Perform a Windows Hello for Business sign-in or PIN setup** on the lab machine.
 
-3. Compare with Security 4624 on the same machine to correlate Hello authentication with logon session creation.
+3. **Compare with Security 4624** on the same machine to correlate Hello authentication with logon session creation.
 
 #### What you should see
 
@@ -5046,7 +5133,37 @@ No settings need changing. Remove only lab test biometric or PIN data.
 
 ### 6.38 Windows Time Service
 
-The Windows Time Service (W32Time) synchronizes computer clocks. Time skew can break Kerberos authentication and create apparent negative delivery delays in logs.
+**Question:** Is the computer clock synchronized, or was it manually changed?
+
+**Machine:** The endpoint or domain controller whose time you're checking.
+
+**Turn on:** No audit policy needed — `w32tm` and Security 4616 are read-only inspection.
+
+**Test:** Compare `Get-Date` output with `w32tm /query /status`.
+
+**Find:**
+
+```powershell
+Get-WinEvent -ListLog '*Time-Service*','*W32Time*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+w32tm.exe /query /status
+w32tm.exe /query /peers
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4616;StartTime=(Get-Date).AddHours(-24)} -MaxEvents 5 |
+    Select-Object TimeCreated,Id,Message
+```
+
+| Source | What it proves | What it does NOT prove |
+|--------|---------------|------------------------|
+| w32tm /query /status | Current time source and last sync | That time will stay in sync |
+| Security 4616 | System clock was changed manually | Who changed it (check SubjectUserSid) |
+
+**Proves:** The computer's time source, sync status, and any manual clock changes at this time.
+
+**Does not prove:** That Kerberos authentication will work (time skew can still break it if drift exceeds tolerance).
+
+**Undo:** No settings need changing. Do not change a domain controller's clock to generate events.
+
+**Reference:** [Windows Time Service](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-top-level) · [Event 4616](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616)
 
 #### Prerequisites
 
@@ -5054,7 +5171,7 @@ Use a domain member or standalone lab machine. Do not change a domain controller
 
 #### Steps
 
-1. Inspect time service channels and status:
+1. **Inspect time service channels and status:**
 
 ```powershell
 Get-WinEvent -ListLog '*Time-Service*','*W32Time*' -Force |
@@ -5063,9 +5180,9 @@ w32tm.exe /query /status
 w32tm.exe /query /peers
 ```
 
-2. Compare `Get-Date` output with `w32tm /query /status`. Record the last successful sync time and source.
+2. **Compare `Get-Date` output with `w32tm /query /status`.** Record the last successful sync time and source.
 
-3. Check Security 4616 (system time changed) for manual time adjustments. A time change can reorder events or produce apparent negative delivery delay.
+3. **Check Security 4616** for manual time adjustments. A time change can reorder events or produce apparent negative delivery delay.
 
 #### What you should see
 
