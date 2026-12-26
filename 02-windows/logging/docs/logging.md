@@ -4107,22 +4107,15 @@ The inspection is read-only. Preserve protection settings. Store only necessary 
 
 ### 6.24 AppLocker and App Control decisions
 
-An **audit mode** can report code that a policy would have blocked. **Enforcement** applies the decision. Confirm the active mode before treating a warning as a blocked program.
+**Question:** Did AppLocker or Windows Defender Application Control (WDAC) allow or block a program?
 
-A program can run even when an audit-only rule says it would be blocked. Compare the configured mode with the actual action.
+**Machine:** The endpoint running the application-control policy.
 
-#### Prerequisites
+**Turn on:** AppLocker in **Audit only** mode, or WDAC in **Audit Mode** (option 3) — confirm the active mode before treating a warning as a blocked program.
 
-Use an application-control lab host with existing approved policies. Do not replace production enforcement.
+**Test:** Compare an allowed binary and a harmless lab file outside the allow list on an isolated machine.
 
-Prepare the private `$out` folder and [save the original settings](#32-save-settings-before-a-change) in the same session. Use an isolated test environment.
-
-#### Steps
-
-| Component | Enable or inspect | Exercise and interpretation |
-|---|---|---|
-| AppLocker | In a dedicated lab computer GPO → Windows Settings → Security Settings → Application Control Policies → AppLocker → Properties → **Configure rule enforcement**. Select **Audit only** for the intended collection. Verify Application Identity service and a real rule set for that collection | On an isolated machine with approved test rules, compare an allowed binary and a harmless lab file outside the allow list. Check AppLocker/EXE and DLL 8003 or MSI and Script 8006 for would-be blocks. 8004/8007 indicate enforced decisions. A rule collection with no applicable rule cannot prove coverage |
-| App Control for Business (WDAC) | Have the policy owner deploy a separate reviewed policy with **Enabled:Audit Mode** (option 3) to a test device. Confirm the expected policy ID is active. Check **Microsoft-Windows-CodeIntegrity/Operational** | Look for 3099 policy loading, 3076 would-be block, 3077 enforced block and associated 3089 signature detail where present. Correlate by activity, policy and file. Some script events appear under AppLocker/MSI and Script. Multiple policies can apply |
+**Find:**
 
 ```powershell
 Get-Service AppIDSvc,WinDefend -ErrorAction Continue
@@ -4136,7 +4129,51 @@ Get-WinEvent -FilterHashtable @{
 } -MaxEvents 30
 ```
 
-Confirm policy application and any required reboot with the management tool. Keep existing enforcement intact. Avoid changing antivirus protection or enforcing untested rules to manufacture an event. Restore the pilot assignment through the policy owner and verify the effective policy again.
+| Tool | Event | What it proves | What it does NOT prove |
+|------|-------|---------------|------------------------|
+| AppLocker | 8003 / 8006 | Audit mode: would have blocked | That enforcement actually blocked |
+| AppLocker | 8004 / 8007 | Enforcement mode: blocked | Audit mode coverage |
+| WDAC | 3076 | Audit mode: would have blocked | That the file was actually blocked |
+| WDAC | 3077 | Enforcement mode: blocked | Audit mode coverage |
+
+**Proves:** The policy evaluated the file and recorded the decision at this time.
+
+**Does not prove:** A program was blocked just because a rule exists (audit-only mode allows everything), or that multiple policies didn't also apply.
+
+**Undo:** Return the pilot policy through the same management tool. Verify the original enforcement state. Preserve the policy export under restricted access.
+
+**Reference:** [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker) · [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
+
+#### Prerequisites
+
+Use an application-control lab host with existing approved policies. Do not replace production enforcement.
+
+Prepare the private `$out` folder and [save the original settings](#32-save-settings-before-a-change) in the same session. Use an isolated test environment.
+
+#### Steps
+
+1. **Check services and effective policy:**
+
+```powershell
+Get-Service AppIDSvc,WinDefend -ErrorAction Continue
+Get-AppLockerPolicy -Effective -Xml | Out-File "$out\effective-applocker.xml" -NoClobber
+Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard |
+    Select-Object CodeIntegrityPolicyEnforcementStatus,UsermodeCodeIntegrityPolicyEnforcementStatus
+```
+
+2. **Read Code Integrity events:**
+
+```powershell
+Get-WinEvent -FilterHashtable @{
+    LogName='Microsoft-Windows-CodeIntegrity/Operational'
+    Id=3076,3077,3089,3099
+    StartTime=(Get-Date).AddDays(-1)
+} -MaxEvents 30
+```
+
+3. **Compare an allowed binary and a harmless lab file outside the allow list.** Check AppLocker/EXE and DLL 8003 or MSI and Script 8006 for would-be blocks. 8004/8007 indicate enforced decisions.
+
+4. **Confirm policy application** and any required reboot with the management tool. Keep existing enforcement intact. Avoid changing antivirus protection or enforcing untested rules to manufacture an event.
 
 #### What you should see
 
@@ -4152,7 +4189,8 @@ Return the pilot policy through the same management tool. Verify the original en
 
 #### References
 
-- [Defender Antivirus events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus), [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker), [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
+- [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker)
+- [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
 
 ### 6.25 BitLocker protection history
 
