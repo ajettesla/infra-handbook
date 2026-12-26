@@ -9,7 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
-BOOK = DOCS / 'README.md'
+BOOK = DOCS / 'logging.md'
 
 
 def require(passed, message):
@@ -20,7 +20,7 @@ def require(passed, message):
 def check():
     nav = yaml.safe_load((ROOT.parent / 'mkdocs.yml').read_text(encoding='utf-8'))['nav']
     require(list(DOCS.glob('*.md')) == [BOOK], 'Keep all Windows logging sections in README.md')
-    require({'Windows logging book': 'logging/docs/README.md'} in nav, 'Book missing from menu')
+    require({'Windows logging book': 'logging/docs/logging.md'} in nav, 'Book missing from menu')
     text = BOOK.read_text(encoding='utf-8')
     require(text.count('```') % 2 == 0, 'Unclosed example')
     for block in re.findall(r'^```xml\n(.*?)^```', text, re.S | re.M):
@@ -29,7 +29,7 @@ def check():
     require(len(re.findall(r'^# ', prose, re.M)) == 1, 'One book title expected')
     parts = re.split(r'^## Part (\d+) .+\n', prose, flags=re.M)
     require(parts[1::2] == list('12345678'), 'Expected eight ordered parts')
-    expected = [4, 3, 9, 3, 6, 34, 5, 3]
+    expected = [4, 3, 9, 3, 6, 38, 5, 3]
     for i, body in enumerate(parts[2::2], 1):
         sections = re.split(r'^### (\d+\.\d+) .+\n', body, flags=re.M)
         numbers = [f'{i}.{j}' for j in range(1, expected[i-1] + 1)]

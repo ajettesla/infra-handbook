@@ -65,6 +65,10 @@
   "02-windows/logging/troubleshooting": "82-find-the-first-missing-event",
   "02-windows/logging/updates": "629-windows-update-activity",
   "02-windows/logging/volume": "43-measure-volume-noise-and-cost",
+  "02-windows/logging/wer": "635-windows-error-reporting",
+  "02-windows/logging/appcompat": "636-application-compatibility",
+  "02-windows/logging/hello-for-business": "637-windows-hello-for-business",
+  "02-windows/logging/time-service": "638-windows-time-service",
   "02-windows/logging/wef": "52-forward-windows-events-to-a-collector",
   "02-windows/logging/what-is-a-log": "11-what-a-log-records"
 }

@@ -101,7 +101,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    page = ROOT / 'docs/README.md'
+    page = ROOT / 'docs/logging.md'
     text = page.read_text(encoding='utf-8')
     start, end = '<!-- windows-settings:start -->', '<!-- windows-settings:end -->'
     if text.count(start) != 1 or text.count(end) != 1 or text.index(start) >= text.index(end):

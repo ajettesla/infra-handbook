@@ -2014,7 +2014,7 @@ These are example names. Several roles can share a machine in a lab. The role ma
 
 The client, the web server and the directory server can each tell a different part of the same story. Start on the machine making the decision.
 
-#### Find the matching guide
+#### <a id="find-the-matching-guide"></a>Find the matching guide
 
 | Find this service | Main evidence |
 |---|---|
@@ -4202,7 +4202,7 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 
 #### References
 
-- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
+- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
 
 ### 6.28 Background transfer jobs
 
@@ -4247,7 +4247,7 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 
 #### References
 
-- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
+- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
 
 ### 6.29 Windows Update activity
 
@@ -4292,7 +4292,7 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 
 #### References
 
-- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
+- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
 
 ### 6.30 Hyper-V host and guest events
 
@@ -4505,6 +4505,165 @@ End the temporary session and confirm automatic startup remains off. Follow the 
 
 - [SQL Server Audit](https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine), [Extended Events](https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/quick-start-extended-events-in-sql-server)
 
+### 6.35 Windows Error Reporting
+
+Windows Error Reporting (WER) captures application crashes, hangs, and kernel errors. A crash report is not a security event. Use WER to diagnose application stability, not to prove unauthorized activity.
+
+#### Prerequisites
+
+Use a lab endpoint with local administrator access. Do not collect crash reports containing personal data or customer content.
+
+#### Steps
+
+1. Inspect installed WER channels:
+
+```powershell
+Get-WinEvent -ListLog '*Windows Error Reporting*','*Application Error*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+```
+
+2. Reproduce a known harmless crash or hang in a lab application. Check `Application` log for Event ID 1000 (application crash) or 1001 (application hang).
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001;StartTime=(Get-Date).AddHours(-1)} |
+    Select-Object TimeCreated,Source,Id,Message
+```
+
+3. Check WER metadata in `%ProgramData%\Microsoft\Windows\WER\` and `%LocalAppData%\CrashDumps\` for report cab files. Do not extract or share crash dumps containing sensitive memory.
+
+#### What you should see
+
+Application Error 1000 records the faulting module, exception code, and offset. WER reports may be queued for Microsoft but are not automatically sent in an isolated lab.
+
+#### If it goes wrong
+
+Check WER service state, consent settings, and whether crash reporting is disabled by Group Policy.
+
+#### Restore and verify
+
+No settings need changing. Keep crash dumps private with a deletion date.
+
+#### References
+
+- [Windows Error Reporting](https://learn.microsoft.com/en-us/windows/win32/wer/windows-error-reporting)
+- [Event 1000](https://learn.microsoft.com/en-us/windows/win32/wer/event-1000)
+
+### 6.36 Application Compatibility
+
+Application Compatibility (AppCompat) logs record shims, blocks, and compatibility fixes applied to applications. A block prevents an application from running; a shim changes its behavior.
+
+#### Prerequisites
+
+Use a lab endpoint with Application Compatibility telemetry enabled. Do not remove production compatibility fixes.
+
+#### Steps
+
+1. Inspect installed channels:
+
+```powershell
+Get-WinEvent -ListLog '*AppCompat*','*Compatibility*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+```
+
+2. Run an application known to have compatibility behavior. Check for AppCompat events in the `Applications and Services Logs → Microsoft → Windows → Application-Experience` or `Application-Compatibility` channels.
+
+3. Review the `Compatibility Administrator` database (`sdbinst.exe`) for installed shims on the lab machine only.
+
+#### What you should see
+
+AppCompat events identify the application, shim applied, and block reason. A compatibility block does not indicate malware.
+
+#### If it goes wrong
+
+Check whether the Application Experience service is running and whether compatibility telemetry is enabled.
+
+#### Restore and verify
+
+No settings need changing. Preserve existing compatibility fixes.
+
+#### References
+
+- [Application Compatibility](https://learn.microsoft.com/en-us/windows/application-management/application-compatibility)
+- [Application Experience](https://learn.microsoft.com/en-us/windows/win32/wer/app-experience)
+
+### 6.37 Windows Hello for Business
+
+Windows Hello for Business replaces passwords with biometric or PIN-based authentication tied to a device. Sign-in and provisioning events are separate from traditional Kerberos or NTLM events.
+
+#### Prerequisites
+
+Use a domain-joined Windows 11 or Server 2022 lab machine with Windows Hello for Business configured. Do not provision real user biometric data.
+
+#### Steps
+
+1. Inspect installed channels:
+
+```powershell
+Get-WinEvent -ListLog '*HelloForBusiness*','*Microsoft-Windows-User Device Registration*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+```
+
+2. Perform a Windows Hello for Business sign-in or PIN setup on the lab machine. Check the HelloForBusiness channel for provisioning and sign-in events.
+
+3. Compare with Security 4624 on the same machine to correlate Hello authentication with logon session creation.
+
+#### What you should see
+
+HelloForBusiness events record PIN setup, biometric enrollment, and sign-in attempts. A successful Hello sign-in may not produce a traditional Kerberos TGT if cloud trust is used.
+
+#### If it goes wrong
+
+Check device registration state, Hello for Business policy, and whether the machine is hybrid-joined.
+
+#### Restore and verify
+
+No settings need changing. Remove only lab test biometric or PIN data.
+
+#### References
+
+- [Windows Hello for Business](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-identity-verification)
+- [HelloForBusiness event channel](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-event-channel)
+
+### 6.38 Windows Time Service
+
+The Windows Time Service (W32Time) synchronizes computer clocks. Time skew can break Kerberos authentication and create apparent negative delivery delays in logs.
+
+#### Prerequisites
+
+Use a domain member or standalone lab machine. Do not change a domain controller's clock to generate events.
+
+#### Steps
+
+1. Inspect time service channels and status:
+
+```powershell
+Get-WinEvent -ListLog '*Time-Service*','*W32Time*' -Force |
+    Select-Object LogName,IsEnabled,RecordCount
+w32tm.exe /query /status
+w32tm.exe /query /peers
+```
+
+2. Compare `Get-Date` output with `w32tm /query /status`. Record the last successful sync time and source.
+
+3. Check Security 4616 (system time changed) for manual time adjustments. A time change can reorder events or produce apparent negative delivery delay.
+
+#### What you should see
+
+Time-Service events record sync success/failure, source, and offset. Security 4616 records manual time changes with previous and new UTC time.
+
+#### If it goes wrong
+
+Check time source, NTP ports (123), and whether the domain hierarchy is providing time. A VM can sync from the host instead of the domain.
+
+#### Restore and verify
+
+No settings need changing. Keep the approved time source.
+
+#### References
+
+- [Windows Time Service](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-top-level)
+- [Event 4616](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616)
+
 #### Check your understanding of Part 6
 
 - Choose the host by the decision it made.
@@ -4685,6 +4844,7 @@ Compare the [XML fields](#81-read-xml-and-follow-a-session) with the user's acti
 | 4716 | Trusted domain details changed | DC · [Authentication Policy Change (S)](#62-ad-accounts-computers-and-groups) | Compare trust attributes, direction and partner with the last approved state |
 | 4719 | Audit policy changed | Affected host · [Independent of setting](#62-ad-accounts-computers-and-groups) | Read subcategory GUID and flags. Recheck effective settings independently after policy refresh |
 | 4739 | Domain policy changed | DC · [Authentication Policy Change (S)](#62-ad-accounts-computers-and-groups) | Inspect changed domain attributes and correlate the operator with policy administration |
+| 4907 | Audit settings were changed | Affected host · [Audit settings by role](#75-audit-settings-by-role) | Inspect changed audit settings and correlate with policy change events |
 
 #### Microsoft references and practical checks
 
@@ -5265,7 +5425,7 @@ Keep one original record, a comparison action, effective settings and any cleanu
 - [1102(S) The audit log was cleared. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102) · Microsoft
 - [4740(S) A user account was locked out. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740) · Microsoft
 - [4625(F) An account failed to log on. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) · Microsoft
-- [Audit Other Object Access Events - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-other-object-access-events) · Microsoft archive
+- [Audit Other Object Access Events](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-other-object-access-events) · Microsoft
 - [Audit Security Group Management - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management) · Microsoft
 - [Audit Computer Account Management - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-computer-account-management) · Microsoft
 - [Audit Authentication Policy Change - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-authentication-policy-change) · Microsoft
@@ -5277,7 +5437,7 @@ Keep one original record, a comparison action, effective settings and any cleanu
 - [5152(F) The Windows Filtering Platform blocked a packet. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5152) · Microsoft
 - [Advanced security audit policy settings - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/advanced-security-audit-policy-settings) · Microsoft
 - [5136(S) A directory service object was modified. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) · Microsoft
-- [4662(S, F) An operation was performed on an object. - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662) · Microsoft archive
+- [4662(S, F) An operation was performed on an object.](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4662) · Microsoft
 - [Troubleshoot Active Directory Federation Services with events and logging](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · Microsoft
 - [Secure, Delegate, Audit AD CS Administration - Windows Server](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/secure-delegate-audit-certification-authority) · Microsoft
 
@@ -5445,10 +5605,10 @@ Match the 4624 target session to the subject session on a later file check and e
 #### References
 
 - Continue with [Sysmon, forwarding and SIEM](../../collection/docs/16-sysmon-and-forwarding.md).
-- [4624(S) An account was successfully logged on. - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624) · Microsoft archive
+- [4624(S) An account was successfully logged on.](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) · Microsoft
 - [5136(S) A directory service object was modified. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) · Microsoft
 - [5145(S, F) A network share object was checked to see whether client can be granted desired access. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145) · Microsoft
-- [4663(S) An attempt was made to access an object. - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663) · Microsoft archive
+- [4663(S) An attempt was made to access an object.](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4663) · Microsoft
 - [4688(S) A new process has been created. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688) · Microsoft
 - [Get-WinEvent (Microsoft.PowerShell.Diagnostics) - PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent) · Microsoft
 - [Audit Security Group Management - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management) · Microsoft
