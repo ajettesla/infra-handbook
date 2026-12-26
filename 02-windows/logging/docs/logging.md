@@ -4406,6 +4406,70 @@ foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Op
 
 **Reference:** [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers)
 
+---
+
+## How printing works: the full process flow
+
+When Priya clicks **Print** in Word, here is what happens step by step on her computer and on the print server:
+
+### 1. Priya clicks Print (client computer)
+
+Priya's application (Word) does not talk directly to the printer. Instead, it calls the Windows **print spooler** service (`spoolsv.exe`) on her computer. The application says: "Here is a document, print it to queue `\\FS01\Reports`."
+
+### 2. The client spooler creates a print job
+
+The client spooler:
+- Assigns a **job number** (unique within that queue)
+- Records who submitted it (Priya's account), the document name, and the time
+- Renders the document into a printer-ready format (XPS, EMF, or RAW)
+- Sends the job over the network to the print server's spooler
+
+### 3. The server spooler receives the job (FS01)
+
+FS01's print spooler (`spoolsv.exe`) receives the job and does two things:
+
+**a. Saves the job to disk (the spool folder)**
+Windows stores print jobs in:
+```
+%SystemRoot%\System32\spool\PRINTERS\
+```
+Two files are created per job:
+- **`.SPL`** — the actual print data (the rendered document)
+- **`.SHD`** — the job header (job number, owner, document name, print settings, priority)
+
+### 4. Why the queue exists (this is the key part)
+
+A printer is slow. It can only print one page at a time, and it may take minutes to finish a large document. If every print job went straight to the printer:
+- Priya's 50-page report would block everyone else
+- If the printer is offline, the job would be lost
+- Users would have to wait at their desks until printing finishes
+
+**The queue solves this.** It holds jobs on disk until the printer is ready. Multiple jobs can wait in line. The printer pulls them one at a time. This is called **spooling** (Simultaneous Peripheral Operations On-Line).
+
+### 5. The server spooler sends the job to the printer
+
+When the printer is idle, the server spooler:
+- Reads the `.SPL` file from the spool folder
+- Sends it to the printer over the network (using the printer's TCP/IP port, usually 9100)
+- Watches for the printer's "ready" and "job complete" signals
+
+### 6. Event 307 is generated
+
+When the server spooler confirms the job finished printing, it writes **Event ID 307** to `PrintService/Operational`. This record includes:
+- Job number
+- Queue name
+- Owner (who submitted it)
+- Document size
+- Time completed
+
+**But 307 means the server finished sending data — not that paper came out of the tray.** The printer may still be warming up, or the paper may be in the output tray waiting for someone to collect it.
+
+### 7. Cleanup
+
+After the job prints successfully, the spooler deletes the `.SPL` and `.SHD` files from the spool folder. If printing fails, the files may remain so the job can be reprinted.
+
+---
+
 #### Prerequisites
 
 Use a dedicated test queue. Job titles and usernames can be sensitive.
@@ -4437,7 +4501,7 @@ Look for a record near the agreed time — event 307 for a completed print job o
 
 #### If it goes wrong
 
-Check which server owns the queue and whether printing occurred directly on the client (bypassing the server).
+Check which server owns the queue and whether printing occurred directly on the client (bypassing the server). Check the spool folder `%SystemRoot%\System32\spool\PRINTERS\` for stuck `.SPL`/`.SHD` files.
 
 #### Restore and verify
 
@@ -4446,8 +4510,7 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 #### References
 
 - [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers)
-- [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits)
-- [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
+- [Print spooler](https://learn.microsoft.com/en-us/windows/win32/printdocs/print-spooler)
 
 ### 6.28 Background transfer jobs
 
@@ -5560,7 +5623,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [Kerberos initial](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Authentication Service (SF). No generated 4772. Check status | Security · 4768 - Kerberos TGT requested (initial authentication). Check pre-authentication and result. \| 4771 - Kerberos pre-authentication failed. | Essential · Medium |
 | [Service ticket](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Service Ticket Operations (SF). No generated 4773. Cache may avoid request | Security · 4769 - Kerberos service ticket requested. \| 4770 - Kerberos service ticket renewed. | Essential · High |
 | [NTLM validation](#67-ntlm-kerberos-and-logon-results) · Account authority | Audit Credential Validation (SF). Domain account on DC. Local on target | Security · 4776 - NTLM credential validation at account authority. | Essential · Medium |
-| [Logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logon (SF). 4648 on explicit credential caller | Security · 4624 - Logon succeeded. LogonType: 0=System, 2=Interactive(local console), 3=Network(SMB/IIS/AD FS), 4=Batch(scheduled task), 5=Service(start), 7=Unlock(workstation), 8=NetworkCleartext, 9=NewCredentials(RunAs /netonly), 10=RemoteInteractive(RDP), 11=CachedInteractive, 12=CachedRemoteInteractive, 13=CachedUnlock \| 4625 - Logon failed. Read Status and SubStatus for failure reason. A locked account has an extra policy path. \| 4648 - Logon attempted using explicit credentials. Verify success separately on destination. | Essential · High |
+| [Logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logon (SF). 4648 on explicit credential caller | Security · 4624 - Logon succeeded. \| 4625 - Logon failed. \| 4648 - Logon attempted using explicit credentials. \| LogonType: 0=System, 2=Interactive(local console), 3=Network(SMB/IIS/AD FS), 4=Batch(scheduled task), 5=Service(start), 7=Unlock(workstation), 8=NetworkCleartext, 9=NewCredentials(RunAs /netonly), 10=RemoteInteractive(RDP), 11=CachedInteractive, 12=CachedRemoteInteractive, 13=CachedUnlock | Essential · High |
 | [Logoff](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logoff (S). Join same host and logon ID | Security · 4634 - Session ended (logoff). Join TargetLogonId with matching 4624 on same host and boot. \| 4647 - User requested sign-off. | Extended · Medium |
 | [Special logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Special Logon (S). Privileges assigned to session | Security · 4672 - Special privileges assigned to new logon. Match SubjectLogonId with 4624. | Essential · Medium |
 | [Locked logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Account Lockout (F). Review locked status and DC 4740 separately | Security · 4625 - Logon failed. Read Status and SubStatus for failure reason. A locked account has an extra policy path. | Essential · Low |
