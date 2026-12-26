@@ -253,3 +253,7 @@ Get-WinEvent -FilterHashtable @{LogName='System';StartTime=(Get-Date).AddHours(-
 ```
 
 Compare units and sampling windows. Inspect actual counter names on localized systems. Confirm suspected driver or kernel problems with approved trace and memory-dump analysis; do not dump sensitive process memory as practice.
+
+## Advanced hands-on project
+
+Continue to [drivers, kernel diagnostics and advanced memory management](kernel-drivers-memory.md) for PnP and driver stack inventory, bounded memory tests, ETW/WPR/WPA and WinDbg analysis with approved evidence.

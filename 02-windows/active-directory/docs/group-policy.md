@@ -101,3 +101,7 @@ Get-GPPermission -Name 'Default Domain Policy' -All
 Compare current GPO data and links against baseline, target machine/resultant policy and actual app configuration. A newer timestamp doesn't mean a particular value changed. Automated report under least privilege can inventory all GPO metadata, links and key settings, alert on drift and stale clients; it must not automatically "repair" policies without human review.
 
 References: [Group Policy processing](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing), [GroupPolicy module](https://learn.microsoft.com/powershell/module/grouppolicy/), [Group Policy overview](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview), [gpresult](https://learn.microsoft.com/windows-server/administration/windows-commands/gpresult).
+
+## Advanced configuration projects
+
+Continue with [advanced Group Policy](group-policy-advanced.md) for security and WMI filtering, loopback, Preferences targeting, ADMX and proof of client application. Separate application identity projects: [AD LDS](ad-lds.md) and [AD RMS](ad-rms.md).

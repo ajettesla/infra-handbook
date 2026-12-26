@@ -199,3 +199,9 @@ On a disposable existing report share, compare one ordinary user's successful re
 Distinguish free volume capacity, allocated pool backing, disk latency, queue depth, throughput, hardware health and filesystem corruption. Use Resource Monitor and Performance Monitor (see [tools](../../tools/docs/system-and-performance.md)); investigate sustained delay with workload baseline, not a universal threshold. Read recent System storage events before choosing a supported read-only filesystem check. Do not run repair, format, defrag or volume shrink against a live workload without backup and a maintenance plan. VSS snapshots provide a point in time for supported backup writers; verify restoration from separately retained backup rather than assuming a snapshot protects against device loss.
 
 References: [Storage Spaces](https://learn.microsoft.com/windows-server/storage/storage-spaces/overview), [SMB](https://learn.microsoft.com/windows-server/storage/file-server/file-server-smb-overview), [FSRM](https://learn.microsoft.com/windows-server/storage/fsrm/fsrm-overview), [DFS Namespaces](https://learn.microsoft.com/windows-server/storage/dfs-namespaces/dfs-overview).
+
+## Advanced implementation projects
+
+- [iSCSI and data deduplication](iscsi-dedup.md): target, initiator, block device, MPIO design and dedup jobs.
+- [VSS and DFS Replication](vss-dfsr.md): snapshot and alternate file restore, replicated folder and namespace referral, convergence and negative evidence.
+- [Failover clustering](../../server-roles/docs/failover-clustering.md): supported shared storage ownership and quorum.

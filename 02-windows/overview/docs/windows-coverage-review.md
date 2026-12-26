@@ -34,7 +34,9 @@ All original Windows topic Markdown books were read from the repository. The Win
 | accounts | SID, token, local/domain/service accounts | command/console mapping, identity/runtime checks | [account tools](../../accounts/docs/accounts-complete.md) | gMSA and permission negative controls |
 | **New tools** | tools only referenced in other books | dedicated tool selection, architecture, GUI and CLI labs | [built-ins](../../tools/docs/system-and-performance.md), [network](../../tools/docs/network-diagnostics.md), [advanced](../../tools/docs/sysinternals.md) | verify availability across Core/desktop builds |
 
-## Follow-up backlog (not covered exhaustively)
+## Original follow-up backlog (historical review)
+
+The following was the prior review. The implementation-project expansion below records which topics now have dedicated chapters; they still require live testing.
 
 - Windows installer and app deployment: MSI/MSIX/servicing stacks, Windows Installer events and enterprise distribution on-premises; package lifecycle, rollback.
 - Full OS lifecycle: setup/unattend, Sysprep, update servicing and offline images, WinRE and boot recovery lab.
@@ -49,3 +51,32 @@ All original Windows topic Markdown books were read from the repository. The Win
 ## Completion standard
 
 For each component, explain purpose, inputs and outputs, owner/process, configuration/data locations, network/identity, GUI, PowerShell and supported native tools, logs and retention, verification with positive/negative controls and rollback. Record version and prerequisites, exact host and rights, source evidence, observed results and known limitations. Do not repair unrelated live systems or publish secrets to the repository. Review official vendor docs for version-specific flags and install requirements; the handbook is a learning reference, not a substitute for installed command help or approved production runbooks.
+
+## Implementation project expansion
+
+These projects extend the existing 67-module course without renumbering it. Use them after the relevant foundation chapters; implement only in the appropriate isolated lab. Every project is documentation-validated separately from live execution.
+
+| Area | Projects |
+|---|---|
+| Installation and application deployment | [OS installation and Sysprep](../../basics/docs/windows-deployment.md) · [MSI/MSIX and servicing](../../basics/docs/windows-packaging-servicing.md) |
+| Platform internals | [Drivers, kernel, memory and tracing](../../internals/docs/kernel-drivers-memory.md) |
+| IIS | [Application pools, recycling and authentication](../../server-roles/docs/iis-implementation.md) |
+| Virtualization and availability | [Hyper-V](../../server-roles/docs/hyper-v.md) · [Failover Clustering](../../server-roles/docs/failover-clustering.md) |
+| PowerShell | [DSC](../../powershell/docs/dsc.md) · [JEA](../../powershell/docs/jea.md) · [Runspaces](../../powershell/docs/runspaces.md) |
+| Storage | [iSCSI and dedup](../../storage/docs/iscsi-dedup.md) · [VSS and DFS Replication](../../storage/docs/vss-dfsr.md) |
+| Directory roles | [AD LDS](../../active-directory/docs/ad-lds.md) · [AD RMS](../../active-directory/docs/ad-rms.md) |
+| Policy | [Advanced Group Policy](../../active-directory/docs/group-policy-advanced.md) |
+| Recovery | [Backup, bare metal and AD forest](../../recovery/docs/backup-bare-metal-forest.md) |
+
+
+
+### Remaining depth and live verification
+
+- Exercise each project on the exact supported server/client release, record build, command output, event IDs, observed result and rollback evidence. The 67-module worksheet remains unchanged; do not mark any project passed without evidence.
+- Deployment: production-grade validated partition recipes, answer files per specific edition, supported PXE stack, deployment at scale, MSIX vendor package signing/testing and WSUS on-premises policy as supported. 
+- Internals: scheduler/NUMA details, deeper kernel debugger and pool-tag investigation on authorized dumps; driver development is not equivalent to driver administration.
+- IIS: application framework-specific deployments, high availability, custom Windows-auth SPNs and constrained delegation, certificate rotation and log archiving in a deployed site.
+- Clustering and storage: test actual qualified shared-storage hardware, CSV and clustered Hyper-V, live migration, replica, multipath, dedup restore, DFSR data recovery.
+- PowerShell: test DSC version-specific resources and local modern DSC config schema; role capability security review with actual endpoint identities; performance measurements across editions and cancellation cases.
+- Identity: AD LDS replica/TLS and schema extensions, compatible AD RMS client/SQL, advanced GPO security settings and recovery of a multi-domain forest using current official guidance.
+- Other areas outside this batch remain candidates, e.g. NPS/802.1X, FSRM quotas/file screening, print, full application and database recovery, broader tool and command coverage. No new cloud chapters included.

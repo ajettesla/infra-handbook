@@ -309,3 +309,21 @@ Return to the [Windows overview](#windows-overview-and-course-map) for the origi
 ---
 
 *This chapter consolidates Windows overview, reading order, guide references and the 67-module course map into one complete guide for planning and navigating the Windows handbook.*
+
+## Advanced on-premises implementation path (15 projects)
+
+These projects extend the existing 67-module course without renumbering it. Use them after the relevant foundation chapters; implement only in the appropriate isolated lab. Every project is documentation-validated separately from live execution.
+
+| Area | Projects |
+|---|---|
+| Installation and application deployment | [OS installation and Sysprep](../../basics/docs/windows-deployment.md) · [MSI/MSIX and servicing](../../basics/docs/windows-packaging-servicing.md) |
+| Platform internals | [Drivers, kernel, memory and tracing](../../internals/docs/kernel-drivers-memory.md) |
+| IIS | [Application pools, recycling and authentication](../../server-roles/docs/iis-implementation.md) |
+| Virtualization and availability | [Hyper-V](../../server-roles/docs/hyper-v.md) · [Failover Clustering](../../server-roles/docs/failover-clustering.md) |
+| PowerShell | [DSC](../../powershell/docs/dsc.md) · [JEA](../../powershell/docs/jea.md) · [Runspaces](../../powershell/docs/runspaces.md) |
+| Storage | [iSCSI and dedup](../../storage/docs/iscsi-dedup.md) · [VSS and DFS Replication](../../storage/docs/vss-dfsr.md) |
+| Directory roles | [AD LDS](../../active-directory/docs/ad-lds.md) · [AD RMS](../../active-directory/docs/ad-rms.md) |
+| Policy | [Advanced Group Policy](../../active-directory/docs/group-policy-advanced.md) |
+| Recovery | [Backup, bare metal and AD forest](../../recovery/docs/backup-bare-metal-forest.md) |
+
+Use the [coverage review](windows-coverage-review.md#implementation-project-expansion) for remaining deep exercises and cross-check status.

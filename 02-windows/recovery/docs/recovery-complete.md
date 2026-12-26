@@ -301,3 +301,7 @@ If a backup target is offline, report inaccessible rather than no backups. Do no
 **Automation:** schedule an inventory-only job that checks newest backup catalog, destination space, backup events, and last successful restore test date. Return unknown/failed distinctly. Send a warning on stale backup or missing evidence; do not automatically delete the last good copy. Pair with [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) and [log archive operations](../../logging/docs/log-lifecycle.md).
 
 Refs: [AD forest recovery](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-guide), [wbadmin](https://learn.microsoft.com/windows-server/administration/windows-commands/wbadmin), [VSS](https://learn.microsoft.com/windows-server/storage/file-server/volume-shadow-copy-service).
+
+## Recovery implementation workbook
+
+Continue to [file backup, bare-metal recovery and Active Directory forest recovery](backup-bare-metal-forest.md) for explicit backup selection, alternate restore, isolated recovery and evidence. Do not treat a successful backup as proof of recoverability.

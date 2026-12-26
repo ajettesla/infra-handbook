@@ -69,6 +69,21 @@ def check_books():
         "tools/docs/system-and-performance.md", "tools/docs/network-diagnostics.md",
         "tools/docs/sysinternals.md", "server-roles/docs/roles-operations.md",
         "active-directory/docs/group-policy.md", "overview/docs/windows-coverage-review.md",
+        "recovery/docs/backup-bare-metal-forest.md",
+        "active-directory/docs/group-policy-advanced.md",
+        "active-directory/docs/ad-lds.md",
+        "active-directory/docs/ad-rms.md",
+        "storage/docs/iscsi-dedup.md",
+        "storage/docs/vss-dfsr.md",
+        "powershell/docs/dsc.md",
+        "powershell/docs/jea.md",
+        "powershell/docs/runspaces.md",
+        "server-roles/docs/hyper-v.md",
+        "server-roles/docs/failover-clustering.md",
+        "server-roles/docs/iis-implementation.md",
+        "internals/docs/kernel-drivers-memory.md",
+        "basics/docs/windows-deployment.md",
+        "basics/docs/windows-packaging-servicing.md",
     ]:
         source = read(path)
         require(source.startswith("# ") and source.count("```") % 2 == 0, path)

@@ -130,3 +130,11 @@ Get-Service Spooler,Wuauserv -ErrorAction SilentlyContinue
 For every workload: determine owner/required edition, account/token, ports and firewall source, configuration location and supported GUI/CLI, data location, audit and role log, rotation/capacity, dependencies, backup and recovery unit, expected test and negative test, monitoring and rollback. Make read-only reports via [PowerShell](../../powershell/docs/command-reference.md) and [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md); verify on authorized lab role.
 
 References: [IIS configuration](https://learn.microsoft.com/iis/configuration/), [NPS](https://learn.microsoft.com/windows-server/networking/technologies/nps/nps-top), [Hyper-V](https://learn.microsoft.com/windows-server/virtualization/hyper-v/hyper-v-overview), [Failover clustering](https://learn.microsoft.com/windows-server/failover-clustering/failover-clustering-overview), [WSUS](https://learn.microsoft.com/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus), [Windows deployment](https://learn.microsoft.com/windows/deployment/).
+
+## Dedicated implementation projects
+
+- [IIS](iis-implementation.md): HTTP.sys, worker process, separate application pool, lifecycle, authentication, logs.
+- [Hyper-V](hyper-v.md): host architecture, private switch, VM installation, checkpoints and migration design.
+- [Failover Clustering](failover-clustering.md): validated nodes, quorum, shared disk, client-facing role and controlled move.
+- [AD LDS](../../active-directory/docs/ad-lds.md) and [AD RMS](../../active-directory/docs/ad-rms.md): directory and rights management on premises.
+- [Storage and DFSR](../../storage/docs/vss-dfsr.md).

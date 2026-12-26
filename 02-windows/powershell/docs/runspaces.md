@@ -1,0 +1,193 @@
+# PowerShell runspaces, concurrency, jobs and application hosting
+
+**Implementation project** · Windows PowerShell 5.1 or PowerShell 7 (marked alternatives) · no privileged operations · live test pending
+
+Read [language and engine](language-and-engine.md). This project explains what a PowerShell command runs inside and how to process multiple independent work items without launching a full PowerShell process for every item.
+
+## 1. The execution model
+
+```text
+Host (console / custom .NET app / remoting host)
+   -> System.Management.Automation.PowerShell pipeline
+   -> Runspace (session state: variables, functions, modules, providers)
+   -> one or more commands -> objects + streams
+RunspacePool -> bounded set of runspaces reused for independent pipelines
+```
+
+A process is an OS resource container; thread is schedulable execution; runspace is a PowerShell execution environment. A runspace is not automatically a separate process, security boundary, remote session or guaranteed independent CPU core. A pipeline uses one session state to execute commands. Objects in a local pipeline are live .NET objects; process-based jobs/remoting serialize most objects, which may lose methods. Runspaces in one process can share mutable reference objects; an unsynchronized List or dictionary can corrupt results if written concurrently.
+
+| Mechanism | Isolation and overhead | Suitable work |
+|---|---|---|
+| Sequential foreach | Current session | Small tasks, ordered effects |
+| Start-Job | Usually separate PowerShell process, serialized output | Independent longer local work |
+| Invoke-Command -AsJob | Remote endpoints, serialized output | Managed remote operations |
+| Start-ThreadJob (available module/edition) | Threads in same process | Low overhead independent tasks |
+| ForEach-Object -Parallel (PS 7+) | Runspace-based parallel pipeline | bounded per-item tasks |
+| RunspacePool API | Explicit lifecycle and concurrency | reusable tool/host and advanced control |
+
+Jobs do not automatically persist across shell shutdown. A scheduled task or service is a separate durable mechanism. Concurrency helps when workload and resource limits allow; it is not always faster for small tasks.
+
+## 2. First runspace: show session state isolation
+
+```powershell
+$outer = 'outer scope'
+$rs = [runspacefactory]::CreateRunspace()
+$ps = [powershell]::Create()
+try {
+    $rs.Open()
+    $ps.Runspace = $rs
+    [void]$ps.AddScript({
+        $inner = 'runspace scope'
+        [pscustomobject]@{
+            PID = $PID
+            Version = $PSVersionTable.PSVersion.ToString()
+            HasOuter = [bool](Get-Variable outer -ErrorAction SilentlyContinue)
+            Value = $inner
+        }
+    }.ToString())
+    $ps.Invoke()
+    $ps.Streams.Error
+} finally {
+    $ps.Dispose()
+    $rs.Dispose()
+}
+```
+
+The PID should equal the parent process, while variables defined in the parent's PowerShell session don't automatically exist in new runspace. InitialSessionState defines commands, language mode, variables and modules at creation. Runspace state is not a security sandbox for hostile code.
+
+## 3. Bounded reusable pool: read-only file hashing
+
+Create a dedicated directory and three harmless files (works without admin):
+
+```powershell
+$dir = Join-Path ([IO.Path]::GetTempPath()) ("HandbookPool-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+1..8 | ForEach-Object {
+    Set-Content -LiteralPath (Join-Path $dir "sample-$_.txt") -Value "handbook $_"
+}
+$files = @(Get-ChildItem -LiteralPath $dir -File)
+```
+
+Save the following as Run-LabHash.ps1 or execute in the same shell after defining files. It limits work in flight to four pools and bounds wait per item. For very large input, queue small batches rather than starting millions of PowerShell objects.
+
+```powershell
+$pool = [runspacefactory]::CreateRunspacePool(1,4)
+$work = New-Object 'System.Collections.Generic.List[object]'
+$results = New-Object 'System.Collections.Generic.List[object]'
+$worker = {
+    param([string]$Path)
+    try {
+        $h = Get-FileHash -LiteralPath $Path -Algorithm SHA256 -ErrorAction Stop
+        [pscustomobject]@{ Path=$Path; Hash=$h.Hash; Success=$true; Error=$null }
+    } catch {
+        [pscustomobject]@{ Path=$Path; Hash=$null; Success=$false; Error=$_.Exception.Message }
+    }
+}
+try {
+    $pool.Open()
+    foreach ($file in $files) {
+        $ps = [powershell]::Create()
+        try {
+            $ps.RunspacePool = $pool
+            [void]$ps.AddScript($worker.ToString()).AddArgument($file.FullName)
+            $async = $ps.BeginInvoke()
+            $work.Add([pscustomobject]@{ PS=$ps; Async=$async; Path=$file.FullName })
+        } catch {
+            $ps.Dispose()
+            throw
+        }
+    }
+    foreach ($item in $work) {
+        try {
+            if (-not $item.Async.AsyncWaitHandle.WaitOne(30000)) {
+                $item.PS.Stop()
+                $results.Add([pscustomobject]@{ Path=$item.Path; Hash=$null; Success=$false; Error='Timed out' })
+                continue
+            }
+            foreach ($value in $item.PS.EndInvoke($item.Async)) { $results.Add($value) }
+            foreach ($err in $item.PS.Streams.Error) {
+                $results.Add([pscustomobject]@{ Path=$item.Path; Hash=$null; Success=$false; Error=$err.ToString() })
+            }
+        } catch {
+            $results.Add([pscustomobject]@{ Path=$item.Path; Hash=$null; Success=$false; Error=$_.Exception.Message })
+        }
+    }
+} finally {
+    foreach ($item in $work) {
+        try {
+            if (-not $item.Async.IsCompleted) { $item.PS.Stop() }
+        } finally { $item.PS.Dispose() }
+    }
+    $pool.Dispose()
+}
+$results | Sort-Object Path | Format-Table Path,Hash,Success,Error
+```
+
+BeginInvoke returns asynchronous handle; EndInvoke collects results once, may throw if invocation fails, and only should be used for that handle. Stop requests cancellation; it is not a guaranteed hard timeout of unmanaged code. A 30 second wait per item is not a global deadline. Use separate process isolation for work requiring a reliably killable boundary. Dispose all pipelines and pool even on error. Use fixed worker code and AddArgument rather than interpolating paths into scripts. Never store sensitive arguments in diagnostic dumps. The pool reuses workers; initialize modules inside worker or construct an appropriate InitialSessionState, and avoid assuming worker state resets between items.
+
+### Verify results independently
+
+```powershell
+$serial = $files | ForEach-Object {
+    Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
+}
+$results | Where-Object { -not $_.Success }
+Compare-Object -ReferenceObject @($serial.Hash | Sort-Object) -DifferenceObject @($results.Hash | Sort-Object)
+```
+
+Expected no errors and no differences. For a failure test, add a nonexistent path as one work item and verify one failure object while others succeed; do not delete real data. In production also validate one result per input and compare keyed by full path, not hash multiset. Results may arrive out of order. Avoid concurrent appends to one output CSV; collect and write once on parent thread.
+
+## 4. PowerShell 7 short parallel form
+
+Run this section in pwsh 7+, not Windows PowerShell 5.1:
+
+```powershell
+$files | ForEach-Object -Parallel {
+    try {
+        Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256 -ErrorAction Stop
+    } catch {
+        Write-Error $_
+    }
+} -ThrottleLimit 4
+```
+
+Using: scope passes variables from caller to parallel block; shared references need thread-safe design. ThrottleLimit bounds active work, not total input queue memory. -AsJob returns a job for later Receive-Job; -TimeoutSeconds behavior and parameter compatibility depend on version. Verify Get-Help ForEach-Object -Full. Compare Measure-Command across sequential/parallel for representative data, storage and CPU. Do not benchmark production by saturating disks. For process jobs:
+
+```powershell
+$j = Start-Job -ScriptBlock { Get-Date; Get-Process -Id $PID }
+try {
+    Wait-Job $j -Timeout 30 | Out-Null
+    Receive-Job $j -Keep
+    $j.ChildJobs | Select State,JobStateInfo
+} finally {
+    if ($j.State -eq 'Running') { Stop-Job $j }
+    Remove-Job $j
+}
+```
+
+Use job state and error records; completed is not proof every command succeeded. Native exit codes ($LASTEXITCODE) and PowerShell terminating/nonterminating errors differ; worker should explicitly report exit code for native programs.
+
+## 5. Hosting and advanced design
+
+A .NET host references the compatible System.Management.Automation assembly / PowerShell SDK version. Create InitialSessionState appropriate to app, add explicit approved commands, open runspace or pool, construct pipelines with AddCommand and AddParameter, optionally stream via PSDataCollection and event handlers. Avoid evaluating untrusted text with AddScript. Use separate OS identities and process-level isolation where security boundaries are needed. Never load arbitrary user modules into a privileged host.
+
+Useful types: RunspaceFactory, Runspace, RunspacePool, PowerShell, PSObject, PSDataCollection, ErrorRecord, InvocationStateInfo. APIs expose progress, warning, verbose, information, debug, error and success streams; host may choose what to display and log. When asynchronously consuming PSDataCollection, synchronize event handling and do not assume event order equals job completion. UI host must marshal updates to its UI thread; don't update controls inside background worker directly.
+
+Production checklist: deterministic input, bounded concurrency and queue, timeout/cancellation policy, retry idempotent operations only, separate per-item results, structured error capture, no shared writable state unless thread-safe, credential/authorization boundaries, telemetry, independent correctness tests, disposal on exceptions. For remote administration use fan-out with appropriate PSSessions and server throttles; never launch massive unbounded changes.
+
+## 6. Troubleshooting and cleanup
+
+| Symptom | Inspect |
+|---|---|
+| Variable missing | New runspace session state; explicit args |
+| Module missing | Edition, PSModulePath, initial state and module version |
+| Hang | Async invocation state, wait deadline, worker I/O |
+| Corrupt output | Shared mutable object/writes, grouping by input |
+| High memory/handles | Queue length, disposed pipelines and pool |
+| Faster serial | Work size vs overhead, I/O/CPU contention |
+
+Clean up only directory created by this lab after saving evidence: Get-ChildItem -LiteralPath $dir then Remove-Item -LiteralPath $dir -Recurse -Confirm (check $dir contains expected unique temp name; never use an empty variable). Verify all jobs removed.
+
+**Acceptance:** runspace PID compared; isolated variables; pool returns eight verified hashes; deliberate failure reported; PS7 comparison where available. Live tests pending.
+
+References: [CreateRunspacePool API](https://learn.microsoft.com/en-us/dotnet/api/system.management.automation.runspaces.runspacefactory.createrunspacepool) · [PowerShell SDK](https://learn.microsoft.com/en-us/powershell/scripting/developer/hosting/windows-powershell-host-quickstart) · [ForEach-Object](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/foreach-object).

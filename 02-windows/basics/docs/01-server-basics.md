@@ -415,3 +415,8 @@ Get-Service | Group-Object Status
 ```
 
 Use Server Manager Local Server to compare host name, domain/workgroup, remote management, IP, time, activation and update setting. Review tool availability in [native Windows tools](../../tools/docs/system-and-performance.md). On a desktop open Task Manager, Resource Monitor, Event Viewer, services.msc and taskschd.msc; locate one running process, one current service, one task definition and an actual event. Explain why each object differs. On Core use the cmdlets and approved remote console. Then learn the [PowerShell language](../../powershell/docs/language-and-engine.md) and [command reference](../../powershell/docs/command-reference.md).
+
+## Next implementation projects
+
+- [Installation, imaging, Sysprep and deployment](windows-deployment.md): from trusted ISO and WinPE to a generalized reference WIM, automated setup and separate target verification.
+- [Windows servicing, MSI and MSIX](windows-packaging-servicing.md): OS component store, offline WIM updates, installer inventory, deployment and rollback.

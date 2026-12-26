@@ -5,7 +5,10 @@ nav:
   - Reverse-order coverage review: overview/docs/windows-coverage-review.md
 - Getting started:
   - Server editions and first lab: basics/docs/01-server-basics.md
+  - OS installation, imaging, Sysprep and deployment: basics/docs/windows-deployment.md
+  - Servicing, MSI and MSIX: basics/docs/windows-packaging-servicing.md
   - Boot and performance: internals/docs/internals-complete.md
+  - Drivers, kernel diagnostics and memory: internals/docs/kernel-drivers-memory.md
 - Windows tools and diagnostics:
   - System tools, Resource Monitor and PerfMon: tools/docs/system-and-performance.md
   - Network connections and packet diagnostics: tools/docs/network-diagnostics.md
@@ -14,6 +17,9 @@ nav:
   - First command to report: powershell/docs/powershell-complete.md
   - Language and engine architecture: powershell/docs/language-and-engine.md
   - Command reference and automation: powershell/docs/command-reference.md
+  - Desired State Configuration (DSC): powershell/docs/dsc.md
+  - Just Enough Administration (JEA): powershell/docs/jea.md
+  - Runspaces and concurrency: powershell/docs/runspaces.md
 - Services:
   - Windows services book: services/docs/services-complete.md
 - Scheduled tasks:
@@ -22,11 +28,16 @@ nav:
 - Local administration:
   - Accounts, groups, tokens and rights: accounts/docs/accounts-complete.md
   - Storage, file systems and SMB: storage/docs/storage-complete.md
+  - iSCSI and data deduplication: storage/docs/iscsi-dedup.md
+  - VSS and DFS Replication: storage/docs/vss-dfsr.md
   - Registry, services and scheduled tasks: registry/docs/registry-complete.md
 - Networking and identity:
   - Windows networking book: networking/docs/networking.md
   - Active Directory Domain Services: active-directory/docs/active-directory-complete.md
   - Group Policy architecture and configuration: active-directory/docs/group-policy.md
+  - Advanced Group Policy implementation: active-directory/docs/group-policy-advanced.md
+  - AD Lightweight Directory Services: active-directory/docs/ad-lds.md
+  - AD Rights Management Services: active-directory/docs/ad-rms.md
   - Authentication: authentication/docs/authentication-complete.md
   - Active Directory Certificate Services: certificates/docs/certificates-complete.md
   - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
@@ -42,9 +53,13 @@ nav:
 - Complete references:
   - Collection: collection/docs/collection-complete.md
   - Recovery: recovery/docs/recovery-complete.md
+  - Backup, bare-metal and AD forest recovery: recovery/docs/backup-bare-metal-forest.md
   - Server roles:
     - Role overview: server-roles/docs/server-roles-complete.md
     - Role operations: server-roles/docs/roles-operations.md
+    - IIS application pools and authentication: server-roles/docs/iis-implementation.md
+    - Hyper-V virtual machine implementation: server-roles/docs/hyper-v.md
+    - Failover Clustering and quorum: server-roles/docs/failover-clustering.md
   - Security: security/docs/security-complete.md
 
 - Optional follow-up (cloud, outside on-premises course): hybrid-identity/docs/hybrid-identity-complete.md

@@ -319,3 +319,9 @@ Get-Command -Name Set-PSBreakpoint,Get-PSCallStack,Trace-Command
 Explain the difference between shell host, process and runspace; choose a different command parameter set; predict the type of emitted object; validate a script without running it; handle nonterminating and native failures; distinguish scheduled/remote/user identities; report distinct unknown status and verify a scheduled result. Continue to the [command catalog](command-reference.md) to apply the language to each Windows subsystem.
 
 Official references: [PowerShell documentation](https://learn.microsoft.com/powershell/), [about topics](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/), [parameter binding](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_parameter_binding), [PowerShell SDK](https://learn.microsoft.com/powershell/scripting/developer/hosting/windows-powershell-runspace), [differences from Windows PowerShell](https://learn.microsoft.com/powershell/scripting/whats-new/differences-from-windows-powershell).
+
+## Advanced implementation books
+
+- [DSC](dsc.md): configuration source, resources, MOF, LCM, drift and modern DSC.
+- [JEA](jea.md): role capability, session configuration, run-as identity, endpoint ACLs, negative controls and transcript.
+- [Runspaces](runspaces.md): session state, asynchronous invocation, pool lifetime, errors, concurrency and .NET hosting.
