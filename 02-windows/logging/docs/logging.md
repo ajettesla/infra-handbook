@@ -4703,19 +4703,15 @@ No sync settings need changing. Protect run history and leave the schedule intac
 
 ### 6.33 Exchange Server audit and transport logs
 
-An administrative action changes settings. Message tracking follows mail through servers. A transport log shows a connection. Each can answer a different question about the same incident.
+**Question:** Did an admin change settings, did a mailbox action occur, or did mail flow through a connector?
 
-Mailbox use, administrative updates and mail transport produce different evidence. Select one test at a time.
+**Machine:** The Exchange server (on-premises lab).
 
-#### Prerequisites
+**Turn on:** Admin audit logging (organization-wide), mailbox auditing (per mailbox), or SMTP protocol logging (per connector) — enable only what you need to test.
 
-Use a supported on-premises Exchange lab and an isolated test mailbox. Replace server and connector examples with approved lab identities.
+**Test:** One approved admin change, one permitted mailbox action, or one test message through a connector.
 
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-Use Exchange Management Shell on a supported on-premises installation with the appropriate management role. Microsoft 365 uses different audit controls. Administrator commands, mailbox actions and SMTP conversations have different stores. Check the installed cmdlets and saved state before applying anything.
+**Find:**
 
 ```powershell
 $mb = 'audit-test@lab.example'
@@ -4727,13 +4723,51 @@ Get-TransportService EX01 | Format-List *ProtocolLog*
 Get-FrontEndTransportService EX01 | Format-List *ProtocolLog*
 ```
 
-| Source | Explicit lab setting when approved | Validation |
-|---|---|---|
-| Organization admin audit | `Set-AdminAuditLogConfig -AdminAuditLogEnabled $true`. Check cmdlet and parameter filters first. This is organization-wide | Allow settings to propagate. Search `Search-AdminAuditLog -StartDate (Get-Date).AddDays(-1) -EndDate (Get-Date)` after an approved matching change. Ordinary Get commands generally do not appear |
-| Test mailbox | `Set-Mailbox -Identity $mb -AuditEnabled $true`. Examine logged actions for owner, delegate and admin separately | Perform one permitted action included for that logon type. Review `Search-MailboxAuditLog -Identity $mb -LogonTypes Admin,Delegate -ShowDetails -StartDate (Get-Date).AddDays(-1) -EndDate (Get-Date)`. Owner actions require the corresponding search and configuration |
-| SMTP protocol | `Set-ReceiveConnector -Identity $rc -ProtocolLoggingLevel Verbose` only on an isolated named connector. Inspect `Get-SendConnector` and the equivalent `Set-SendConnector` for outgoing traffic | Send one approved internal test message through the selected connector. Find its receive or send file under the actual front-end or transport path. Compare session, endpoint, SMTP reply and time against message tracking |
+| Source | What it proves | What it does NOT prove |
+|--------|---------------|------------------------|
+| Admin audit | An administrator ran a cmdlet | Ordinary Get commands (usually not logged) |
+| Mailbox audit | A mailbox action (owner/delegate/admin) | That the user actually read the email |
+| SMTP protocol log | Mail crossed this connector | That the recipient processed it |
 
-Check retention and file sizes per transport service. Use restricted file inputs for protocol logs and the product's audit search/export for mailbox and admin actions. Do not infer mailbox access from a successful SMTP transaction. Restore connector verbosity and any approved lab changes from the saved configuration, preserving required organization settings.
+**Proves:** The specific Exchange action was logged at this time.
+
+**Does not prove:** Mailbox access from a successful SMTP transaction, or that cloud audit searches use the same tools (Microsoft 365 uses different controls).
+
+**Undo:** Restore connector verbosity and any approved lab changes from the saved configuration. Review organization-wide settings with the owner first.
+
+**Reference:** [Exchange mailbox auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/mailbox-audit-logging/enable-or-disable) · [admin auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/admin-audit-logging/admin-audit-logging) · [SMTP protocol logging](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/configure-protocol-logging)
+
+#### Prerequisites
+
+Use a supported on-premises Exchange lab and an isolated test mailbox. Replace server and connector examples with approved lab identities.
+
+Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
+
+#### Steps
+
+1. **Use Exchange Management Shell** on a supported on-premises installation with the appropriate management role. Microsoft 365 uses different audit controls. Administrator commands, mailbox actions and SMTP conversations have different stores. Check the installed cmdlets and saved state before applying anything.
+
+2. **Check current audit settings:**
+
+```powershell
+$mb = 'audit-test@lab.example'
+$rc = 'EX01\LabReceive'
+Get-AdminAuditLogConfig | Format-List AdminAuditLogEnabled,AdminAuditLogCmdlets,AdminAuditLogParameters,AdminAuditLogAgeLimit
+Get-Mailbox $mb | Format-List AuditEnabled,AuditOwner,AuditAdmin,AuditDelegate,AuditLogAgeLimit
+Get-ReceiveConnector -Identity $rc | Format-List Identity,ProtocolLoggingLevel
+Get-TransportService EX01 | Format-List *ProtocolLog*
+Get-FrontEndTransportService EX01 | Format-List *ProtocolLog*
+```
+
+3. **Enable only what you need to test:**
+
+| Source | Setting when approved | Validation |
+|--------|----------------------|------------|
+| Organization admin audit | `Set-AdminAuditLogConfig -AdminAuditLogEnabled $true` | Search `Search-AdminAuditLog` after an approved change |
+| Test mailbox | `Set-Mailbox -Identity $mb -AuditEnabled $true` | Search `Search-MailboxAuditLog` after a permitted action |
+| SMTP protocol | `Set-ReceiveConnector -Identity $rc -ProtocolLoggingLevel Verbose` | Send one test message; compare with message tracking |
+
+4. **Check retention and file sizes** per transport service. Use restricted file inputs for protocol logs and the product's audit search/export for mailbox and admin actions.
 
 #### What you should see
 
@@ -4749,7 +4783,9 @@ Restore the recorded mailbox audit flag and connector level for the selected tri
 
 #### References
 
-- [Connect Sync operations](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-service-manager-ui-operations), [Exchange mailbox auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/mailbox-audit-logging/enable-or-disable), [admin auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/admin-audit-logging/admin-audit-logging), [SMTP protocol logging](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/configure-protocol-logging)
+- [Exchange mailbox auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/mailbox-audit-logging/enable-or-disable)
+- [admin auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/admin-audit-logging/admin-audit-logging)
+- [SMTP protocol logging](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/configure-protocol-logging)
 
 ### 6.34 SQL Server audit and diagnostic files
 
