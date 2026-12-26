@@ -6,6 +6,15 @@
 
 Start with one Windows 11 or Windows Server 2022 computer. Use a normal account. The first parts need no administrator access, extra software or server role. Some later examples use a downloaded copy of this handbook. Part 8 needs another machine. Server roles in Part 10 are optional.
 
+## Full PowerShell learning path
+
+- This book: beginner-to-report exercises.
+- [Language, engine and architecture](language-and-engine.md): parsing, runtime, pipeline, type system, scope, functions, modules, errors, parallelism, security and script development.
+- [Command reference and Windows automation cookbook](command-reference.md): discover every command on your installed machine, learn command families and use task-oriented examples.
+- [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) and [log lifecycle](../../logging/docs/log-lifecycle.md): reliable recurring operations.
+
+No static list can contain every cmdlet from every Windows build, optional role and third-party module. The command inventory exercise produces the actual complete locally discoverable catalog with module and syntax; do not install unrelated modules simply to match a list. Windows PowerShell 5.1 is the base lab engine; version-specific PowerShell 7 features are clearly marked.
+
 ## Contents
 
 | Part | Question | Practice |
@@ -484,9 +493,9 @@ Get-ScheduledTask | Group-Object State
 Get-NetIPConfiguration
 ```
 
-An automatic service can stop after it finishes its work. Check [startup triggers and the actual result](../../services/docs/00-index.md) before calling it broken. Unavailable commands can indicate missing management tools. An access error never means the machine has zero accounts.
+An automatic service can stop after it finishes its work. Check [startup triggers and the actual result](../../services/docs/services-complete.md) before calling it broken. Unavailable commands can indicate missing management tools. An access error never means the machine has zero accounts.
 
-For disk inventory, inspect [Get-StorageInventory.ps1](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/storage/scripts/Get-StorageInventory.ps1) and follow [the storage exercise](../../storage/docs/00-index.md). Match a volume to its partition and disk. Some partitions have no drive letter.
+For disk inventory, inspect [Get-StorageInventory.ps1](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/storage/scripts/Get-StorageInventory.ps1) and follow [the storage exercise](../../storage/docs/storage-complete.md). Match a volume to its partition and disk. Some partitions have no drive letter.
 
 ### 6.2 Recover the same record twice
 
@@ -671,7 +680,7 @@ Expect `False`. If the writer failed before creating a report, inspect `$folder`
 
 A **trigger** makes the job eligible. A **principal** identifies the account. An **action** specifies the executable and its input. Copying a command from your open window omits the surrounding settings.
 
-Complete [one timed run and its cleanup](../../scheduled-tasks/docs/00-index.md). Keep the script and output directories separate. Inspect the exact account, full path, arguments, exit code and new rows. A test under a signed-in user leaves one more question for a job that must run after sign-out.
+Complete [one timed run and its cleanup](../../scheduled-tasks/docs/scheduled-tasks-complete.md). Keep the script and output directories separate. Inspect the exact account, full path, arguments, exit code and new rows. A test under a signed-in user leaves one more question for a job that must run after sign-out.
 
 | Requirement | Check before calling it ready |
 |---|---|

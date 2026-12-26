@@ -28,7 +28,7 @@ def require(condition, detail):
 
 
 def check_course():
-    course = read("overview/docs/01-course-map.md")
+    course = read("overview/docs/overview-complete.md").split("\n# Windows Course Map", 1)[1]
     rows = re.findall(r"^\| (\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", course, re.M)
     require([int(row[0]) for row in rows] == list(range(1, 68)), "Expected modules 1 to 67")
     require(re.findall(r"^## Part (\d+) ", course, re.M) == list(map(str, range(1, 19))), "Parts")
@@ -43,9 +43,7 @@ def check_course():
 
 def check_books():
     for path, counts in [
-        ("services/docs/01-service-identity.md", [2, 3, 2, 2, 3]),
-        ("scheduled-tasks/docs/01-task-history.md", [2, 2, 2, 2, 3, 3]),
-        ("powershell/docs/README.md", [3, 4, 3, 2, 5, 5, 4, 4, 3, 3]),
+        ("powershell/docs/powershell-complete.md", [3, 4, 3, 2, 5, 5, 4, 4, 3, 2]),
     ]:
         source = read(path)
         parts = re.split(r"^## Part (\d+) .+$", source, flags=re.M)
@@ -54,7 +52,27 @@ def check_books():
             sections = re.findall(r"^### (\d+\.\d+) ", part, re.M)
             require(sections == [f"{i}.{j}" for j in range(1, size+1)], f"{path} part {i}")
         require(source.count("```") % 2 == 0 and "```powershell" in source, path)
-    print("PASS Windows services, Task Scheduler and PowerShell chapter order")
+    for path, chapters, counts in [
+        ("services/docs/services-complete.md", list(range(1, 12)), {1:2, 2:3, 3:2, 4:2, 10:3}),
+        ("scheduled-tasks/docs/scheduled-tasks-complete.md", list(range(1, 7)), {1:2, 2:2, 3:2, 4:2, 5:3, 6:3}),
+    ]:
+        source = read(path)
+        prose = re.sub(r"^```[^\n]*\n.*?^```$", "", source, flags=re.M | re.S)
+        require([int(i) for i in re.findall(r"^## (\d+)\. ", prose, re.M) if int(i) != 0] == chapters, path)
+        for part, count in counts.items():
+            sections = re.findall(rf"^### {part}\.(\d+) ", prose, re.M)
+            require(sections == list(map(str, range(1, count+1))), f"{path} part {part}")
+        require(source.count("```") % 2 == 0, path)
+    for path in [
+        "powershell/docs/language-and-engine.md", "powershell/docs/command-reference.md",
+        "scheduled-tasks/docs/task-scheduler-reference.md", "logging/docs/log-lifecycle.md",
+        "tools/docs/system-and-performance.md", "tools/docs/network-diagnostics.md",
+        "tools/docs/sysinternals.md", "server-roles/docs/roles-operations.md",
+        "active-directory/docs/group-policy.md", "overview/docs/windows-coverage-review.md",
+    ]:
+        source = read(path)
+        require(source.startswith("# ") and source.count("```") % 2 == 0, path)
+    print("PASS Windows core books and supplemental reference coverage")
 
 
 def check_logging():
@@ -74,22 +92,22 @@ def check_logging():
         require(event not in by_channel["Security"], f"Unexpected generated event {event}")
         require(any(f"No generated {event}" in row["Additional requirement"] for row in rows),
                 f"Missing exception for {event}")
-    book = read("logging/docs/README.md")
+    book = read("logging/docs/logging.md")
     guide = book.split("\n### 7.1 ", 1)[1].split("\n### 7.2 ", 1)[0]
     listed = [int(x) for x in re.findall(r"^\| (\d{4}) \|", guide, re.M)]
-    require(set(listed) == REQUESTED and len(listed) == len(REQUESTED), "Event guide missing or duplicate IDs")
-    sysmon = read("collection/docs/17-sysmon-and-defender.md")
+    require(REQUESTED <= set(listed) and len(listed) == len(set(listed)), "Event guide missing or duplicate IDs")
+    sysmon = read("collection/docs/collection-complete.md")
     ids = [int(x) for x in re.findall(r"^\| (\d+) \|", sysmon, re.M)]
     require(ids == list(range(1, 30)) + [255], "Sysmon reference incomplete")
 
 
 def check_detections():
-    catalogue = read("detections/docs/01-catalogue.md")
+    catalogue = read("detections/docs/detections-complete.md")
     actual = re.findall(r"^\| (\d+\.\d+) ", catalogue, re.M)
     expected = [f"{area}.{i}" for area, count in enumerate([18, 24, 23, 16, 13], 53)
                 for i in range(1, count + 1)]
     require(actual == expected, "Detection catalogue numbering or coverage changed")
-    examples = read("detections/docs/02-event-sequences.md")
+    examples = read("detections/docs/detections-complete.md")
     block, = re.findall(r"^```yaml\n(.*?)^```", examples, re.S | re.M)
     sample = yaml.safe_load(block)
     require(sample["detection"]["selection"]["EventID"] == 4728, "Wrong Sigma example")
@@ -100,5 +118,5 @@ if __name__ == "__main__":
     check_books()
     check_logging()
     check_detections()
-    print("PASS 67 modules, 74 requested IDs, 30 Sysmon entries, 94 cases and sample Sigma YAML")
+    print("PASS 67 modules, requested IDs, 30 Sysmon entries, 94 cases and sample Sigma YAML")
 

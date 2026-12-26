@@ -126,3 +126,24 @@ Record observation, source, confidence, missing data, competing explanation, sco
 ---
 
 *This chapter consolidates evidence preservation, file system forensics, tool selection and worked investigations into one complete guide for incident response and analysis.*
+
+---
+
+## Evidence acquisition, live tools and durable provenance
+
+Decide the question before acquisition: current activity, historical record, file metadata, configured persistence, or network state. Volatile [lost as the system changes] information may disappear during acquisition; every live command changes some state. Preserve original evidence and work on verified copies under authorization.
+
+| Evidence | Native acquisition / view | Caution |
+|---|---|---|
+| EVTX | wevtutil epl; Get-WinEvent -Path | source channel/host, no clear; message resources may differ |
+| Current process/network | Get-Process, tasklist /svc, Get-NetTCPConnection | PID reuse; no previous connections guaranteed |
+| Services/tasks | Get-CimInstance Win32_Service; Export-ScheduledTask | definitions may contain secrets |
+| Registry | targeted read of allowed path, supported export | avoid protected account hives and credentials |
+| Files | Get-Item, Get-FileHash, Get-Acl | times change under some conditions; hash of copy not evidence of origin |
+| Packet/ETW | approved bounded capture | sensitivity, scope and trace loss |
+| Procmon/PML | filtered operations during observation | not historical before capture |
+| VSS or image | authorized forensic/backup tooling | specialist procedure; live snapshots not equivalent to full disk image |
+
+Capture tool/version, who performed acquisition, UTC range, source identity, original path, filters, size, SHA256, copy destination, access restrictions, limitations and transfer records. Do not claim a matching hash establishes origin; it establishes byte equality to a trusted prior digest. Do not publish real logs or secrets. Use [log archive operations](../../logging/docs/log-lifecycle.md) for verified export and [tools](../../tools/docs/sysinternals.md) for live inspection.
+
+**Lab:** export only Application in the disposable VM with approved folder, check hash, make a private analysis copy using Copy-Item, verify both SHA256, read Get-WinEvent -Path and named XML. Compare known marker to original. Note any events not included because source rotated or export was time-bounded. Preserve both manifest and query. Do not change system time or event log to make a timeline easier.

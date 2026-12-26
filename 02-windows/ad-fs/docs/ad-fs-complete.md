@@ -681,3 +681,20 @@ Compare AD FS audit events, the service node and the relying application's accep
 ---
 
 *This chapter consolidates AD FS fundamentals, federation protocols, settings and protection, certificate management, and logging into one complete guide for administrators and investigators.*
+
+---
+
+## Federation operator's checks and automation
+
+AD FS role management is a separate control plane from the application and AD DS. Use adfsmgmt.msc on a farm management server (or supported remote tools), certificate store and AD FS cmdlets; check both the federation service and relying party (RP) configuration. A browser request can reach TLS and metadata endpoint without an issued token.
+
+```powershell
+Get-Service adfssrv
+Get-Command -Module ADFS
+Get-AdfsProperties | Select HostName,Identifier,AuditLevel
+Get-AdfsCertificate | Select CertificateType,IsPrimary,Thumbprint
+Get-AdfsRelyingPartyTrust | Select Name,Identifier,Enabled
+Get-AdfsEndpoint | Select AddressPath,Protocol,Enabled,Proxy
+```
+
+Read-only on designated authorized federation node. Compare each node, actual service host name and TLS certificate (not token-signing certificate), issuer, RP audience, signing key rollover and client/application clock. Do not dump token contents containing real claims or private keys. For a maintenance inventory record expiry, service status, metadata reachability, known test application result and last verified audit marker. Use protected task identity and [scheduled task](../../scheduled-tasks/docs/task-scheduler-reference.md) with no token/credential output; verify a fresh report and independent app test. Archive relevant event logs per [log lifecycle](../../logging/docs/log-lifecycle.md). Do not auto-replace certificates or modify claim rules based on monitoring alone.

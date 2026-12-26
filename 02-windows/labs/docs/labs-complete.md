@@ -251,8 +251,27 @@ In DHCP Manager inspect lease duration, exclusions, reservations, policies, DNS 
 - [DNS dynamic updates](https://learn.microsoft.com/en-us/windows-server/networking/dns/dynamic-update) · Microsoft
 - [Encrypted DNS clients](https://learn.microsoft.com/en-us/windows-server/networking/dns/doh-client-support) · Microsoft
 - [DNSSEC](https://learn.microsoft.com/en-us/windows-server/networking/dns/dnssec-overview) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md]
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md]
 
 ---
 
 *This chapter consolidates investigation workbook exercises and enterprise network lab into one complete guide for hands-on Windows lab work.*
+
+---
+
+## End-to-end operating system and automation capstone
+
+Work backwards from a failed result to the layer that owns it. Use one VM first, then the domain lab. Keep records private, not in Git.
+
+| Exercise | Action | Independent proof |
+|---|---|---|
+| OS tools | Observe a private temporary file and process using Resource Monitor | PID + time + disk operation; explain why cached I/O might not appear |
+| Network tools | Open temporary loopback endpoints | Get-NetTCPConnection, netstat and Resource Monitor/TCPView; listener removed afterward |
+| PowerShell | Produce a structured command catalog and report | correct host/engine and unavailable value distinct from zero |
+| Scheduled task | Run approved report twice with non-overlap | exact TaskPath/Name, instance evidence, new output, expected identity |
+| Event log | Inspect circular/retain/autobackup without forcing full | current policy, oldest/recent event, free disk |
+| Archive | Export Application/System to restricted folder | manifest SHA256 and readable EVTX, source history unchanged |
+| Recovery | Read exported log on separate authorized analysis host | verify hash and file query |
+| Failure control | Supply nonexistent channel to health report, wrong folder in isolated task | unknown or failure and no false success |
+
+Follow [tools](../../tools/docs/system-and-performance.md), [network diagnostics](../../tools/docs/network-diagnostics.md), [PowerShell](../../powershell/docs/language-and-engine.md), [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) and [log lifecycle](../../logging/docs/log-lifecycle.md). Keep a record of starting state, command, expected result, observed result, UTC, evidence location, undo and what the observation does not prove. Mark each exercise untested until performed. Do not clear live logs, disable security or force a production outage to obtain evidence.

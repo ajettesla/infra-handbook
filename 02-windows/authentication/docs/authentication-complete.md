@@ -301,3 +301,21 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 ---
 
 *This chapter provides comprehensive coverage of Windows authentication from sign-in paths and logon types to Kerberos, NTLM and LDAP tracing, consolidating all exercise stages into one complete guide for administrators and investigators.*
+
+---
+
+## Authentication tools by decision and failure boundary
+
+| Decision | Tool | What is not proved |
+|---|---|---|
+| Local token | whoami /all, Task Manager Details | network server token may differ |
+| Domain member trust | Test-ComputerSecureChannel (member only), nltest /sc_query:lab.example | not user's password |
+| DC locator/time | nltest /dsgetdc:lab.example, Resolve-DnsName, w32tm /query /status | ticket issuance not guaranteed |
+| Kerberos cache | klist (current session) | ticket use or new issuance at destination |
+| SPN ownership | setspn -Q specific SPN | target service config or access |
+| LDAP | ldp.exe secure bind and search, Test-NetConnection for port | TCP success not valid bind/TLS |
+| RDP/WinRM/SMB | matching service/client commands, logs on server | protocol listener not permission |
+| Certificates | certlm.msc, certutil, actual TLS client | certificate exists not valid service binding |
+| Web federation | AD FS/admin and Security, application validation logs | token issuance not app authorization |
+
+Use explicit on-premises identity names and approved credentials; never ask an ordinary user for passwords in a script. Inspect current logon type, package, target user, account domain and local logon ID in 4624/4625 before correlating. For a cached domain logon or existing service session, do not assume there must be a fresh DC ticket event. Compare negative test (read-only user denied write) with successful sign-in to distinguish authorization, authentication and network failures. See [network diagnostics](../../tools/docs/network-diagnostics.md) and [log archive operations](../../logging/docs/log-lifecycle.md) for proof retention. Do not clear tickets, reset trust or weaken NTLM/LDAP/TLS policy to debug a production path.

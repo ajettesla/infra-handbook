@@ -146,3 +146,56 @@ Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows check
 ---
 
 *This chapter consolidates Linux LVM concepts mapping, disk pooling, file systems, SMB sharing and forensic considerations into one complete guide for Windows storage administration.*
+
+---
+
+## 7. Storage management from device to workload
+
+### 7.1 The block, volume and file layers
+
+A disk controller exposes blocks; a partition table divides address ranges (GPT is the normal modern choice; MBR has legacy limitations); a partition or virtual disk backs a volume; NTFS or ReFS manages files on that volume. A drive letter or mount point is only a namespace [a way to name an object]. Storage Spaces pools physical capacity and creates virtual disks; a thin virtual disk can advertise more capacity than currently available, so monitor pool free space, not just drive letters. Hardware RAID and SAN LUNs expose logical disks before Windows sees them. Do not initialize a disk merely because its state is Unknown.
+
+| Inspect | GUI | PowerShell |
+|---|---|---|
+| Physical storage and health | diskmgmt.msc, Server Manager File and Storage Services | Get-Disk, Get-PhysicalDisk, Get-StorageReliabilityCounter |
+| Partition and volume mapping | Disk Management | Get-Partition, Get-Volume |
+| Virtual/pool layers | Storage Pools | Get-StoragePool, Get-VirtualDisk |
+| File and folder ownership | Explorer Security Advanced | Get-Acl, icacls.exe |
+| Share sessions and open files | compmgmt.msc > Shared Folders | Get-SmbSession, Get-SmbOpenFile |
+| Quotas and file screens | fsrm.msc, if installed | Get-FsrmQuota, Get-FsrmFileScreen |
+| Snapshot providers | System Properties / role backup tool | vssadmin.exe list writers, list shadows |
+
+Read-only first in an elevated member server console:
+
+```powershell
+Get-Disk | Select Number,FriendlyName,PartitionStyle,OperationalStatus,Size
+Get-Partition | Select DiskNumber,PartitionNumber,DriveLetter,Size,Type
+Get-Volume | Select DriveLetter,FileSystem,HealthStatus,Size,SizeRemaining
+Get-StoragePool | Select FriendlyName,HealthStatus,Size,AllocatedSize
+Get-SmbShare | Select Name,Path,ScopeName
+Get-SmbConnection | Select ServerName,ShareName,Dialect,UserName
+vssadmin.exe list writers
+```
+
+Compare disk number to partition number to drive letter. Do not interpret absence of Storage Spaces or SMB connections as failure. On a server, Get-SmbSession shows inbound sessions; Get-SmbConnection shows outbound client connections. NTFS journaling enables filesystem consistency after failures; it is not the same as a security audit or backup. The USN change journal tracks file changes and can wrap. File contents, metadata, access times, audit events and snapshots answer different questions.
+
+### 7.2 File services: SMB, DFS and FSRM
+
+SMB negotiates a dialect and authentication, creates a session, connects to a share, then opens a file. Share and NTFS permissions both apply; SMB encryption and signing protect the channel but do not grant rights. DFS Namespaces provides stable logical paths with referrals to targets; DFS Replication replicates eligible data between participants, not open file locks or a backup history.
+
+```powershell
+Get-WindowsFeature FS-FileServer,FS-DFS-Namespace,FS-DFS-Replication,FS-Resource-Manager
+Get-SmbServerConfiguration | Select EnableSMB1Protocol,EnableSMB2Protocol,RequireSecuritySignature,EncryptData
+Get-SmbShareAccess -Name Reports
+Get-Acl 'C:\Reports' | Format-List Owner,Access
+# On an existing server with DFS management tools:
+Get-Command -Module DFSN,DFSR,FileServerResourceManager -ErrorAction SilentlyContinue
+```
+
+On a disposable existing report share, compare one ordinary user's successful read and rejected write with share and folder ACL, then confirm the same user/session on FS01. Never change signing, SMB1, encryption or ACL settings to make connectivity work. FSRM quotas can apply to folders and file screens can block file patterns; they are not NTFS per-user quotas or malware detection. Use File Server Resource Manager > Quota Management to create a soft quota on a new temporary directory, copy a small file, compare quota usage, remove only that lab quota. Check available cmdlets and help before changing anything.
+
+### 7.3 Disk capacity, health and maintenance
+
+Distinguish free volume capacity, allocated pool backing, disk latency, queue depth, throughput, hardware health and filesystem corruption. Use Resource Monitor and Performance Monitor (see [tools](../../tools/docs/system-and-performance.md)); investigate sustained delay with workload baseline, not a universal threshold. Read recent System storage events before choosing a supported read-only filesystem check. Do not run repair, format, defrag or volume shrink against a live workload without backup and a maintenance plan. VSS snapshots provide a point in time for supported backup writers; verify restoration from separately retained backup rather than assuming a snapshot protects against device loss.
+
+References: [Storage Spaces](https://learn.microsoft.com/windows-server/storage/storage-spaces/overview), [SMB](https://learn.microsoft.com/windows-server/storage/file-server/file-server-smb-overview), [FSRM](https://learn.microsoft.com/windows-server/storage/fsrm/fsrm-overview), [DFS Namespaces](https://learn.microsoft.com/windows-server/storage/dfs-namespaces/dfs-overview).

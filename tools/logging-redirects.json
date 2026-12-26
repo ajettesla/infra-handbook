@@ -19,7 +19,7 @@
   "02-windows/logging/18-server-sources": "61-choose-a-service-and-check-its-channels",
   "02-windows/logging/19-logging-matrix": "72-windows-logging-settings-by-event-id",
   "02-windows/logging/20-source-inventory": "73-source-inventory-and-field-reference",
-  "02-windows/logging/21-event-catalogue": "71-read-74-windows-security-and-system-event-ids",
+  "02-windows/logging/21-event-catalogue": "71-read-75-windows-security-and-system-event-ids",
   "02-windows/logging/app-control": "624-applocker-and-app-control-decisions",
   "02-windows/logging/audit-basics": "31-decide-which-actions-to-audit",
   "02-windows/logging/bindplane": "53-read-events-and-files-with-bindplane",

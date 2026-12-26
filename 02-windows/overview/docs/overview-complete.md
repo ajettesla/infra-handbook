@@ -27,6 +27,21 @@ Complete these books in order; the cloud/hybrid material already present in the 
 
 The AD DS, AD CS and AD FS books use the same domain and lab network. Prefer the existing shared topology in the overview, with optional PKI and second farm nodes only when completing those separate exercises. Each book remains a draft pending execution in the Windows lab.
 
+## Windows system reference by subsection
+
+Read the beginner books first; use detailed references for configuration and repeatable administration. Existing 67-module course map remains the exercise sequence; the references add depth without renumbering its lab worksheet.
+
+| Area | Study and practice |
+|---|---|
+| OS and diagnostics | [Basics](../../basics/docs/01-server-basics.md), [internals](../../internals/docs/internals-complete.md), [built-in tools](../../tools/docs/system-and-performance.md), [network tools](../../tools/docs/network-diagnostics.md), [Sysinternals and traces](../../tools/docs/sysinternals.md) |
+| PowerShell | [First command](../../powershell/docs/powershell-complete.md), [engine and language](../../powershell/docs/language-and-engine.md), [command catalog and automation](../../powershell/docs/command-reference.md) |
+| Local work and state | [Accounts](../../accounts/docs/accounts-complete.md), [services](../../services/docs/services-complete.md), [Task Scheduler lab](../../scheduled-tasks/docs/scheduled-tasks-complete.md), [scheduler architecture/configuration](../../scheduled-tasks/docs/task-scheduler-reference.md), [registry](../../registry/docs/registry-complete.md), [storage](../../storage/docs/storage-complete.md) |
+| Network and identity | [Networking](../../networking/docs/networking.md), [AD DS](../../active-directory/docs/active-directory-complete.md), [Group Policy](../../active-directory/docs/group-policy.md), [authentication](../../authentication/docs/authentication-complete.md), [AD CS](../../certificates/docs/certificates-complete.md), [AD FS](../../ad-fs/docs/ad-fs-complete.md), [remote management](../../remote-management/docs/remote-management.md) |
+| Infrastructure roles | [Server roles overview](../../server-roles/docs/server-roles-complete.md), [IIS, NPS, AD LDS, Hyper-V, cluster and more](../../server-roles/docs/roles-operations.md), [security](../../security/docs/security-complete.md), [recovery](../../recovery/docs/recovery-complete.md) |
+| Logs and evidence | [Logging](../../logging/docs/logging.md), [rotation, archives and automation](../../logging/docs/log-lifecycle.md), [collection](../../collection/docs/collection-complete.md), [detections](../../detections/docs/detections-complete.md), [forensics](../../forensics/docs/forensics-complete.md), [labs](../../labs/docs/labs-complete.md) |
+
+See the [reverse-order coverage review](windows-coverage-review.md) for missing topics found and the remaining work, with live validation tracked separately. Hybrid/cloud coverage is outside this on-premises path.
+
 ## Reading order
 
 - **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell from your first command](../../powershell/docs/powershell-complete.md) and [event logging](../../logging/docs/logging.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
@@ -177,7 +192,7 @@ Then practice (15) collection, (16) detections, (17) investigations, (19) recove
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
 | 27 | Certificates and trust | [Certificates](../../certificates/docs/certificates-complete.md) · [Issuance and mapping](../../certificates/docs/certificates-complete.md) | Check a certificate chain, purpose, host name, private key location and expiry |
-| 28 | AD Certificate Services | [Issuance and mapping](../../certificates/docs/certificates-complete.md) · [CA audit filter](../../logging/docs/logging.md#610-ad-cs-issuance-and-template-auditing) | Identify certificate authority, template and request ID from request through issue |
+| 28 | AD Certificate Services | [Issuance and mapping](../../certificates/docs/certificates-complete.md) · [CA audit filter](../../logging/docs/logging.md#69-ad-cs-issuance-and-template-auditing) | Identify certificate authority, template and request ID from request through issue |
 
 ## Part 7 · Federation and AD FS
 

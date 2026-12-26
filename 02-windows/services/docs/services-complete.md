@@ -420,3 +420,39 @@ Use a separate, vendor-supported lab application with a documented health check.
 ---
 
 *This chapter consolidates service identification, startup behavior, work verification, history reconstruction, accounts, shared hosts, controlled changes, dependencies and recovery into one complete guide for Windows services administration.*
+
+---
+
+## 11. Service administration command map and troubleshooting layers
+
+The SCM database stores startup settings separately from each running process. Use supported APIs rather than modifying the registry. A service name is case-insensitive; a display name is localized. Startup type, delayed startup, triggers, recovery actions, dependency graph, service object ACL and binary ACL are independent.
+
+| Question / change | PowerShell | Native utility |
+|---|---|---|
+| Enumerate registrations | Get-Service; Get-CimInstance Win32_Service | sc.exe query type= service state= all |
+| Configuration / process | Get-CimInstance Win32_Service | sc.exe qc NAME; sc.exe queryex NAME |
+| Dependencies | (Get-Service NAME).ServicesDependedOn / DependentServices | sc.exe enumdepend NAME |
+| Account / security | CIM StartName; effective user rights | sc.exe qsidtype NAME; sc.exe sdshow NAME |
+| Start, stop, restart | Start-Service, Stop-Service, Restart-Service | sc.exe start; sc.exe stop |
+| Pause/resume if accepted | Suspend-Service, Resume-Service | sc.exe pause; sc.exe continue |
+| Startup type | Set-Service -StartupType | sc.exe config NAME start= demand |
+| Recovery | read using native command | sc.exe qfailure NAME; sc.exe qfailureflag NAME |
+| Trigger | inspect native command | sc.exe qtriggerinfo NAME |
+| Create/remove custom service | New-Service; Remove-Service (PS 6+) | sc.exe create; sc.exe delete |
+
+For modifications, first review local help (including version) and record state, account, startup type, dependencies and recovery. New-Service registers a service-compatible executable, not an arbitrary script. A service executable must implement the SCM contract or use a supported service-hosting product; use Task Scheduler for one-shot PowerShell programs. Never change built-in service accounts, recovery actions or ACLs as an experiment.
+
+```powershell
+Get-Command -Module Microsoft.PowerShell.Management -Noun Service
+Get-Help Set-Service -Full
+Get-Service W32Time | Format-List Name,DisplayName,Status,CanStop,CanPauseAndContinue,ServicesDependedOn,DependentServices
+sc.exe qfailure W32Time
+sc.exe qfailureflag W32Time
+Get-CimInstance Win32_SystemDriver | Select-Object -First 12 Name,State,StartMode,PathName
+```
+
+The driver list is not the same as ordinary services. Some per-user service registrations have a user-specific suffix and exist only for particular sessions. Check the template and user context rather than treating a suffix as mysterious malware. For a service with no running PID, check SCM start events, start policy and logon failure; a running PID with no expected endpoint points to the application, not automatically SCM.
+
+**Read-only cross-layer lab:** choose W32Time, record startup type and trigger, map process to its services with tasklist.exe /svc, open [Resource Monitor](../../tools/docs/system-and-performance.md) and filter the PID only if running. Query System SCM events during the time range; compare with Windows Time logs and w32tm /query /status. A shared svchost connection cannot automatically be attributed to W32Time solely by PID.
+
+Reference: [Service Control Manager](https://learn.microsoft.com/windows/win32/services/service-control-manager), [Service functions](https://learn.microsoft.com/windows/win32/services/service-functions).

@@ -67,7 +67,7 @@ Password writeback sends eligible cloud password changes back to AD and has sepa
 | **Azure resources** | Azure Activity Log for management operations, resource diagnostic logs for data operations | Subscription, caller, operation, resource ID, result and correlation ID |
 | **Mail, files and collaboration** | Microsoft Purview Audit [unified audit search], including Exchange Online, SharePoint and Teams activities | Workload, operation, user, object, time and available client context |
 | **Device management** | Intune admin center audit logs and device policy reports | Actor, assignment and actual device status |
-| **Security findings** | Microsoft Defender XDR incidents, alerts and [hunting tables](../../collection/docs/17-sysmon-and-defender.md) | Alert and device IDs plus original evidence |
+| **Security findings** | Microsoft Defender XDR incidents, alerts and [hunting tables](../../collection/docs/collection-complete.md#distinguish-sysmon-security-and-defender-for-endpoint) | Alert and device IDs plus original evidence |
 
 In Entra diagnostic settings select available categories for an authorized lab destination. Choose Log Analytics for interactive KQL, Event Hubs for streaming, or storage for retention. Azure Monitor settings for a subscription or individual resource have their own scope. Check licensing, required permissions, region and cost. A new export may have no historical backlog.
 
@@ -105,14 +105,14 @@ This query uses a Log Analytics workspace receiving interactive sign-ins. Check 
 
 ## References
 
-- Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
+- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
 - [Application objects and service principals](https://learn.microsoft.com/en-us/entra/identity-platform/app-objects-and-service-principals) · Microsoft
 - [Choose hybrid authentication](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn) · Microsoft
 - [Group provisioning with Cloud Sync](https://learn.microsoft.com/en-us/entra/identity/hybrid/group-writeback-cloud-sync) · Microsoft
 - [Entra diagnostic destinations](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options) · Microsoft
 - [Reporting API access](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-configure-prerequisites-for-reporting-api) · Microsoft
 - [Defender for Identity deployment](https://learn.microsoft.com/en-us/defender-for-identity/deploy/prerequisites) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/logging.md]
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 ---
 

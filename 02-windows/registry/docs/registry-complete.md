@@ -157,11 +157,11 @@ For a real change export the narrow key using Registry Editor → Export → Sel
 
 ## 5. Services
 
-Read the saved service key with `Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time'`. Compare the program path with the running process. Use supported service controls for changes. Follow [Windows services](../../services/docs/00-index.md) to check startup, account rights, time accuracy and event history.
+Read the saved service key with `Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time'`. Compare the program path with the running process. Use supported service controls for changes. Follow [Windows services](../../services/docs/services-complete.md) to check startup, account rights, time accuracy and event history.
 
 ## 6. Task Scheduler Exercise
 
-A task can read another user's Registry settings. Compare the signed-in account with the identity recorded in the output. The [scheduled report exercise](../../scheduled-tasks/docs/00-index.md) covers folder permissions, registration, timed and manual runs, XML, Security auditing and cleanup. Use its unique task name throughout.
+A task can read another user's Registry settings. Compare the signed-in account with the identity recorded in the output. The [scheduled report exercise](../../scheduled-tasks/docs/scheduled-tasks-complete.md) covers folder permissions, registration, timed and manual runs, XML, Security auditing and cleanup. Use its unique task name throughout.
 
 ## 7. Group Policy Preferences and Registry
 
@@ -207,3 +207,46 @@ For Group Policy Preferences use **Computer Configuration → Preferences → Wi
 ---
 
 *This chapter consolidates Registry hierarchy, value types, observing changes, services, task scheduling, security reference paths, and Group Policy Preferences into one complete guide for Windows Registry investigation.*
+
+---
+
+## Registry architecture, tools and safe configuration
+
+Registry is a database organized as hives [persisted groups of keys]. Root names are views, not all separate disk files: HKCU maps to the currently loaded user hive under HKU, HKCR merges machine and user Classes views, HKCC reflects a current hardware profile. HKLM\SYSTEM contains computer/system settings (CurrentControlSet defines the active view). HKLM\SOFTWARE contains OS/application settings. SECURITY and SAM contain protected material: do not copy, load or extract them. NTUSER.DAT contains per-user settings. Configuration Manager keeps hive state and transaction data; supported Registry APIs and providers update it. Registry ACLs are separate from file system ACLs.
+
+| Interface | Use | Caveat |
+|---|---|---|
+| regedit.exe | GUI edit, export, permissions | review exact key and correct view |
+| reg.exe | query/add/delete/export/import/compare | /reg:32 or /reg:64 as applicable; use exact named value |
+| PowerShell Registry provider | Get-Item, Get-ChildItem, Get-ItemProperty, New-ItemProperty, Set-ItemProperty, Remove-ItemProperty | keys are items, values are properties; -LiteralPath where supported |
+| .NET RegistryKey | explicit RegistryView and ValueKind | close handles; 32/64 views differ |
+| GPO Preferences | managed Registry configuration | policy refresh may reapply; preference removal behavior depends on settings |
+
+String REG_SZ, expandable REG_EXPAND_SZ, DWORD (32-bit), QWORD (64-bit), MULTI_SZ (string array), BINARY and NONE are different value types. Expansion and interpretation are consumer-specific. Not every change applies immediately: application reload, service restart or reboot may be required. Avoid direct modifications to TaskCache, SCM service configuration or policies managed by another owner.
+
+### Lab: exact key, value lifecycle and rollback
+
+Use ordinary Windows PowerShell, not elevated; choose unique private HKCU key. Do not import a large exported subtree over current settings.
+
+```powershell
+$key = 'HKCU:\Software\Handbook-' + [guid]::NewGuid().ToString('N')
+New-Item -Path $key -ErrorAction Stop | Out-Null
+try {
+    New-ItemProperty -LiteralPath $key -Name IntervalSeconds -PropertyType DWord -Value 30 -ErrorAction Stop
+    New-ItemProperty -LiteralPath $key -Name InputPaths -PropertyType MultiString -Value @('C:\Temp','C:\Reports') -ErrorAction Stop
+    Get-ItemProperty -LiteralPath $key
+    (Get-Item -LiteralPath $key).GetValueKind('IntervalSeconds')
+    Set-ItemProperty -LiteralPath $key -Name IntervalSeconds -Value 60 -ErrorAction Stop
+    Get-ItemPropertyValue -LiteralPath $key -Name IntervalSeconds
+    Get-Acl -LiteralPath $key | Format-List Owner,Access
+    Remove-ItemProperty -LiteralPath $key -Name IntervalSeconds -ErrorAction Stop
+} finally {
+    # Only the GUID-named newly created lab key, not the Software parent.
+    Remove-Item -LiteralPath $key -ErrorAction Stop
+}
+Test-Path -LiteralPath $key
+```
+
+For existing managed keys, capture before state and type, distinguish absent value from present zero, back up relevant config and document restoring absence vs old value. A .reg export does not capture every security setting and does not undo extra keys introduced later. Audit Registry plus SACL where required; compare Security 4657 and provider-specific evidence, not just Registry values. Use Procmon filters from [tools](../../tools/docs/sysinternals.md) when trying to learn which key a process reads.
+
+Refs: [Registry](https://learn.microsoft.com/windows/win32/sysinfo/registry), [Registry provider](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_registry_provider), [reg commands](https://learn.microsoft.com/windows-server/administration/windows-commands/reg).

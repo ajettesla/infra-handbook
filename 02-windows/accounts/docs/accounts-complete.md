@@ -372,3 +372,31 @@ Protected administrative objects can have permissions reset by the directory's A
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
 - Continue with [Storage, file systems and SMB](../../storage/docs/storage-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
+
+---
+
+## Accounts and access: command and console map
+
+| Need | GUI | PowerShell/native |
+|---|---|---|
+| Local accounts/groups on member | lusrmgr.msc | Get-LocalUser, Get-LocalGroup, Get-LocalGroupMember |
+| Domain accounts/groups | dsa.msc, dsac.exe | Get-ADUser, Get-ADGroup, Get-ADGroupMember, Get-ADPrincipalGroupMembership |
+| Current process/token | Task Manager Details / approved Process Explorer | whoami /all |
+| Effective logon rights | secpol.msc, GPMC result | gpresult /scope computer /r; authorized policy export |
+| File object ACL | Explorer Properties > Security Advanced | Get-Acl, icacls.exe |
+| Service/task configured account | services.msc, taskschd.msc | CIM StartName, Get-ScheduledTask.Principal |
+| Network access | Shared Folders on server | Get-SmbSession, Get-SmbShareAccess |
+| User profile (not account) | System Properties > User Profiles | Get-CimInstance Win32_UserProfile |
+
+A local group membership change is not necessarily reflected in an existing token. Do not delete a user profile to remove an account, nor recreate a user to retain old SID permissions. Use group-based least privilege, unique names and disabled/locked/expired status checks. For an inventory, output only account name, SID, enabled, group names and role ownership as permitted; do not export password material or recover credentials. On managed systems don't change account rights locally when GPO is the authority.
+
+```powershell
+# On normal member/workstation, approved elevated shell:
+Get-LocalUser | Select Name,SID,Enabled,PasswordLastSet
+Get-LocalGroupMember -SID 'S-1-5-32-544' | Select Name,SID,ObjectClass,PrincipalSource
+whoami.exe /all
+Get-CimInstance Win32_Service | Select -First 10 Name,StartName,State
+Get-ScheduledTask | Select -First 10 TaskName,TaskPath,@{n='Principal';e={$_.Principal.UserId}}
+```
+
+Compare current account, effective token, configured principal and actual runtime identity. See [PowerShell commands](../../powershell/docs/command-reference.md), [task identity types](../../scheduled-tasks/docs/task-scheduler-reference.md) and [services](../../services/docs/services-complete.md).

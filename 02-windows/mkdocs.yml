@@ -1,14 +1,24 @@
 site_name: 02-windows
 nav:
-- Overview: overview/docs/overview-complete.md
+- Overview:
+  - Course map and reading order: overview/docs/overview-complete.md
+  - Reverse-order coverage review: overview/docs/windows-coverage-review.md
 - Getting started:
   - Server editions and first lab: basics/docs/01-server-basics.md
   - Boot and performance: internals/docs/internals-complete.md
-- PowerShell book: powershell/docs/powershell-complete.md
+- Windows tools and diagnostics:
+  - System tools, Resource Monitor and PerfMon: tools/docs/system-and-performance.md
+  - Network connections and packet diagnostics: tools/docs/network-diagnostics.md
+  - Sysinternals and ETW traces: tools/docs/sysinternals.md
+- PowerShell:
+  - First command to report: powershell/docs/powershell-complete.md
+  - Language and engine architecture: powershell/docs/language-and-engine.md
+  - Command reference and automation: powershell/docs/command-reference.md
 - Services:
   - Windows services book: services/docs/services-complete.md
 - Scheduled tasks:
-  - Task Scheduler book: scheduled-tasks/docs/scheduled-tasks-complete.md
+  - Task Scheduler first lab: scheduled-tasks/docs/scheduled-tasks-complete.md
+  - Architecture, triggers, XML and automation: scheduled-tasks/docs/task-scheduler-reference.md
 - Local administration:
   - Accounts, groups, tokens and rights: accounts/docs/accounts-complete.md
   - Storage, file systems and SMB: storage/docs/storage-complete.md
@@ -16,11 +26,14 @@ nav:
 - Networking and identity:
   - Windows networking book: networking/docs/networking.md
   - Active Directory Domain Services: active-directory/docs/active-directory-complete.md
+  - Group Policy architecture and configuration: active-directory/docs/group-policy.md
   - Authentication: authentication/docs/authentication-complete.md
   - Active Directory Certificate Services: certificates/docs/certificates-complete.md
   - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
   - WMI, WinRM, RDP and SSH: remote-management/docs/remote-management.md
-- Windows logging book: logging/docs/logging.md
+- Windows logging:
+  - Windows logging book: logging/docs/logging.md
+  - Log lifecycle, rotation and automation: logging/docs/log-lifecycle.md
 - Detection and investigation:
   - Detection catalogue: detections/docs/detections-complete.md
   - Windows evidence and investigation playbook: forensics/docs/forensics-complete.md
@@ -29,7 +42,9 @@ nav:
 - Complete references:
   - Collection: collection/docs/collection-complete.md
   - Recovery: recovery/docs/recovery-complete.md
-  - Server roles: server-roles/docs/server-roles-complete.md
+  - Server roles:
+    - Role overview: server-roles/docs/server-roles-complete.md
+    - Role operations: server-roles/docs/roles-operations.md
   - Security: security/docs/security-complete.md
 
 - Optional follow-up (cloud, outside on-premises course): hybrid-identity/docs/hybrid-identity-complete.md

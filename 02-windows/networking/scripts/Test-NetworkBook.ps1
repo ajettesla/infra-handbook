@@ -6,7 +6,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $docs = Join-Path $PSScriptRoot '..\docs'
 $files = @(Get-ChildItem -LiteralPath $docs -Filter '*.md' -File)
-if ($files.Count -ne 1 -or $files[0].Name -ne 'README.md') { throw 'Expected one Windows network book.' }
+if ($files.Count -ne 1 -or $files[0].Name -ne 'networking.md') { throw 'Expected one Windows network book.' }
 $text = Get-Content -LiteralPath $files[0].FullName -Raw -Encoding UTF8
 $chapters = [regex]::Matches($text, '(?m)^## Part (\d+) ')
 if ($chapters.Count -ne 10) { throw 'Expected ten parts.' }

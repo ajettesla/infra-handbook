@@ -19,8 +19,10 @@ def require(passed, message):
 
 def check():
     nav = yaml.safe_load((ROOT.parent / 'mkdocs.yml').read_text(encoding='utf-8'))['nav']
-    require(list(DOCS.glob('*.md')) == [BOOK], 'Keep all Windows logging sections in README.md')
-    require({'Windows logging book': 'logging/docs/logging.md'} in nav, 'Book missing from menu')
+    require(set(DOCS.glob('*.md')) == {BOOK, DOCS / 'log-lifecycle.md'}, 'Unexpected logging reference set')
+    logging_nav = next(item['Windows logging'] for item in nav if 'Windows logging' in item)
+    require({'Windows logging book': 'logging/docs/logging.md'} in logging_nav, 'Book missing from menu')
+    require({'Log lifecycle, rotation and automation': 'logging/docs/log-lifecycle.md'} in logging_nav, 'Lifecycle missing from menu')
     text = BOOK.read_text(encoding='utf-8')
     require(text.count('```') % 2 == 0, 'Unclosed example')
     for block in re.findall(r'^```xml\n(.*?)^```', text, re.S | re.M):
@@ -42,7 +44,7 @@ def check():
                         'Undo:', 'Reference:',
                         'Find the matching guide',
                         'Check your understanding of Part 6',
-                        'How printing works: the full process flow'}
+                        'How printing works: the full process flow', 'Words used in the service index'}
             for number, section in zip(numbers, sections[2::2]):
                 found = re.findall(r'^#### (.+)$', section, re.M)
                 # Strip HTML tags from found headings

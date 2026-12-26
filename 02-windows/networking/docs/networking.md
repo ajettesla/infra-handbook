@@ -8,6 +8,10 @@ A **network** connects devices so their programs can exchange information. Windo
 
 [Single Markdown file](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/docs/networking.md) · [Offline copy](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/networking/docs/networking.md) · [Glossary](#glossary)
 
+## Native network tools reference
+
+For a tool-by-tool workflow and a reproducible local connection observed using Resource Monitor, netstat, PowerShell and TCPView, read [Windows network diagnostic tools](../../tools/docs/network-diagnostics.md). The networking book explains the underlying protocol and configuration; the tools reference shows how to observe the running system.
+
 ## Contents
 
 | Part | Question | Practice |
@@ -191,7 +195,7 @@ A **virtual machine** (VM) is a computer running inside another computer. The ou
 
 ### 2.2 Choose an isolated lab
 
-This book uses the existing [Windows lab plan](../../labs/docs/20-enterprise-network.md). You may use Hyper-V on Windows or KVM and GNS3 on Linux. Use **one** design. Keep the lab separate from the home or office network.
+This book uses the existing [Windows lab plan](../../labs/docs/labs-complete.md#part-2-kvm-and-gns3-enterprise-lab). You may use Hyper-V on Windows or KVM and GNS3 on Linux. Use **one** design. Keep the lab separate from the home or office network.
 
 | Computer | Address | Job | When required |
 |---|---|---|---|
@@ -324,7 +328,7 @@ An IPv4 address has four numbers. Each number represents eight bits [binary digi
 | `10.10.20.101/24` | Client on a different network |
 | `0.0.0.0/0` in a route | Fallback for IPv4 destinations without a more specific route |
 
-To see why the mask matters, split the first network into two `/25` networks. The mask becomes `255.255.255.128`. The blocks start at 0 and 128. Addresses `.20` and `.150` are now on different networks. A device using the old mask might still try local delivery. Read [the subnet calculations](../../../03-networking/overview/docs/overview-complete.md#part-2-address) for more examples.
+To see why the mask matters, split the first network into two `/25` networks. The mask becomes `255.255.255.128`. The blocks start at 0 and 128. Addresses `.20` and `.150` are now on different networks. A device using the old mask might still try local delivery. Read [the subnet calculations](../../../03-networking/overview/docs/00-index.md#part-2-address) for more examples.
 
 A **static address** is entered by an administrator. DHCP supplies an automatic address for a limited time. An automatic private address in `169.254.0.0/16` can appear when a Windows client cannot obtain an IPv4 lease. This fallback is called **APIPA** [Automatic Private IP Addressing]. Check the adapter and DHCP evidence before assigning a replacement.
 
@@ -606,7 +610,7 @@ Clients use DNS records to locate domain controllers. A public resolver lacks th
 2. Open **Server Manager → Add Roles and Features**. Install Active Directory Domain Services with management tools. Select **Promote this server to a domain controller**.
 3. Select **Add a new forest**, enter `lab.example` and keep DNS Server and Global Catalog selected. The catalog helps locate directory objects. Set a private recovery password and record it securely.
 4. Review prerequisites. A delegation warning can occur in this isolated new forest because there is no managed parent DNS zone. Investigate other failures before installing.
-5. Complete installation and restart. Sign in using the lab domain administrator. Follow the [first DC instructions](../../active-directory/docs/09-active-directory.md#2-first-dc-on-a-clean-server-2022-vm) for the matching PowerShell alternative, permissions and recovery.
+5. Complete installation and restart. Sign in using the lab domain administrator. Follow the [first DC instructions](../../active-directory/docs/active-directory-complete.md#2-first-dc-on-a-clean-server-2022-vm) for the matching PowerShell alternative, permissions and recovery.
 
 Use one installation method. Do not create a second forest on an existing domain server. Keep a supported directory backup. For a failed, unused first-forest exercise rebuild the disposable lab from its clean starting image.
 
@@ -956,7 +960,7 @@ sequenceDiagram
     C->>D: Query DNS through R1
 ```
 
-If CL02 receives a `10.10.10.x` lease, check switch membership, the relay address and other responders. If only DNS fails, check option 006 and the route to DC01. The [routed lab](../../labs/docs/20-enterprise-network.md#stage-the-second-scope) supplies the second scope commands.
+If CL02 receives a `10.10.10.x` lease, check switch membership, the relay address and other responders. If only DNS fails, check option 006 and the route to DC01. The [routed lab](../../labs/docs/labs-complete.md#part-2-kvm-and-gns3-enterprise-lab) supplies the second scope commands.
 
 **Recovery.** Return CL02 to its original switch. Renew there. Deactivate the unused second scope and remove only the new helper from the test interface. Leave the original network available throughout recovery.
 
@@ -1085,7 +1089,7 @@ If retiring the practice member, confirm local login first. Use System Propertie
 
 Windows uses the computer account for some operations before anyone signs in. Priya has a separate user account and group memberships. A background service can use yet another identity.
 
-On DC01 follow [the directory exercise](../../active-directory/docs/09-active-directory.md#3-organize-computers-and-users) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/06-storage-and-shares.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
+On DC01 follow [the directory exercise](../../active-directory/docs/active-directory-complete.md#3-organize-computers-and-users) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/storage-complete.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
 
 | Object | Role in this request |
 |---|---|
@@ -1557,7 +1561,7 @@ Before changing a user proxy, record its mode, server, port, automatic script an
 
 **TLS** [Transport Layer Security] allows a service to prove its identity and protects data in transit. A **certificate** links a name to a public key and a trusted issuer. A TCP connection can succeed before a certificate check fails.
 
-For a lab HTTPS service, substitute its real certificate name. ADFS01 is optional and requires the [AD FS exercise](../../ad-fs/docs/13-ad-fs.md).
+For a lab HTTPS service, substitute its real certificate name. ADFS01 is optional and requires the [AD FS exercise](../../ad-fs/docs/ad-fs-complete.md).
 
 ```powershell
 $serviceName = 'fs.lab.example'
@@ -1648,7 +1652,7 @@ try {
 
 The first test checks TCP. The second asks the management listener to identify itself. The actual query checks authentication and permission for the target data. A denial on the last step may be a permission problem. For a TLS-only listener use the deployed HTTPS port and matching client configuration.
 
-On FS01 inspect `Get-Service WinRM,Winmgmt,TermService` and `winrm.exe enumerate winrm/config/listener`. Remote Desktop can have its own gateway, network-level authentication and logon rights. An open 3389 does not prove desktop access. The [remote management chapter](../../remote-management/docs/11-remote-management.md) gives the role-specific steps for WMI, WinRM, RDP and SSH.
+On FS01 inspect `Get-Service WinRM,Winmgmt,TermService` and `winrm.exe enumerate winrm/config/listener`. Remote Desktop can have its own gateway, network-level authentication and logon rights. An open 3389 does not prove desktop access. The [remote management chapter](../../remote-management/docs/remote-management.md) gives the role-specific steps for WMI, WinRM, RDP and SSH.
 
 ### 8.7 Build an optional private network with outbound translation
 
@@ -2095,4 +2099,4 @@ Use disposable guests and console access. Start with a working test. Save the re
 | Session | Saved state for an ongoing exchange |
 | Zone | Portion of the DNS name tree managed together |
 
-[Contents](#contents) · [General networking](../../../03-networking/overview/docs/overview-complete.md) · [Windows laboratory](../../labs/docs/20-enterprise-network.md) · [Windows logging](../../logging/docs/logging.md) · [Windows course map](../../overview/docs/01-course-map.md)
+[Contents](#contents) · [General networking](../../../03-networking/overview/docs/00-index.md) · [Windows laboratory](../../labs/docs/labs-complete.md#part-2-kvm-and-gns3-enterprise-lab) · [Windows logging](../../logging/docs/logging.md) · [Windows course map](../../overview/docs/overview-complete.md#windows-course-map)

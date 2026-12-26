@@ -10,7 +10,7 @@ Prove that a backup can restore the service. Verify contents, permissions, owner
 
 - One isolated member server with independent dedicated backup disk.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
-- [Host protection and recovery](../security/docs/17-protection-and-recovery.md) for baseline security context.
+- [Host protection and recovery](../../security/docs/security-complete.md) for baseline security context.
 
 ## Steps
 
@@ -130,8 +130,8 @@ After any isolated restore, verify the service actually works:
 - [DHCP export](https://learn.microsoft.com/en-us/powershell/module/dhcpserver/export-dhcpserver) · Microsoft
 - [CA migration](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/migrate-certification-authority) · Microsoft
 - [AD FS rapid restore](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-rapid-restore-tool) · Microsoft
-- Continue with [Measure host and collector health](02-performance.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)# Measure host and collector health
+- Continue with [Measure host and collector health](#recovery-design-and-automation-beyond-a-vm-snapshot).
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)# Measure host and collector health
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -142,8 +142,8 @@ Compare guest and hypervisor performance at the same time. Capture a repeatable 
 ## Prerequisites
 
 - One Windows member server or workstation with access to performance counters.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Boot and performance](../../internals/docs/02-boot-and-performance.md).
-- [Forwarding reliability and parser checks](../../collection/docs/18-collection-quality.md) for delivery calculations.
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Boot and performance](../../internals/docs/internals-complete.md).
+- [Forwarding reliability and parser checks](../../collection/docs/collection-complete.md#forwarding-reliability-and-parser-checks) for delivery calculations.
 
 ## Steps
 
@@ -239,7 +239,7 @@ Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter, FileSystemLab
     @{N='UsedGB';E={[math]::Round($_.Size / 1GB, 2)}}
 ```
 
-Use [delivery calculations](../../collection/docs/18-collection-quality.md) before changing queue or storage settings. Compare a fresh marker locally and downstream before and after the burst.
+Use [delivery calculations](../../collection/docs/collection-complete.md#forwarding-reliability-and-parser-checks) before changing queue or storage settings. Compare a fresh marker locally and downstream before and after the burst.
 
 ## Verify
 
@@ -267,5 +267,37 @@ Use [delivery calculations](../../collection/docs/18-collection-quality.md) befo
 - [Windows Performance Recorder](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/introduction-to-wpr) · Microsoft
 - [Performance counters](https://learn.microsoft.com/en-us/windows/win32/perfctrs/about-performance-counters) · Microsoft
 - [Forwarding performance](https://learn.microsoft.com/en-us/troubleshoot/windows-server/admin-development/configure-eventlog-forwarding-performance) · Microsoft
-- Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)
+- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
+
+---
+
+## Recovery design and automation beyond a VM snapshot
+
+| Failure | Restore unit | Evidence before and after |
+|---|---|---|
+| One deleted file | Versioned backup or supported VSS restore | hash/content, ACL, owner, user access |
+| Damaged filesystem / disk | volume/image and separate backup | backup catalog, hardware, volume health |
+| Lost member server | bare-metal recovery or rebuilt role with data restore | identity, patches, app config, DNS, authentication |
+| AD object deletion | AD Recycle Bin if enabled or approved directory restore procedure | object SID/GUID and replicated attributes |
+| DC loss | tested system-state/full server backups plus forest recovery plan | AD replication, DNS, SYSVOL, FSMO and sign-in |
+| CA loss | CA database, protected signing key, cert, configuration and publication | chain, CRL, issuance and key custody |
+| Collector outage | queues, subscription, parser and destination | marker delivered, gap measured and oldest source record |
+
+RPO [recovery point objective] is the maximum acceptable data loss; RTO [recovery time objective] is the maximum acceptable outage. Backup interval, retention, off-host copy, immutable storage where available and verification must support them. A VM checkpoint is not a substitute for application-aware backup. Never roll back domain controllers or clustered storage casually. VSS coordinates requesters, writers and providers so supported backup operations can capture application-consistent state.
+
+```powershell
+# On an approved server with Windows Server Backup installed:
+Get-WindowsFeature Windows-Server-Backup
+Get-Command -Module WindowsServerBackup -ErrorAction SilentlyContinue
+wbadmin.exe get versions
+vssadmin.exe list writers
+# Inspect schedules, not create/modify backup:
+Get-ScheduledTask | Where-Object TaskName -match 'backup' | Select TaskPath,TaskName,State
+```
+
+If a backup target is offline, report inaccessible rather than no backups. Do not run restore on a live role. In a separate recovery VM test a small approved data set, verify ownership, content and expected identity with the original user, record elapsed time and known lost changes. Protect the backup and recovery keys separately. Use the role-specific procedures above; forest recovery is a planned multi-step operation, not a series of arbitrary VM reverts.
+
+**Automation:** schedule an inventory-only job that checks newest backup catalog, destination space, backup events, and last successful restore test date. Return unknown/failed distinctly. Send a warning on stale backup or missing evidence; do not automatically delete the last good copy. Pair with [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) and [log archive operations](../../logging/docs/log-lifecycle.md).
+
+Refs: [AD forest recovery](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-guide), [wbadmin](https://learn.microsoft.com/windows-server/administration/windows-commands/wbadmin), [VSS](https://learn.microsoft.com/windows-server/storage/file-server/volume-shadow-copy-service).

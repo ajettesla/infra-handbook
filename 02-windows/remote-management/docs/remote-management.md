@@ -11,7 +11,7 @@ Authorize scoped management access and separate host reachability from authentic
 ## Prerequisites
 
 - Two connected lab hosts, an ordinary management user and console access to the destination.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Kerberos, NTLM and LDAP](../../authentication/docs/10-windows-authentication.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Kerberos, NTLM and LDAP](../../authentication/docs/authentication-complete.md).
 
 ## Steps
 
@@ -109,7 +109,7 @@ Compare one approved CIM read with an unauthorized account and inspect the assoc
 
 ## References
 
-- Continue with [Certificates and AD CS](../../certificates/docs/12-certificate-services.md).
+- Continue with [Certificates and AD CS](../../certificates/docs/certificates-complete.md).
 - [Access to WMI Namespaces - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/wmisdk/access-to-wmi-namespaces?source=recommendations) · Microsoft
 - [WMI-Activity Event 5858 ResultCode 0x80041032 - Windows Client](https://learn.microsoft.com/en-us/troubleshoot/windows-client/system-management-components/wmi-activity-event-5858-logged-with-resultcode-0x80041032) · Microsoft
 - [Security considerations for PowerShell Remoting using WinRM - PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security?view=powershell-7.6) · Microsoft
@@ -121,3 +121,40 @@ Compare one approved CIM read with an unauthorized account and inspect the assoc
 - [4778(S) A session was reconnected to a Window Station. - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4778) · Microsoft archive
 - [Overview of Server Message Block signing in Windows](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview) · Microsoft
 - [Get started with OpenSSH Server for Windows](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) · Microsoft
+
+---
+
+## Remote management architecture and command operator's guide
+
+| Interface | Client and service | Transport / authorization | Result |
+|---|---|---|---|
+| WMI | WMI service (Winmgmt), provider host (WmiPrvSE) | Local COM or remote DCOM/RPC; namespace ACL | Class instances/method calls |
+| CIM | CimCmdlets, CIM provider | WS-Man by default for remote sessions; DCOM option | CIM objects (not arbitrary shell execution) |
+| WinRM | WS-Management listener | TCP 5985 HTTP or 5986 HTTPS normally, configured auth and endpoint ACL | Remoting infrastructure |
+| PowerShell remoting | PSSession / endpoint | WS-Man, or SSH when supported/configured | Remote PowerShell runspace, serialized data |
+| RDP | Remote Desktop Services | 3389 and configured NLA/TLS, logon rights | Interactive desktop/session |
+| SSH | OpenSSH sshd | TCP 22, configured key/password methods | remote shell/subsystem |
+| MMC / RSAT | Specific management snap-in | role-specific RPC, LDAP, SMB or WS-Man | service configuration |
+| RPC | endpoint mapper + dynamic endpoint | 135 plus negotiated ports where applicable | various Windows management protocols |
+
+A listener being reachable is not proof of authorization. Do not enable all remoting or TrustedHosts to fix access. Use domain DNS names, approved endpoints, Kerberos where applicable, narrow firewall scope and delegated roles. By default WS-Man HTTP with Kerberos/Negotiate protects message content using negotiated security; HTTPS adds TLS transport identity and protection. Never choose Basic over clear HTTP. Domain delegation and the second hop are independent from a successful first connection.
+
+```powershell
+Get-Service Winmgmt,WinRM,TermService
+Get-CimClass -Namespace root/cimv2 -ClassName Win32_OperatingSystem
+Get-CimInstance Win32_OperatingSystem | Select Caption,Version,LastBootUpTime
+winrm.exe enumerate winrm/config/listener
+Get-PSSessionConfiguration | Select Name,Permission
+Test-WSMan localhost
+# From CL01 once FS01 is approved/configured:
+Test-NetConnection fs01.lab.example -Port 5985
+# Run only if integrated auth and endpoint already allowed:
+$s = New-CimSession -ComputerName fs01.lab.example
+try { Get-CimInstance -CimSession $s -ClassName Win32_OperatingSystem } finally { Remove-CimSession $s }
+```
+
+Some listener or endpoint commands need elevation; an unavailable component is not a failure of the entire network. For DCOM use New-CimSessionOption -Protocol Dcom with New-CimSession -SessionOption only when the remote admin policy permits it. In PowerShell 7 Get-WmiObject is not available; use CIM. Get-CimInstance returns state, while Invoke-CimMethod may change it and needs explicit approval.
+
+**WS-Man lab:** on an isolated member with a console, first inspect existing WinRM service state, listener, firewall, network profile, endpoint ACLs and GPO. On designated lab server use Server Manager Local Server > Remote management or approved Enable-PSRemoting configuration, never indiscriminately on a network. Compare settings, authenticate from CL01, run Invoke-Command -ComputerName fs01.lab.example -ScriptBlock { hostname; whoami }, confirm remote hostname and identity; check WinRM Operational, PowerShell logs and Security 4624 where generated. Retain the before-state; use the supported policy/management interface to revert only changes you made, with second console available. See [PowerShell remoting](../../powershell/docs/language-and-engine.md) and [network diagnostics](../../tools/docs/network-diagnostics.md).
+
+Refs: [CIM sessions](https://learn.microsoft.com/powershell/module/cimcmdlets/new-cimsession), [WS-Man remoting](https://learn.microsoft.com/powershell/scripting/security/remoting/winrm-security), [OpenSSH](https://learn.microsoft.com/windows-server/administration/openssh/openssh-overview).

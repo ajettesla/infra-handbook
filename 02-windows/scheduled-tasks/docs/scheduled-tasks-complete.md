@@ -4,6 +4,10 @@
 
 This chapter provides a complete guide to Windows Task Scheduler, from reading a task definition to verifying one run, troubleshooting and restoring the lab. Follow one local report from its definition to the two rows it must produce, understanding every stage along the way.
 
+## Study in two passes
+
+This hands-on book is the first exercise. Then read [Task Scheduler architecture, triggers, XML and automation](task-scheduler-reference.md) for all trigger families, process launch, the COM API, task XML, task identities, command reference, event-driven jobs and management of recurring tasks. See [PowerShell language and engine](../../powershell/docs/language-and-engine.md) for scripts and [log lifecycle automation](../../logging/docs/log-lifecycle.md) for a recurring administrative workload.
+
 ## Goal
 
 Trace a task from registration to output. Explain which identity ran the task, which trigger started it and what the result proves.

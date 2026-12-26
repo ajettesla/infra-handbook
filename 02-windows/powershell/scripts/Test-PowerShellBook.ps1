@@ -5,9 +5,11 @@ param()
 $ErrorActionPreference = 'Stop'
 $docs = Join-Path $PSScriptRoot '..\docs'
 $files = @(Get-ChildItem -LiteralPath $docs -File -Filter '*.md')
-if ($files.Count -ne 1 -or $files[0].Name -ne 'README.md') { throw 'Expected a single PowerShell book' }
-$book = (Get-Content -LiteralPath $files[0].FullName -Raw -Encoding UTF8).Replace([string][char]13,'')
-$blocks = [regex]::Matches($book,'(?ms)^```powershell\n(.*?)^```')
+$expected = 'powershell-complete.md','language-and-engine.md','command-reference.md'
+if (@(Compare-Object ($files.Name | Sort-Object) ($expected | Sort-Object)).Count) { throw 'Unexpected PowerShell references' }
+$book = (Get-Content -LiteralPath (Join-Path $docs 'powershell-complete.md') -Raw -Encoding UTF8).Replace([string][char]13,'')
+$all = ($files | ForEach-Object { (Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8).Replace([string][char]13,'') }) -join [Environment]::NewLine
+$blocks = [regex]::Matches($all,'(?ms)^```powershell\n(.*?)^```')
 if (!$blocks.Count) { throw 'Missing examples' }
 foreach ($block in $blocks) {
     $tokens = $null

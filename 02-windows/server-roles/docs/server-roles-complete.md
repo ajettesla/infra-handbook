@@ -1,6 +1,6 @@
 # Additional server roles and cloud identity
 
-[Service roles](19-service-boundaries.md) · [Hybrid identity](../../hybrid-identity/docs/01-signin-and-cloud-logs.md)
+[Service roles](#web-file-radius-and-infrastructure-roles) · [Hybrid identity](../../hybrid-identity/docs/hybrid-identity-complete.md)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -11,7 +11,7 @@ Follow the request and identity across IIS, RADIUS, file services and a hybrid d
 ## Prerequisites
 
 - Only the roles selected for the exercise. Cloud identity tests need an authorized tenant.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Host protection and recovery](../../security/docs/17-protection-and-recovery.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Host protection and recovery](../../security/docs/security-complete.md).
 
 ## Steps
 
@@ -29,7 +29,7 @@ DNS resolves a name. TCP reaches the listener. HTTPS negotiates TLS before a nor
 4. From CL01 request `http://APP01.lab.example:8080/index.html` and one nonexistent file. Compare 200 and 404 after log buffering. Read the `#Fields` line under `%SystemDrive%\inetpub\logs\LogFiles\W3SVC<id>`. W3C log times normally use UTC. A dash can mean no authenticated username.
 5. For HTTPS install a suitable server certificate, create the HTTPS binding, verify the exact host name on CL01 and retire the unneeded test binding. Install Windows Authentication as a role service only for an intended access-controlled exercise. Enable it and disable Anonymous for that test path only after configuring permissions and TLS. Compare negotiated Windows identity with the worker account and the identity reaching a downstream share.
 
-A 401 challenge can be part of a normal integrated exchange. Check subsequent success. For errors before IIS processing inspect `%SystemRoot%\System32\LogFiles\HTTPERR` and System Schannel records. For a slow request add the Tracing role service, enable Failed Request Tracing on the test site and scope a rule to a narrow status or duration. Stop after reproduction. Traces can expose headers. A static IIS page does not automatically implement SAML. The [AD FS](../../ad-fs/docs/13-ad-fs.md) exercise requires an application that actually validates tokens.
+A 401 challenge can be part of a normal integrated exchange. Check subsequent success. For errors before IIS processing inspect `%SystemRoot%\System32\LogFiles\HTTPERR` and System Schannel records. For a slow request add the Tracing role service, enable Failed Request Tracing on the test site and scope a rule to a narrow status or duration. Stop after reproduction. Traces can expose headers. A static IIS page does not automatically implement SAML. The [AD FS](../../ad-fs/docs/ad-fs-complete.md) exercise requires an application that actually validates tokens.
 
 ### 2. Network Policy Server and RADIUS
 
@@ -93,7 +93,7 @@ Compare an application result with the corresponding service event, request iden
 
 ## References
 
-- Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
+- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
 - [Configure Logging in IIS](https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/configure-logging-in-iis) · Microsoft
 - [DFS Namespaces overview in Windows Server](https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/dfs-overview) · Microsoft
 - [Failover Clustering](https://learn.microsoft.com/en-us/windows-server/failover-clustering/failover-clustering-overview) · Microsoft
@@ -124,7 +124,7 @@ Follow the request and identity across IIS, RADIUS, file services and a hybrid d
 ## Prerequisites
 
 - One Windows member server or workstation with access to the relevant role services.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Additional server roles and cloud identity](18-server-roles.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Additional server roles and cloud identity](#additional-server-roles-and-cloud-identity).
 - [IIS access logs and request tracing](../../logging/docs/logging.md#622-iis-access-logs-and-request-tracing).
 
 ## Steps
@@ -140,7 +140,7 @@ Use the server installation exercises first. Read state on the host running the 
 | AD LDS [Lightweight Directory Services] | Application LDAP directory with its own instance, ports and naming contexts | Connect `ldp.exe` to the configured port and read RootDSE. An LDS instance cannot join workstations to a domain |
 | ADSI Edit | Low-level view of the chosen directory partition | Inspect only. Confirm DN and partition in supported role tools before changing anything |
 | AD RMS [Rights Management Services] | Existing deployments that apply usage rights to protected content | Check licensing service, certificate validity and access with an approved document. Distinguish file read permission from document usage rights |
-| AD CS and AD FS | Certificate lifecycle or federation | Inspect [issuance](../../certificates/docs/13-issuance-and-mapping.md) or [application trust](../../ad-fs/docs/14-protocols-and-operations.md) on the appropriate server |
+| AD CS and AD FS | Certificate lifecycle or federation | Inspect [issuance](../../certificates/docs/certificates-complete.md#follow-one-certificate-from-request-to-authentication) or [application trust](../../ad-fs/docs/ad-fs-complete.md) on the appropriate server |
 
 ### 2. IIS exercises
 
@@ -192,7 +192,7 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 | Hyper-V, Network Load Balancing, Failover Clustering | VM host, distribution of client traffic, or ownership of a clustered resource. Compare VM state, application transaction and resource owner. Verify guest support before attempting nested virtualization under KVM |
 | IPAM, Print Server, Windows Admin Center | Address management inventory, shared queues and management gateway respectively. Confirm real lease owner, print result or managed-node identity |
 | Windows containers | Check compatible host/image versions, process or Hyper-V isolation, service account, mounted data and host events. Container lifetime can be shorter than collection delay |
-| Windows Server Backup | Check scheduled jobs and recover data to a separate target. See [restore drills](../../recovery/docs/01-restore-drills.md) |
+| Windows Server Backup | Check scheduled jobs and recover data to a separate target. See [restore drills](../../recovery/docs/recovery-complete.md) |
 | Exchange and SQL Server | Separate transport and mailbox access from database and OS actions. Follow [product audit paths](../../logging/docs/logging.md#61-choose-a-service-and-check-its-channels) |
 
 ## Verify
@@ -227,5 +227,31 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 - [Deprecated server features](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server) · Microsoft
 - [WDS boot support](https://learn.microsoft.com/en-us/windows/deployment/wds-boot-support) · Microsoft
 - [Storage Spaces Direct](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-direct-overview) · Microsoft
-- Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)
+- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
+
+---
+
+## On-premises role architecture and selection
+
+Use this role map before installing anything. Cloud topics earlier are optional and out of scope for the on-premises path. A role is a Windows Server capability installed with features and dependencies; a management tool can be installed remotely without hosting the workload. Role installation is not proof of correct configuration.
+
+| Role | Owner and runtime | Data and configuration | Native management |
+|---|---|---|---|
+| IIS | WAS, W3SVC, worker processes w3wp.exe | applicationHost.config, site web.config, content, W3C logs | inetmgr, WebAdministration, appcmd |
+| NPS | IAS service, RADIUS policy | policies, client shared-secret configuration, accounting | nps.msc, NPS tools |
+| File/DFS/FSRM | LanmanServer and role services | share and file permissions, namespaces, quotas | Server Manager, dfsconsole, fsrm |
+| AD LDS | Named directory instance | separate directory database, configurable LDAP ports | ldp.exe, ADSI Edit with explicit naming context |
+| Hyper-V | Hypervisor, VMMS and VM workers | VM config, VHDX, switches, checkpoints | Hyper-V Manager, Hyper-V module |
+| Failover Clustering | Cluster service and resource groups | cluster database, nodes, quorum, shared/replicated storage | Failover Cluster Manager, FailoverClusters |
+| Print | Spooler | queue, driver packages, port and job data | printmanagement.msc, PrintManagement |
+| WSUS | WSUS services/IIS/database | update metadata, content, approvals, client reporting | WSUS console, UpdateServices |
+| WDS | deployment service/PXE | boot images and deployment data | WDS console, WDS utilities |
+
+Choose the dedicated [role operations chapters](roles-operations.md) for IIS, NPS, AD LDS, Hyper-V, clustering, printing and update/deployment procedures. When a role is not needed, leave it absent. For each installed role record host, service, network path, data directory, configured identity, audit settings and backup unit.
+
+```powershell
+Get-WindowsFeature | Where-Object Installed | Select-Object Name,DisplayName
+Get-Command -Module ServerManager
+Get-Service | Where-Object Status -eq Running | Sort-Object Name
+```

@@ -226,3 +226,30 @@ Compare Reliability Monitor (`perfmon /rel` where installed), System and Applica
 ---
 
 *This chapter consolidates boot stages, process family, memory/CPU/disk activity, shutdown/failures and restart reconstruction into one complete guide for Windows internals investigation.*
+
+---
+
+## 4. Windows diagnostics and deeper execution boundaries
+
+A Windows thread transitions between user and kernel mode when needed; protected OS objects are referenced through handles and granted rights. User-mode service processes can have kernel-mode driver dependencies. Interrupts notify CPU of events; deferred procedure calls (DPCs) defer some interrupt-related work; sustained interrupt/DPC time may point to driver/device load, not a particular application. Context switches occur when scheduling moves execution between threads. Do not change scheduler or memory tuning before a baseline.
+
+| Observable | Mechanism | Tool |
+|---|---|---|
+| Thread state and CPU | scheduler samples, CPU time | Task Manager Details, Process Explorer, PerfMon, WPR |
+| Handles / modules | object references / loaded image sections | Resource Monitor, Process Explorer, Handle |
+| Virtual/physical memory | address spaces, commit, working set, page faults | RAMMap, VMMap, Get-Counter |
+| I/O | file/device requests, latency, throughput | Resource Monitor Disk, Procmon, WPR/WPA |
+| Network endpoints | sockets, owning PID, local/remote ports | Resource Monitor Network, TCPView, Get-NetTCPConnection |
+| Boot | firmware, loader, kernel, services, session | msinfo32, bcdedit read-only, System events |
+
+Read [built-in tools](../../tools/docs/system-and-performance.md), [advanced diagnostics](../../tools/docs/sysinternals.md), and [network tools](../../tools/docs/network-diagnostics.md) for precise workflows. When examining an observed PID, obtain StartTime and scope to the same host and time. A snapshot of running processes is not historical evidence. If diagnosing boot, distinguish firmware/BitLocker recovery, loader, driver, SCM service and interactive session; do not casually edit boot settings or reset keys.
+
+```powershell
+Get-Process -Id $PID | Select Id,StartTime,Threads,Handles,CPU,WorkingSet64,PrivateMemorySize64
+Get-CimInstance Win32_SystemDriver | Group-Object State
+Get-Counter -ListSet System
+Get-WinEvent -FilterHashtable @{LogName='System';StartTime=(Get-Date).AddHours(-1)} -MaxEvents 10 |
+    Select TimeCreated,ProviderName,Id
+```
+
+Compare units and sampling windows. Inspect actual counter names on localized systems. Confirm suspected driver or kernel problems with approved trace and memory-dump analysis; do not dump sensitive process memory as practice.

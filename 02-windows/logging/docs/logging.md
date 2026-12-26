@@ -1557,6 +1557,8 @@ One hour of history might be enough for a demonstration. It may be too short if 
 
 ### 4.1 Size a channel and choose how it fills
 
+For the detailed operational workflow, see [log lifecycle: rotation, retention, archive, automation and restore](log-lifecycle.md). It distinguishes EVTX channel policy from text-file rollover and ETL traces, with read-only measurement, verified export scripts and Task Scheduler deployment.
+
 A busy computer can replace the evidence you need before a collector reconnects. Measure how many hours your log can hold.
 
 #### Decide what must survive
@@ -1643,7 +1645,7 @@ Check the current value and [export required records](#42-protect-evidence-and-i
 
 #### References
 
-[Microsoft wevtutil commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil) · [Measure collection overhead](../../collection/docs/18-collection-quality.md)
+[Microsoft wevtutil commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil) · [Measure collection overhead](../../collection/docs/collection-complete.md#forwarding-reliability-and-parser-checks)
 
 ### 4.2 Protect evidence and investigate gaps
 
@@ -1760,7 +1762,7 @@ A blocked queue can hide load at the receiver. Compare the same time window on t
 
 #### References
 
-[Collector comparison and loss checks](../../collection/docs/18-collection-quality.md) · [Microsoft Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-7.5)
+[Collector comparison and loss checks](../../collection/docs/collection-complete.md#forwarding-reliability-and-parser-checks) · [Microsoft Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-7.5)
 
 #### Check your understanding of Part 4
 
@@ -1909,7 +1911,7 @@ Remove only the temporary subscription assignment and lab subscription. Verify t
 
 #### References
 
-[Microsoft Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection) · [Delivery checks](../../collection/docs/18-collection-quality.md)
+[Microsoft Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection) · [Delivery checks](../../collection/docs/collection-complete.md#forwarding-reliability-and-parser-checks)
 
 ### 5.3 Read events and files with Bindplane
 
@@ -1950,7 +1952,7 @@ Reapply the prior lab configuration through its owner. Check the version on the 
 #### References
 
 - [Windows Events source in Bindplane](https://docs.bindplane.com/integrations/sources/windows-events)
-- [Collection quality](../../collection/docs/18-collection-quality.md)
+- [Collection quality](../../collection/docs/collection-complete.md#forwarding-reliability-and-parser-checks)
 
 ### 5.4 Configure one Splunk forwarder input
 
@@ -3396,7 +3398,7 @@ Verify each touched Registry value against its saved type and data. Restore any 
 
 [Kerberos client logging](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/enable-kerberos-event-logging) · [KDC flags](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys) · [Netlogon](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/enable-debug-logging-netlogon-service) · [Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance) · [Schannel](https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings) · [Logging index](#contents)
 
-### 6.9 OpenSSH server auditing
+### 6.8a OpenSSH server auditing {#69-openssh-server-auditing}
 
 Windows can include the optional OpenSSH server component. OpenSSH is not part of Windows native event logging; it writes its own logs and uses a different event provider than Windows Security events.
 
@@ -3458,7 +3460,7 @@ Restart-Service sshd
 
 ---
 
-### 6.10 AD CS issuance and template auditing
+### 6.9 AD CS issuance and template auditing
 
 A **certificate** links an identity to a public key. A **template** defines rules for requesting and issuing certificates. A request, a decision by the certificate authority and later use of a certificate are separate actions. The request number connects the first two on that authority.
 
@@ -6733,7 +6735,7 @@ Restore temporary filters, inputs and destinations through their owner. Keep pri
 
 [Microsoft Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection) · [Trace one real record](#56-prove-delivery-from-source-to-detection)
 
-### 8.3 End-to-end delivery proof: marker-based evidence table
+### 8.2a End-to-end delivery proof: marker-based evidence table {#83-end-to-end-delivery-proof-marker-based-evidence-table}
 
 When testing a collection route, use a unique marker to trace one event from source to destination:
 

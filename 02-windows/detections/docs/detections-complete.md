@@ -147,7 +147,7 @@ Explain why one chain was rejected: perhaps the events were from different users
 1. Define the expected decision, source role, account, group or object and time window. Keep event time and arrival time separately. Validate real fields against [XML and parsed data](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection).
 2. Start with one expected positive, one permitted near miss, a duplicate copy, a missing join key and a late event. Test historical or invented records for disruptive actions. A source with no required audit coverage is unknown.
 3. Compare against peers by role. Record sample size, threshold, reason, test period, expected exceptions and review date. Run without automated response until false positives and missing evidence are understood.
-4. For an alert preserve original records and collect independent evidence before attributing a change to a user. Record what was observed, alternative explanations, unresolved questions and the next approved action. See [tested event chains](#3-sequence-tests) and [the evidence guide](../../forensics/docs/01-forensics.md).
+4. For an alert preserve original records and collect independent evidence before attributing a change to a user. Record what was observed, alternative explanations, unresolved questions and the next approved action. See [tested event chains](#3-sequence-tests) and [the evidence guide](../../forensics/docs/forensics-complete.md).
 
 ## 53. Accounts and authentication
 
@@ -416,7 +416,7 @@ For each query save engine and schema version, exact inputs, observed count, neg
 
 ## Sources and Next Steps
 
-- [Detection cases catalogue](#3-windows-detection-catalogue-investigation-ideas) · [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md]
+- [Detection cases catalogue](#3-windows-detection-catalogue-investigation-ideas) · [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md]
 - [ATT&CK scheduled tasks](https://attack.mitre.org/techniques/T1053/005/)
 - [ATT&CK defense impairment and event logs](https://attack.mitre.org/tactics/TA0112/)
 - [Logon attributes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
@@ -431,3 +431,21 @@ For each query save engine and schema version, exact inputs, observed count, neg
 ---
 
 *This chapter consolidates detection catalogue, event sequence testing, investigation ideas, and multi-platform query examples into one complete guide for detection engineers and investigators.*
+
+---
+
+## Detection quality: retention, delayed records and test design
+
+A detection is a hypothesis about observable data, not a proof of intent. Document provider, channel, event version, role, required policy/SACL, query, expected positive and near miss, grouping keys, time window, ingestion delay, evidence retention and action owner. Record which fields might be absent on older versions.
+
+| Case | Correct join boundary | Negative test |
+|---|---|---|
+| Sign-in to process | same host/boot and matching logon ID where available | nearby process under different logon ID |
+| Task creation to action | exact path/name and instance/activity when present | unrelated run of same name on different host |
+| Kerberos to file access | client, service/SPN as available, times, role/context | cached ticket or denied share access |
+| Log archive / collection gap | source host/channel/record ID with log-reset boundary and source vs arrival time | overlapping snapshots or delayed delivery |
+| Connection to process | same host, PID plus process start/time | reused PID after process exit |
+
+Test duplicate records, out-of-order arrival, missing fields, time skew, version differences and host restart. A missing event can mean no operation, no audit, retention loss, filter, transport or parsing. A deny can be success for a security control. Retain raw XML and original source timestamp alongside parsed fields, not just the rendered message. Use [log lifecycle](../../logging/docs/log-lifecycle.md) to check retention window and [collection](../../collection/docs/collection-complete.md) for transport proof.
+
+**Automation acceptance:** select one benign marker and one near miss, record query output and expected row count, test synthetic missing field and duplicate, compare source and collector. Document whether detection fires exactly as intended; do not mark tested based only on syntactic rule import.

@@ -444,7 +444,7 @@ New-ADOrganizationalUnit -Name 'Finance' -Path "OU=People,$lab"
 Get-ADOrganizationalUnit -SearchBase $lab -Filter *
 ```
 
-These commands are the manual route. Alternatively review and run [New-LabDirectory.ps1](../scripts/New-LabDirectory.ps1) once on an empty lab; it creates the shared People, Groups, Workstations and Servers OUs, Priya and the Reports groups. If using the script, skip manual creation of those objects and add only any missing optional Finance and Service Accounts OUs when required. For department-filter labs set Priya’s Department to Finance if the script did not set it. These creation commands are intended for a fresh lab, not repeated blindly. Organizational units are typically protected from accidental deletion by default. Do not remove that protection on production OUs.
+These commands are the manual route. Alternatively review and run [New-LabDirectory.ps1](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/active-directory/scripts/New-LabDirectory.ps1) once on an empty lab; it creates the shared People, Groups, Workstations and Servers OUs, Priya and the Reports groups. If using the script, skip manual creation of those objects and add only any missing optional Finance and Service Accounts OUs when required. For department-filter labs set Priya’s Department to Finance if the script did not set it. These creation commands are intended for a fresh lab, not repeated blindly. Organizational units are typically protected from accidental deletion by default. Do not remove that protection on production OUs.
 
 ### 8.2 Domain join
 
@@ -2010,3 +2010,21 @@ Before normal demotion verify another writable DC, recent backups, DNS and Globa
 - [Planned DC removal](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/Demoting-Domain-Controllers-and-Domains--Level-200-) · Microsoft
 - Continue with [Kerberos, NTLM and LDAP](../../authentication/docs/authentication-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
+
+---
+
+## Further operator reference: Group Policy and directory diagnostics
+
+The main book covers OU design, AD replication, GPO and SYSVOL. For a separate, deeper operator reference, continue with [Group Policy architecture and configuration](group-policy.md), including GPC/GPT distinction, processing phases, local vs domain policy, WMI/security filtering, loopback and Preferences. For each GPO use actual client resultant policy, not only GPMC link state, and verify one workload action. See [native Windows tools](../../tools/docs/system-and-performance.md) for console and counter equivalents.
+
+```powershell
+Get-ADDomain
+Get-ADForest
+Get-ADDomainController -Filter * | Select Name,Site,IsGlobalCatalog
+Get-ADReplicationPartnerMetadata -Target DC01 -Scope Server |
+    Select Partner,LastReplicationSuccess,LastReplicationResult
+Get-GPO -All | Select DisplayName,Id,GpoStatus
+repadmin.exe /replsummary
+```
+
+Run on an authorized AD management host; failures may be DNS, RPC, permissions or roles, not a reason to force replication. Do not perform destructive metadata cleanup or seize roles without a recovery plan.

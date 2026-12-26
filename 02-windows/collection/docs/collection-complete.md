@@ -1,6 +1,6 @@
 # Sysmon, forwarding and SIEM
 
-[Sysmon IDs and Defender](17-sysmon-and-defender.md) · [Collection checks](18-collection-quality.md)
+[Sysmon IDs and Defender](#distinguish-sysmon-security-and-defender-for-endpoint) · [Collection checks](#forwarding-reliability-and-parser-checks)
 
 [Verify source generation](../../logging/docs/logging.md) and [test a detection against raw and parsed events](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection).
 
@@ -126,7 +126,7 @@ Trace five distinct marker commands, reconcile duplicates and compare event and 
 
 ## References
 
-- Continue with [Host protection and recovery](../../security/docs/17-protection-and-recovery.md).
+- Continue with [Host protection and recovery](../../security/docs/security-complete.md).
 - [Use Windows Event Forwarding to help with intrusion detection](https://learn.microsoft.com/en-us/windows/security/threat-protection/use-windows-event-forwarding-to-assist-in-intrusion-detection) · Microsoft
 - [Setting up a Source Initiated Subscription - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/wec/setting-up-a-source-initiated-subscription) · Microsoft
 - [Sysmon events](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events) · Microsoft
@@ -139,7 +139,7 @@ Trace five distinct marker commands, reconcile duplicates and compare event and 
 - [inputs.conf | Platform (last updated 2026-12-16T22:55:55.036Z)](https://help.splunk.com/en/data-management/splunk-enterprise-admin-manual/10.9/configuration-file-reference/10.9.0-configuration-file-reference/inputs.conf) · help.splunk.com
 # Distinguish Sysmon, Security and Defender for Endpoint
 
-Use a Windows 11 or Server 2022 lab host and [the signed Sysinternals installation exercise](16-sysmon-and-forwarding.md). Sysmon runs a driver and service. Advanced Audit Policy controls Windows Security events separately. Defender for Endpoint (MDE) is a managed endpoint detection and response product with a separate portal, data model and delivery path.
+Use a Windows 11 or Server 2022 lab host and [the signed Sysinternals installation exercise](#sysmon-forwarding-and-siem). Sysmon runs a driver and service. Advanced Audit Policy controls Windows Security events separately. Defender for Endpoint (MDE) is a managed endpoint detection and response product with a separate portal, data model and delivery path.
 
 ## Check the configuration before using an ID
 
@@ -250,7 +250,7 @@ For export choose a supported event streaming configuration and select only requ
 - [DeviceProcessEvents](https://learn.microsoft.com/en-us/microsoft-365/security/defender/advanced-hunting-deviceprocessevents-table)
 - [Stream to Event Hubs](https://learn.microsoft.com/en-us/defender-xdr/streaming-api-event-hub)
 - [Stream to storage](https://learn.microsoft.com/en-us/defender-xdr/streaming-api-storage)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 # Forwarding reliability and parser checks
 
@@ -263,7 +263,7 @@ Compare source, forwarded and parsed copies, timing and event counts. Save the q
 ## Prerequisites
 
 - One Windows member server or workstation with a collector or agent installed.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Sysmon, forwarding and SIEM](16-sysmon-and-forwarding.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Sysmon, forwarding and SIEM](#sysmon-forwarding-and-siem).
 - [Prove delivery from source to detection](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection).
 
 ## Steps
@@ -299,7 +299,7 @@ A Bindplane Windows Events configuration wraps a collector implementation. In a 
 
 ### 3. Measure resource cost fairly
 
-Use the same VM allocation, source query, markers, time interval, network path and retention period. Compare CPU seconds, working set, private bytes, process read/write rates, disk latency, queue size and agent errors over a quiet period and a burst. PID and process start time matter when an agent has several workers. See [the counter exercise](../../recovery/docs/02-performance.md).
+Use the same VM allocation, source query, markers, time interval, network path and retention period. Compare CPU seconds, working set, private bytes, process read/write rates, disk latency, queue size and agent errors over a quiet period and a burst. PID and process start time matter when an agent has several workers. See [the counter exercise](../../recovery/docs/recovery-complete.md).
 
 | Measure | Calculation | Failure mode |
 |---|---|---|
@@ -363,5 +363,24 @@ In a test feed compare raw and parsed records. Start with a time window and conf
 - [DHCP parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/windows-dhcp) · Google Cloud
 - [Defender parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/msdefender-atp) · Google Cloud
 - [Parser extension examples](https://docs.cloud.google.com/chronicle/docs/event-processing/parser-extension-examples) · Google Cloud
-- Continue with [94 detection ideas and false-positive checks](../detections/docs/01-catalogue.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)
+- Continue with [94 detection ideas and false-positive checks](../../detections/docs/detections-complete.md).
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
+
+---
+
+## Collection lifecycle, checkpoints and safe gap tests
+
+WEF uses subscriptions and Windows Event Collector (WEC); source-initiated and collector-initiated subscriptions differ in who enrolls/contacts whom. An event input typically remembers source/channel position; a file input tracks file identity/offset; a downstream queue carries in-flight records and acknowledgment behavior. Receiver storage separately indexes and retains data. WEF is not the same as a raw text-file agent; a text reader must handle renamed/reused filenames and headers. Do not assume a collector's bookmark survives arbitrary reinstall or channel clear.
+
+```powershell
+# On designated WEC01, read-only:
+Get-Service Wecsvc
+wecutil.exe es
+# Replace with an actual subscription name:
+# wecutil.exe gs 'LabSubscription'
+# wecutil.exe gr 'LabSubscription'
+Get-WinEvent -ListLog ForwardedEvents | Select LogName,RecordCount,LogMode,MaximumSizeInBytes
+Get-WinEvent -LogName ForwardedEvents -MaxEvents 3 | Select MachineName,TimeCreated,ProviderName,Id,RecordId
+```
+
+A fresh ForwardedEvents record does not prove every source is healthy. Use a known marker per source/role and compare original XML, source host, source event ID, source time versus arrival, parser and destination. Query receiver status before changing subscription. Security permissions, WinRM/WEF configuration, delivery latency and source oldest-record windows matter. Test a controlled collector interruption only on isolated lab; generate a known marker before/during/after, reconnect and check drift, duplicate/loss and source retained window. Do not power off production or clear source logs to force a gap. Use [log lifecycle](../../logging/docs/log-lifecycle.md) for capacity and archival; repeated EVTX snapshots are not automatically lossless forwarding. Build an alert for stale marker, queue growth, parser rejection, receiver disk and source capacity; verify actual delivery, not just running service.

@@ -1,6 +1,6 @@
 # Host protection and recovery
 
-[Security controls](18-baseline-and-controls.md) · [Restore exercises](../../recovery/docs/01-restore-drills.md)
+[Security controls](#defender-firewall-and-security-baselines) · [Restore exercises](../../recovery/docs/recovery-complete.md)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -11,7 +11,7 @@ Pilot endpoint controls, preserve investigation evidence and test an independent
 ## Prerequisites
 
 - A disposable endpoint, an approved management path and separate recovery storage.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Sysmon, forwarding and SIEM](../../collection/docs/16-sysmon-and-forwarding.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Sysmon, forwarding and SIEM](../../collection/docs/collection-complete.md).
 
 ## Steps
 
@@ -104,7 +104,7 @@ Compare configured and running controls, then restore a sample file and test con
 
 ## References
 
-- Continue with [Additional server roles and cloud identity](../../server-roles/docs/18-server-roles.md).
+- Continue with [Additional server roles and cloud identity](../../server-roles/docs/server-roles-complete.md).
 - [Configure Policy Settings for Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings) · Microsoft
 - [Microsoft Defender Antivirus event IDs and error codes - Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus?view=o365-worldwide) · Microsoft
 - [Understanding App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations) · Microsoft
@@ -134,7 +134,7 @@ Pilot endpoint controls, preserve investigation evidence and test an independent
 
 - One Windows member server or workstation with console access.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
-- [Host protection and recovery](17-protection-and-recovery.md) for baseline context.
+- [Host protection and recovery](#host-protection-and-recovery) for baseline context.
 
 ## Steps
 
@@ -249,5 +249,38 @@ No difference covers only those fields. Separately record password and lockout p
 - [Microsoft security baselines](https://learn.microsoft.com/en-us/windows/security/threat-protection/windows-security-configuration-framework/windows-security-baselines) · Microsoft
 - [Server 2025 OSConfig baselines](https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines) · Microsoft
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
-- Continue with [Investigation workbook](../../labs/docs/19-investigation-workbook.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)
+- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
+
+---
+
+## Windows protection layer map and policy verification
+
+Security is not a single switch. A baseline is an agreed starting state, not the current effective state. Keep local, domain and application policy separate.
+
+| Layer | Mechanism | Inspect before changing |
+|---|---|---|
+| Boot trust | Secure Boot, TPM, BitLocker | msinfo32, Confirm-SecureBootUEFI, Get-Tpm, Get-BitLockerVolume / manage-bde -status |
+| Sign-in and secrets | Windows LAPS, Credential Guard, protected LSA | AD LAPS delegated rights; msinfo32; relevant WinInit and LSA logs |
+| Elevation / authorization | UAC, access tokens, integrity level, ACL, user rights | whoami /all; secpol.msc; gpresult; icacls |
+| Execution | WDAC/App Control for Business, AppLocker, Defender | CodeIntegrity/Operational; AppLocker logs; Get-AppLockerPolicy -Effective where supported |
+| Network | Windows Defender Firewall, IPsec | wf.msc; Get-NetFirewallProfile; Get-NetFirewallRule -PolicyStore ActiveStore |
+| Malware defense | Microsoft Defender Antivirus | Get-MpComputerStatus, Get-MpPreference (protect exported details); Windows Defender/Operational |
+| Recovery | backups, BitLocker recovery material, break-glass authorization | recovery exercise, verified restore |
+
+Read-only approved baseline collection, elevated on supported client/server editions:
+
+```powershell
+Get-NetFirewallProfile | Select Name,Enabled,DefaultInboundAction,DefaultOutboundAction,LogAllowed,LogBlocked,LogFileName,LogMaxSizeKilobytes
+Get-MpComputerStatus | Select AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated
+Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard |
+    Select VirtualizationBasedSecurityStatus,SecurityServicesConfigured,SecurityServicesRunning
+Get-WinEvent -ListLog 'Microsoft-Windows-CodeIntegrity/Operational' | Select IsEnabled,LogMode,RecordCount
+auditpol.exe /get /category:*
+```
+
+Some modules/classes are unavailable on certain editions or installations. Record unavailable rather than disabled. Never export recovery keys, LAPS passwords, credentials or sensitive policy exclusions to the repository. Do not change Secure Boot, encryption, Defender or application-control policy on a production system to generate evidence; use audit-only pilots where supported and an approved rollback path with console access. A firewall allow rule is not proof that the listener exists, and a connection permit is not successful authentication.
+
+**Policy proof:** choose one approved setting, record intended GPO, resultant policy and current runtime configuration; generate one permitted benign action and compare provider, host and event. Record what you could not verify. Read [Group Policy](../../active-directory/docs/active-directory-complete.md) and [logging](../../logging/docs/logging.md) before configuring audit or execution policies.
+
+References: [Windows security documentation](https://learn.microsoft.com/windows/security/), [Windows Defender Firewall](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/), [Windows LAPS](https://learn.microsoft.com/windows-server/identity/laps/laps-overview).

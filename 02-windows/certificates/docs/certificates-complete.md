@@ -682,3 +682,26 @@ Pair template changes (5136) with CA reload evidence (4898–4900). Issuance alo
 - [CA migration and recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/migrate-certification-authority) · Microsoft
 - Continue with [AD FS and application sign-in](../../ad-fs/docs/ad-fs-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
+
+---
+
+## Certificate operator's tool and command map
+
+| Need | GUI | PowerShell/native |
+|---|---|---|
+| User vs computer store | certmgr.msc vs certlm.msc | Get-ChildItem Cert:\CurrentUser, Cert:\LocalMachine |
+| Request/renew | MMC Certificates enrollment | Get-Certificate; certreq.exe |
+| CA management | certsrv.msc | ADCSAdministration, certutil |
+| AD template | certtmpl.msc | Get-CATemplate (published templates), AD directory read with approved ACL |
+| Issuer health and publication | pkiview.msc | certutil -ping, certutil -verify (approved sample) |
+| Trust/send certificate | MMC export public certificate only | Export-Certificate, Import-Certificate under authorized trust policy |
+| TLS binding | IIS Manager / applicable service | Get-WebBinding, netsh http show sslcert (HTTP.sys bindings, not all TLS apps) |
+
+```powershell
+Get-ChildItem Cert:\LocalMachine\My | Select Subject,Issuer,Thumbprint,NotBefore,NotAfter,HasPrivateKey
+Get-ChildItem Cert:\LocalMachine\Root | Select -First 10 Subject,Thumbprint,NotAfter
+Get-Command -Module PKI
+netsh.exe http show sslcert
+```
+
+HasPrivateKey indicates association, not that the service account can use it. Store scope, certificate chain, identity SAN, EKU, expiration, revocation status, key ACL, binding and app policy are separate decisions. Test the actual intended hostname using a supported TLS client; port reachability alone is insufficient. Report expiring certificates by date and service dependency without exporting keys. Schedule an inventory under the account with permission to see intended stores and verify fresh results; don't automatically renew or replace bindings based on expiration alone. See [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) and [PowerShell](../../powershell/docs/command-reference.md).

@@ -395,3 +395,23 @@ If a test fails, fix that layer before adding the next service. Document actual 
 - [Configure Server Core with SConfig](https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig) · Microsoft
 - [eventcreate](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/eventcreate) · Microsoft
 - [Join a computer to a domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/join-computer-to-domain) · Microsoft
+
+---
+
+## First-week Windows administrator checklist
+
+A Windows installation has OS edition/build, installation type (Desktop Experience/Core), patches, activation, host name, time, network, local identity policy, storage, installed role features, software, services and logs. Record these before installing roles. Server Core is not a different server kernel; management surfaces differ. RSAT installs management clients; it does not convert your workstation into a DC or CA.
+
+```powershell
+$PSVersionTable
+Get-ComputerInfo -Property WindowsProductName,WindowsInstallationType,OsBuildNumber
+Get-CimInstance Win32_OperatingSystem | Select Caption,Version,LastBootUpTime
+Get-NetIPConfiguration
+Get-Volume | Select DriveLetter,FileSystem,SizeRemaining
+Get-WinEvent -ListLog System,Application | Select LogName,IsEnabled,LogMode,RecordCount
+Get-Service | Group-Object Status
+# On Windows Server:
+# Get-WindowsFeature | Where-Object Installed
+```
+
+Use Server Manager Local Server to compare host name, domain/workgroup, remote management, IP, time, activation and update setting. Review tool availability in [native Windows tools](../../tools/docs/system-and-performance.md). On a desktop open Task Manager, Resource Monitor, Event Viewer, services.msc and taskschd.msc; locate one running process, one current service, one task definition and an actual event. Explain why each object differs. On Core use the cmdlets and approved remote console. Then learn the [PowerShell language](../../powershell/docs/language-and-engine.md) and [command reference](../../powershell/docs/command-reference.md).
