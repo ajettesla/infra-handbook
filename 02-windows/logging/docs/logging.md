@@ -3885,7 +3885,36 @@ Use the task lab cleanup for the specific test task. Restore prior history state
 
 ### 6.21 Lock, unlock and clock changes
 
-A workstation can lock without the user account being locked out. Compare the session and clock on the endpoint.
+**Question:** Did someone lock or unlock the workstation, or did the system clock change?
+
+**Machine:** The endpoint where the session exists (CL01 in the lab).
+
+**Turn on:** `Logon/Logoff → Audit Other Logon/Logoff Events` (Success). This covers both 4800 (lock) and 4801 (unlock). Clock changes (4616) are recorded independently — no separate switch needed.
+
+**Test:** Lock the workstation from the console, then unlock it once.
+
+**Find:**
+
+```powershell
+$since = Get-Date
+# Lock and unlock once, then run:
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4800,4801;StartTime=$since} -Oldest |
+    Select-Object TimeCreated,Id,Message
+```
+
+| Event | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| 4800 | Workstation was locked | That the account is locked out |
+| 4801 | Workstation was unlocked | Who was physically present |
+| 4616 | System clock changed | Who changed it (check SubjectUserSid) |
+
+**Proves:** A lock/unlock action happened on this endpoint at this time. Match by session ID and boot period.
+
+**Does not prove:** An account lockout (4740 is different — that's on the domain controller). A remote disconnect (4779 is different).
+
+**Undo:** Return `Other Logon/Logoff Events` to its previous setting. Do not change a domain controller's clock to create a test record.
+
+**Reference:** [Event 4800](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4800) · [Event 4801](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4801) · [Event 4616](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616)
 
 #### Prerequisites
 
@@ -3895,29 +3924,45 @@ Record the [starting settings](#32-save-settings-before-a-change) before any cha
 
 #### Steps
 
-On CL01 record `$since = Get-Date`. Under **Computer Configuration → Policies → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Audit Policies → Logon/Logoff → Audit Other Logon/Logoff Events** select Success on the pilot computer. Follow the [backup procedure](#32-save-settings-before-a-change) first. For a standalone test only use the local alternative below. Use the console, verify you can sign in again, lock the workstation normally and unlock once.
+1. **Check current setting:**
 
 ```powershell
 auditpol.exe /get /subcategory:"Other Logon/Logoff Events"
-# Local alternative, only on the unmanaged lab endpoint
+```
+
+2. **Enable (lab only, unmanaged endpoint):**
+
+```powershell
 auditpol.exe /set /subcategory:"Other Logon/Logoff Events" /success:enable
+```
+
+3. **Lock and unlock once** from the console. Verify you can sign in again.
+
+4. **Read the results:**
+
+```powershell
 $since = Get-Date
 # Lock and unlock once before continuing
 Get-WinEvent -FilterHashtable @{LogName='Security';Id=4800,4801;StartTime=$since} -Oldest |
     Select-Object Id,TimeCreated,RecordId,MachineName,Message
 ```
 
-Compare account SID and session ID. 4800 is lock, 4801 unlock. These are different from 4779 disconnect and 4778 reconnect and do not imply account lockout 4740. Return any local test flag to its previous state.
+5. **Check clock changes separately** (4616 needs no policy change):
 
-**4616** records a system time change independently of Audit Security State Change. Review existing changes with `Get-WinEvent -FilterHashtable @{LogName='Security';Id=4616} -MaxEvents 5`. Compare PreviousTime, NewTime, SubjectUserSid and ProcessName with Windows Time activity. Keep both timestamps. A correction can reorder events or produce apparent negative delivery delay. Compare `w32tm.exe /query /status` and the host clock. Do not change a DC clock to generate a record.
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4616} -MaxEvents 5 |
+    Select-Object TimeCreated,Id,Message
+```
+
+Compare PreviousTime, NewTime, SubjectUserSid and ProcessName with Windows Time activity. Keep both timestamps. A correction can reorder events or produce apparent negative delivery delay. Compare `w32tm.exe /query /status` and the host clock.
 
 #### What you should see
 
-Compare 4800 lock and 4801 unlock with the same session. A clock change has its own 4616. An account lockout uses 4740.
+4800 = lock, 4801 = unlock, both with the same session ID. A clock change has its own 4616. An account lockout uses 4740 on the domain controller — that is a different event.
 
 #### If it goes wrong
 
-Check Other Logon/Logoff Events and local time. A remote disconnect can produce 4779 instead.
+Check `Other Logon/Logoff Events` and local time. A remote disconnect can produce 4779 instead of 4800/4801.
 
 #### Restore and verify
 
