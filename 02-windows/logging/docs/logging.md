@@ -4023,23 +4023,15 @@ Stop the test failure rule. Restore earlier fields and site logging choices. Con
 
 ### 6.23 Defender Antivirus activity
 
-A scan is a search. A detection reports a finding. A response action describes what the product did next. Keep those outcomes separate when assessing protection.
+**Question:** Did Defender Antivirus scan, detect, or act on a threat?
 
-Protection state, a scan and an actual detection are three different observations. Verify normal operation first.
+**Machine:** The endpoint running Defender Antivirus.
 
-#### Prerequisites
+**Turn on:** No audit policy needed — `Microsoft-Windows-Windows Defender/Operational` is read-only inspection.
 
-Use an endpoint running Microsoft Defender Antivirus. Identify centrally managed settings before inspecting status.
+**Test:** Run a permitted quick scan with `Start-MpScan -ScanType QuickScan`. Compare start and end times.
 
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-| Component | Enable or inspect | Exercise and interpretation |
-|---|---|---|
-| Microsoft Defender Antivirus | Check `Get-MpComputerStatus` and **Microsoft-Windows-Windows Defender/Operational**. Verify the active antivirus provider and managed policy | Run a permitted quick scan with `Start-MpScan -ScanType QuickScan`. Look for scan start/completion 1000/1001. Review an existing 1116 detection and 1117 action together. Read action and result. 5007 reports changed configuration, including normal managed changes |
-
-##### Inspect the local product
+**Find:**
 
 ```powershell
 Get-MpComputerStatus | Select-Object AMRunningMode,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated
@@ -4049,7 +4041,51 @@ Get-WinEvent -FilterHashtable @{LogName=$channel;Id=1000,1001,1116,1117,5007;Sta
     Select-Object TimeCreated,Id,RecordId,Message
 ```
 
-Use a scheduled quick scan already planned on this machine. Compare start and end times. A healthy machine need not have threat detections. [Defender for Endpoint](../../collection/docs/17-sysmon-and-defender.md) has separate cloud records.
+| Event | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| 1000 | Scan started | That threats were found |
+| 1001 | Scan completed | That protection is healthy |
+| 1116 | A detection occurred | That the threat was removed |
+| 1117 | An action was taken | The scan result |
+| 5007 | Configuration changed | That the change was malicious |
+
+**Proves:** Defender recorded a scan, detection, action, or configuration change at this time.
+
+**Does not prove:** The system is clean (a healthy machine need not have detections), or that Defender for Endpoint cloud records agree ([separate cloud records](../../collection/docs/17-sysmon-and-defender.md)).
+
+**Undo:** The inspection is read-only. Preserve protection settings. Store only necessary results in a private report.
+
+**Reference:** [Defender Antivirus events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus) · [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker) · [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
+
+#### Prerequisites
+
+Use an endpoint running Microsoft Defender Antivirus. Identify centrally managed settings before inspecting status.
+
+Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
+
+#### Steps
+
+1. **Inspect Defender status:**
+
+```powershell
+Get-MpComputerStatus | Select-Object AMRunningMode,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated
+```
+
+2. **Check the Operational channel exists:**
+
+```powershell
+$channel = 'Microsoft-Windows-Windows Defender/Operational'
+Get-WinEvent -ListLog $channel
+```
+
+3. **Read recent Defender events:**
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName=$channel;Id=1000,1001,1116,1117,5007;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 30 |
+    Select-Object TimeCreated,Id,RecordId,Message
+```
+
+4. **Compare start and end times** for a scheduled quick scan. A healthy machine need not have threat detections.
 
 #### What you should see
 
@@ -4065,7 +4101,9 @@ The inspection is read-only. Preserve protection settings. Store only necessary 
 
 #### References
 
-- [Defender Antivirus events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus), [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker), [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
+- [Defender Antivirus events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus)
+- [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker)
+- [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
 
 ### 6.24 AppLocker and App Control decisions
 
