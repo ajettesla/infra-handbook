@@ -4534,19 +4534,15 @@ Restore any temporary Operational channel. Keep VM power and placement unchanged
 
 ### 6.31 Cluster membership and health
 
-A **node** is one server in a cluster. **Failover** moves responsibility for a service to another node. Membership changes and the recovery of an application need separate evidence.
+**Question:** Did a cluster node leave membership or did a role fail over?
 
-A role moving to another server and a node leaving membership require different investigations.
+**Machine:** Each cluster node (check all of them).
 
-#### Prerequisites
+**Turn on:** No policy needed — System and FailoverClustering channels are typically already enabled.
 
-Use an existing Failover Clustering lab with read access and a protected `$out` folder. Use the server’s local time offset when reading the cluster log.
+**Test:** Follow one already scheduled VM start or move by VM ID, old and new hosts, owner node and time.
 
-Use the same session as [the private output folder setup](#32-save-settings-before-a-change) for `$out`. Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-On a cluster check System and FailoverClustering channels on each involved node.
+**Find:**
 
 ```powershell
 Get-ClusterNode | Select-Object Name,State
@@ -4560,7 +4556,52 @@ Get-WinEvent -FilterHashtable @{
 Get-ClusterLog -TimeSpan 15 -UseLocalTime -Destination $out
 ```
 
-Follow one already scheduled VM start or move by VM ID, old and new hosts, owner node and time. Guest Security records identify guest actions separately. Event 1135 indicates a node was removed from active membership. It cannot distinguish network loss from a service or host interruption by itself. Generate the last 15 minutes of cluster logs locally with authorized cluster rights. Note local time versus UTC, compare the other node and check network and storage events. Avoid forcing failover to generate evidence.
+| Event | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| 1135 | A node was removed from active membership | Whether it was network loss, service failure, or host interruption |
+| Cluster log | Detailed cluster state changes | The full picture without comparing all nodes |
+
+**Proves:** A cluster membership change or role failover happened at this time. Match by node, cluster log and role owner.
+
+**Does not prove:** The root cause (network vs service vs host). A healthy cluster may have no recent 1135 events.
+
+**Undo:** The commands do not move roles. Protect generated files and verify current owners with `Get-ClusterGroup`.
+
+**Reference:** [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135) · [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
+
+#### Prerequisites
+
+Use an existing Failover Clustering lab with read access and a protected `$out` folder. Use the server's local time offset when reading the cluster log.
+
+Use the same session as [the private output folder setup](#32-save-settings-before-a-change) for `$out`. Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
+
+#### Steps
+
+1. **Check cluster node states:**
+
+```powershell
+Get-ClusterNode | Select-Object Name,State
+Get-ClusterGroup | Select-Object Name,OwnerNode,State
+```
+
+2. **Check for membership change events (1135):**
+
+```powershell
+Get-WinEvent -FilterHashtable @{
+    LogName='System'
+    ProviderName='Microsoft-Windows-FailoverClustering'
+    Id=1135
+    StartTime=(Get-Date).AddDays(-7)
+}
+```
+
+3. **Generate cluster logs for the last 15 minutes:**
+
+```powershell
+Get-ClusterLog -TimeSpan 15 -UseLocalTime -Destination $out
+```
+
+4. **Compare all nodes.** Check network and storage events. Note local time versus UTC.
 
 #### What you should see
 
@@ -4568,15 +4609,16 @@ A past System 1135 can indicate a membership loss. Match the event, node, cluste
 
 #### If it goes wrong
 
-Read the other nodes and network history. Do not disconnect a node to force a record. A healthy cluster may have no recent 1135.
+Read the other nodes and network history. Do not disconnect a node to force a record.
 
 #### Restore and verify
 
-The commands do not move roles. Protect the generated files and verify the current owners with Get-ClusterGroup.
+The commands do not move roles. Protect the generated files and verify the current owners with `Get-ClusterGroup`.
 
 #### References
 
-- [Hyper-V troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-server/virtualization/troubleshoot-hyper-v-virtual-machine-performance), [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135), [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
+- [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135)
+- [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
 
 ### 6.32 Entra Connect Sync operations
 
