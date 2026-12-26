@@ -210,6 +210,19 @@ Wait for the chosen time **without clicking Run**. A manual launch would answer 
 
 ## 5. Verify One Run
 
+**A completed task is not necessarily a successful workload.**
+
+```mermaid
+flowchart TD
+    A["Task triggered or started"] --> B["Task instance history"]
+    B --> C{"Action launched?"}
+    C -->|No| D["Check account, conditions and path"]
+    C -->|Yes| E["Exit result and completion time"]
+    E --> F{"Expected output present?"}
+    F -->|No| G["Check action output and script errors"]
+    F -->|Yes| H["Validate contents and record result"]
+```
+
 ### 5.1 Match the Output to the Time Window
 
 After the due time, run this check in the ordinary window. If the task still shows Running, wait for completion and check again. Do not start another instance.

@@ -27,6 +27,20 @@ Get-NetTCPConnection queries TCP endpoints, not packet payload or full history. 
 
 ## 2. Trace one connection using three tools
 
+**Match a network endpoint to its owning process.**
+
+```mermaid
+flowchart TD
+    A["Get-NetTCPConnection or netstat"] --> B["Local address, remote address, port and state"]
+    B --> C["Owning PID"]
+    C --> D["Get-Process or Task Manager"]
+    C --> E["Get-CimInstance Win32_Service"]
+    D --> F["Process image and owner"]
+    E --> G["Service name if applicable"]
+    F --> H["Correlate with actual protocol and logs"]
+    G --> H
+```
+
 Open Resource Monitor Network tab and a second PowerShell window; keep both on the same VM. In first normal PowerShell window run this self-contained loopback listener. It uses a dynamically allocated port; no external interface, remote target, firewall or service change.
 
 ```powershell

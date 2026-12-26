@@ -68,6 +68,23 @@ A signed file can still be unwanted; an unsigned script can be legitimate. Corre
 
 ## 4. ETW tracing versus counters and Event Log
 
+**Choose diagnostic telemetry [recorded system activity] by question.**
+
+```mermaid
+flowchart TD
+    A{"What must be explained?"}
+    A -->|Current process tree or open handles| P["Process Explorer"]
+    A -->|Registry and file operations| M["Process Monitor"]
+    A -->|Startup entries| U["Autoruns"]
+    A -->|CPU or memory trends| B["PerfMon, RAMMap or VMMap"]
+    A -->|Detailed timing and kernel activity| E["ETW via WPR and WPA"]
+    A -->|Recorded configured events| L["Event Viewer or Get-WinEvent"]
+    P --> V["Correlate observations by time and host"]
+    M --> V
+    E --> V
+    L --> V
+```
+
 ETW [Event Tracing for Windows] has providers, sessions/controllers, buffers and consumers. A provider can publish events to a real-time or file session; event channels expose selected logs. WPR starts selected ETW recording profiles; WPA analyzes ETL timeline (CPU sampling, disk I/O, waits, processes, networking depending on profile). PerfMon samples counters, Procmon records selected operations, Event Viewer reads persisted channel records. One does not replace the others.
 
 On a disposable host, first inspect WPR help/status (if installed). Do not start a second capture if one exists. Select a minimal supported profile in WPR UI (or documented wpr.exe profile), choose file mode if appropriate, run a small known workload, stop to a restricted ETL path and open in WPA. Filter to process/thread and time range. Check dropped events, overhead, symbols and duration. Do not record user inputs or sensitive production workloads without approval. Use logman query for Data Collector Sets; distinguish active ETW sessions (logman query -ets). Never stop a session you did not start.

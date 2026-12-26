@@ -90,6 +90,29 @@ def check_books():
     print("PASS Windows core books and supplemental reference coverage")
 
 
+def check_diagram_coverage():
+    """Require at least one well-formed Mermaid fence in each on-premises chapter.
+
+    This is a coverage and fence check, not a full Mermaid grammar or render test.
+    The optional hybrid/cloud chapter is outside the Windows on-premises course.
+    """
+    count = 0
+    chapters = 0
+    for path in sorted(ROOT.glob("*/docs/*.md")):
+        if path.relative_to(ROOT).as_posix() == "hybrid-identity/docs/hybrid-identity-complete.md":
+            continue
+        text = path.read_text(encoding="utf-8")
+        blocks = re.findall(r"^```mermaid[ \t]*\n(.*?)^```[ \t]*$", text, re.M | re.S)
+        starts = len(re.findall(r"^```mermaid[ \t]*$", text, re.M))
+        require(blocks and len(blocks) == starts, f"Missing or unclosed Mermaid diagram: {path}")
+        for block in blocks:
+            require(re.match(r"(?:flowchart|graph|sequenceDiagram|stateDiagram(?:-v2)?|classDiagram|erDiagram|journey|gantt|mindmap|pie|timeline)\b", block.lstrip()),
+                    f"Expected a Mermaid diagram declaration: {path}")
+        count += len(blocks)
+        chapters += 1
+    print(f"PASS Mermaid coverage: {count} diagrams in {chapters} on-premises chapters")
+
+
 def check_logging():
     with (ROOT / "logging/config/windows-logging-matrix.csv").open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -131,6 +154,7 @@ def check_detections():
 if __name__ == "__main__":
     check_course()
     check_books()
+    check_diagram_coverage()
     check_logging()
     check_detections()
     print("PASS 67 modules, requested IDs, 30 Sysmon entries, 94 cases and sample Sigma YAML")

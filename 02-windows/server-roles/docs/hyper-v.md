@@ -6,14 +6,25 @@ Use a separate host, not the domain controller. If using a VM host, nested virtu
 
 ## 1. Architecture and resource paths
 
-```text
-Physical CPU / RAM / NIC / storage
-  Hyper-V hypervisor (CPU and memory isolation)
-       | root/parent partition (Windows management OS)
-       |    VMMS + worker processes + virtualization service providers
-       |    virtual switch / VHDX / host storage drivers
-       + child partition (guest operating system)
-            synthetic virtual devices / VMBus / integration services
+**Hyper-V partitions and physical resources.**
+
+```mermaid
+flowchart TD
+    subgraph ROOT["Root partition: management OS"]
+        M["VMMS and VM worker process"]
+        V["Virtual switch, VHDX and service providers"]
+        M --> V
+    end
+    subgraph GUEST["Child partition: guest"]
+        OS["Guest OS and apps"]
+        DEV["Synthetic virtual devices"]
+        OS --> DEV
+    end
+    DEV <-->|"VMBus"| V
+    ROOT --> H["Hyper-V hypervisor"]
+    GUEST --> H
+    H --> P["Physical CPU and RAM"]
+    V --> IO["Physical NIC and storage"]
 ```
 
 Hyper-V is a type-1 hypervisor. Installing role changes boot architecture: the management OS runs in root partition. A virtual CPU is scheduled on physical logical processors, not necessarily dedicated. Guest virtual memory is backed through host allocation and hardware address translation. Synthetic storage/network devices use VMBus and integration services; emulated legacy devices differ. VMMS manages lifecycle; vmwp.exe runs worker processes for running VMs. A guest OS has its own kernel, accounts and logs separate from host.
@@ -105,6 +116,26 @@ Start-VM -Name $vm
 GUI alternative: Virtual Switch Manager > New virtual network switch > Private; New > Virtual Machine > Generation 2 > RAM > HB-Private > new VHDX > install OS from ISO. Review all values before Finish.
 
 ## 4. Network and resource management
+
+**Virtual switch types and connectivity.**
+
+```mermaid
+flowchart TD
+    subgraph PRIVATE["Private"]
+        A["Guest A"] --- PS["Private switch"]
+        B["Guest B"] --- PS
+    end
+    subgraph INTERNAL["Internal"]
+        C["Guest C"] --- IS["Internal switch"]
+        HOST["Host virtual adapter"] --- IS
+    end
+    subgraph EXTERNAL["External"]
+        D["Guest D"] --- ES["External switch"]
+        ES --- NIC["Physical NIC"]
+        NIC --- LAN["Approved physical network"]
+        MH["Host adapter, if shared"] -.-> ES
+    end
+```
 
 For a two-guest isolated exercise, create second unique VM on same private switch, give them static unused test addressing on a lab subnet and no default gateway, verify guest-to-guest TCP connection on an approved service. Ping may be blocked by firewall; don't disable firewall. Host-to-guest needs an internal switch or another approved network; private switch intentionally has none. External switches, NAT, VLAN access/trunk, SR-IOV, switch embedded teaming and physical network settings require deliberate coordinated design. Keep management, storage, replication and workload networks purposeful; don't just create multiple switches with same subnet.
 

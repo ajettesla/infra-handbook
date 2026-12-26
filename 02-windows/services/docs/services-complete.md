@@ -18,16 +18,19 @@ Resolve a running service to its account, start type, process and state history.
 
 A daemon [background program providing a function] on Linux corresponds approximately to a Windows service, though not every background process is registered as one. A service is a managed unit with a name, configuration, state and control interface. A scheduled task runs in response to its own trigger; a startup application belongs to a user session; a driver may be registered for SCM management but executes in kernel mode or a supported driver host. Services usually run even with nobody signed in.
 
-```text
-Boot
-  -> services.exe (Service Control Manager)
-       -> service database / configured startup and dependencies
-       -> LSA obtains appropriate service logon/token
-       -> service executable OR shared svchost host
-       -> service dispatcher -> ServiceMain -> reported state
-       -> application work (DNS, SMB, time, IIS etc.)
-       -> resource access uses its token and protocol
-  -> System SCM events + application/provider logs (separate evidence)
+**Windows service startup and evidence.**
+
+```mermaid
+flowchart TD
+    A["Boot or start request"] --> S["services.exe, Service Control Manager"]
+    S --> C["Service database, config and dependencies"]
+    C --> L["LSA service logon and token"]
+    L --> E["Service executable or shared svchost"]
+    E --> M["Service dispatcher and ServiceMain"]
+    M --> R["Service reports state"]
+    M --> W["Application work and resource access"]
+    S --> H["SCM System events"]
+    W --> P["Application or provider logs"]
 ```
 
 Applications and management tools call the SCM API rather than launching a service executable like a desktop program. A Win32 service connects to SCM through its dispatcher, registers a service control handler and reports states such as START_PENDING, RUNNING and STOPPED. A program that does not implement a service interface may fail when registered as a service. A shared `svchost.exe` instance can host several services, each with a separate registration and potentially a separate service SID. A process ID is temporary and can change on restart.
@@ -330,6 +333,21 @@ Get-Service -Name $name | Select-Object Name, StartType, Status
 ```
 
 ## 8. Service Dependencies and Recovery
+
+**Service failure and configured recovery.**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Stopped
+    Stopped --> StartPending: allowed start request
+    StartPending --> Running: reports running
+    StartPending --> Stopped: start failure
+    Running --> StopPending: requested stop
+    StopPending --> Stopped: reports stopped
+    Running --> UnexpectedExit: process fails
+    UnexpectedExit --> StartPending: configured restart action
+    UnexpectedExit --> Stopped: no restart or limit reached
+```
 
 A service can depend on other services. If a dependency fails, the dependent service may not start even when its own binary and account are correct.
 

@@ -6,15 +6,19 @@
 
 A terminal presents input/output; a PowerShell host implements the host interface (console host, integrated editor, custom host); a process hosts the engine. Windows PowerShell 5.1 uses .NET Framework, PowerShell 7 modern .NET. Both expose the System.Management.Automation engine. A runspace is an engine execution environment with session state (variables, functions, loaded modules and providers); one process can have multiple runspaces. Runspace pools can execute concurrently; they are not independent processes, so shared objects require synchronization. A pipeline runs commands in a runspace. A remote session has its own server-side runspace and serialized results.
 
-```text
-Windows Terminal / console / VS Code
-          -> powershell.exe OR pwsh.exe (host process)
-          -> PowerShell parser -> tokens and AST
-          -> engine command discovery & parameter binding
-          -> runspace / pipeline / session state
-          -> cmdlets (.NET), scripts/functions, native programs
-          -> providers / CIM / COM / OS APIs / remoting
-          -> objects and streams -> formatting -> host or file
+**PowerShell execution layers.**
+
+```mermaid
+flowchart TD
+    U["Windows Terminal, console, VS Code or scheduler"] --> H["powershell.exe or pwsh.exe host"]
+    H --> P["Parser: tokens and AST"]
+    P --> D["Command discovery and parameter binding"]
+    D --> R["Runspace, pipeline and session state"]
+    R --> C["Cmdlet, function, script or native program"]
+    C --> A["Providers, CIM, COM, OS APIs or remoting"]
+    A --> O["Result objects and separate streams"]
+    O --> F["Formatting or serialization"]
+    F --> Z["Host display or output file"]
 ```
 
 AST [abstract syntax tree] represents the parsed grammar. Inspect without executing an unknown script. Use signed, reviewed code from approved sources; parser success is syntax validation, not safety or functionality.
@@ -141,6 +145,18 @@ $i=0; do { $i++ } until ($i -ge 3)
 break exits a loop/switch; continue skips to next iteration; return exits a function or script scope (and can emit an object); exit terminates the script/host with code. PowerShell 7 adds ternary ? :, null coalescing ?? and ??= and pipeline chain && / ||; do not use them in 5.1 scripts. Compare about_Operators for your version. Avoid cleverness when simple if/foreach is more readable.
 
 ## 5. Object pipeline and extended type system
+
+**Keep objects until the display or serialization boundary.**
+
+```mermaid
+flowchart LR
+    A["Get-Service objects"] --> B["Where-Object filter"]
+    B --> C["Select-Object properties"]
+    C --> D["Sort-Object"]
+    D --> E["Export-Csv"]
+    D --> F["Format-Table"]
+    F --> G["Display records, not original objects"]
+```
 
 Objects are not formatted tables. A cmdlet can emit objects, and pipeline binding delivers them to the next command. Get-Member reveals properties, methods, adapted members and type names. The Extended Type System provides common access to .NET, CIM and other objects; types may carry extended properties. Default formatting selects views; after Format-Table you no longer have original service objects. Format only at display boundary.
 

@@ -31,6 +31,21 @@ Create OUs in ADUC with accidental deletion protection. Record object IDs, old D
 
 ## 2. Experiment A — security filtering vs delegation
 
+**A candidate GPO must pass every applicability test.**
+
+```mermaid
+flowchart TD
+    A["Candidate GPO link in applicable scope"] --> B{"Link and relevant section enabled?"}
+    B -->|No| N["Not applied"]
+    B -->|Yes| C{"Read and Apply rights?"}
+    C -->|No| N
+    C -->|Yes| D{"WMI filter true, if configured?"}
+    D -->|No| N
+    D -->|Yes| E["Process applicable settings by precedence"]
+    E --> F["Client-side extension attempts application"]
+    F --> G["gpresult plus actual registry or application state"]
+```
+
 GPO application requires Read and Apply Group Policy permissions; the GPO ACL controls who can read, apply or edit. Link permissions on the OU are separate. A computer can process computer settings with its computer token; for user GPO retrieval the computer also needs appropriate Read access (post-MS16-072 behavior). Removing Authenticated Users entirely can break retrieval; retain necessary read without Apply. Do not explicitly deny Apply as a casual exclusion: deny can override an intended allow.
 
 Create GG_PolicyPilot under OU=Groups,OU=Lab and add CL01 computer account only; CL02 remains outside. For a test computer GPO set a unique harmless Registry marker through Set-GPRegistryValue, link to PolicyLab, configure security filtering in GPMC Scope: remove broad Apply, add GG_PolicyPilot with Read/Apply; in Delegation > Advanced verify permissions and preserve required read for computers. Do not remove admin/system permissions. For user GPO use test user group and computer Read as needed. Group membership change may require restart for a fresh machine token or sign-out/in for user token.
@@ -83,6 +98,20 @@ Get-GPOReport -Guid $g.Id -ReportType Xml
 ```
 
 ## 4. Experiment C — user policy loopback Merge and Replace
+
+**Compare ordinary user policy with loopback.**
+
+```mermaid
+flowchart TD
+    A["User signs in to lab computer"] --> B{"Loopback mode?"}
+    B -->|Disabled| C["User GPOs from user location"]
+    B -->|Merge| D["User-location GPOs first"]
+    D --> E["Then user settings from computer-location GPOs"]
+    B -->|Replace| F["Only user settings from computer-location GPOs"]
+    C --> G["Resultant user policy"]
+    E --> G
+    F --> G
+```
 
 Normal user policy follows the user's site/domain/OU scope, while computer policy follows computer scope. Loopback changes how *user* settings are selected based on the computer. Merge combines user's ordinary list then computer-location user GPOs (latter can win); Replace uses computer-location user GPO list rather than usual user-location list (subject to applicable filters). Useful for shared terminals, kiosks or RDS; not a general workstation default.
 

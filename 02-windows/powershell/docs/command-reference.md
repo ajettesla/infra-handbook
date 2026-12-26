@@ -170,6 +170,20 @@ Use exe suffix where aliases collide (sc is Set-Content in Windows PowerShell). 
 
 ## 7. Build a repeatable administration pipeline
 
+**Read, decide, act and verify.**
+
+```mermaid
+flowchart TD
+    A["Discover command and installed version"] --> B["Inventory target state"]
+    B --> C{"Change needed and approved?"}
+    C -->|No| D["Report current state"]
+    C -->|Yes| E["Validate target and preconditions"]
+    E --> F["Execute bounded change"]
+    F --> G{"Independent verification passes?"}
+    G -->|Yes| H["Record result"]
+    G -->|No| I["Capture error and use approved rollback"]
+```
+
 Read → validate → select exact target → preview/remediate only approved drift → verify actual state and evidence → log result → return status. Start with small data, request least privilege, preserve old state, design repeated executions to be safe.
 
 ```powershell

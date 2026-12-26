@@ -21,16 +21,28 @@ Authentication answers **who are you?** Authorization answers **what may you do?
 | Credential Manager | Storage/retrieval for saved credentials; not a universal verifier | User/computer credential store |
 | Resource server | Validates authentication context, establishes a token, enforces policy and resource ACLs | FS01, APP01 etc. |
 
-```text
-Interactive:
-  user -> LogonUI / Credential Provider -> Winlogon -> LSA / package
-                -> local SAM OR domain KDC/DC OR permitted cached logon
-                -> logon session -> primary token -> user processes
+**Different principal stores converge at logon.**
 
-Network:
-  user process -> SSPI / Negotiate -> Kerberos or NTLM -> destination
-                -> server security context -> server token / impersonation
-                -> share, filesystem or application authorization -> result
+```mermaid
+flowchart TD
+    subgraph INTER["Interactive sign-in"]
+        C["LogonUI / Credential Provider"] --> W["Winlogon and LSA packages"]
+        W --> A{"Account context and protocol"}
+        A -->|Local| S["Local SAM"]
+        A -->|Domain| K["Domain controller"]
+        A -->|Eligible offline| O["Cached domain sign-in"]
+        S --> T["Logon session and primary token"]
+        K --> T
+        O --> T
+        T --> P["User processes"]
+    end
+    subgraph NET["Network authentication"]
+        P --> SS["SSPI / Negotiate"]
+        SS --> N["Kerberos or NTLM to destination"]
+        N --> R["Server security context or impersonation"]
+        R --> X["Share, filesystem or application authorization"]
+        X --> E["Access outcome"]
+    end
 ```
 
 A logon session is a security context on a particular host (LUID [locally unique identifier]). A process's primary token contains the user SID, group SIDs, privileges and integrity information. A thread may impersonate a remote caller; the server does not simply borrow the client's local Windows token. Resource access is evaluated on the system that owns the resource. Cached domain sign-in can permit access to a previously used workstation when a DC is unavailable, but does not mean new domain network ticket issuance will work.
@@ -220,6 +232,22 @@ Applications request Windows authentication through SSPI [Security Support Provi
 | 11 / 12 / 13 | CachedInteractive, CachedRemoteInteractive, CachedUnlock. Occurrence depends on the path and build. |
 
 ## 7. NTLM in the Same Environment
+
+**NTLM challenge-response path for domain credentials.**
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Target server
+    participant D as Domain controller
+    C->>S: Negotiate NTLM
+    S-->>C: Challenge
+    C->>S: Authenticate response
+    S->>D: Validate via Netlogon secure channel
+    D-->>S: Validation result and account information
+    S->>S: Construct logon context and check authorization
+    S-->>C: Access result
+```
 
 NTLM [NT LAN Manager] uses a challenge and response. A client and server negotiate features. The server sends a fresh challenge. The client returns a response derived from credential material and the exchange. A local account can be validated locally. For a domain account the receiving machine normally uses its Netlogon secure channel to obtain validation from a DC. Authentication does not require sending a reusable clear password in those messages. This does not provide the same service identity guarantees as Kerberos.
 

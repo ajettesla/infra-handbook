@@ -256,6 +256,21 @@ No difference covers only those fields. Separately record password and lockout p
 
 ## Windows protection layer map and policy verification
 
+**Defense in depth and independent evidence.**
+
+```mermaid
+flowchart TD
+    A["User or workload"] --> I["Identity and resource authorization"]
+    I --> N["Network filtering and firewall"]
+    N --> P["Application, process and endpoint protection"]
+    P --> D["Disk and data protection"]
+    I --> L["Audit evidence"]
+    N --> L
+    P --> L
+    D --> L
+    L --> V["Independent verification, response and recovery plan"]
+```
+
 Security is not a single switch. A baseline is an agreed starting state, not the current effective state. Keep local, domain and application policy separate.
 
 | Layer | Mechanism | Inspect before changing |

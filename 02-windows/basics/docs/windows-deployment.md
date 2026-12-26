@@ -6,11 +6,19 @@ Read [server basics](01-server-basics.md), [boot internals](../../internals/docs
 
 ## 1. Installation architecture and media
 
-```text
-UEFI firmware -> EFI boot manager -> Windows Setup / WinPE (boot.wim)
- -> select edition and target disk -> apply Windows image (install.wim/esd)
- -> boot files and BCD -> first Windows boot (specialize / OOBE)
- -> device initialization, identity, updates, roles and apps
+**Installation media to first operational boot.**
+
+```mermaid
+flowchart TD
+    U["UEFI firmware"] --> E["EFI boot manager"]
+    E --> W["WinPE or Setup from boot.wim"]
+    W --> T["Select approved image and target disk"]
+    I["install.wim or install.esd"] --> T
+    T --> A["Apply Windows files"]
+    A --> B["Boot files and BCD"]
+    B --> F["First boot: specialize and OOBE"]
+    F --> O["Drivers, updates, identity, roles and apps"]
+    O --> V["Verify boot, recovery and workload"]
 ```
 
 ISO is bootable distribution media; boot.wim contains Windows PE/Setup images, install.wim or install.esd contains one or multiple OS image indexes. WIM is file-based and can store editions/indexes; VHDX is a virtual block disk and is not equivalent to WIM. WinPE is minimal temporary environment for installation/recovery, not general-purpose licensed desktop. Windows RE is recovery environment. UEFI normally uses GPT disk, EFI System Partition (FAT32), Microsoft Reserved partition, Windows NTFS and recovery partition as appropriate for build. BIOS/MBR legacy differs. Do not copy a partition layout from a different architecture without checking official deployment design.
@@ -83,6 +91,20 @@ WSIM workflow: File > Select Windows Image > approved install.wim/index; create 
 Save as C:\LabDeployment\LabUnattend.xml. This static name is only for one isolated target; generate unique approved names for fleet. Use Setup /unattend:path with supported media (or use Sysprep /unattend for matching pass); Windows Setup also searches documented answer-file locations with precedence, e.g. AutoUnattend.xml on removable media, cached Panther file. Avoid two conflicting answer files. Use secure post-setup provisioning for credentials and domain join. Inspect Panther setup logs and realized settings, not just absence of prompt. File may be cached on target; do not include sensitive data and protect retained XML.
 
 ## 5. Reference image / audit mode / Sysprep
+
+**Generalize, capture and deploy to a new target.**
+
+```mermaid
+flowchart TD
+    R["Clean workgroup reference VM"] --> A["Approved customization and updates"]
+    A --> G["Sysprep generalize and shut down"]
+    G --> W["Boot reference into WinPE"]
+    W --> C["Capture Windows partition to separate WIM"]
+    C --> V["Verify image index and hash"]
+    V --> T["Apply to independently verified new target"]
+    T --> B["Create boot environment and boot"]
+    B --> S["Specialize and validate unique identity"]
+```
 
 Reference build is a clean Windows installation prepared for imaging. It must not be a domain controller, joined production server or host with user secrets. Some server roles/applications cannot be generalized; install those after deploying according to vendor guidance. Workgroup base, approved applications, supported package updates, no user data. Audit mode lets technician customize supported reference image before end-user setup; on applicable client OOBE, Ctrl+Shift+F3 enters audit mode, or use supported Sysprep /audit path. Server install/final setup differs; confirm correct workflow for selected edition.
 

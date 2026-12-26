@@ -8,15 +8,22 @@ This chapter provides a complete guide to Windows internals, from boot through p
 
 An operating system manages CPU execution, memory, devices, files, users, security and communication. Windows separates privileged kernel code from ordinary user-mode programs. Even an elevated administrator application remains a user-mode process; it requests kernel operations through documented interfaces.
 
-```text
-User mode:   application / PowerShell / service / LSASS
-                 | Win32 APIs, RPC or other user-mode interfaces
-                 v
-             system library -> system call (when kernel work is needed)
-                 v
-Kernel mode: scheduler | memory manager | object manager | security reference monitor | I/O
-                 v
-             file system, device drivers, network stack, storage hardware
+**User-mode and kernel-mode responsibilities.**
+
+```mermaid
+flowchart TD
+    subgraph U["User mode"]
+        A["Application, PowerShell, service or LSASS"]
+        A --> B["Win32 APIs, RPC and system libraries"]
+    end
+    B -->|"System call for kernel work"| K["Kernel executive"]
+    subgraph M["Kernel mode"]
+        K --> S["Scheduler and memory manager"]
+        K --> O["Object manager and security reference monitor"]
+        K --> I["I/O manager"]
+        I --> F["File system, network and device drivers"]
+    end
+    F --> H["Hardware or virtual devices"]
 ```
 
 | Component | Responsibility |
@@ -56,6 +63,21 @@ Performance counter paths are localized on non-English installations; browse ava
 An operation is not automatically an event. A provider [component publishing diagnostic data] emits an event when its instrumentation and settings permit it. ETW (Event Tracing for Windows) provides event infrastructure; event logs store selected provider events in configured channels. Security auditing also requires relevant policy and sometimes an object's SACL. See [Windows logging](../../logging/docs/logging.md). Correlate PID plus host, process start time and event time; PIDs can be reused.
 
 ## 1. From Power-On to the First Desktop
+
+**Modern UEFI Windows boot path.**
+
+```mermaid
+flowchart TD
+    F["UEFI firmware and boot entry"] --> B["Windows Boot Manager and BCD"]
+    B --> L["Windows OS loader"]
+    L --> K["Kernel, HAL and boot drivers"]
+    K --> S["Session Manager"]
+    S --> W["Wininit and system processes"]
+    W --> M["Service Control Manager and LSA"]
+    S --> G["Interactive session and Winlogon"]
+    G --> A["Authentication"]
+    A --> D["User shell or desktop"]
+```
 
 ### Goal
 
@@ -230,6 +252,21 @@ Compare Reliability Monitor (`perfmon /rel` where installed), System and Applica
 ---
 
 ## 4. Windows diagnostics and deeper execution boundaries
+
+**Choose diagnostic evidence by execution layer.**
+
+```mermaid
+flowchart TD
+    A["Observed symptom"] --> B{"Layer?"}
+    B -->|App or service| C["Process, service and specific logs"]
+    B -->|CPU or memory| D["PerfMon counters and process data"]
+    B -->|Disk or device| E["Device Manager, storage and driver logs"]
+    B -->|Timing or kernel| F["ETW trace or authorized dump"]
+    C --> V["Compare timestamp and independent evidence"]
+    D --> V
+    E --> V
+    F --> V
+```
 
 A Windows thread transitions between user and kernel mode when needed; protected OS objects are referenced through handles and granted rights. User-mode service processes can have kernel-mode driver dependencies. Interrupts notify CPU of events; deferred procedure calls (DPCs) defer some interrupt-related work; sustained interrupt/DPC time may point to driver/device load, not a particular application. Context switches occur when scheduling moves execution between threads. Do not change scheduler or memory tuning before a baseline.
 

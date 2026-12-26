@@ -28,14 +28,21 @@ A certificate is not inherently trusted because it exists, and a valid signature
 
 Hash functions produce a fixed-size digest; they do not encrypt data or allow recovery of the original input. Symmetric encryption uses shared key material; asymmetric algorithms use a public/private key pair. Modern TLS combines authenticated key establishment and symmetric session protection. In contemporary ephemeral-key TLS, the server certificate usually authenticates the handshake rather than directly encrypting all application traffic.
 
-```text
-HTTPS client                        Web server
-  |------ ClientHello ----------------->|
-  |<----- handshake, certificate -------|
-  |       client verifies chain, name,
-  |       time, purpose and proof of key
-  |<-----> establish protected session --|
-  |<==== encrypted application data ====>|
+**Simplified TLS handshake and certificate validation.**
+
+```mermaid
+sequenceDiagram
+    participant C as HTTPS client
+    participant S as Web server
+    C->>S: ClientHello and supported parameters
+    S-->>C: Server handshake and certificate
+    C->>C: Verify chain, name, time and purpose
+    S-->>C: Prove possession of private key
+    C->>S: Complete handshake
+    S-->>C: Complete handshake
+    Note over C,S: Protected session keys established
+    C->>S: Encrypted application request
+    S-->>C: Encrypted application response
 ```
 
 TLS is not the same as PKI. PKI provides certificates and trust infrastructure; TLS uses certificates in applicable authentication exchanges. Signing an email, authenticating with a smart card and serving HTTPS use certificates for different purposes.
@@ -271,6 +278,24 @@ If using IIS on APP01 in the lab, install the Web Server role if needed and use 
 
 ## 8. Certificate autoenrollment and lifecycle
 
+**Enrollment, validation and renewal.**
+
+```mermaid
+sequenceDiagram
+    participant C as Domain client
+    participant D as AD DS
+    participant A as Enterprise CA
+    participant R as Relying service
+    C->>D: Read eligible certificate templates
+    C->>C: Generate key pair and request
+    C->>A: Authenticated enrollment request
+    A->>A: Check template rights and issuance policy
+    A-->>C: Certificate or pending or denied result
+    C->>R: Present certificate in supported protocol
+    R->>R: Verify chain, usage, name and revocation as applicable
+    Note over C,A: Autoenrollment checks renewal eligibility later
+```
+
 A manually issued certificate is useful for a special service name. Autoenrollment is suitable for managed device/user certificates where policy determines the identity.
 
 1. Duplicate appropriate Computer template in certtmpl.msc; set subject from AD, intended EKUs only, and restrict Read, Enroll and Autoenroll to a dedicated lab computer group.
@@ -291,6 +316,19 @@ Enrollment failure can be permissions, template publication, identity attributes
 Renew before expiry; verify the new certificate's private key, SAN, chain, usage, app binding and old-certificate retirement. Track certificate ownership and expiring endpoints.
 
 ## 9. Two-tier PKI: offline root and enterprise issuing CA
+
+**Trust chain and published verification material.**
+
+```mermaid
+flowchart TD
+    R["Offline root CA"] -->|"Signs issuing CA certificate"| I["Online issuing CA"]
+    I -->|"Signs end-entity certificates"| C["Users, computers and services"]
+    R --> P["Root CA certificate and revocation data"]
+    I --> Q["Issuing CA certificate and revocation data"]
+    P --> V["Relying party validates trust chain"]
+    Q --> V
+    C --> V
+```
 
 This is a distinct, clean lab after the one-tier exercise, not instructions to replace a working enterprise CA in place.
 
@@ -385,12 +423,16 @@ Match issuance to the CA database (certsrv.msc → Issued Certificates) and the 
 
 ### 11.4 Collection model
 
-```text
-CA Security events + CA database evidence
-DC template/PKI directory changes
-client enrollment / CAPI2 operational evidence
-application TLS or auth logs
- -> Windows collector/WEF/agent -> gateway -> SIEM parser
+**Certificate evidence resides at different trust boundaries.**
+
+```mermaid
+flowchart TD
+    A["CA Security events and CA database evidence"] --> E["Authorized WEF or agent"]
+    B["DC directory or template changes"] --> E
+    C["Client enrollment and CAPI2 events"] --> E
+    D["Application TLS or authentication logs"] --> E
+    E --> G["Collector and secure gateway"]
+    G --> S["SIEM parser and investigation"]
 ```
 
 Discover available channels with Get-WinEvent -ListLog '*Certificate*' and '*CAPI2*'. Enable diagnostic logging only when needed and restore prior state. Collect from the actual CA hosts and relevant DCs. Preserve raw XML; map request ID, issuer, serial, template, requester, target identity, actor, outcome and timestamps where present. Request ID is CA-local, serial is issuer-scoped. Correlate with CA hostname and CA identity.

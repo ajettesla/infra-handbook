@@ -6,12 +6,17 @@
 
 Linux logrotate manages many ordinary text files. Windows Event Log service owns live structured EVTX logs, whereas application writers may use text files, IIS W3C files, DHCP weekday logs, SQL error logs, ETW traces, or their own storage. There is no single global Windows equivalent of logrotate. The writer owns open-file behavior and rotation. A collector has its own bookmark, file offset and durable buffering; destination data retention is yet another policy.
 
-```text
-Producer -> Event Log service / application writer / trace session
-              -> active source storage
-              -> rotation/full behavior -> archive (if configured)
-              -> reader bookmark or file offset -> queue -> receiver
-              -> receiver retention -> searchable data / cold archive
+**Source rotation, collection cursor and receiver retention are independent.**
+
+```mermaid
+flowchart TD
+    A["Producer: Event Log, application writer or ETW"] --> S["Active source storage"]
+    S --> B["Configured rotation or full-log behavior"]
+    B --> C["Archive where supported and configured"]
+    S --> R["Reader bookmark or file offset"]
+    R --> Q["Collection queue and receiver"]
+    Q --> T["Receiver retention and searchable data"]
+    T --> H["Cold archive per approved policy"]
 ```
 
 | Term | Meaning |
@@ -29,6 +34,22 @@ Producer -> Event Log service / application writer / trace session
 Security 1102 can indicate Security log clearing; absence of 1102 does not prove continuity. Overwrite, service outages, provider configuration, time changes, authentication, filters and inaccessible logs can all explain gaps. Never clear a log to test rotation; do not delete, rename, compress or truncate an active EVTX file from the filesystem.
 
 ## 2. EVTX channels and their retention settings
+
+**Event channel capacity behavior.**
+
+```mermaid
+flowchart TD
+    A["Provider event reaches channel"] --> B{"Log at maximum size?"}
+    B -->|No| C["Append record"]
+    B -->|Yes| D{"Configured mode"}
+    D -->|Circular| E["Overwrite oldest records as needed"]
+    D -->|Retain| F["Do not overwrite existing records; new events may fail"]
+    D -->|AutoBackup| G["Archive full log and continue if storage available"]
+    E --> C
+    G --> C
+    C --> V["Monitor channel and collection health"]
+    F --> V
+```
 
 Event Log channel settings include enabled flag, path, size, mode, permissions, publisher configuration, and policy. Default EVTX paths are under %SystemRoot%\System32\winevt\Logs, but inspect the actual path. Channel names containing slashes map to names such as Microsoft-Windows-TaskScheduler%4Operational.evtx on typical systems. Do not construct filenames from names when a supported API can report them.
 
@@ -192,6 +213,22 @@ Check IDs 1–12 each appear once, across completed and current files. This is n
 7. Monitor destination capacity and retention. Alert when full, copy fails or source range cannot cover collection outage. Do not auto-clear event logs after export.
 
 ## 7. Archive cleanup and recovery policy
+
+**Retention policy is not the same as rotation.**
+
+```mermaid
+flowchart TD
+    A["Closed log or approved export"] --> B["Hash and inventory archive"]
+    B --> C["Protected storage and verified copy"]
+    C --> D{"Retention age met?"}
+    D -->|No| K["Keep archive"]
+    D -->|Yes| H{"Hold or investigation active?"}
+    H -->|Yes| K
+    H -->|No| P{"Deletion approved and recoverability checked?"}
+    P -->|No| K
+    P -->|Yes| E["Remove only approved archived file"]
+    E --> R["Record outcome"]
+```
 
 Define online retention, archive retention, legal/incident hold, backup copy, deletion authorization and who can approve. Before purging: ensure completed files (not live logs), verified archive copy, hash manifest, hold clearance, exact age boundary and reviewed list. A marker naming convention is not proof of eligibility. Use separate deletion identity and an allowlisted archive root. The following is an inventory only, not deletion:
 

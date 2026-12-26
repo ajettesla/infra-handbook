@@ -17,15 +17,18 @@ Create local identities and design group-based access for a file server and a ma
 
 An account is a record identifying a person, computer or workload. A credential is proof of that identity (password, key or certificate). A security principal is an entity represented by a SID that can be assigned rights. A process is a running program; its token is the OS representation of the identity and permissions it can exercise. They are not interchangeable.
 
-```text
-Local sign-in       CL01 SAM ───┐
-Domain sign-in      DC / AD DS ──┼─> local LSA logon session -> access token
-Service startup     SCM + LSA ───┘                            |
-                                                         process/thread
-                                                              |
-                                      resource ACL + user rights + integrity
-                                                              |
-                                                       allowed or denied
+**Authentication builds a token; the resource check grants or denies.**
+
+```mermaid
+flowchart TD
+    A["Local sign-in via SAM"] --> L["LSA logon session"]
+    B["Domain sign-in via AD DS"] --> L
+    C["SCM service startup"] --> L
+    L --> T["Access token with SIDs and privileges"]
+    T --> P["Process or thread"]
+    P --> D["Resource access check"]
+    X["ACL, user rights and integrity rules"] --> D
+    D --> R["Granted or denied"]
 ```
 
 | Where to look | What is stored or managed | Native view |

@@ -15,6 +15,19 @@ Reconstruct a Windows event without overstating the evidence. Distinguish what t
 
 ## 1. Preserve the Minimum Useful Set
 
+**Evidence path from source to analysis copy.**
+
+```mermaid
+flowchart TD
+    A["Authorized scope and acquisition plan"] --> B["Record host, time and tool"]
+    B --> C["Collect approved volatile and persistent evidence"]
+    C --> D["Hash exported artifacts"]
+    D --> E["Secure original evidence and record custody"]
+    E --> F["Create working copy"]
+    F --> G["Timeline and correlation"]
+    G --> H["Report conclusions, uncertainty and evidence IDs"]
+```
+
 ### 1. Record Case Minimum Information
 
 1. Record case owner, scope, source computer, original timezone, UTC offset, clock health, relevant user SID, suspected time and collection method. A reported local time is ambiguous around daylight saving changes.

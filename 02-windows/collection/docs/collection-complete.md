@@ -370,6 +370,23 @@ In a test feed compare raw and parsed records. Start with a time window and conf
 
 ## Collection lifecycle, checkpoints and safe gap tests
 
+**From source channels to search-ready records.**
+
+```mermaid
+flowchart TD
+    A["Windows Security and System providers"] --> E["Local EVTX channel"]
+    S["Sysmon provider"] --> Y["Sysmon Operational channel"]
+    E --> W["Source forwarding subscription"]
+    Y --> W
+    W --> C["WEC collector and ForwardedEvents"]
+    C --> G["Authorized collection agent"]
+    E -.->|"Alternative direct collection"| G
+    Y -.->|"Alternative direct collection"| G
+    G --> P["Parser and field extraction"]
+    P --> I["SIEM storage and search"]
+    G --> K["Checkpoint, queue and delivery evidence"]
+```
+
 WEF uses subscriptions and Windows Event Collector (WEC); source-initiated and collector-initiated subscriptions differ in who enrolls/contacts whom. An event input typically remembers source/channel position; a file input tracks file identity/offset; a downstream queue carries in-flight records and acknowledgment behavior. Receiver storage separately indexes and retains data. WEF is not the same as a raw text-file agent; a text reader must handle renamed/reused filenames and headers. Do not assume a collector's bookmark survives arbitrary reinstall or channel clear.
 
 ```powershell

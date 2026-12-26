@@ -6,12 +6,22 @@ Read [language and engine](language-and-engine.md). This project explains what a
 
 ## 1. The execution model
 
-```text
-Host (console / custom .NET app / remoting host)
-   -> System.Management.Automation.PowerShell pipeline
-   -> Runspace (session state: variables, functions, modules, providers)
-   -> one or more commands -> objects + streams
-RunspacePool -> bounded set of runspaces reused for independent pipelines
+**A pool reuses session-state containers within one process.**
+
+```mermaid
+flowchart TD
+    H["PowerShell host process"] --> P["Runspace pool, max four"]
+    Q["Independent input work items"] --> B["PowerShell pipeline invocation"]
+    B --> P
+    P --> R1["Runspace 1, session state"]
+    P --> R2["Runspace 2, session state"]
+    P --> R3["Runspace 3, session state"]
+    P --> R4["Runspace 4, session state"]
+    R1 --> O["Object and error results"]
+    R2 --> O
+    R3 --> O
+    R4 --> O
+    O --> A["Parent collects and verifies"]
 ```
 
 A process is an OS resource container; thread is schedulable execution; runspace is a PowerShell execution environment. A runspace is not automatically a separate process, security boundary, remote session or guaranteed independent CPU core. A pipeline uses one session state to execute commands. Objects in a local pipeline are live .NET objects; process-based jobs/remoting serialize most objects, which may lose methods. Runspaces in one process can share mutable reference objects; an unsynchronized List or dictionary can corrupt results if written concurrently.
@@ -56,6 +66,23 @@ try {
 The PID should equal the parent process, while variables defined in the parent's PowerShell session don't automatically exist in new runspace. InitialSessionState defines commands, language mode, variables and modules at creation. Runspace state is not a security sandbox for hostile code.
 
 ## 3. Bounded reusable pool: read-only file hashing
+
+**Async invocation and cleanup lifecycle.**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created
+    Created --> Queued: BeginInvoke
+    Queued --> Running: available runspace
+    Running --> Completed: normal return
+    Running --> Failed: invocation error
+    Running --> Stopped: cancellation requested
+    Completed --> Collected: EndInvoke
+    Failed --> Collected: capture error
+    Collected --> Disposed
+    Stopped --> Disposed
+    Disposed --> [*]
+```
 
 Create a dedicated directory and three harmless files (works without admin):
 

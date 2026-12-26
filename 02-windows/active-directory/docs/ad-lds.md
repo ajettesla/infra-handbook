@@ -17,13 +17,17 @@ Read [AD DS](active-directory-complete.md) first. AD LDS is an LDAP directory fo
 
 A naming context [an independently stored section of the directory] has a distinguished name (DN) such as DC=applab,DC=example. Its hierarchy does not automatically create a DNS zone or AD domain. An object has a class defining legal attributes, a DN giving its location, and a GUID identifying the object across moves. LDAP operations include bind, search, add, modify, delete and modify DN. Search scope can be base object, one level or subtree. The LDAP server performs authentication and checks the object's access control list before executing the operation.
 
-```text
-Client -> DNS/host and TCP port -> LDAP bind (identity)
-                                -> instance schema and ACL
-                                -> application naming context
-                                -> database / transaction logs
-Another instance in same configuration set <-> directory replication
-AD DS (if used for Windows bind credentials) is separate.
+**Independent LDAP directory instance.**
+
+```mermaid
+flowchart TD
+    C["Application client"] --> P["DNS or hostname and instance TCP port"]
+    P --> B["LDAP bind"]
+    B --> A["Instance schema and object ACL"]
+    A --> N["Application naming context"]
+    N --> D["Instance database and logs"]
+    B -.-> AD["Separate AD DS, for Windows credentials if used"]
+    N <-->|"Replicated partitions"| R["Replica in same configuration set"]
 ```
 
 RootDSE is a special entry at an empty DN that advertises server capabilities and naming contexts. A successful socket connection proves neither a successful bind nor permission to read the application partition.

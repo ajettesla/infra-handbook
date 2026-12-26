@@ -80,18 +80,27 @@ A domain controller is a Windows Server promoted to serve an AD DS domain. It ho
 
 You do not install an AD database on every laptop. A laptop becomes a domain member and contacts one of the available DCs. Multiple DCs may serve the same domain for availability and locality.
 
-```text
-                     Domain: lab.example
-                   +---------------------------+
-                   | DC01           DC02       |
-                   | AD DS + DNS    AD DS+DNS  |
-                   | KDC, LDAP <--> KDC, LDAP  |
-                   +------------+--------------+
-                                |
-                  Domain discovery/authentication
-                     /          |           \
-                 CL01    FS01       APP01
-                 Domain PC   File server  App server
+**Domain versus network topology.**
+
+```mermaid
+flowchart TD
+    subgraph F["Forest"]
+        subgraph D["lab.example domain"]
+            OU["OU hierarchy and directory objects"]
+            DC1["DC01: AD DS, DNS and KDC"]
+            DC2["DC02: AD DS, DNS and KDC"]
+            DC1 <-->|"AD replication"| DC2
+            OU --> DC1
+        end
+    end
+    subgraph SITE["Physical site and subnets"]
+        CL["CL01 domain client"]
+        FS["FS01 file server"]
+        AP["APP01 application server"]
+    end
+    CL -->|"DC locator and authentication"| DC1
+    FS --> DC1
+    AP --> DC2
 ```
 
 Logical membership is not physical network placement. A machine can be domain joined across routed networks or sites if required services are reachable.
@@ -580,20 +589,23 @@ Kerberos is an authentication protocol based on tickets. Its participants are a 
 
 A **ticket** is cryptographically protected evidence issued for a particular purpose. A session key protects parts of a subsequent exchange. A TGT is for requesting service tickets, not permission to access every service.
 
-```text
-CL01                            DC01 (KDC)                    FS01
-   |                                    |                            |
-   |--- AS-REQ (initial authentication)->|                            |
-   |<-- AS-REP (TGT + client data) -------|                            |
-   |                                    |                            |
-   |--- TGS-REQ (TGT, request cifs/FS01)>|                            |
-   |<-- TGS-REP (service ticket) --------|                            |
-   |                                                                  |
-   |--- SMB authentication / AP-REQ (service ticket + authenticator) -->|
-   |<-- Mutual authentication response when requested ----------------|
-   |                                                                  |
-   |--- Request Finance folder -------------------------------------->|
-   |<-- Resource ACL evaluation: permitted or denied -----------------|
+**Kerberos: fresh ticket path, simplified.**
+
+```mermaid
+sequenceDiagram
+    participant C as CL01 domain client
+    participant K as DC01 KDC
+    participant S as FS01 file server
+    C->>K: AS-REQ with supported preauthentication
+    K-->>C: AS-REP with TGT and client data
+    C->>K: TGS-REQ with TGT for cifs/FS01
+    K-->>C: TGS-REP with service ticket
+    C->>S: SMB session setup with AP-REQ
+    S-->>C: Mutual authentication when requested
+    C->>S: Request Finance folder
+    S->>S: Evaluate resource ACL
+    S-->>C: Permitted or denied
+    Note over C,K: Cached valid tickets may skip earlier exchanges
 ```
 
 Step by step:
@@ -644,13 +656,22 @@ Observe the existing TGT and any relevant service ticket. A cached ticket may al
 
 NTLM is a challenge-response authentication protocol. The server provides a challenge; the client computes a response based on credential-derived information and protocol inputs. The server can validate local accounts locally or use appropriate domain validation through the secure channel for domain accounts.
 
-```text
-Client -> server: negotiation
-Server -> client: challenge
-Client -> server: response
-Server -> DC (for applicable domain account validation)
-DC -> server: validation result
-Server -> client: authentication and resource evaluation
+**NTLM network authentication when applicable.**
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Target server
+    participant D as Domain controller
+    C->>S: NTLM negotiation
+    S-->>C: Challenge
+    C->>S: Challenge response
+    opt Domain account validation
+        S->>D: Validate via Netlogon
+        D-->>S: Validation result
+    end
+    S->>S: Authenticate and evaluate resource permissions
+    S-->>C: Access result
 ```
 
 NTLM supplies authentication, not universal encryption. It lacks several properties of modern Kerberos use and should be reduced where application compatibility allows. Windows may select NTLM for certain legacy, workgroup or name-resolution/SPN scenarios. A failure of Kerberos does not guarantee a fallback is allowed.
@@ -715,6 +736,21 @@ An application might query a user's group membership through LDAP to build its o
 ---
 
 ## 12. Authorization: tokens, ACLs, shares and delegation
+
+**AGDLP and the effective permission decision.**
+
+```mermaid
+flowchart LR
+    A["Account"] --> G["Global group"]
+    G --> L["Domain local group"]
+    L --> P["Share or NTFS permission ACE"]
+    A --> T["Authenticated access token"]
+    G --> T
+    L --> T
+    T --> E["Resource access check"]
+    P --> E
+    E --> R["Effective grant or denial"]
+```
 
 ### 12.1 Access token
 
@@ -798,17 +834,22 @@ Do not grant GenericAll/Full Control merely for convenience. Review nested group
 
 A Group Policy Object (GPO) is a collection of configuration settings. It is not the OU, and creating a GPO does not necessarily cause a machine to apply it.
 
-```text
-Administrator (GPMC)
-       |-- LDAP/RPC: Group Policy Container (GPC) in Active Directory
-       |-- SMB: Group Policy Template (GPT) files in SYSVOL
-                            |
-                            +-- AD replication / DFSR between DCs
-                            |
-Client --> DC locator --> policy links and metadata
-       --> \\domain\SYSVOL\... --> policy files
-       --> Group Policy client and client-side extensions
-       --> local effective settings
+**Group Policy storage and client enforcement.**
+
+```mermaid
+flowchart TD
+    A["Administrator using GPMC"] -->|"LDAP or RPC"| B["GPC metadata in AD"]
+    A -->|"SMB"| C["GPT files in SYSVOL"]
+    B --> D["AD replication between DCs"]
+    C --> E["DFSR between DCs"]
+    F["Client"] --> G["DC Locator"]
+    G --> D
+    G --> E
+    D --> H["Read linked GPO metadata"]
+    E --> I["Read policy files via SYSVOL share"]
+    H --> J["Group Policy client evaluates applicability"]
+    I --> J
+    J --> K["Client-side extensions and local effective settings"]
 ```
 
 Each GPO has a GUID. Directory metadata includes versioning and policy status; SYSVOL contains files under the domain Policies directory, typically a GUID-named folder. Registry-based policy can use Registry.pol; other extensions use other policy files. Do not manually edit these files.
@@ -1199,13 +1240,20 @@ A reverse zone is useful for many administration/diagnostic workflows; not every
 
 DHCP (Dynamic Host Configuration Protocol) supplies IP addresses and options to clients. It does not authenticate a Windows domain user; it can provide the correct DNS server and DNS suffix, enabling subsequent AD discovery.
 
-```text
-DHCP client -- Discover --> DHCP server
-            <-- Offer ----
-            -- Request -->
-            <-- Acknowledgement
-            -> receives IP, prefix, gateway, internal DNS, suffix
-            -> DNS DC discovery -> domain interactions
+**DHCP address assignment enables subsequent DNS discovery.**
+
+```mermaid
+sequenceDiagram
+    participant C as DHCP client
+    participant H as DHCP server
+    participant D as Internal DNS
+    C->>H: Discover
+    H-->>C: Offer
+    C->>H: Request
+    H-->>C: Acknowledgement with lease and options
+    C->>D: Query domain DC locator records
+    D-->>C: Domain service records
+    Note over C,D: Lease includes address, prefix, DNS and other configured options
 ```
 
 A DHCP relay forwards appropriate requests between network segments; adding an AD site does not create a DHCP relay.
@@ -1250,11 +1298,19 @@ A PKI (public key infrastructure) issues and validates certificates that bind a 
 | AIA/CDP | Information used for locating issuer certificates/revocation data |
 | Enrollment/autoenrollment | Request and renew certificates for eligible users/computers |
 
-```text
-Computer -> enrollment request/public key -> authorized CA
-         <- certificate signed by CA --------
-Computer -> presents certificate -> TLS peer
-TLS peer validates issuer chain, validity, name, usage, revocation and proof of private-key possession
+**Certificate enrollment and subsequent TLS use.**
+
+```mermaid
+sequenceDiagram
+    participant C as Computer
+    participant A as Authorized CA
+    participant P as TLS peer
+    C->>C: Generate key pair
+    C->>A: Enrollment request containing public key
+    A-->>C: Issued certificate if authorized
+    C->>P: Present certificate in applicable TLS flow
+    P->>P: Validate chain, validity, name, usage and revocation as applicable
+    C->>P: Prove possession of private key
 ```
 
 AD-integrated enterprise CAs can use AD templates and permissions. Standalone CAs have a different enrollment model. Autoenrollment can use Group Policy; it does not issue every certificate to every user.
@@ -1269,13 +1325,23 @@ For LDAPS, a DC needs a suitable server authentication certificate, matching nam
 
 AD FS is a federation token service. It uses configured authentication and claims rules to issue signed tokens to trusted relying-party applications. A claim is an assertion about an identity (name, group or other attribute), not the user's password.
 
-```text
-Browser -> application (relying party)
-        <- redirect/authentication request
-Browser -> AD FS federation service -> AD DS / approved authentication
-        <- signed token containing configured claims
-Browser -> application presents token
-Application validates issuer, signature, audience, expiry and relevant claims
+**Federated sign-in to an on-premises application.**
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as Relying application
+    participant F as AD FS
+    participant D as AD DS
+    B->>A: Request application
+    A-->>B: Redirect with authentication request
+    B->>F: Present authentication request
+    F->>D: Authenticate or retrieve identity attributes as applicable
+    D-->>F: Identity information
+    F-->>B: Signed token with configured claims
+    B->>A: Present token
+    A->>A: Validate issuer, signature, audience and expiry
+    A-->>B: Application decision
 ```
 
 Typical terms: federation service name, relying party trust, claims provider trust, token signing certificate, service communications/TLS certificate, token-decryption certificate as applicable, Web Application Proxy for supported external access. SAML and WS-Federation differ from OAuth 2.0/OpenID Connect; supported protocols depend on service/application version and configuration.
@@ -1343,14 +1409,18 @@ Refer to the companion [Windows Logging book](https://github.com/ajettesla/infra
 
 A single sign-in or administration operation may create evidence on multiple computers:
 
-```text
-CL01: local sign-in / Group Policy processing / endpoint events
-       |
-       +--> DC01 or DC02: KDC, NTLM validation, AD object changes
-       |
-       +--> FS01: actual network logon, share and file operations
-       |
-       +--> WEC/agent -> collector -> SIEM normalized and raw records
+**One identity operation can produce evidence on several hosts.**
+
+```mermaid
+flowchart TD
+    A["User activity in domain environment"] --> B["CL01: sign-in, policy and endpoint events"]
+    A --> C["DC01 or DC02: KDC, NTLM and directory changes"]
+    A --> D["FS01: network logon, share and file operations"]
+    B --> E["Authorized channel reader or WEF"]
+    C --> E
+    D --> E
+    E --> F["Collector or agent"]
+    F --> G["SIEM raw and normalized records"]
 ```
 
 The Windows Event Log service stores events published by providers in channels such as Security, System and operational channels. AD DS does not write every action to Security merely because the object exists. Audit policy, operation type, SACL, system settings and role matter.
@@ -1459,13 +1529,20 @@ For a group change event on a DC, the actor's SubjectLogonId may correlate with 
 
 Collect from **all relevant DCs**, not only the PDC Emulator, along with file servers, clients as required, CA and federation servers as deployed. Operate with dedicated supported read permissions.
 
-```text
-Original Windows event channels
-    -> WEF (Windows Event Forwarding) to WEC / or local Windows agent
-    -> configured receiver, filtering, persistent reading state/queue
-    -> secure transport -> gateway/receiver -> SIEM ingestion
-    -> parser maps raw provider fields -> normalized schema
-    -> detection, dashboard and investigation
+**Collection state and normalization are separate verification points.**
+
+```mermaid
+flowchart TD
+    A["Original Windows event channels"] --> B{"Collection route"}
+    B -->|WEF| C["Windows event collector"]
+    B -->|Direct| D["Local collection agent"]
+    C --> E["Receiver or collector agent"]
+    D --> E
+    E --> F["Filter, persistent cursor and queue"]
+    F --> G["Secure transport to gateway or SIEM receiver"]
+    G --> H["Raw ingested record"]
+    H --> I["Parser maps provider fields"]
+    I --> J["Normalized detection, dashboard and investigation"]
 ```
 
 Avoid unintentionally collecting both the original events and their forwarded copies without deduplication. Preserve the original host, channel, provider, event ID/version, XML and timestamp when appropriate. For Google SecOps, confirm the current documented Windows Event log type and actual parsing behavior for the configured input, not a guessed label. Splunk source type and parsing similarly depend on configuration.

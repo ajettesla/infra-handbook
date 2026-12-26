@@ -110,6 +110,17 @@ If local help is incomplete, consult the matching version on Microsoft Learn. If
 
 ## Part 2 · Objects
 
+**An object pipeline is not a text pipe.**
+
+```mermaid
+flowchart LR
+    A["Get-Process"] --> B["Process objects"]
+    B --> C["Filter by property"]
+    C --> D["Sort and select properties"]
+    D --> E["CSV or JSON"]
+    D --> F["Format for terminal display"]
+```
+
 ### 2.1 Keep the original answer
 
 The formatted clock looked like text. The first `Get-Date` returned a **date object** [a value with named details and operations]. A **property** is one detail. A **method** is an operation the value supports.

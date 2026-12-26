@@ -15,6 +15,19 @@ Understand the Windows operating system, select a suitable edition and installat
 
 ## Steps
 
+**First-server installation and handoff.**
+
+```mermaid
+flowchart TD
+    A["Choose edition, media and disposable VM"] --> B["Install Windows"]
+    B --> C["Local administrator and console"]
+    C --> D["Name, time and management network"]
+    D --> E["Drivers, licensing and approved updates"]
+    E --> F["Install intended role if required"]
+    F --> G["Verify services and first reboot"]
+    G --> H["Record baseline and join lab domain when appropriate"]
+```
+
 Imagine Priya signs in to `CL01`, opens `\\FS01.lab.example\Reports` and gets **Access denied**. Her password worked. DNS found the server. A ticket may have been issued. None of those decisions gave her permission to read the file. To explain this one message, you need the machine that issued the ticket, the server that checked her permissions, the actual identity Windows used and the audit settings in force **before** the attempt.
 
 This guide builds that environment in stages. Start with a standalone workstation. Add the domain when you can explain a local sign-in. Add certificates and federation [one identity system vouching for a person to an application] after the directory works. Each chapter has sources for deeper reading.

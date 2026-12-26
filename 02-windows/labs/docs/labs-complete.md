@@ -261,6 +261,20 @@ In DHCP Manager inspect lease duration, exclusions, reservations, policies, DNS 
 
 ## End-to-end operating system and automation capstone
 
+**Run a lab from preflight to evidence and rollback.**
+
+```mermaid
+flowchart TD
+    A["Define hypothesis and target lab host"] --> B["Record baseline and permissions"]
+    B --> C["Apply one authorized test change"]
+    C --> D["Observe local workload"]
+    D --> E["Collect local log evidence"]
+    E --> F["Verify delivery and parsed fields if configured"]
+    F --> G["Run negative control"]
+    G --> H["Undo test change"]
+    H --> I["Record final state, outcome and unresolved gaps"]
+```
+
 Work backwards from a failed result to the layer that owns it. Use one VM first, then the domain lab. Keep records private, not in Git.
 
 | Exercise | Action | Independent proof |

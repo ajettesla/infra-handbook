@@ -54,6 +54,20 @@ This chapter provides a complete guide to Windows detection engineering, from un
 
 ## 2. Follow One Event to the Collector
 
+**Do not write a correlation rule until source and collection are proven.**
+
+```mermaid
+flowchart TD
+    A["Generate controlled lab action"] --> B{"Expected source event?"}
+    B -->|No| C["Review provider and audit policy"]
+    B -->|Yes| D{"Raw record received?"}
+    D -->|No| E["Review forwarding, filter and queue"]
+    D -->|Yes| F{"Fields parsed correctly?"}
+    F -->|No| G["Fix parser and schema"]
+    F -->|Yes| H["Build detection using stable fields"]
+    H --> I["Positive and negative sequence tests"]
+```
+
 ### Prove Delivery from Source to Detection
 
 1. Source machine: Enable the required audit category and verify event 4624 appears in Security log.

@@ -14,6 +14,25 @@ Prove that a backup can restore the service. Verify contents, permissions, owner
 
 ## Steps
 
+**Choose the matching recovery unit.**
+
+```mermaid
+flowchart TD
+    A{"What was lost?"}
+    A -->|One file| B["Restore alternate file and compare hash"]
+    A -->|GPO or DHCP config| C["Role-specific supported restore"]
+    A -->|Boot or critical volumes| D["Bare-metal recovery"]
+    A -->|AD DS or SYSVOL| E["AD-aware system-state recovery"]
+    E --> F{"Whole forest compromised?"}
+    F -->|Yes| G["Isolated forest recovery plan"]
+    F -->|No| H["Supported DC or object recovery"]
+    B --> I["Verify actual workload"]
+    C --> I
+    D --> I
+    H --> I
+    G --> I
+```
+
 A backup job can succeed yet omit the key, policy, dependency or file permissions needed for a working service. Define a recovery point objective (RPO) [maximum acceptable data loss] and recovery time objective (RTO) [maximum service outage]. Record the last verified recovery point and the time to a successful business transaction.
 
 ### 1. Start with a real file restore

@@ -126,6 +126,24 @@ Compare one approved CIM read with an unauthorized account and inspect the assoc
 
 ## Remote management architecture and command operator's guide
 
+**Remote management methods have separate authorization boundaries.**
+
+```mermaid
+flowchart TD
+    A["Management workstation"] --> W["WinRM and PowerShell session"]
+    A --> C["CIM over WSMan or supported DCOM"]
+    A --> R["RDP interactive session"]
+    A --> S["OpenSSH server"]
+    W --> E["Listener and endpoint permission"]
+    C --> N["CIM provider and namespace ACL"]
+    R --> L["Remote interactive logon rights"]
+    S --> K["SSH authentication and authorized command context"]
+    E --> X["Target OS resources"]
+    N --> X
+    L --> X
+    K --> X
+```
+
 | Interface | Client and service | Transport / authorization | Result |
 |---|---|---|---|
 | WMI | WMI service (Winmgmt), provider host (WmiPrvSE) | Local COM or remote DCOM/RPC; namespace ACL | Class instances/method calls |

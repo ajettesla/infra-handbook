@@ -1715,6 +1715,19 @@ The result is average incoming megabits per second for **all traffic on the adap
 
 ## Part 9 Network evidence
 
+**Inspect the connection at successive boundaries.**
+
+```mermaid
+flowchart TD
+    A["Application request to named service"] --> B["Resolve-DnsName: actual DNS result"]
+    B --> C["Get-NetRoute and interface: path"]
+    C --> D["Test-NetConnection: TCP reachability"]
+    D --> E["Get-NetTCPConnection: connection and owning PID"]
+    E --> F["Packet and firewall evidence if authorized"]
+    F --> G["Protocol authentication and actual service request"]
+    G --> H["Record result at each boundary"]
+```
+
 Every packet and every name lookup leaves a record somewhere. This part shows which Windows component records each step of a network request, and how to capture one lookup end to end.
 
 ### 9.1 Choose the computer and the kind of record

@@ -16,6 +16,24 @@ Compare both Registry views and capture a change to a disposable value. Identify
 
 ## 1. Identify the Owner and View
 
+**Registry views and consumers.**
+
+```mermaid
+flowchart TD
+    A["Process or admin tool"] --> B["Registry API or PowerShell provider"]
+    B --> H["Hive and logical key path"]
+    H --> V{"Scope or architecture view"}
+    V -->|Computer| M["HKLM"]
+    V -->|User| U["HKCU maps to loaded user hive"]
+    V -->|Redirected key on x64| R["32-bit or 64-bit registry view"]
+    M --> S["Service and system configuration"]
+    U --> P["User and app configuration"]
+    R --> D["View-specific application data"]
+    S --> X["Owner service reads configuration"]
+    P --> X
+    D --> X
+```
+
 ### Root Scopes
 
 | Root | Scope and backing data |

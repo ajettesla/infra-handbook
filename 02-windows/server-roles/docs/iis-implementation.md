@@ -6,12 +6,20 @@ Read [server roles](server-roles-complete.md), [networking](../../networking/doc
 
 ## 1. Request path and management model
 
-```text
-Client -> DNS -> TCP / TLS -> HTTP.sys (kernel HTTP listener)
- -> registered HTTP URL / request queue -> WAS / W3SVC
- -> application pool -> w3wp.exe worker process
- -> IIS integrated modules (auth, authorization, logging, etc.)
- -> static file handler / application runtime -> response
+**IIS request plane and worker management.**
+
+```mermaid
+flowchart TD
+    C["Browser or HTTP client"] --> N["DNS, TCP and TLS"]
+    N --> H["HTTP.sys kernel HTTP listener"]
+    H --> Q["Registered URL and request queue"]
+    Q --> W["w3wp worker for application pool"]
+    M["WAS and W3SVC"] -.->|"Activate and manage"| W
+    W --> A["IIS authentication and authorization modules"]
+    A --> D["Static handler or application runtime"]
+    D --> H
+    H --> R["HTTP response to client"]
+    W --> L["Request and application logs"]
 ```
 
 HTTP.sys listens in kernel mode and routes registered requests to queues. Windows Process Activation Service (WAS) manages worker lifecycle and configuration; W3SVC manages HTTP-facing service behavior. An IIS website contains bindings and applications. An application is a logical runtime boundary assigned an application pool; virtual directory maps URL to physical path but need not be a separate application. App pool controls worker process identity, pipeline, runtime and lifecycle. One pool may host multiple applications (shared process and failure domain); separate incompatible or sensitive apps. A worker process may not exist until first request. ASP.NET Core deployment may require a supported hosting bundle and handler, not simply enabling .NET Framework. A static site needs no managed CLR.
@@ -86,6 +94,22 @@ Expected 200 and marker, then worker PID for this pool, subject to idle timeout.
 
 ## 4. Pool lifecycle, recycling and isolation
 
+**Application pool and worker state are distinct.**
+
+```mermaid
+stateDiagram-v2
+    [*] --> PoolStarted
+    PoolStarted --> WorkerActive: first request or configured start
+    WorkerActive --> PoolStarted: idle timeout
+    WorkerActive --> Recycling: recycle condition or request
+    Recycling --> WorkerActive: new worker accepts requests
+    WorkerActive --> PoolDisabled: repeated failures
+    PoolStarted --> PoolStopped: admin stop
+    WorkerActive --> PoolStopped: admin stop
+    PoolDisabled --> PoolStarted: approved investigation and start
+    PoolStopped --> PoolStarted: admin start
+```
+
 | Setting | Meaning |
 |---|---|
 | startMode OnDemand / AlwaysRunning | When pool worker is started; preload/application initialization separate |
@@ -121,6 +145,26 @@ Binding is protocol + IP + port + optional hostname. Host header selects site; T
 For optional domain scenario, use a separate site/pool and approved lab hostname iis-auth.lab.example resolving to APP01. IIS Manager > site Bindings > Add HTTPS, select actual server IP, 443 if unused or approved non-conflicting port, hostname, SNI if required, certificate matching hostname. Verify Get-WebBinding and netsh http show sslcert. Firewall scoped to test client network and exact app port; never open management ports indiscriminately. Verify from separate domain client Invoke-WebRequest https://iis-auth.lab.example/ using actual chosen port. Certificate issue? Inspect Cert:\LocalMachine\My, binding thumbprint and client trust; do not disable certificate validation.
 
 ## 6. Authentication modes and authorization
+
+**Windows authentication and authorization are separate.**
+
+```mermaid
+sequenceDiagram
+    participant C as Domain client
+    participant K as KDC
+    participant H as IIS authentication
+    participant A as Application and resource ACL
+    C->>H: Request protected URL
+    H-->>C: Negotiate challenge
+    opt Kerberos chosen and no valid cached ticket
+        C->>K: Request HTTP service ticket
+        K-->>C: Service ticket
+    end
+    C->>H: Negotiate token
+    H->>H: Validate Kerberos or configured NTLM
+    H->>A: Authenticated identity
+    A-->>C: Authorized response or access denied
+```
 
 | IIS feature | What it proves |
 |---|---|

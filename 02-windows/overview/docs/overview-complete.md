@@ -14,6 +14,20 @@ Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sig
 
 ## On-premises identity and system learning path
 
+**Read the Windows handbook as connected layers.**
+
+```mermaid
+flowchart TD
+    A["Windows installation and internals"] --> B["Accounts, storage, Registry and networking"]
+    B --> C["Active Directory, authentication and certificates"]
+    C --> D["Group Policy and server roles"]
+    D --> E["PowerShell, services and scheduled automation"]
+    D --> F["Logging, monitoring and security"]
+    E --> F
+    F --> G["Diagnostics, detection and investigation"]
+    G --> H["Recovery and advanced projects"]
+```
+
 Complete these books in order; the cloud/hybrid material already present in the repository is separate and not needed.
 
 1. [Windows internals](../../internals/docs/internals-complete.md) — processes, kernel, memory, system calls and security.

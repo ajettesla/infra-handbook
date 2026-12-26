@@ -6,11 +6,21 @@ Read [storage fundamentals](storage-complete.md). SMB presents files; iSCSI pres
 
 ## 1. End-to-end storage architecture
 
-```text
-Application -> NTFS/ReFS -> volume manager -> disk class driver
- -> iSCSI initiator -> TCP/IP (typically port 3260)
- -> iSCSI target service -> mapped virtual disk (VHDX)
- -> target file system -> physical storage
+**Block I/O across the iSCSI network.**
+
+```mermaid
+flowchart TD
+    subgraph C["Initiator host"]
+        A["Application"] --> F["NTFS or ReFS"]
+        F --> V["Volume manager and disk driver"]
+        V --> I["iSCSI initiator"]
+    end
+    I -->|"SCSI over TCP 3260"| T["iSCSI target service"]
+    subgraph S["Storage server"]
+        T --> M["Mapped virtual disk or LUN"]
+        M --> H["Target file system"]
+        H --> P["Physical storage"]
+    end
 ```
 
 An initiator is the consumer, a target is a server-side presentation endpoint, the logical unit (LUN) is a block device mapped through that target. The iSCSI qualified name (IQN) identifies a target/initiator; discovery portals are network addresses, not identities. A discovered target is not a connected session. A session is not an initialized disk; a disk is not a formatted volume; a volume is not an SMB share.
@@ -140,6 +150,22 @@ Remove-IscsiServerTarget -TargetName 'LabDataTarget' -Confirm
 Remove the virtual disk registration/file only after backup, ownership and absence of other mappings are confirmed, using Server Manager and deliberate deletion of E:\LabIscsi\LabData.vhdx. If the role existed before lab, leave it installed.
 
 ## 7. Data Deduplication architecture
+
+**Logical files share stored chunks.**
+
+```mermaid
+flowchart TD
+    A["Eligible file A"] --> X["References to chunks"]
+    B["Eligible file B"] --> Y["References to chunks"]
+    X --> C["Shared chunk 1"]
+    X --> D["Unique chunk 2"]
+    Y --> C
+    Y --> E["Unique chunk 3"]
+    C --> R["Chunk store"]
+    D --> R
+    E --> R
+    R --> S["File system reconstructs original file on read"]
+```
 
 File-based deduplication finds repeated chunks [small data segments], stores a single copy in a chunk store and rewrites eligible files as references. Reads are reconstructed by the filesystem filter. It is not RAID, compression alone, storage replication, or backup. A corrupt/missing chunk can affect multiple files; backup software must support deduplicated volumes. Space savings depend on data similarity, file age, exclusions and workload. Already-compressed, encrypted or unique data may show little gain. Do not turn on the feature for arbitrary databases, boot volumes or unsupported storage. Check current role, filesystem, workload and cluster support for the installed Windows Server release; this lab uses a dedicated NTFS data volume.
 

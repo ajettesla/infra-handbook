@@ -151,6 +151,21 @@ Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows check
 
 ## 7. Storage management from device to workload
 
+**Physical disks, volumes and the shared file service.**
+
+```mermaid
+flowchart TD
+    D["Physical or virtual disk"] --> P["Partition or storage pool"]
+    P --> V["Volume"]
+    V --> F["NTFS or ReFS"]
+    F --> A["Application local file access"]
+    F --> S["SMB share"]
+    S --> T["Client on TCP 445"]
+    X["NTFS ACL"] --> A
+    X --> S
+    Y["Share ACL"] --> S
+```
+
 ### 7.1 The block, volume and file layers
 
 A disk controller exposes blocks; a partition table divides address ranges (GPT is the normal modern choice; MBR has legacy limitations); a partition or virtual disk backs a volume; NTFS or ReFS manages files on that volume. A drive letter or mount point is only a namespace [a way to name an object]. Storage Spaces pools physical capacity and creates virtual disks; a thin virtual disk can advertise more capacity than currently available, so monitor pool free space, not just drive letters. Hardware RAID and SAN LUNs expose logical disks before Windows sees them. Do not initialize a disk merely because its state is Unknown.

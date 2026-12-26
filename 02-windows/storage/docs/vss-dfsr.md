@@ -6,11 +6,22 @@ Read [storage fundamentals](storage-complete.md) and [backup recovery](../../rec
 
 ## 1. Volume Shadow Copy Service (VSS)
 
-```text
-Backup requester -> VSS service -> application writers prepare data
-                               -> provider creates snapshot
-                               -> writers thaw application I/O
-Backup requester reads snapshot -> independent backup storage
+**VSS coordinates consistent point-in-time reads.**
+
+```mermaid
+sequenceDiagram
+    participant R as Backup requester
+    participant V as VSS service
+    participant W as Application writers
+    participant P as Snapshot provider
+    R->>V: Request snapshot set
+    V->>W: Prepare and briefly freeze writes
+    V->>P: Create shadow copy
+    P-->>V: Snapshot created
+    V->>W: Thaw writes
+    V-->>R: Snapshot information
+    R->>P: Read point-in-time data
+    R->>R: Save to independent backup storage
 ```
 
 * Requester: backup app or Diskshadow requesting a consistent snapshot.
@@ -77,13 +88,18 @@ Cleanup: enter Diskshadow again, list shadows and match exact shadow ID from the
 
 A DFS namespace gives clients a stable logical SMB path and referrals to folder targets; it does not copy files. DFS Replication (DFSR) copies changes between supported member servers using a configured replication group. Domain-based namespaces and DFSR use AD DS configuration; DFSR consumes AD configuration but is not the AD database replication engine. SYSVOL uses special DFSR management; never use the application-folder steps below for SYSVOL.
 
-```text
-Client -> \\lab.example\Dept\Projects       (namespace referral)
-             |                       |
-             v                       v
-      \\FILE01\Projects     \\FILE02\Projects   (SMB, separate ACLs)
-             +---- DFSR connections --------+
-                      staging / database / replicated folders
+**Namespace referrals and replication are separate paths.**
+
+```mermaid
+flowchart TD
+    C["Client"] --> N["Domain DFS namespace"]
+    N -->|"Referral"| F1["FILE01 SMB share"]
+    N -->|"Referral"| F2["FILE02 SMB share"]
+    F1 --> D1["Local replicated folder and ACL"]
+    F2 --> D2["Local replicated folder and ACL"]
+    D1 <-->|"DFSR changes and staging"| D2
+    A["AD DS replication-group configuration"] -.-> D1
+    A -.-> D2
 ```
 
 DFSR is multi-master replication: remote changes may arrive later, conflict resolution is not file locking, deleted files also propagate. It uses NTFS USN change journal, local DFSR database, staging area and remote differential compression where appropriate. In-use files may not replicate until eligible. Data should be seeded and verified, ACLs aligned and supported workload chosen. Not appropriate for arbitrary active databases, mail stores or a multi-writer consistency guarantee. Check supported filesystem and file behavior; this lab uses plain NTFS documents.

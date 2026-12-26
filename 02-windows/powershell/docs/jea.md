@@ -6,12 +6,19 @@ JEA lets a user authenticate and execute only a defined set of administrative op
 
 ## 1. Execution and trust model
 
-```text
-Support user -> WinRM + Kerberos -> named PowerShell endpoint
-    -> endpoint access/RoleDefinitions -> role capability
-    -> restricted session / permitted commands and parameters
-    -> actual run-as identity -> local resource ACL -> command result
-    -> transcript + WinRM/PowerShell logs
+**JEA separates access, available commands and execution identity.**
+
+```mermaid
+flowchart TD
+    A["Support user"] -->|"WinRM and Kerberos"| B["Named PowerShell endpoint"]
+    B --> C{"Endpoint ACL permits connection?"}
+    C -->|No| X["Deny"]
+    C -->|Yes| D["RoleDefinitions map group membership"]
+    D --> E["Role capability file"]
+    E --> F["Restricted commands and parameters"]
+    F --> I["Run-as identity and resource ACL"]
+    I --> R["Command result or denial"]
+    R --> L["Protected transcript and event logs"]
 ```
 
 A session configuration (.pssc) describes transport endpoint behavior, identity and roles. A role capability (.psrc) is placed under a module's RoleCapabilities directory and defines visible commands, aliases, providers, functions and allowed parameters. Roles combine across group membership; test the union of permissions. A virtual account is temporary and by default highly privileged (especially on domain controllers); never casually deploy JEA on a DC. A gMSA is an alternative for designed network-resource access, with separate delegation and logging requirements. Restrict command exposure and run-as rights independently.

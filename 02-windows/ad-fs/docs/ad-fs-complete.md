@@ -42,15 +42,24 @@ AD FS is not a DC. It runs on separate supported Windows servers. AD DS may auth
 
 Security Assertion Markup Language is XML-based federation. Common browser SSO involves a SAML authentication request and signed response/assertion.
 
-```text
-1. Browser -> application (SP)
-2. Application -> browser redirects to IdP with AuthnRequest
-3. Browser -> AD FS /adfs/ls/ endpoint
-4. AD FS -> authenticates user, checks access policy and constructs claims
-5. Browser <- SAML response
-6. Browser -> SP Assertion Consumer Service (ACS)
-7. SP -> verifies signature, issuer, destination, audience, times, request correlation
-8. SP -> local app session and authorization
+**SAML browser sign-in and application authorization.**
+
+```mermaid
+sequenceDiagram
+    participant U as User browser
+    participant S as Service provider
+    participant I as AD FS identity provider
+    participant D as AD DS
+    U->>S: Request protected resource
+    S-->>U: Redirect with AuthnRequest
+    U->>I: Present request
+    I->>D: Authenticate user if necessary
+    D-->>I: Identity and attributes
+    I->>I: Evaluate access policy and construct claims
+        I-->>U: Signed SAML response
+    U->>S: POST to assertion consumer endpoint
+    S->>S: Validate signature, issuer, destination, audience, time and request correlation
+    S-->>U: App session or denial
 ```
 
 Important fields: Issuer, Subject/NameID, AudienceRestriction, Conditions, NotBefore/NotOnOrAfter, InResponseTo (when applicable), Destination, attributes and signature. ACS URL is the application's endpoint for receiving the SAML response. Entity ID identifies the party, and is not necessarily a browsable URL.
@@ -77,31 +86,40 @@ OAuth is primarily authorization for API access; OpenID Connect (OIDC) adds auth
 | PKCE | Proof Key for Code Exchange: binds code exchange to initial client request |
 | state / nonce | Correlation and replay/request protection in applicable flows |
 
-```text
-Browser/client -> authorization endpoint (client ID, redirect URI, scope, state,
-                                     nonce as appropriate, PKCE challenge)
-               <- authorized redirect carrying code
-Client         -> token endpoint (code, PKCE verifier, client auth if required)
-               <- tokens
-Client         -> API using access token
-API            -> validates issuer, signature, audience, expiry and authorization
+**OAuth/OIDC authorization code flow with PKCE where applicable.**
+
+```mermaid
+sequenceDiagram
+    participant C as Client and browser
+    participant F as AD FS authorization service
+    participant A as Resource API
+    C->>F: Authorization request with client ID, redirect URI, scope, state and PKCE challenge
+    F->>F: Authenticate and authorize request
+    F-->>C: Redirect with authorization code
+    C->>F: Token request with code, PKCE verifier and client auth if required
+    F-->>C: Tokens as configured
+    C->>A: Access token
+    A->>A: Validate issuer, signature, audience, expiry and authorization
+    A-->>C: API response or denial
 ```
 
 AD FS supports PKCE for authorization code flow from Windows Server 2019; use a maintained compatible client library and documented AD FS endpoints. Public clients must not hold secrets intended for confidential applications. An ID token is not an API access token. A JWT is a representation, typically encoded header/payload and signature; decoding is not signature verification. Never paste actual tokens into public decoder sites or logs.
 
 ## 4. Federation infrastructure and component communication
 
-```text
-External browser -> public DNS / external LB -> WAP (perimeter)
-                                             -> AD FS service / internal LB
-Internal browser -> internal DNS ------------------^
-                                                       |
-                               AD FS -> AD DS (user auth, attributes)
-                                     -> farm configuration DB
-                                     -> configured authentication providers
-                                     -> certificates/signing keys
-                                                       |
-                               Browser returns token to relying application
+**On-premises federation service paths.**
+
+```mermaid
+flowchart TD
+    E["External browser"] --> W["Public DNS or load balancer"]
+    W --> P["Web Application Proxy in perimeter"]
+    I["Internal browser"] --> B["Internal DNS or load balancer"]
+    P --> A["AD FS farm"]
+    B --> A
+    A --> D["AD DS authentication and attributes"]
+    A --> C["Farm configuration database"]
+    A --> K["TLS and signing keys, authentication providers"]
+    A --> U["Browser transports token to relying application"]
 ```
 
 | Component | Responsibility |

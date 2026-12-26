@@ -50,6 +50,17 @@ The following was the prior review. The implementation-project expansion below r
 
 ## Completion standard
 
+**A chapter is documented before it is considered lab-verified.**
+
+```mermaid
+flowchart LR
+    A["Document architecture"] --> B["Describe configuration and identity"]
+    B --> C["Perform isolated lab"]
+    C --> D["Capture positive and negative evidence"]
+    D --> E["Rollback and verify"]
+    E --> F["Mark tested with build and observed result"]
+```
+
 For each component, explain purpose, inputs and outputs, owner/process, configuration/data locations, network/identity, GUI, PowerShell and supported native tools, logs and retention, verification with positive/negative controls and rollback. Record version and prerequisites, exact host and rights, source evidence, observed results and known limitations. Do not repair unrelated live systems or publish secrets to the repository. Review official vendor docs for version-specific flags and install requirements; the handbook is a learning reference, not a substitute for installed command help or approved production runbooks.
 
 ## Implementation project expansion

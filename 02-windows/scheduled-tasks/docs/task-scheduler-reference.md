@@ -6,19 +6,19 @@
 
 Windows Task Scheduler is a service named Schedule, not the CPU scheduler described in [internals](../../internals/docs/internals-complete.md). The CPU scheduler selects threads; Task Scheduler schedules a program or supported COM handler. It runs without a desktop, but a specific task may require an interactive user. Task Scheduler 2.0 exposes a COM [Component Object Model, Windows interface] API. MMC, schtasks.exe and the ScheduledTasks PowerShell module are clients of the same scheduler, not independent scheduling engines.
 
-```text
-taskschd.msc / schtasks.exe / ScheduledTasks / COM
-                 |
-          Scheduler service (Schedule)
-          folders -> registered definition + ACL
-                 |
-       trigger -> eligible -> settings & conditions
-                 |
-        principal / logon (LSA) -> action instance
-                 |
-       process / COM handler -> exit status / history
-                 |
-         actual output, independent proof
+**Task registration and execution boundaries.**
+
+```mermaid
+flowchart TD
+    A["Task Scheduler UI, schtasks, PowerShell or COM"] --> B["Schedule service"]
+    B --> C["Registered definition, folder and ACL"]
+    C --> D["Time, event or other trigger"]
+    D --> E{"Conditions, settings and concurrency allow start?"}
+    E -->|No| X["Delay, skip or queue per definition"]
+    E -->|Yes| F["Principal logon context through LSA"]
+    F --> G["Process or COM handler"]
+    G --> H["Exit result and task history"]
+    G --> I["Independent workload output"]
 ```
 
 Task XML is a portable definition format. The live registration is maintained by Scheduler, with files under %SystemRoot%\System32\Tasks and implementation data in TaskCache under HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule. These are inspection points, not supported configuration file interfaces. A raw file copy does not safely register a task; editing TaskCache can corrupt it. Use export/import and supported registration APIs; preserve ACLs and credentials separately. Windows may run built-in or per-user tasks; don't delete or change them to practice.
@@ -32,6 +32,21 @@ Get-ScheduledTask | Group-Object State
 ```
 
 ## 2. Definition components and task state
+
+**Task state as observed by the manager.**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Ready: enabled task registered
+    Ready --> Queued: trigger held by policy
+    Ready --> Running: eligible trigger
+    Queued --> Running: start permitted
+    Queued --> Ready: occurrence expires or is skipped
+    Running --> Ready: action completes
+    Ready --> Disabled: administrator disables
+    Disabled --> Ready: administrator enables
+    Ready --> [*]: unregister
+```
 
 | XML element / GUI tab | What it stores | Examples |
 |---|---|---|

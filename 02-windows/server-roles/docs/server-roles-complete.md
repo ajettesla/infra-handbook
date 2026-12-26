@@ -234,6 +234,27 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 
 ## On-premises role architecture and selection
 
+**Choose a role by workload responsibility.**
+
+```mermaid
+flowchart TD
+    A{"What must the server provide?"}
+    A -->|Directory or policy| B["AD DS and DNS"]
+    A -->|Certificates| C["AD CS"]
+    A -->|Web application| D["IIS"]
+    A -->|Network access decisions| E["NPS"]
+    A -->|File and storage services| F["SMB, DFS or iSCSI"]
+    A -->|Guest compute| G["Hyper-V"]
+    A -->|Workload availability| H["Failover Clustering"]
+    B --> I["Validate dependencies, permissions and workload"]
+    C --> I
+    D --> I
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+```
+
 Use this role map before installing anything. Cloud topics earlier are optional and out of scope for the on-premises path. A role is a Windows Server capability installed with features and dependencies; a management tool can be installed remotely without hosting the workload. Role installation is not proof of correct configuration.
 
 | Role | Owner and runtime | Data and configuration | Native management |

@@ -4,6 +4,25 @@
 
 ## 1. What tool answers what question?
 
+**Built-in diagnostic tool selection.**
+
+```mermaid
+flowchart TD
+    A["User reports a slow or failing system"] --> B{"First question"}
+    B -->|Which process?| T["Task Manager"]
+    B -->|Which connection or file?| R["Resource Monitor"]
+    B -->|What changed over time?| P["Performance Monitor"]
+    B -->|What error was recorded?| E["Event Viewer"]
+    B -->|Which device or driver?| D["Device Manager"]
+    B -->|What system build and hardware?| S["System Information"]
+    T --> V["Verify specific symptom before changing system"]
+    R --> V
+    P --> V
+    E --> V
+    D --> V
+    S --> V
+```
+
 A Windows administrative tool is a view into an operating-system subsystem. GUI, PowerShell and command-line views may use the same underlying API but display different time ranges. A snapshot of a running process is not a historical log. Start with one question, choose the correct view, record host, UTC time, PID plus process start time, and compare independent evidence.
 
 | Tool / Run command | Purpose | Alternative / related evidence |

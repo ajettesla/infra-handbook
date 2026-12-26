@@ -6,17 +6,19 @@
 
 A backup copy is independent of the source and retained under a documented policy. A VSS snapshot is a point-in-time view used by a requester, writer and provider; without exporting it to independently retained storage, losing the disk can lose the snapshot. VM checkpoints are not equivalent to application-consistent backup. A backup can be successful but unusable for the requested recovery unit.
 
-```text
-Application / AD DS / service -> VSS writer (consistent state)
-               |                    |
-             volume -> VSS provider snapshot
-                            | backup requester
-                            v
-              protected backup target -> separate retained copy
-                            |
-                 catalog + recovery media + keys
-                            v
-                 isolated recovery -> acceptance test
+**Backup creation and isolated recovery.**
+
+```mermaid
+flowchart TD
+    A["Application or AD DS"] --> W["VSS writer prepares consistent data"]
+    V["Source volume"] --> P["VSS provider creates snapshot"]
+    W --> P
+    P --> R["Backup requester reads snapshot"]
+    R --> T["Protected backup target"]
+    T --> O["Separately retained copy"]
+    C["Catalog, recovery media and keys"] --> I["Isolated recovery"]
+    O --> I
+    I --> E["Restore acceptance tests"]
 ```
 
 | Recovery unit | Backup content | Target | Proof |
@@ -159,13 +161,20 @@ If a single AD object was accidentally deleted and AD Recycle Bin was enabled be
 
 This is a full-disaster scenario, not ordinary replication repair. Before failure, build a **separate intentionally disposable forest** with root domain, DC01 and DC02; optional child domain only after root rehearsal. Create a test user, group and GPO, record GUID/SID and policy version, backup at known-good time, create a later harmless marker change to demonstrate expected RPO loss. Record all role owners, domain/forest functional levels, DNS topology, GC, trust, time hierarchy, DSRM account custody, restore media, protected system-state/full backups, isolated network and known-good privileged credentials. Use the same build and Microsoft version-specific forest recovery guide. Have a written approval/stop point after each phase.
 
-```text
-Assess scope -> choose trusted backup per domain -> isolate all DCs
- -> recover first writable root DC (AD + authoritative SYSVOL)
- -> validate root -> recover first writable DC in each child domain
- -> clean stale metadata / secure role owners / reset trust and keys as guided
- -> restore DNS/GC/SYSVOL and build additional DCs from clean media
- -> verify replication/authentication/policy -> controlled app/client reconnection
+**Forest recovery decision path (isolated rehearsal).**
+
+```mermaid
+flowchart TD
+    A["Declare recovery and choose trusted backup for each domain"] --> B["Isolate old DCs and recovery network"]
+    B --> C["Restore first writable DC in forest root"]
+    C --> D["Recover AD nonauthoritatively and SYSVOL authoritatively per guide"]
+    D --> E{"Root directory, DNS and SYSVOL healthy?"}
+    E -->|No| F["Stop and resolve using recovery guide"]
+    E -->|Yes| G["Recover first writable DC in each child domain in order"]
+    G --> H["Clean stale metadata, secure role owners and reset required secrets per guide"]
+    H --> I["Rebuild remaining DCs and validate DNS, GC and SYSVOL"]
+    I --> J["Verify replication, trust, authentication and policy"]
+    J --> K["Restore dependent services and approve controlled reconnection"]
 ```
 
 ### Phase 1 — assessment and isolation

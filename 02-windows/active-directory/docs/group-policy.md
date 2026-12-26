@@ -6,19 +6,38 @@
 
 Local Group Policy controls one computer; domain GPOs centralize settings and target users/computers through site, domain and OU links. Settings are stored across two components: Group Policy Container (GPC) in AD DS contains metadata, version and security; Group Policy Template (GPT) under SYSVOL\lab.example\Policies\{GUID} contains file-based settings (for example Registry.pol, scripts and Preferences XML). AD replication and DFSR/SYSVOL replication are independent; mismatched versions or inaccessible SYSVOL can prevent processing. Client Group Policy service (gpsvc) and client-side extensions (CSEs) interpret applicable policy and preferences. AD does not push a registry file directly to every computer.
 
-```text
-GPMC/GroupPolicy cmdlets -> GPO object (AD) + files (SYSVOL)
-                 -> AD replication + SYSVOL replication
-                 -> client DC locator/DNS + secure access
-                 -> compute applicable links, filters, precedence
-                 -> CSEs apply computer/user settings
-                 -> resultant policy, registry/service/app state
-                 -> GroupPolicy events and independent outcome
+**GPO data, discovery and application.**
+
+```mermaid
+flowchart TD
+    A["GPMC or GroupPolicy cmdlets"] --> B["Group Policy Container in AD"]
+    A --> C["Group Policy Template in SYSVOL"]
+    B --> D["AD replication"]
+    C --> E["SYSVOL replication"]
+    D --> F["Client locates DC by DNS"]
+    E --> F
+    F --> G["Read metadata and policy files"]
+    G --> H["Evaluate scope, filters and precedence"]
+    H --> I["Client-side extensions apply settings"]
+    I --> J["Resource configuration and actual outcome"]
+    I --> K["GroupPolicy Operational evidence"]
 ```
 
 Domain GPOs can affect Windows settings, software deployment, scripts, security, firewall, audit policies and application templates. Administrative Templates use ADMX language-neutral definitions and ADML language resources. Central Store in SYSVOL optionally supplies templates to management editors; installing a template does not enable its policies. Match versions and language before changing central store; backup and pilot.
 
 ## 2. Scope, processing and precedence
+
+**Ordinary local, site, domain and OU processing.**
+
+```mermaid
+flowchart LR
+    L["Local GPO"] --> S["Site-linked GPOs"]
+    S --> D["Domain-linked GPOs"]
+    D --> P["Parent OU GPOs"]
+    P --> C["Child OU GPOs"]
+    C --> R["Resultant settings"]
+    X["Enforced links, blocked inheritance, security and WMI filters"] -.-> R
+```
 
 | Layer | Function |
 |---|---|

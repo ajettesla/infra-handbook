@@ -6,11 +6,21 @@ Read [boot and performance](internals-complete.md). The OS is a layered executio
 
 ## 1. User mode and kernel mode
 
-```text
-App -> Win32 / .NET -> ntdll native API -> system call transition
- -> executive (object, process/thread, memory, I/O, security managers)
- -> kernel scheduling, interrupts, synchronization
- -> driver stacks / HAL -> hardware or virtual hardware
+**Call path from application to hardware.**
+
+```mermaid
+flowchart TD
+    subgraph U["User mode"]
+        A["Application"] --> N["Win32, .NET and ntdll"]
+    end
+    N -->|"System call"| E["Executive managers"]
+    subgraph K["Kernel mode"]
+        E --> S["Kernel scheduling and synchronization"]
+        E --> I["I/O manager"]
+        I --> D["Driver stacks"]
+        D --> H["HAL and hardware interfaces"]
+    end
+    H --> P["Physical or virtual hardware"]
 ```
 
 User-mode process has private virtual address space, handles, primary token, one or more threads and modules. Threads may impersonate a different token temporarily. Kernel-mode code runs with elevated processor privilege and may affect whole system. The Hardware Abstraction Layer hides aspects of hardware interrupts/architecture. I/O manager translates operations into requests to driver stacks; kernel driver faults can cause a bugcheck, while most user-mode faults affect a process.
@@ -18,6 +28,22 @@ User-mode process has private virtual address space, handles, primary token, one
 A handle is an access-checked reference to an OS object (file, process, event, registry key). A DLL is mapped into process address space; a service may run in its own process or shared service host. A driver can be loaded as a kernel service, but not every service is a driver and not every driver has a process in Task Manager. Use driverquery, Get-CimInstance Win32_SystemDriver and Device Manager for driver state, not only Get-Process.
 
 ## 2. Device discovery, driver store and driver stacks
+
+**PnP driver package and I/O stack.**
+
+```mermaid
+flowchart TD
+    A["Bus enumerates device and hardware IDs"] --> B["PnP ranks applicable signed packages"]
+    B --> C["DriverStore staging and INF selection"]
+    C --> D["Start device and load driver stack"]
+    D --> I["Application I/O request"]
+    I --> M["I/O manager and IRP"]
+    M --> F["Optional upper filter"]
+    F --> U["Function driver"]
+    U --> L["Optional lower filter and bus driver"]
+    L --> H["Device"]
+    H -->|"Completion"| M
+```
 
 Plug and Play (PnP) enumerates bus devices using hardware and compatible IDs. Setup chooses a ranked signed driver package matching IDs and policy. INF describes install metadata, catalog signs package, SYS/DLL contains implementation; driver store stages trusted package before binding to device. A DriverStore package's published name oem42.inf is local to machine and not necessarily actual original INF name. SetupAPI logs installation decisions. Device may exist but have no suitable installed driver, be disabled, or have a failed device start.
 
@@ -61,6 +87,22 @@ pnputil /add-driver C:\LabDrivers\approved.inf
 Do not blindly install all drivers under a directory. Staging success is not device start. Verify signed driver version, PnP status, device functionality and SetupAPI. Roll back via Device Manager > Driver > Roll Back Driver if available and compatible; otherwise reinstall approved previous package with console and validated recovery. Removing published INF can affect multiple devices; do not use /force /uninstall or delete DriverStore contents manually. On production, coordinate reboot, maintenance and vendor support.
 
 ## 4. Virtual memory: the distinctions
+
+**Virtual page residency and backing.**
+
+```mermaid
+flowchart TD
+    A["Process virtual address space"] --> B{"Address mapped and committed?"}
+    B -->|No| C["Reservation or invalid access"]
+    B -->|Yes| D{"Page currently resident?"}
+    D -->|Yes| E["Read or write physical memory"]
+    D -->|No| F["Page fault handled by memory manager"]
+    F --> G{"Does resolution require disk I/O?"}
+    G -->|No| H["Soft fault, no disk read"]
+    G -->|Yes| I["Hard fault from backing storage"]
+    H --> E
+    I --> E
+```
 
 | Measure | Meaning |
 |---|---|

@@ -6,12 +6,19 @@ Read [deployment and Sysprep](windows-deployment.md). An OS update, optional fea
 
 ## 1. Component servicing architecture
 
-```text
-Windows Update / approved update source / local signed package
- -> servicing stack / Component Based Servicing (CBS)
- -> component store (WinSxS) and manifests/catalogs
- -> installed component versions + pending reboot transactions
- -> Windows files/features/roles
+**OS component servicing pipeline.**
+
+```mermaid
+flowchart TD
+    A["Approved Windows Update or signed local package"] --> S["Servicing stack and CBS"]
+    S --> C["Component store, manifests and catalogs"]
+    C --> P["Applicable components and versions"]
+    P --> I["Windows files, optional features and roles"]
+    S --> R{"Pending reboot?"}
+    R -->|Yes| M["Approved maintenance restart"]
+    R -->|No| V["Verify installed package state"]
+    M --> V
+    S --> L["CBS, DISM and update logs"]
 ```
 
 WinSxS is the component store, not simply redundant junk; apparent folder size may count hard links. Do not delete it manually. Servicing stack coordinates package state, dependencies and rollback. Quality/cumulative updates, servicing stack, feature upgrades, optional features, drivers and language packs have different applicability. Windows Update Agent detects/downloads/installs through defined update policy; WSUS (on premises) can control approval/distribution where supported, with version/deprecation considerations. Windows Server Desktop Experience vs Core, installed edition/build and language matter. An MSU/CAB for another build may be rejected.
@@ -90,6 +97,21 @@ Then hash final WIM, deploy to disposable VM per deployment chapter, verify inst
 
 ## 4. Windows Installer (MSI) architecture
 
+**MSI installation and validation workflow.**
+
+```mermaid
+flowchart TD
+    A["Verified MSI package and supported transform"] --> I["Windows Installer engine"]
+    I --> E["Product, feature and component database"]
+    E --> C["Installation sequence and approved actions"]
+    C --> R{"Exit result?"}
+    R -->|0| V["Verify product, version and function"]
+    R -->|3010| B["Schedule required reboot"]
+    B --> V
+    R -->|Error| L["Preserve verbose log and assess rollback"]
+    C --> M["Files, registry and service changes"]
+```
+
 MSI is structured installer database: ProductCode identifies product, UpgradeCode relates product versions, PackageCode identifies package revision. Features contain components with key paths; component rules enable repair/reference counting. Installation sequences include UI and execute, custom actions may run with varying identity. Windows Installer service (msiserver) participates in privileged install; demand-start is normal. Per-user and per-machine context matter; 32/64-bit registry views and app data differ. MST transform modifies installer database view; MSP patch applies supported patch. Vendor EXE may bundle MSI or be distinct, use its documented switches, not arbitrary /silent.
 
 Do not edit MSI tables or run elevated untrusted custom actions. Use signed vendor package, known license, SHA256, reviewed origin. Check whether current version exists and supported upgrade path. Do not query Win32_Product for routine inventory because it can trigger Windows Installer consistency checks/repair. Instead inspect uninstall registry entries and vendor inventory.
@@ -143,6 +165,21 @@ Select-String -Path C:\LabPackages\install.log -Pattern 'Return value 3' -Contex
 Return value 3 indicates failure context, read preceding entries, not universal root cause. Exit codes 1603 fatal generic, 1618 ongoing install, 1605 product not installed in applicable context, 3010 reboot needed; handle explicitly. Never blindly retry fatal install. Uninstall only verified lab ProductCode GUID using msiexec /x {actual-product-code} /qn /norestart /l*v C:\LabPackages\uninstall.log; verify exit/registry/app state and data preservation. If vendor uninstall requires different process use that. MSI rollback during failed transaction doesn't guarantee undo of every custom action/data.
 
 ## 6. MSIX architecture and scope
+
+**MSIX registration and offline provisioning are different scopes.**
+
+```mermaid
+flowchart TD
+    P["Signed MSIX plus dependencies"] --> T{"Installation scope"}
+    T -->|Current user| A["Add-AppxPackage"]
+    A --> R["Registered package for that user"]
+    T -->|Image provisioning| O["Add-AppxProvisionedPackage"]
+    O --> I["Provisioned package in Windows image"]
+    I --> L["Eligible new user logs on"]
+    L --> N["New user registration"]
+    R --> V["Verify actual app launch"]
+    N --> V
+```
 
 MSIX is signed declarative package with manifest, identity (Name, Publisher, Version, Architecture, ResourceId), package family/full name and dependencies. Windows handles deployment and registration. Packaged apps may use container/virtualized filesystem/registry behavior depending application model; not every app runs in an AppContainer. It does not automatically make arbitrary Win32 apps portable or compatible. Appx/MSIX cmdlets and sideload support vary server/client edition/build; check before using. App Installer, trusted signing cert, dependency architecture/version/license and OS policy must align. No global weakening of certificate or sideload policy.
 

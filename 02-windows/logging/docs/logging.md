@@ -107,29 +107,25 @@ One action can leave several records on different computers. For example, when y
 
 A single action can pass through multiple Windows components before it becomes a record:
 
-```text
-Application / operating system component
-    |
-    |-- Provider emits an event using a supported API
-    |      |
-    |      |-- Classic Event Log: ReportEvent
-    |      |-- Modern eventing: EventRegister / EventWrite / TraceLogging
-    |      |
-    |      +-- Windows Event Log channel (where configured)
-    |              |
-    |              +-- Windows Event Log service -> EVTX file
-    |                      |
-    |                      +-- Event Viewer / Get-WinEvent / native reader APIs
-    |                      +-- WEF or third-party agent -> receiver -> SIEM
-    |
-    |-- ETW provider -> enabled trace session -> live consumer or ETL file
-    |
-    +-- Application-managed text, JSON or database log (separate path)
+**Producer APIs, audit policy and distinct log paths.**
 
-Security event generation:
-Security-relevant action -> auditing subsystem / policy checks
-       -> Security event, if the specific conditions are met
-       -> Security channel -> authorized collector
+```mermaid
+flowchart TD
+    A["Application or operating-system component"] --> B["Classic ReportEvent or modern EventWrite / TraceLogging"]
+    B --> C["Configured Windows Event Log channel"]
+    C --> D["Windows Event Log service and EVTX storage"]
+    D --> E["Event Viewer, Get-WinEvent or reader API"]
+    D --> F["WEF or authorized agent"]
+    A --> G["ETW provider and enabled trace session"]
+    G --> H["Live consumer or ETL file"]
+    A --> I["Application-managed text, JSON or database log"]
+    J["Security-relevant action"] --> K{"Audit conditions met?"}
+    K -->|Yes| L["Security event in channel"]
+    K -->|No| M["No event from that audit rule"]
+    L --> F
+    I --> N["Configured file or application collector"]
+    F --> O["Receiver and SIEM"]
+    N --> O
 ```
 
 This describes possible paths, not a required sequence. Not every ETW event becomes an EVTX record. Not every application writes to the Windows Event Log service. The Security log is not a generic destination for arbitrary application test events.
@@ -174,6 +170,24 @@ Look at multiple records together, across computers when needed, to build a full
 ---
 
 ## Part 1.6: Producer-side lab — Create and capture a Windows event
+
+**A generated event does not automatically reach every destination.**
+
+```mermaid
+sequenceDiagram
+    participant A as Authorized test command
+    participant P as Event provider
+    participant L as Local Event Log
+    participant C as Collector
+    A->>P: Create known marker
+    P->>L: Emit record into configured channel
+    A->>L: Query exact marker locally
+    opt Forwarding configured and filter matches
+        L->>C: Deliver event through collection path
+        A->>C: Verify same marker and source identity
+    end
+    Note over L,C: Local success alone does not establish delivery
+```
 
 **Goal:** Generate a known Windows event on your own computer, read it back, and inspect its XML fields — before enabling any new auditing or changing any settings.
 

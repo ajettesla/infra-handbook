@@ -19,12 +19,26 @@ AD RMS protects content beyond the filesystem ACL: it applies rights to encrypte
 | Configuration and logging databases | Cluster configuration, certificates/keys as applicable, request and operation data |
 | Rights policy template | Reusable centrally administered set of rights, recipients, validity and conditions |
 
-```text
-Author -- AD identity + RMS client --> certification/licensing endpoints
-Author -- encrypts + attaches publishing license --> protected document
-Document travels via SMB/email/removable media (not tied to original ACL)
-Recipient -- authenticates + requests use license --> licensing service
-Supported client -- decrypts permitted content and enforces use rights
+**Publishing and consuming protected content.**
+
+```mermaid
+sequenceDiagram
+    participant A as Author client
+    participant R as AD RMS services
+    participant F as File transport
+    participant U as Recipient client
+    A->>R: Authenticate and obtain publishing credentials
+    R-->>A: Certification or licensing response
+    A->>A: Encrypt content and attach publishing license
+    A->>F: Save or transfer protected document
+    F-->>U: Deliver protected document
+    U->>R: Authenticate and request use license
+    alt Recipient is entitled
+        R-->>U: Use license with granted rights
+        U->>U: Decrypt and enforce allowed use
+    else Recipient is not entitled
+        R-->>U: License denied
+    end
 ```
 
 AD authentication proves who a user is. RMS licensing decides what that user may do with protected content. File ACLs still control access to the file itself. RMS cannot prevent a person photographing a screen or all application-level leakage; rights enforcement depends on a compatible trusted client. An offline cached use license may remain usable until expiry even after a policy change. Do not promise instant revocation of all copies.

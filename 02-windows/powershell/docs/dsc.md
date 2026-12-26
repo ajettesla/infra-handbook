@@ -15,12 +15,19 @@ Read [PowerShell language and engine](language-and-engine.md) and [command refer
 
 Do not mix syntax or install arbitrary module versions over inbox system modules. This project uses Windows PowerShell 5.1, not pwsh, for the classic LCM. Modern DSC is a separate optional local tool; no cloud service is required.
 
-```text
-Configuration source (.ps1) + node data + resource modules
-       -> compiler -> node-specific MOF
-       -> push or configured pull transport
-       -> target LCM -> Get/Test/Set resource operations
-       -> configuration status / event log / observed system state
+**Classic DSC configuration delivery.**
+
+```mermaid
+flowchart TD
+    S["Configuration source and node data"] --> C["Windows PowerShell DSC compiler"]
+    M["Versioned resource modules"] --> C
+    C --> O["Node-specific MOF"]
+    O -->|"Push or configured pull"| L["Local Configuration Manager"]
+    L --> G["Get resource state"]
+    L --> T{"Test desired state"}
+    T -->|Drift| X["Set resource state"]
+    X --> T
+    T -->|Matches| R["Status and independent verification"]
 ```
 
 MOF (Managed Object Format) is compiled configuration data, not a portable backup of the OS. LCM owns current/pending/previous state files, refresh mode, consistency schedule and reboot policy. Resource identity and order matter; DependsOn creates a dependency, not an arbitrary time delay. Credentials can appear in configuration files; do not put plaintext credentials in MOF or source. Use approved encrypted credential/certificate design where supported or avoid secrets entirely.
@@ -78,6 +85,21 @@ Get-Content C:\LabDscSource\MOF\localhost.mof
 Reading the MOF is useful for understanding compiled dependencies, but avoid displaying confidential resource fields. Store source and nonsecret data in version control; pin and verify resource versions; archive compiled hash and release approval.
 
 ## 4. Apply, observe, deliberately create drift
+
+**Resource convergence [bringing state to the desired value].**
+
+```mermaid
+flowchart TD
+    A["Apply desired state"] --> B["Resource Test"]
+    B --> C{"State matches?"}
+    C -->|Yes| D["Report in desired state"]
+    C -->|No| E["Resource Set"]
+    E --> F{"Set succeeded?"}
+    F -->|No| G["Record error and diagnose"]
+    F -->|Yes| B
+    D --> H["Later consistency check or manual test"]
+    H --> B
+```
 
 ```powershell
 Start-DscConfiguration -Path C:\LabDscSource\MOF -Wait -Verbose

@@ -16,11 +16,19 @@ Feature availability varies by build/edition; check current role docs and Server
 
 ## 2. IIS — web request, application process and authentication
 
-```text
-Client -> DNS -> TCP/TLS -> HTTP.sys (kernel HTTP listener)
- -> IIS binding/Site -> WAS / app pool -> w3wp.exe -> application
- -> auth module / token -> app/file/database authorization -> HTTP response
- -> W3C file and provider/application logs
+**Web request, process identity and separate evidence.**
+
+```mermaid
+flowchart TD
+    A["HTTP client"] --> B["DNS, TCP and TLS"]
+    B --> C["HTTP.sys listener and site binding"]
+    C --> Q["Request queue for application pool"]
+    W["WAS manages worker lifetime"] -.-> P["w3wp process"]
+    Q --> P
+    P --> T["Authentication module and security context"]
+    T --> R["Application, file or database authorization"]
+    R --> H["HTTP response"]
+    P --> L["W3C and provider/application logs"]
 ```
 
 IIS uses Windows Process Activation Service (WAS) and World Wide Web Publishing Service (W3SVC). Sites map host name/IP/port/protocol bindings to applications and virtual directories; app pool provides process isolation and identity. Configuration hierarchy includes server applicationHost.config under %windir%\System32\inetsrv\config and web.config in eligible content/config directories. Delegation determines which settings can be overridden. An app pool virtual identity IIS AppPool\PoolName can be ACLed locally; network identity often computer account for application pool identity. Windows authentication uses Negotiate/Kerberos/NTLM as configured, Anonymous may use IUSR or app pool identity depending on setting, Basic sends credentials protected only with TLS and approved policy, certificate and app-level auth are separate. Do not enable all auth providers.
@@ -42,6 +50,29 @@ Get-Process w3wp -ErrorAction SilentlyContinue
 Inspect selected site > Logging: W3C format, fields, rollover time/size and actual directory. W3C sc-status, sc-substatus, sc-win32-status and time-taken answer different layers. HTTP.sys errors may appear in HTTPERR logs, before IIS application handling; Failed Request Tracing (FREB) requires installed role service/config and can contain sensitive data. Test expected 200, known nonexistent path 404, and separate allowed Windows auth experiment on designated app. 401 is authentication challenge/failure, 403 access denied by policy, 500 server/application failure; inspect substatus rather than assuming exact cause. Do not overwrite another site's binding or certificate. See [AD FS](../../ad-fs/docs/ad-fs-complete.md) for federation and [log lifecycle](../../logging/docs/log-lifecycle.md) for W3C rotation.
 
 ## 3. NPS / RADIUS — network access decisions
+
+**Network access decision through a RADIUS policy server.**
+
+```mermaid
+sequenceDiagram
+    participant C as Network supplicant
+    participant N as Network access device
+    participant P as NPS RADIUS server
+    participant D as AD DS or configured identity source
+    C->>N: Request network authentication
+    N->>P: RADIUS Access-Request
+    P->>D: Validate identity and group as applicable
+    D-->>P: Result
+    P->>P: Evaluate connection and network policy
+    alt Authorized
+        P-->>N: Access-Accept with applicable attributes
+        N-->>C: Permit configured network access
+    else Not authorized
+        P-->>N: Access-Reject
+        N-->>C: Deny access
+    end
+    N->>P: Accounting records if configured
+```
 
 802.1X client/supplicant connects to authenticator (switch, access point or VPN server). Authenticator sends RADIUS Access-Request to NPS acting as authentication/authorization/accounting server. NPS checks configured RADIUS client/shared secret, connection request policy, network policy (order, conditions, constraints, auth methods), AD group/user state and possibly certificates/EAP. Access-Accept/Reject/Challenge is returned to the authenticator, which enforces access; accounting records describe usage separately. Common ports UDP 1812 auth and 1813 accounting, old 1645/1646 only if agreed. Do not expose RADIUS broadly or send real shared secrets in command lines.
 

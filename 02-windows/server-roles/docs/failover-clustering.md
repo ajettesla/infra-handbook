@@ -6,15 +6,21 @@ Read [Hyper-V](hyper-v.md), [iSCSI](../../storage/docs/iscsi-dedup.md) and [AD D
 
 ## 1. Architecture and terminology
 
-```text
-Client -> clustered service name / IP / DNS
-                |
-       Cluster group (role)
-        resources + dependencies
-                |
-       current owner CLUS01 <-> CLUS02 possible owner
-          shared or replicated supported storage
-      quorum voting / witness / network and membership
+**Clustered role ownership, storage and quorum.**
+
+```mermaid
+flowchart TD
+    C["SMB client"] --> N["Clustered service name and IP"]
+    N --> R["Cluster resource group"]
+    R -->|"Current owner"| A["CLUS01"]
+    R -.->|"Possible owner"| B["CLUS02"]
+    A <-->|"Membership and heartbeat"| B
+    A --> D["Validated shared storage"]
+    B -.-> D
+    A --> Q["Quorum calculation"]
+    B --> Q
+    W["Independent witness vote"] --> Q
+    Q -->|"Membership permits role"| R
 ```
 
 Node is a server participating in cluster membership. Resource is a managed unit (disk, IP, network name, supported service). Group/role is collection of resources that moves together. Dependency controls startup ordering, for example network name depends on IP. Cluster service maintains membership, resource health, cluster database and coordination. Resource monitor/health checks can restart or move roles. Multiple nodes do not make a service active on all of them unless supported role design says so.
@@ -125,6 +131,24 @@ Get-FileHash '\\HBFILES\Proof\marker.txt'
 Unauthorized user should not be able to write. A successful role Online is not proof SMB or client permissions work.
 
 ## 7. Planned failover and maintenance
+
+**Controlled movement of one clustered file-server role.**
+
+```mermaid
+sequenceDiagram
+    participant C as Test client
+    participant A as Owner CLUS01
+    participant M as Cluster service
+    participant B as CLUS02
+    C->>A: Read marker through clustered UNC
+    M->>A: Take role resources offline in dependency order
+    A-->>M: Ownership released
+    M->>B: Bring role resources online
+    B-->>M: Role online and owned
+    C->>B: Reconnect through same clustered UNC
+    B-->>C: Return marker
+    Note over C,B: Compare hashes and observed interruption
+```
 
 Record owner, timestamp, client hash and current health. Move only named lab role to the other healthy node via Failover Cluster Manager Move > Select Node, or:
 
