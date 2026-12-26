@@ -4,7 +4,7 @@
 
 [67-module Windows course map](#windows-course-map) · [KVM and GNS3](../../labs/docs/labs-complete.md) · [Detection cases](../../detections/docs/detections-complete.md) · [Investigation guide](../../forensics/docs/forensics-complete.md)
 
-**[PowerShell book](../../powershell/docs/00-index.md)** · [First command](../../powershell/docs/00-index.md#11-ask-one-question) · [Services](../../services/docs/00-index.md) · [Scheduled reports](../../scheduled-tasks/docs/00-index.md) · [Shell logging](../../powershell/docs/00-index.md#92-find-the-right-powershell-log)
+**[PowerShell book](../../powershell/docs/powershell-complete.md)** · [First command](../../powershell/docs/powershell-complete.md#11-ask-one-question) · [Services](../../services/docs/services-complete.md) · [Scheduled reports](../../scheduled-tasks/docs/scheduled-tasks-complete.md) · [Shell logging](../../powershell/docs/powershell-complete.md#92-find-the-right-powershell-log)
 
 **[Windows networking book](../../networking/docs/networking.md)** · [First connection](../../networking/docs/networking.md#13-make-one-connection-and-watch-it-close) · [Ports](../../networking/docs/networking.md#65-map-requests-to-the-right-destination) · [Network evidence](../../networking/docs/networking.md#part-9-network-evidence)
 
@@ -14,7 +14,7 @@ Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sig
 
 ## Reading order
 
-- **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell from your first command](../../powershell/docs/00-index.md) and [event logging](../../logging/docs/logging.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
+- **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell from your first command](../../powershell/docs/powershell-complete.md) and [event logging](../../logging/docs/logging.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
 - **Domain lab** — assign the [server address](../../networking/docs/networking.md#33-set-the-first-server-address), [create the forest](../../active-directory/docs/active-directory-complete.md), then return to DHCP authorization and client enrollment. Add FS01 before testing group permissions on a share.
 - **Security monitoring** — choose the [audit settings](../../logging/docs/logging.md#75-audit-settings-by-role) that match your server role. Compare [raw events](../../logging/docs/logging.md#81-read-xml-and-follow-a-session) with their [forwarded copies](../../collection/docs/collection-complete.md).
 - **Investigation practice** — use the [workbook](../../labs/docs/labs-complete.md) to distinguish failed authentication, denied access and missing logs.
@@ -29,7 +29,7 @@ The examples use an isolated network and disposable identities. Review commands 
 |---|---|---|---|
 | 01 | [Server editions and first lab](../../basics/docs/01-server-basics.md) | Select a Windows edition and prepare an isolated Windows Server 2022 lab on KVM. | draft |
 | 02 | [Boot and performance](../../internals/docs/internals-complete.md) | Locate a startup problem and connect a running service to its process, CPU, memory and disk activity. | draft |
-| 03 | [PowerShell and automation](../../powershell/docs/00-index.md) | Work with PowerShell objects, read named XML fields and verify a two-channel report. | Local report checked |
+| 03 | [PowerShell and automation](../../powershell/docs/powershell-complete.md) | Work with PowerShell objects, read named XML fields and verify a two-channel report. | Local report checked |
 | 04 | [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) | Read an existing System event in PowerShell and Event Viewer. | draft |
 
 ### Local administration
@@ -37,7 +37,7 @@ The examples use an isolated network and disposable identities. Review commands 
 | # | Guide | What you will do | Status |
 |---|---|---|---|
 | 05 | [Users, groups and permissions](../../accounts/docs/accounts-complete.md) | Create local identities and design group-based access for a file server and a managed service. | draft |
-| 06 | [Storage, file systems and SMB](../../storage/docs/00-index.md) | Map Linux LVM concepts to Windows disks and pools, then publish a read-only share. | draft |
+| 06 | [Storage, file systems and SMB](../../storage/docs/storage-complete.md) | Map Linux LVM concepts to Windows disks and pools, then publish a read-only share. | draft |
 | 07 | [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md) | Observe a Registry write and verify a scheduled report under a known identity. | draft |
 
 ### Networking and identity
@@ -70,8 +70,8 @@ The examples use an isolated network and disposable identities. Review commands 
 ## Related
 
 - [Linux storage and LVM](../../../01-linux/storage/docs/03-storage-and-lvm.md)
-- [Scripting](../../../11-scripting/overview/docs/overview-complete.md)
-- [Security](../../../08-security/overview/docs/overview-complete.md)
+- [Scripting](../../../11-scripting/overview/docs/00-index.md)
+- [Security](../../../08-security/overview/docs/00-index.md)
 - [SIEM and detection engineering](../../../08-security/siem/docs/00-index.md)
 
 ---
@@ -113,7 +113,7 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | 1 | Windows editions and installation | [Server setup](../../basics/docs/01-server-basics.md) · [KVM and GNS3](../../labs/docs/labs-complete.md) | Record client and server build, edition, management tools and role choices on two isolated guests |
 | 2 | Windows internals | [Processes](../../internals/docs/internals-complete.md) · [Boot and resources](../../internals/docs/internals-complete.md) | Follow a file read from a process to the disk and identify the service host by ID |
 | 3 | Boot and shutdown | [Boot and resources](../../internals/docs/internals-complete.md) · [Processes](../../internals/docs/internals-complete.md) | Build a startup timeline and separate a planned restart from an unexpected power loss |
-| 4 | File systems and storage | [6.15 · NTFS files and network shares](../../logging/docs/logging.md#615-ntfs-files-and-network-shares) · [Storage and SMB](../../storage/docs/00-index.md) | Trace a volume to its disk, check its file system and explain a file access result |
+| 4 | File systems and storage | [6.15 · NTFS files and network shares](../../logging/docs/logging.md#615-ntfs-files-and-network-shares) · [Storage and SMB](../../storage/docs/storage-complete.md) | Trace a volume to its disk, check its file system and explain a file access result |
 | 5 | Registry | [Registry paths](../../registry/docs/registry-complete.md) · [File and Registry audits](../../logging/docs/logging.md#614-registry-value-auditing) | Compare both Registry views and capture a change to a disposable value |
 
 ## Part 2 · Administration and access
@@ -121,10 +121,10 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
 | 6 | Users, groups and identities | [Accounts](../../accounts/docs/accounts-complete.md) · [Tokens and rights](../../accounts/docs/accounts-complete.md) | Identify a local user, domain user and service by SID and show group membership |
-| 7 | Access control | [Tokens and rights](../../accounts/docs/accounts-complete.md) · [Storage and SMB](../../storage/docs/00-index.md) | Compare the current token, share rules and file rules for the same user |
-| 8 | Windows services | [6.19 · Service installation and state](../../logging/docs/logging.md#619-service-installation-and-state) · [Service identity](../../services/docs/00-index.md) · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts) | Resolve a service to its account, start type, process and state history |
-| 9 | Task Scheduler | [6.20 · Scheduled task changes and execution](../../logging/docs/logging.md#620-scheduled-task-changes-and-execution) · [Task history](../../scheduled-tasks/docs/00-index.md) · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts) | Compare task registration, actual execution and a fresh output file |
-| 10 | PowerShell and scripting | [PowerShell book](../../powershell/docs/00-index.md) · [Execution context](../../powershell/docs/00-index.md#71-compare-execution-contexts) | Create a report from named XML fields and run it in an unattended session |
+| 7 | Access control | [Tokens and rights](../../accounts/docs/accounts-complete.md) · [Storage and SMB](../../storage/docs/storage-complete.md) | Compare the current token, share rules and file rules for the same user |
+| 8 | Windows services | [6.19 · Service installation and state](../../logging/docs/logging.md#619-service-installation-and-state) · [Service identity](../../services/docs/services-complete.md) · [Execution context](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) | Resolve a service to its account, start type, process and state history |
+| 9 | Task Scheduler | [6.20 · Scheduled task changes and execution](../../logging/docs/logging.md#620-scheduled-task-changes-and-execution) · [Task history](../../scheduled-tasks/docs/scheduled-tasks-complete.md) · [Execution context](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) | Compare task registration, actual execution and a fresh output file |
+| 10 | PowerShell and scripting | [PowerShell book](../../powershell/docs/powershell-complete.md) · [Execution context](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) | Create a report from named XML fields and run it in an unattended session |
 | 11 | WMI and CIM | [Remote access](../../remote-management/docs/remote-management.md) · [Remote logs](../../logging/docs/logging.md#610-wmi-and-winrm-logging) | Record the transport, namespace permission and result of a read-only query |
 | 12 | Remote management | [6.11 · Remote Desktop and gateway sessions](../../logging/docs/logging.md#611-remote-desktop-and-gateway-sessions) · [Remote access](../../remote-management/docs/remote-management.md) · [Remote logs](../../logging/docs/logging.md#610-wmi-and-winrm-logging) | Distinguish a listener failure from an authentication or permission failure |
 
@@ -162,7 +162,7 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|
 | 27 | Certificates and trust | [Certificates](../../certificates/docs/certificates-complete.md) · [Issuance and mapping](../../certificates/docs/certificates-complete.md) | Check a certificate chain, purpose, host name, private key location and expiry |
-| 28 | AD Certificate Services | [Issuance and mapping](../../certificates/docs/certificates-complete.md) · [CA audit filter](../../logging/docs/logging.md#69-ad-cs-issuance-and-template-auditing) | Identify certificate authority, template and request ID from request through issue |
+| 28 | AD Certificate Services | [Issuance and mapping](../../certificates/docs/certificates-complete.md) · [CA audit filter](../../logging/docs/logging.md#610-ad-cs-issuance-and-template-auditing) | Identify certificate authority, template and request ID from request through issue |
 
 ## Part 7 · Federation and AD FS
 
@@ -179,7 +179,7 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 |---|---|---|---|
 | 33 | Other directory services | [Service roles](../../server-roles/docs/server-roles-complete.md) · [Server roles](../../server-roles/docs/server-roles-complete.md) | Choose a directory or rights service and identify its account store and evidence |
 | 34 | IIS | [6.22 · IIS access logs and request tracing](../../logging/docs/logging.md#622-iis-access-logs-and-request-tracing) · [Service roles](../../server-roles/docs/server-roles-complete.md) | Connect a site binding, worker identity, HTTP result and access log |
-| 35 | File servers and DFS | [6.15 · NTFS files and network shares](../../logging/docs/logging.md#615-ntfs-files-and-network-shares) · [Storage and SMB](../../storage/docs/00-index.md) · [Service roles](../../server-roles/docs/server-roles-complete.md) | Resolve a namespace to its target and compare share access with actual file use |
+| 35 | File servers and DFS | [6.15 · NTFS files and network shares](../../logging/docs/logging.md#615-ntfs-files-and-network-shares) · [Storage and SMB](../../storage/docs/storage-complete.md) · [Service roles](../../server-roles/docs/server-roles-complete.md) | Resolve a namespace to its target and compare share access with actual file use |
 | 36 | Network Policy Server | [6.12 · NPS, RADIUS and VPN accounting](../../logging/docs/logging.md#612-nps-radius-and-vpn-accounting) · [Service roles](../../server-roles/docs/server-roles-complete.md) | Explain a RADIUS decision using its policy, client and reason code |
 | 37 | Other Windows roles | [Server roles](../../server-roles/docs/server-roles-complete.md) · [Service roles](../../server-roles/docs/server-roles-complete.md) · [Service logs](../../logging/docs/logging.md#61-choose-a-service-and-check-its-channels) | Choose one role and record its dependencies, health check, log and recovery owner |
 
@@ -199,7 +199,7 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | 42 | Event Log service | [1.1 · What a log records](../../logging/docs/logging.md#11-what-a-log-records) · [Policy and channels](../../logging/docs/logging.md#32-save-settings-before-a-change) · [Source inventory](../../logging/docs/logging.md#73-source-inventory-and-field-reference) | Find an enabled channel, publisher, storage path, oldest event and overwrite policy |
 | 43 | Event XML | [1.4 · Read the parts of one event](../../logging/docs/logging.md#14-read-the-parts-of-one-event) · [Read XML](../../logging/docs/logging.md#81-read-xml-and-follow-a-session) · [Source inventory](../../logging/docs/logging.md#73-source-inventory-and-field-reference) | Extract a header, user and session from one 4624 without relying on field positions |
 | 44 | Advanced Audit Policy | [3.1 · Decide which actions to audit](../../logging/docs/logging.md#31-decide-which-actions-to-audit) · [Audit settings](../../logging/docs/logging.md#75-audit-settings-by-role) · [Policy and channels](../../logging/docs/logging.md#32-save-settings-before-a-change) | Compare intended Group Policy with effective success and failure settings |
-| 45 | Security and System event IDs | [One row per ID](../../logging/docs/logging.md#71-read-74-windows-security-and-system-event-ids) · [Settings by event ID](../../logging/docs/logging.md#72-windows-logging-settings-by-event-id) · [Sign-in evidence](../../logging/docs/logging.md#67-ntlm-kerberos-and-logon-results) | Locate an event by channel and ID and explain the two unused Kerberos event definitions |
+| 45 | Security and System event IDs | [One row per ID](../../logging/docs/logging.md#71-read-75-windows-security-and-system-event-ids) · [Settings by event ID](../../logging/docs/logging.md#72-windows-logging-settings-by-event-id) · [Sign-in evidence](../../logging/docs/logging.md#67-ntlm-kerberos-and-logon-results) | Locate an event by channel and ID and explain the two unused Kerberos event definitions |
 
 ## Part 11 · Log sources
 
@@ -274,7 +274,7 @@ Use the role names to search the official catalogs. Check the current exam, reti
 | Security operations | Parts 10–14 and 18 | Microsoft Security Operations Analyst, GIAC Certified Detection Analyst and [CompTIA](https://www.comptia.org/en-us/certifications/) Security+ or CySA+ |
 | Investigation | Parts 11–15 and 17 | GIAC Certified Forensic Examiner for host evidence and Certified Forensic Analyst for incident investigation |
 
-Return to the [Windows overview](00-index.md) for the original short route through the handbook.
+Return to the [Windows overview](#windows-overview-and-course-map) for the original short route through the handbook.
 
 ---
 
