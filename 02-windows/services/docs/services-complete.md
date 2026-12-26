@@ -295,42 +295,49 @@ Counting host processes gives the wrong service count. Always map PID to service
 
 ## 7. Controlled Change on a Lab Service
 
-Use a disposable application service on an isolated lab member. Never change a core OS service on a working machine.
-
-1. Record the current configuration:
+Use an existing, disposable application service on an isolated lab member. Do not select Windows Time (W32Time), core operating-system services or a service with dependent workloads. This exercise changes the startup contract only, not the running state. Record the original state and restore the exact startup type, including delayed automatic start.
 
 ```powershell
-$name = 'W32Time'  # Replace with your lab service name
-$before = Get-CimInstance Win32_Service -Filter "Name='$name'"
-$before | Select-Object Name, State, StartMode, StartName, PathName, DelayedAutoStart |
+$name = Read-Host 'Name of your disposable application service'
+if ($name -notmatch '^[A-Za-z0-9_.-]+$' -or $name -eq 'W32Time') {
+    throw 'Select only your disposable application service.'
+}
+$before = Get-CimInstance Win32_Service -Filter "Name='$name'" -ErrorAction Stop
+if (-not $before -or $before.StartMode -notin 'Auto','Manual','Disabled') {
+    throw 'Service missing or unsupported startup mode.'
+}
+$regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\$name"
+$delayed = (Get-ItemProperty -LiteralPath $regPath -Name DelayedAutoStart -ErrorAction SilentlyContinue).DelayedAutoStart -eq 1
+$original = switch ($before.StartMode) {
+    'Auto' { if ($delayed) { 'delayed-auto' } else { 'auto' } }
+    'Manual' { 'demand' }
+    'Disabled' { 'disabled' }
+}
+$before | Select-Object Name, State, StartMode, StartName, PathName,
+    @{n='DelayedAutoStart';e={$delayed}} |
     Export-Csv "$HOME\service-before.csv" -NoTypeInformation
-```
-
-2. Change one setting. For example, switch from Automatic to Manual:
-
-```powershell
-Set-Service -Name $name -StartupType Manual
-Get-Service -Name $name | Select-Object Name, StartType, Status
-```
-
-3. Confirm the change took effect:
-
-```powershell
 sc.exe qc $name
-Get-WinEvent -FilterHashtable @{
-    LogName='System'
-    ProviderName='Service Control Manager'
-    Id=7040
-    StartTime=(Get-Date).AddMinutes(-5)
-} | Select-Object TimeCreated, Message
+$begin = Get-Date
+$trial = if ($before.StartMode -eq 'Manual') { 'disabled' } else { 'demand' }
+try {
+    sc.exe config $name start= $trial
+    if ($LASTEXITCODE -ne 0) { throw 'Startup change failed.' }
+    sc.exe qc $name
+    Get-WinEvent -FilterHashtable @{
+        LogName='System'; ProviderName='Service Control Manager'
+        Id=7040; StartTime=$begin
+    } -ErrorAction SilentlyContinue | Select-Object TimeCreated, Message
+}
+finally {
+    sc.exe config $name start= $original
+    if ($LASTEXITCODE -ne 0) { throw 'Restore failed: check saved service-before.csv.' }
+    sc.exe qc $name
+    Get-CimInstance Win32_Service -Filter "Name='$name'" |
+        Select-Object Name, State, StartMode, DelayedAutoStart
+}
 ```
 
-4. Restore the original setting:
-
-```powershell
-Set-Service -Name $name -StartupType Automatic
-Get-Service -Name $name | Select-Object Name, StartType, Status
-```
+Compare the saved state, start mode and delayed flag with the final query. `sc.exe config` requires a space after `start=`. On a disabled service, changing startup type does not itself start the process; on a running service, changing its startup setting does not stop it. If an external actor changed the state, investigate separately; do not blindly restart. If the console was interrupted before `finally`, restore the saved mode manually. A service configuration event is evidence of a change, not proof the service produced its intended result.
 
 ## 8. Service Dependencies and Recovery
 
@@ -401,46 +408,6 @@ Use a separate, vendor-supported lab application with a documented health check.
 
 **Test scope.** The Windows check reads service information and dependencies. It leaves service settings unchanged. The restart, audit changes and application checks require a separate lab.
 
-## Verify
-
-- The configured binary path matches the actual running process.
-- The start mode and account are recorded before and after any change.
-- A state change appears in the System channel with the correct event ID.
-- A startup-type change produces a 7040 record.
-- The service reaches the expected state after a controlled restart.
-- Dependencies are healthy and recovery actions are documented.
-
-## Troubleshooting
-
-| Symptom | Likely cause | First check |
-|---|---|---|
-| Service will not start | Missing logon right, wrong password, or dependency failure | `sc.exe qc` for the account, Event ID 7000 or 7001 in System |
-| Service starts then stops | Application crash, missing file, or immediate exit | Check Application log, `PathName` exists, and the process PID appears briefly |
-| No 4697 for a known installation | Audit Security System Extension not enabled | `auditpol.exe /get /subcategory:"Security System Extension"` |
-| Shared host shows wrong service count | Multiple services in one svchost | Map PID to service name with `tasklist /svc` |
-| Service runs but cannot reach a share | Computer account or gMSA lacks permission | Check the remote ACL for `DOMAIN\MachineName$` or the gMSA name |
-
-## References
-
-- [Service Control Manager](https://learn.microsoft.com/en-us/windows/win32/services/service-control-manager)
-- [Service entry point](https://learn.microsoft.com/en-us/windows/win32/services/service-entry-point)
-- [Service security and access rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)
-
-
-- [Service user accounts](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts) · Microsoft
-- [Configuring a service to run under a user account](https://learn.microsoft.com/en-us/windows/win32/services/configuring-a-service-to-run-under-a-user-account) · Microsoft
-- [Group Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/group-managed-service-accounts-overview) · Microsoft
-- [4697: A service was installed in the system](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) · Microsoft
-- [Service Control Manager events](https://learn.microsoft.com/en-us/windows/win32/eventlog/service-control-manager-events) · Microsoft
-- Continue with [Trace a task from registration to output](../../scheduled-tasks/docs/scheduled-tasks-complete.md).
-- [Windows course map](../../overview/docs/overview-complete.md)
-
----
-
-*This chapter consolidates service identification, startup behavior, work verification, history reconstruction, accounts, shared hosts, controlled changes, dependencies and recovery into one complete guide for Windows services administration.*
-
----
-
 ## 11. Service administration command map and troubleshooting layers
 
 The SCM database stores startup settings separately from each running process. Use supported APIs rather than modifying the registry. A service name is case-insensitive; a display name is localized. Startup type, delayed startup, triggers, recovery actions, dependency graph, service object ACL and binary ACL are independent.
@@ -474,3 +441,37 @@ The driver list is not the same as ordinary services. Some per-user service regi
 **Read-only cross-layer lab:** choose W32Time, record startup type and trigger, map process to its services with tasklist.exe /svc, open [Resource Monitor](../../tools/docs/system-and-performance.md) and filter the PID only if running. Query System SCM events during the time range; compare with Windows Time logs and w32tm /query /status. A shared svchost connection cannot automatically be attributed to W32Time solely by PID.
 
 Reference: [Service Control Manager](https://learn.microsoft.com/windows/win32/services/service-control-manager), [Service functions](https://learn.microsoft.com/windows/win32/services/service-functions).
+
+## Verify
+
+- The configured binary path matches the actual running process.
+- The start mode and account are recorded before and after any change.
+- A state change appears in the System channel with the correct event ID.
+- A startup-type change produces a 7040 record.
+- The service reaches the expected state after a controlled restart.
+- Dependencies are healthy and recovery actions are documented.
+
+## Troubleshooting
+
+| Symptom | Likely cause | First check |
+|---|---|---|
+| Service will not start | Missing logon right, wrong password, or dependency failure | `sc.exe qc` for the account, Event ID 7000 or 7001 in System |
+| Service starts then stops | Application crash, missing file, or immediate exit | Check Application log, `PathName` exists, and the process PID appears briefly |
+| No 4697 for a known installation | Audit Security System Extension not enabled | `auditpol.exe /get /subcategory:"Security System Extension"` |
+| Shared host shows wrong service count | Multiple services in one svchost | Map PID to service name with `tasklist /svc` |
+| Service runs but cannot reach a share | Computer account or gMSA lacks permission | Check the remote ACL for `DOMAIN\MachineName$` or the gMSA name |
+
+## References
+
+- [Service Control Manager](https://learn.microsoft.com/en-us/windows/win32/services/service-control-manager)
+- [Service entry point](https://learn.microsoft.com/en-us/windows/win32/services/service-entry-point)
+- [Service security and access rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)
+
+
+- [Service user accounts](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts) · Microsoft
+- [Configuring a service to run under a user account](https://learn.microsoft.com/en-us/windows/win32/services/configuring-a-service-to-run-under-a-user-account) · Microsoft
+- [Group Managed Service Accounts overview](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/group-managed-service-accounts-overview) · Microsoft
+- [4697: A service was installed in the system](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) · Microsoft
+- [Service Control Manager events](https://learn.microsoft.com/en-us/windows/win32/eventlog/service-control-manager-events) · Microsoft
+- Continue with [Trace a task from registration to output](../../scheduled-tasks/docs/scheduled-tasks-complete.md).
+- [Windows course map](../../overview/docs/overview-complete.md)

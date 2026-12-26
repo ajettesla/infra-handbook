@@ -8,6 +8,16 @@ This chapter provides a complete guide to Windows authentication, from naming th
 
 Authentication answers **who are you?** Authorization answers **what may you do?** Auditing answers **which operation was recorded?** The three can succeed or fail independently. A correct password does not grant administrator permissions; a successful sign-in on CL01 is not proof of access to FS01.
 
+<a id="6-local-sign-in-path"></a>
+
+### 1.0 Start with local sign-in
+
+LogonUI loads a credential provider for the selected tile. Winlogon coordinates interactive sign-in. The Local Security Authority in LSASS uses authentication packages and policy to determine an identity and logon session. A local account can be validated against the machine SAM. Domain credentials normally involve a DC. When the DC is unavailable, a permitted cached interactive sign-in can use locally cached verification data. That lets the user reach the desktop but cannot guarantee current access to a network resource.
+
+Applications request Windows authentication through SSPI [Security Support Provider Interface]. Negotiate selects a mutually available package, commonly Kerberos for a correctly named domain service, sometimes NTLM when policy and circumstances allow it. An application can request one package directly. Credential Manager stores certain saved credentials. DPAPI [Data Protection API] protects data using user or machine context. Windows Hello for Business uses a key associated with a device and user. Its PIN unlocks local use of the key. It is not a domain password sent to every service. Smart cards similarly need an accessible key, certificate trust and a supported identity mapping.
+
+Before joining a domain, sign in with your existing local test account (for example `.\LabReader`). Read the token with `whoami.exe /all` and verify its local SID with `Get-LocalUser -Name LabReader` in an authorized administrative shell. A successful local sign-in does not require the domain controller. Logon type 2 describes an interactive console sign-in; the full type table follows in section 2. Compare the process identity and the account store before adding Kerberos or NTLM.
+
 ### 1.1 Components and boundaries
 
 | Component | Purpose | Where |
@@ -213,23 +223,31 @@ For a short DC audit, record the existing DWORD `16 LDAP Interface Events` under
 
 Expensive searches are a different investigation. The `15 Field Engineering` category at level 5 with applicable search thresholds can generate 1644 in Directory Service. This can be very noisy. Use a bounded window on a test DC, preserve the original value and inspect entries visited versus returned, filter and client. A legitimate but poorly indexed query can be expensive. Restore your original diagnostic level. Plan signing and binding enforcement after checking every application owner and testing compatible clients.
 
-## 6. Local Sign-In Path
+## 6. Authentication abuse and defensive investigation
 
-LogonUI loads a credential provider for the selected tile. Winlogon coordinates interactive sign-in. The Local Security Authority in LSASS uses authentication packages and policy to determine an identity and logon session. A local account can be validated against the machine SAM. Domain credentials normally involve a DC. When the DC is unavailable, a permitted cached interactive sign-in can use locally cached verification data. That lets the user reach the desktop but cannot guarantee current access to a network resource.
+### Kerberoasting: weak service account keys
 
-Applications request Windows authentication through SSPI [Security Support Provider Interface]. Negotiate selects a mutually available package, commonly Kerberos for a correctly named domain service, sometimes NTLM when policy and circumstances allow it. An application can request one package directly. Credential Manager stores certain saved credentials. DPAPI [Data Protection API] protects data using user or machine context. Windows Hello for Business uses a key associated with a device and user. Its PIN unlocks local use of the key. It is not a domain password sent to every service. Smart cards similarly need an accessible key, certificate trust and a supported identity mapping.
+A domain user can legitimately request a service ticket for a registered SPN [service principal name]. The service portion is protected using a key associated with the service identity. A stolen or collected ticket can be subjected to offline password guesses; success depends on the strength of the service account's secret, not on how many online sign-in failures the domain allows. AES helps but does not make a weak password safe. This differs from a forged ticket and does not mean every service-ticket request is hostile.
 
-| 4624 logon type | Meaning and useful check |
-|---|---|
-| 0 | System context, often startup related |
-| 2 | Interactive console sign-in. Check destination and account authority. |
-| 3 | Network access. Could be SMB, remote management or an application. Identify the service independently. |
-| 4 / 5 | Batch job / service. Compare task principal or service account. |
-| 7 | Unlock of an existing workstation session |
-| 8 | NetworkCleartext. Credentials were supplied in clear form to an authentication package. TLS may still protect network transport. |
-| 9 | NewCredentials. Local token can retain the existing identity while outbound requests use different credentials. |
-| 10 | RemoteInteractive, commonly RDP. Look for session manager events. |
-| 11 / 12 / 13 | CachedInteractive, CachedRemoteInteractive, CachedUnlock. Occurrence depends on the path and build. |
+Monitor DC Security 4769 with Kerberos service-ticket auditing enabled, comparing unusual request volumes, requesting accounts, SPNs and encryption types against an approved baseline. RC4 is a review signal, not proof; AES tickets can also be targets. Prefer gMSAs where supported, long unique managed secrets, modern supported encryption and least privilege. Inventory SPN owners and investigate unexpected changes with the AD team. Normal service use also generates 4769.
+
+### Pass-the-hash: misuse of an NTLM-equivalent secret
+
+NTLM authentication proves knowledge of a credential-derived secret through a challenge/response exchange. If that secret is compromised, it may be misused to authenticate without ever recovering the clear-text password. It is not the same as guessing a Kerberos service account password or relaying a live authentication exchange. Access still depends on the identity's rights and the target's policy.
+
+Limit privileged logon to approved administration hosts, use Windows LAPS for unique local administrator passwords, deploy Credential Guard where supported, and inventory and reduce NTLM with the staged process in section 4. On the destination, compare Security 4624 type 3 (network), authentication package, source and account with process/service/file evidence; inspect 4776 on the validating authority where applicable. These records cannot prove whether the user had a password or a hash. Correlate with endpoint credential compromise alerts and ownership before reaching a conclusion.
+
+```mermaid
+flowchart TD
+    A["Authentication evidence"] --> B["Kerberos service ticket requests"]
+    A --> C["NTLM network logon"]
+    B --> D["4769 + SPN owner + baseline"]
+    C --> E["4624 destination + 4776 authority"]
+    D --> F["Correlate with account, host and endpoint evidence"]
+    E --> F
+```
+
+Further reading: [Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/), [Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview), [event 4769](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769). See [networking](../../networking/docs/networking.md#64-follow-the-file-request-from-both-ends) for the separate SMB relay boundary.
 
 ## 7. NTLM in the Same Environment
 
@@ -273,6 +291,22 @@ On an isolated member with a local test account, one normal local-account networ
 - **4740** reports lockout. CallerComputerName can point to an intermediary [system forwarding the request]. Inspect jobs and stored credentials before interpreting repeated failures.
 
 For 4625 inspect both Status and SubStatus. Examples include 0xC0000064 unknown user, 0xC000006A wrong password, 0xC0000234 locked out, 0xC0000072 disabled, 0xC000015B requested logon type not granted. A generic status can conceal detail. Kerberos errors have a separate code system. Never reuse a Windows NTSTATUS lookup for a KDC failure code.
+
+## Authentication tools by decision and failure boundary
+
+| Decision | Tool | What is not proved |
+|---|---|---|
+| Local token | whoami /all, Task Manager Details | network server token may differ |
+| Domain member trust | Test-ComputerSecureChannel (member only), nltest /sc_query:lab.example | not user's password |
+| DC locator/time | nltest /dsgetdc:lab.example, Resolve-DnsName, w32tm /query /status | ticket issuance not guaranteed |
+| Kerberos cache | klist (current session) | ticket use or new issuance at destination |
+| SPN ownership | setspn -Q specific SPN | target service config or access |
+| LDAP | ldp.exe secure bind and search, Test-NetConnection for port | TCP success not valid bind/TLS |
+| RDP/WinRM/SMB | matching service/client commands, logs on server | protocol listener not permission |
+| Certificates | certlm.msc, certutil, actual TLS client | certificate exists not valid service binding |
+| Web federation | AD FS/admin and Security, application validation logs | token issuance not app authorization |
+
+Use explicit on-premises identity names and approved credentials; never ask an ordinary user for passwords in a script. Inspect current logon type, package, target user, account domain and local logon ID in 4624/4625 before correlating. For a cached domain logon or existing service session, do not assume there must be a fresh DC ticket event. Compare negative test (read-only user denied write) with successful sign-in to distinguish authorization, authentication and network failures. See [network diagnostics](../../tools/docs/network-diagnostics.md) and [log archive operations](../../logging/docs/log-lifecycle.md) for proof retention. Do not clear tickets, reset trust or weaken NTLM/LDAP/TLS policy to debug a production path.
 
 ## Verify
 
@@ -325,25 +359,3 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 - [4625(F) An account failed to log on. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) · Microsoft
 - [AD and LDS diagnostic event logging - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-ad-and-lds-event-logging) · Microsoft
 - [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
-
----
-
-*This chapter provides comprehensive coverage of Windows authentication from sign-in paths and logon types to Kerberos, NTLM and LDAP tracing, consolidating all exercise stages into one complete guide for administrators and investigators.*
-
----
-
-## Authentication tools by decision and failure boundary
-
-| Decision | Tool | What is not proved |
-|---|---|---|
-| Local token | whoami /all, Task Manager Details | network server token may differ |
-| Domain member trust | Test-ComputerSecureChannel (member only), nltest /sc_query:lab.example | not user's password |
-| DC locator/time | nltest /dsgetdc:lab.example, Resolve-DnsName, w32tm /query /status | ticket issuance not guaranteed |
-| Kerberos cache | klist (current session) | ticket use or new issuance at destination |
-| SPN ownership | setspn -Q specific SPN | target service config or access |
-| LDAP | ldp.exe secure bind and search, Test-NetConnection for port | TCP success not valid bind/TLS |
-| RDP/WinRM/SMB | matching service/client commands, logs on server | protocol listener not permission |
-| Certificates | certlm.msc, certutil, actual TLS client | certificate exists not valid service binding |
-| Web federation | AD FS/admin and Security, application validation logs | token issuance not app authorization |
-
-Use explicit on-premises identity names and approved credentials; never ask an ordinary user for passwords in a script. Inspect current logon type, package, target user, account domain and local logon ID in 4624/4625 before correlating. For a cached domain logon or existing service session, do not assume there must be a fresh DC ticket event. Compare negative test (read-only user denied write) with successful sign-in to distinguish authorization, authentication and network failures. See [network diagnostics](../../tools/docs/network-diagnostics.md) and [log archive operations](../../logging/docs/log-lifecycle.md) for proof retention. Do not clear tickets, reset trust or weaken NTLM/LDAP/TLS policy to debug a production path.

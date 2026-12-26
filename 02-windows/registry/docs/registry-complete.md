@@ -56,7 +56,7 @@ A key resembles a folder. A value has a name, type and data. The default value i
 | `HKCR` | Combined user and machine class registrations for file associations and COM. Check the originating key before editing. |
 | `HKCC` | Current hardware profile view. |
 
-Machine hive files commonly reside under `%SystemRoot%\System32\Config`. User class settings can come from `AppData\Local\Microsoft\Windows\UsrClass.dat`. Transaction logs help recover consistent changes. A key's last-write time does not establish who changed a particular value. `REG_SZ` stores text, `REG_EXPAND_SZ` can contain variables, `REG_MULTI_SZ` stores several strings, `DWORD` and `QWORD` store 32 and 64 bit integers, `BINARY` holds bytes. An application expecting DWORD 1 may ignore the text "1".
+Machine hive files commonly reside under `%SystemRoot%\System32\Config`. User class settings can come from `AppData\Local\Microsoft\Windows\UsrClass.dat`. Transaction logs help recover consistent changes. Setting a Registry value updates its containing key's last-write timestamp. That is a key-level timestamp, not a per-value timestamp, and does not establish which value changed or who changed it. `REG_SZ` stores text, `REG_EXPAND_SZ` can contain variables, `REG_MULTI_SZ` stores several strings, `DWORD` and `QWORD` store 32 and 64 bit integers, `BINARY` holds bytes. An application expecting DWORD 1 may ignore the text "1".
 
 ### Hive Transaction Logs
 
@@ -130,6 +130,23 @@ Unless otherwise marked the following paths are relative to HKLM. These are insp
 | **Devices** | `SYSTEM\CurrentControlSet\Enum\USB` and `USBSTOR` | Compare device IDs, SetupAPI and 6416. Presence does not establish file transfer |
 | **Networks** | `SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList\Profiles` | Compare NetworkProfile events and adapter state before attributing a connection |
 
+#### Why attackers target startup entries
+
+Windows can launch configured applications when a user signs in. Run entries represent recurring logon startup, while RunOnce entries are intended for one-time execution with documented exceptions. A user-writable entry can allow unwanted software to start again at a later sign-in. Machine-wide placement does not automatically grant administrator privileges: execution typically inherits the signing-in user's context. Legitimate software also uses these keys.
+
+Inspect, without creating or changing any startup entry, from the intended user's session. On a 64-bit system compare both supported registry views where relevant.
+
+```powershell
+reg.exe query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run'
+reg.exe query 'HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+reg.exe query 'HKLM\Software\Microsoft\Windows\CurrentVersion\Run' /reg:64
+reg.exe query 'HKLM\Software\Microsoft\Windows\CurrentVersion\Run' /reg:32
+```
+
+A missing key can be normal. Use Sysinternals Autoruns (Logon tab) to review publisher, path and signature against an approved inventory. In an audited environment, Sysmon 12/13/14 can report registry object creation/deletion, value set and rename when configured; Security 4657 requires Registry auditing and a matching SACL. Later correlate a startup program with Sysmon 1 or Security 4688 when process recording was enabled. The key's last-write time changes when a value is set, but does not tell you which value changed, who changed it or whether the application ran. Preserve evidence before any approved cleanup.
+
+References: [Run and RunOnce](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys), [RegQueryInfoKey](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regqueryinfokeya), [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns), [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon).
+
 ## 4. Exercise with a Safe Target
 
 ### Using the 4657 Lab
@@ -192,42 +209,6 @@ For Group Policy Preferences use **Computer Configuration → Preferences → Wi
 5. A preference can leave the value behind after unlinking. Remove the test item, restore the old value and verify another refresh.
 6. Avoid Replace on shared keys.
 
-## Verify
-
-- The key owner, view and permission are recorded before any change.
-- Both 64-bit and 32-bit views are compared where redirection applies.
-- A value write produces the expected 4657 event with the correct object name and outcome.
-- A permission change produces 4670 where audited.
-- A SACL change produces 4907 where audited.
-- The disposable test key is restored or removed after testing.
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| Value appears missing | Wrong view (64 vs 32), wrong identity, or virtualization redirect | Compare `/reg:64` and `/reg:32`, check `whoami /user` |
-| No 4657 for a known write | Audit Object Access not enabled, or SACL missing on the key | `auditpol /get /subcategory:"Registry"`, check `(Get-Acl $key -Audit).Audit` |
-| 4657 shows wrong actor | Policy service or SYSTEM wrote the value | Compare GPO change record, check the subject SID in the event |
-| Value reverts after change | GPO preference overwrites local setting | Check Group Policy Results, unlink the test GPO, restore the value |
-| Last-write timestamp unchanged | Key-level timestamp does not track individual value writes | Compare value-specific evidence, not just the key timestamp |
-| Task runs manually only | Missing interactive session or batch right | Check the task principal and trigger conditions. |
-
-## References
-
-- [Registry hives](https://learn.microsoft.com/en-us/windows/desktop/SysInfo/registry-hives) · Microsoft
-- [Registry redirector](https://learn.microsoft.com/en-us/windows/desktop/WinProg64/registry-redirector) · Microsoft
-- [Registry virtualization](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-virtualization) · Microsoft
-- [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
-- [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
-- Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
-- [Windows course map](../../overview/docs/overview-complete.md) · [Windows logging book](../../logging/docs/logging.md]
-
----
-
-*This chapter consolidates Registry hierarchy, value types, observing changes, services, task scheduling, security reference paths, and Group Policy Preferences into one complete guide for Windows Registry investigation.*
-
----
-
 ## Registry architecture, tools and safe configuration
 
 Registry is a database organized as hives [persisted groups of keys]. Root names are views, not all separate disk files: HKCU maps to the currently loaded user hive under HKU, HKCR merges machine and user Classes views, HKCC reflects a current hardware profile. HKLM\SYSTEM contains computer/system settings (CurrentControlSet defines the active view). HKLM\SOFTWARE contains OS/application settings. SECURITY and SAM contain protected material: do not copy, load or extract them. NTUSER.DAT contains per-user settings. Configuration Manager keeps hive state and transaction data; supported Registry APIs and providers update it. Registry ACLs are separate from file system ACLs.
@@ -268,3 +249,33 @@ Test-Path -LiteralPath $key
 For existing managed keys, capture before state and type, distinguish absent value from present zero, back up relevant config and document restoring absence vs old value. A .reg export does not capture every security setting and does not undo extra keys introduced later. Audit Registry plus SACL where required; compare Security 4657 and provider-specific evidence, not just Registry values. Use Procmon filters from [tools](../../tools/docs/sysinternals.md) when trying to learn which key a process reads.
 
 Refs: [Registry](https://learn.microsoft.com/windows/win32/sysinfo/registry), [Registry provider](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_registry_provider), [reg commands](https://learn.microsoft.com/windows-server/administration/windows-commands/reg).
+
+## Verify
+
+- The key owner, view and permission are recorded before any change.
+- Both 64-bit and 32-bit views are compared where redirection applies.
+- A value write produces the expected 4657 event with the correct object name and outcome.
+- A permission change produces 4670 where audited.
+- A SACL change produces 4907 where audited.
+- The disposable test key is restored or removed after testing.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Value appears missing | Wrong view (64 vs 32), wrong identity, or virtualization redirect | Compare `/reg:64` and `/reg:32`, check `whoami /user` |
+| No 4657 for a known write | Audit Object Access not enabled, or SACL missing on the key | `auditpol /get /subcategory:"Registry"`, check `(Get-Acl $key -Audit).Audit` |
+| 4657 shows wrong actor | Policy service or SYSTEM wrote the value | Compare GPO change record, check the subject SID in the event |
+| Value reverts after change | GPO preference overwrites local setting | Check Group Policy Results, unlink the test GPO, restore the value |
+| Key last-write time changed, but which value? | Setting a value updates its containing key’s last-write time; there is no separate per-value timestamp in that field | Compare value-specific audit records, snapshots and process evidence |
+| Task runs manually only | Missing interactive session or batch right | Check the task principal and trigger conditions. |
+
+## References
+
+- [Registry hives](https://learn.microsoft.com/en-us/windows/desktop/SysInfo/registry-hives) · Microsoft
+- [Registry redirector](https://learn.microsoft.com/en-us/windows/desktop/WinProg64/registry-redirector) · Microsoft
+- [Registry virtualization](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-virtualization) · Microsoft
+- [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
+- [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
+- Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
+- [Windows course map](../../overview/docs/overview-complete.md) · [Windows logging book](../../logging/docs/logging.md]

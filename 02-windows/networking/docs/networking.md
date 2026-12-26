@@ -69,6 +69,50 @@ A **listener** waits for incoming connections. A client typically receives a tem
 
 `127.0.0.1` is an IPv4 **loopback address** [a destination inside this computer]. Its IPv6 counterpart is `::1`. Data sent there can exercise the local network software without touching a cable.
 
+#### How TCP establishes a connection
+
+Before Priya can send an SMB request, CL01 and the server must establish a TCP connection. The three-way handshake synchronizes both sides' sequence numbers [positions in the byte stream]. For a client trying to reach FS01 on port 445:
+
+```mermaid
+sequenceDiagram
+    participant C as CL01 temporary port
+    participant S as FS01 TCP 445
+    C->>S: SYN (sequence x)
+    Note over C: SYN-SENT
+    S-->>C: SYN + ACK (sequence y, acknowledgment x+1)
+    Note over S: SYN-RECEIVED
+    C->>S: ACK (acknowledgment y+1)
+    Note over C,S: Established TCP connection
+    C->>S: Application bytes, for example SMB
+```
+
+SYN asks to synchronize; ACK confirms receipt. An acknowledgment number indicates the next sequence number expected. After the handshake, TCP tracks bytes, retransmits missing data and delivers data in order. A FIN closes a direction gracefully; RST resets the connection. A client seeing repeated SYNs without an answer may face a missing route, blocked traffic or an unavailable host. A reset often means the connection was refused or aborted; it does not identify a firewall by itself. UDP has no TCP handshake.
+
+`Test-NetConnection FS01.lab.example -Port 445` later tests establishment of a TCP connection. It does not establish that the SMB session authenticated or a file was readable. `Get-NetTCPConnection` displays connection state and owning PID on the machine where you run it. Brief intermediate states can disappear before a snapshot. To examine actual packets, use the authorized capture method in Part 9 and filter a normal lab connection by TCP port 445 rather than DNS port 53.
+
+#### What travels on the wire: layers and envelopes
+
+Each layer serves the one above it. Think of the SMB request as a letter, wrapped in a transport envelope, an IP envelope and a local delivery envelope. Actual headers contain structured protocol fields, not literal nested letters.
+
+```mermaid
+flowchart TD
+    A["Application: SMB request"] --> B["Transport: TCP segment with ports"]
+    B --> C["Internet: IP packet with source and destination IP"]
+    C --> D["Link: Ethernet frame with next-hop MAC addresses"]
+    D --> E["Physical: bits over cable or virtual link"]
+    E --> F["Receiver removes each envelope and delivers the SMB request"]
+```
+
+| Layer (TCP/IP model; approximate OSI mapping) | What it adds or does |
+|---|---|
+| Application (OSI 5–7) | Defines the service request and response, e.g. SMB, DNS or HTTP |
+| Transport (OSI 4) | TCP/UDP ports, and for TCP sequencing, acknowledgments and reliability |
+| Internet (OSI 3) | IP addresses, routing and lifetime (TTL or hop limit) |
+| Link (OSI 2) | Local delivery such as Ethernet source/destination MAC and frame error check |
+| Physical (OSI 1) | Transmits signals, or emulates delivery through virtual devices |
+
+Each router strips the incoming link frame and emits a new frame for the next hop; the IP endpoints normally stay the same except where NAT translates them, and the hop count limit decreases. On loopback no Ethernet frame travels over physical media. Encapsulation [wrapping one protocol's data inside another] explains why an IP address, port and MAC describe different parts of the same communication. See [TCP RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html).
+
 ### 1.3 Make one connection and watch it close
 
 **Where to run it.** Open Windows PowerShell 5.1 on a lab computer. Use a normal account first. Download or clone the handbook, open its top folder and inspect [Test-LocalConnection.ps1](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/networking/scripts/Test-LocalConnection.ps1). Follow your organisation's script policy.
@@ -314,7 +358,7 @@ Run `ncpa.cpl` for Network Connections. Double-click the matching adapter to ins
 
 ## Part 3 Addresses and paths
 
-Two computers on the same switch still need to know each other's addresses and how to reach them. This part explains how Windows assigns and uses IPv4 addresses, routes packets between networks, and resolves names to addresses.
+Two computers on the same switch still need to know each other's addresses and how to reach them. This part explains how Windows assigns and uses IPv4 addresses, routes packets between networks, and delivers packets to the next hop. Part 4 explains name resolution.
 
 ### 3.1 Decide who lives on the local network
 
@@ -514,6 +558,19 @@ flowchart TD
     FS --> Reply
 ```
 
+#### When a neighbour mapping is wrong: ARP spoofing
+
+ARP does not itself authenticate which device owns an IPv4 address. A false mapping can cause local traffic that should reach a router or server to go to another device instead, enabling interception or disruption. This affects the local link, not every router on the internet.
+
+On CL02 compare the gateway's current neighbour entry with a known-good record and the switch administrator's port/device inventory.
+
+```powershell
+Get-NetNeighbor -AddressFamily IPv4 -IPAddress 10.10.20.1 |
+    Select-Object InterfaceAlias,IPAddress,LinkLayerAddress,State
+```
+
+A changed MAC is not proof of an attack: router failover, VM migration or hardware replacement may explain it. Review DHCP snooping and Dynamic ARP Inspection on supported managed switches; the latter can validate mappings against trusted bindings. Plan static-address exceptions and redundant routers with the switch administrator. Require authenticated, encrypted application protocols as appropriate; they do not prevent every denial of service. Do not generate forged ARP traffic in this lab. See [Dynamic ARP Inspection](https://www.cisco.com/c/en/us/support/docs/switches/lan-switch-software/222274-troubleshoot-dynamic-arp-inspection-dai.html).
+
 ### 3.7 Practise a temporary route
 
 Use only the expanded lab in Part 5. CL02 is on `10.10.20.0/24` and R1 can reach the monitoring network `10.10.40.0/24`. You may already have a working default route. The point is to observe which route wins.
@@ -649,7 +706,7 @@ A DNS **TTL** [time to live] tells caches how long an answer can be reused. It i
 
 **On DC01** use a DNS administrator account. A forward lookup maps `probe.lab.example` to `10.10.10.91`. A reverse lookup asks for `91.10.10.10.in-addr.arpa`. The address is an unused example outside the DHCP range. No machine needs to answer there.
 
-If you want evidence of the whole exercise, note the time first. For optional query logging prepare [Part 9](#part-9-network-evidence) before running the lookup.
+Record the time first. Complete this DNS exercise independently of logging. Once you reach [Part 9](#92-observe-one-dns-lookup-and-one-change), repeat the exercise with the appropriate server and client logs enabled.
 
 **Step 1.** Open `dnsmgmt.msc`. Expand **Forward Lookup Zones → lab.example**. Confirm that `probe` is unused. Check **Reverse Lookup Zones** for `10.10.10.in-addr.arpa` and check that `91` is unused there too.
 
@@ -811,6 +868,12 @@ sequenceDiagram
 The first four messages form **DORA** [Discover, Offer, Request, Acknowledgement]. A new client can broadcast from `0.0.0.0`. DHCPv4 uses UDP 67 at the server and UDP 68 at the client. Renewal can take only a request and an acknowledgement.
 
 At the renewal time the client normally tries the current server first. If that fails it later asks other servers during **rebinding** [asking any available DHCP server for a new lease]. A valid lease may keep a computer working during an outage. A new client can fail immediately.
+
+#### When the wrong server offers settings: rogue DHCP
+
+A client on a DHCP-enabled network may receive an offer from an unauthorized or misconfigured server. Incorrect option 003 (default gateway), 006 (DNS servers) or 015 (DNS domain name) may redirect traffic or break domain discovery. The problem begins when configuration is assigned, even if a cable and IP address look healthy.
+
+On the client inspect `ipconfig.exe /all`; compare DHCP Server, DNS Servers, Default Gateway and lease times with the approved scope. On an authorized DHCP administration host compare `Get-DhcpServerInDC` and `Get-DhcpServerv4Lease -ComputerName DHCP01 -ScopeId 10.10.10.0` after the role has been deployed. AD authorization governs participating domain-aware Windows DHCP servers; it does not stop every other device from answering on a link. Managed-switch DHCP snooping can restrict server replies to trusted ports. Identify the unexpected source with network administrators and restore known-good settings. Do not start a competing DHCP service to test this concept.
 
 ### 5.2 Prepare DHCP01 without creating a competing service
 
@@ -1177,6 +1240,22 @@ A short read can end before you list open files. Keep the harmless file open dur
 The **share permission** applies to network access. **NTFS permissions** apply to the underlying files. Both must permit the requested access. A denial at the share can prevent a file-level event altogether.
 
 A Kerberos ticket can contain `cifs/FS01.lab.example`. That is a service name. Use `Get-SmbConnection` for the negotiated SMB version. Keep SMB1 disabled. Review signing and encryption requirements at both ends before changing anything.
+
+#### SMB relay: a reachable listener is not enough
+
+An attacker may attempt to forward a live NTLM authentication exchange to another service that accepts it without required protections. This is different from recovering or reusing a password-derived hash. If the target requires SMB signing, an intermediary without the session key cannot establish a usable relayed SMB session to that target. TLS channel binding or other protocol-specific protections matter for other services. An NTLM logon by itself does not prove a relay occurred.
+
+Read both endpoint policies in the approved lab:
+
+```powershell
+# On CL01
+Get-SmbClientConfiguration | Select-Object RequireSecuritySignature
+Get-SmbConnection | Format-List *
+# On FS01
+Get-SmbServerConfiguration | Select-Object RequireSecuritySignature,EncryptData
+```
+
+Check actual session properties available on the installed build, not only the configured default. Require appropriate signing and use Kerberos with the correct service name where supported. Reduce NTLM in stages, isolate administration networks, and correlate destination 4624, validating-authority 4776 where applicable, endpoint and network records. Test compatibility before changing enterprise policy. See [SMB signing](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview) and [authentication abuse](../../authentication/docs/authentication-complete.md#6-authentication-abuse-and-defensive-investigation).
 
 **Other file paths.** A named pipe [communication endpoint with a name] can be used locally or through SMB. Creating one alone cannot establish remote access. WebDAV provides file operations over HTTP. SMB over QUIC can use UDP 443 on supported systems. Each has its own certificate, policy or transport requirements.
 
@@ -1728,7 +1807,7 @@ flowchart TD
     G --> H["Record result at each boundary"]
 ```
 
-Every packet and every name lookup leaves a record somewhere. This part shows which Windows component records each step of a network request, and how to capture one lookup end to end.
+Packets and lookups do not automatically leave a durable record. A provider must observe the operation, relevant channels or capture must be enabled and the records must survive retention and loss. This part shows which components can record each step and how to capture one lookup end to end.
 
 ### 9.1 Choose the computer and the kind of record
 
@@ -1806,7 +1885,7 @@ if (-not $clientBefore.IsEnabled) {
 $clientStart = Get-Date
 ```
 
-Create the new record on DC01 using 4.4. While it exists run the client lookups. Then remove only the test records on DC01. Use `try` and `finally` on CL01 to restore its original setting.
+On DC01 run only steps 1–3 of 4.4 to create the record. While it exists, run the following CL01 lookup and inspect the client log. Do not execute step 5 (cleanup) before the lookup. Use `try` and `finally` on CL01 to restore its original setting.
 
 ```powershell
 try {
@@ -1819,7 +1898,7 @@ try {
 }
 ```
 
-**Back on DC01** stop only the analytical session you started. Read the closed trace in chronological order [oldest first]. Some analytical logs cannot be queried in place while recording. Restore any size setting changed through the interface.
+**Back on DC01**, run step 5 of 4.4 to remove only the two test records, then stop only the analytical session you started. Read the closed trace in chronological order [oldest first]. Some analytical logs cannot be queried in place while recording. Restore any size setting changed through the interface.
 
 ```powershell
 # Only after successfully starting the previously disabled trace above

@@ -38,7 +38,7 @@ flowchart TD
 
 A **process** is a running program with its own address space, handles and primary access token. A **thread** is an execution path inside a process; it may temporarily use an impersonation token [identity used on behalf of another caller]. A **handle** is a reference to an OS object with specified access rights. A PID identifies the running instance, not the executable forever.
 
-When PowerShell reads a file, an API requests a file handle using the current effective security context. Windows checks requested rights against the file's security descriptor, then routes approved I/O through the file system and storage stack. A network share adds SMB and a remote server access check. The program does not write directly to disk hardware.
+When PowerShell reads a file, an API requests a file handle using the current effective security context. Windows checks requested rights against the file's security descriptor [metadata with the owner, access rules and audit/system rules], then routes approved I/O through the file system and storage stack. A network share adds SMB and a remote server access check. The program does not write directly to disk hardware.
 
 ### Memory and CPU interpretation
 
@@ -83,7 +83,7 @@ flowchart TD
 
 Locate a startup problem and connect a running service to its process, CPU, memory and disk activity. Build a startup timeline and separate a planned restart from an unexpected power loss.
 
-### From Power-On to the First Desktop
+### Record the OS and initial boot state
 
 A Server Core guest can run a healthy directory service with no Explorer desktop. Its boot, service session and interactive logon are separate milestones. For the [initial installation](../../basics/docs/01-server-basics.md), record edition, installation type, build, activation and installed features independently. Use Windows 11 Pro for domain labs and Server 2022 for roles. Treat Windows 10, Server 2016/2019 and newer builds as compatibility cases. Check servicing status and installed capabilities before copying policy or expecting a channel.
 
@@ -117,7 +117,20 @@ Open `msinfo32` and record BIOS Mode, Secure Boot State and installed memory. In
 
 A process supplies a virtual address space, executable image, handles [references to open objects] and a security token. Its threads execute instructions. An application calls a Windows API, often through a DLL [shared library]. A system call crosses into kernel mode. Windows Executive managers implement functions such as object naming, security, memory and I/O. The kernel schedules threads. The HAL [hardware abstraction layer] separates machine-specific details. Filesystem, filter and device drivers take part in an I/O request.
 
-An allowed open returns a handle with selected rights. A later write may use that handle. A handle number can be reused. Compare host, process lifetime, logon ID, object and time across 4656, 4663 and 4658. A DLL loaded into the process shares that process's context. It has no separate PID simply because it is a distinct file.
+An allowed open returns a handle with a granted access mask [the permitted operations]. The effective process or thread token supplies SIDs [security identifiers] and privileges; the file's security descriptor supplies its owner and DACL [discretionary access control list, the ordered permission rules]; the SACL [system access control list] contains audit and other system rules. A later write uses the handle's granted rights. Changing the DACL generally does not revoke rights on an already-open handle. A new open is checked against the current permissions; operation-specific security checks and other restrictions may still apply. Read [the accounts permission check](../../accounts/docs/accounts-complete.md#3-read-a-security-descriptor) for the exact ACE [access control entry] order and token behavior.
+
+```mermaid
+flowchart LR
+    A["Application asks to open file"] --> B["Token + requested rights"]
+    D["File security descriptor"] --> C{"Access check"}
+    B --> C
+    C -->|Granted| H["Handle with granted rights"]
+    C -->|Denied| X["Access denied"]
+    H --> I["Read or write within handle rights"]
+    D --> N["DACL later changes"]
+    N --> R["New open uses current DACL"]
+```
+ A handle number can be reused. Compare host, process lifetime, logon ID, object and time across 4656, 4663 and 4658. A DLL loaded into the process shares that process's context. It has no separate PID simply because it is a distinct file.
 
 Virtual address space may be backed by files, RAM or paging storage. Working set measures pages currently resident. Commit measures promised backing for committed memory. A page fault can be satisfied without disk access. Compare available memory, committed bytes, page reads and disk time before attributing slow response to the page file.
 
@@ -147,18 +160,7 @@ Get-Process -Id $PID | Select-Object Id,Handles,WorkingSet64,PrivateMemorySize64
 
 Find your own shell. Compare its start time to the supposed parent's. A newer parent with the same number indicates reuse. Use Security 4688 or Sysmon 1 for historical relationships. Check path, signature and account together. Missing path access or a familiar name cannot establish trust. WOW64 [the compatibility layer for 32-bit programs on 64-bit Windows] affects file and [Registry views](../../registry/docs/registry-complete.md).
 
-### Reconstruct a Restart
-
-```powershell
-Get-WinEvent -FilterHashtable @{
-    LogName='System'; Id=12,13,41,1001,1074,6005,6006,6008
-    StartTime=(Get-Date).AddDays(-3)
-} | Sort-Object TimeCreated | Select-Object TimeCreated,ProviderName,Id,Message
-Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl' |
-    Select-Object CrashDumpEnabled,DumpFile,MinidumpDir
-```
-
-A planned shutdown often shows User32 1074 with a process, actor and reason. EventLog 6006/6005 refer to the event service. Kernel-Power 41 and EventLog 6008 can follow an unclean shutdown. Neither identifies the original fault. Check bugcheck reporting, dump availability, hypervisor logs and update history. A sudden loss of power may leave no dump. Keep memory images restricted.
+For restart evidence, continue to [shutdown, updates and failures](#3-shutdown-updates-and-failures).
 
 ## 2. Memory, CPU and Disk Activity
 
@@ -190,66 +192,22 @@ Counter names are localized. `Get-Counter -ListSet *` lists the installed sets. 
 
 ## 3. Shutdown, Updates and Failures
 
-Restart performs a full Windows restart. On eligible clients Fast Startup can preserve kernel state across shutdown. Use Restart for driver and boot comparisons. In System, User32 1074 often names the requester, EventLog 6005 and 6006 describe the logging service, 6008 indicates an unexpected previous shutdown and Kernel-Power 41 tells you the prior shutdown was incomplete. Event 41 alone cannot distinguish host power loss from a crash.
+Restart performs a full Windows restart. On eligible clients Fast Startup can preserve kernel state across shutdown. Use Restart for driver and boot comparisons.
+
+### Reconstruct a Restart
 
 ```powershell
 Get-WinEvent -FilterHashtable @{
-    LogName='System'
-    Id=41, 1074, 6005, 6006, 6008
-    StartTime=(Get-Date).AddDays(-7)
-} -MaxEvents 30 | Select-Object TimeCreated, ProviderName, Id, Message
+    LogName='System'; Id=12,13,41,1001,1074,6005,6006,6008
+    StartTime=(Get-Date).AddDays(-3)
+} | Sort-Object TimeCreated | Select-Object TimeCreated,ProviderName,Id,Message
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl' |
+    Select-Object CrashDumpEnabled,DumpFile,MinidumpDir
 ```
 
+A planned shutdown often shows User32 1074 with a process, actor and reason. EventLog 6006/6005 refer to the event service. Kernel-Power 41 and EventLog 6008 can follow an unclean shutdown. Neither identifies the original fault. Check bugcheck reporting, dump availability, hypervisor logs and update history. A sudden loss of power may leave no dump. Keep memory images restricted.
+
 Compare Reliability Monitor (`perfmon /rel` where installed), System and Application errors, WindowsUpdateClient events, `C:\Windows\Logs\CBS\CBS.log` for component servicing and `C:\Windows\Logs\DISM\dism.log` for image servicing. `DISM.exe /Online /Cleanup-Image /ScanHealth` examines the component store. `sfc.exe /verifyonly` checks protected files. Capture evidence before repair changes the machine. Crash dumps can contain private information. Store them with restricted access.
-
-## Verify
-
-- Edition, installation type, build, activation and installed features are recorded independently.
-- Each boot stage is localized with the appropriate evidence.
-- A file open is traced through handle, rights and I/O path.
-- Process family and session ownership are identified.
-- Current shell resources and architecture are checked.
-- A restart is reconstructed with event IDs, dump settings and timeline.
-- A measured disk latency is converted from seconds to milliseconds.
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| No bootable device | Firmware, boot order, or missing storage driver | Check `msinfo32`, VM firmware, boot disk order, `bcdedit /enum` |
-| Safe Mode works but normal start fails | Third-party driver or service | Compare loaded drivers and services, check System 7000/7001/7009 |
-| Logon succeeds but desktop is broken | Profile load error, shell policy, or Explorer crash | Compare Security 4624 with User Profile Service and GroupPolicy logs |
-| Service host PID changes frequently | Multiple services in one svchost, or rapid restart | Map PID to service name with `tasklist /svc`, check 7031/7034 |
-| Unexpected shutdown with no dump | Power loss, hardware fault, or dump disabled | Check `CrashDumpEnabled`, hypervisor logs, update history |
-| Handle reuse confuses timeline | Handle number reused after close | Compare host, process lifetime, logon ID, object and time across 4656/4663/4658 |
-| CPU exceeds 100 percent | Process counter spans multiple cores | Compare counter type and logical processor count. |
-| No startup events | The guest failed before logging started | Check VM firmware, disk attachment and controller first. |
-
-## References
-
-- [User mode and kernel mode](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode)
-- [Virtual address spaces](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/virtual-address-spaces)
-- [Windows authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)
-
-
-- [Processes and threads](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads) · Microsoft
-- [Object handles](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/object-handles) · Microsoft
-- [Boot protection](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
-- [Windows recovery environment](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference) · Microsoft
-- [User Mode and Kernel Mode - Windows drivers](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode) · Microsoft
-- [About Processes and Threads - Win32 apps](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads) · Microsoft
-- [Troubleshoot performance problems in Windows - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows) · Microsoft
-- [About Services - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/Services/about-services) · Microsoft
-- [Secure the Windows boot process](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
-- [Introduction to the page file - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/introduction-page-file) · Microsoft
-- [Event ID 41 The system has rebooted without cleanly shutting down first - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/troubleshoot-event-id-41-restart) · Microsoft
-- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
-
----
-
-*This chapter consolidates boot stages, process family, memory/CPU/disk activity, shutdown/failures and restart reconstruction into one complete guide for Windows internals investigation.*
-
----
 
 ## 4. Windows diagnostics and deeper execution boundaries
 
@@ -294,3 +252,43 @@ Compare units and sampling windows. Inspect actual counter names on localized sy
 ## Advanced hands-on project
 
 Continue to [drivers, kernel diagnostics and advanced memory management](kernel-drivers-memory.md) for PnP and driver stack inventory, bounded memory tests, ETW/WPR/WPA and WinDbg analysis with approved evidence.
+
+## Verify
+
+- Edition, installation type, build, activation and installed features are recorded independently.
+- Each boot stage is localized with the appropriate evidence.
+- A file open is traced through handle, rights and I/O path.
+- Process family and session ownership are identified.
+- Current shell resources and architecture are checked.
+- A restart is reconstructed with event IDs, dump settings and timeline.
+- A measured disk latency is converted from seconds to milliseconds.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| No bootable device | Firmware, boot order, or missing storage driver | Check `msinfo32`, VM firmware, boot disk order, `bcdedit /enum` |
+| Safe Mode works but normal start fails | Third-party driver or service | Compare loaded drivers and services, check System 7000/7001/7009 |
+| Logon succeeds but desktop is broken | Profile load error, shell policy, or Explorer crash | Compare Security 4624 with User Profile Service and GroupPolicy logs |
+| Service host PID changes frequently | Multiple services in one svchost, or rapid restart | Map PID to service name with `tasklist /svc`, check 7031/7034 |
+| Unexpected shutdown with no dump | Power loss, hardware fault, or dump disabled | Check `CrashDumpEnabled`, hypervisor logs, update history |
+| Handle reuse confuses timeline | Handle number reused after close | Compare host, process lifetime, logon ID, object and time across 4656/4663/4658 |
+| CPU exceeds 100 percent | Process counter spans multiple cores | Compare counter type and logical processor count. |
+| No startup events | The guest failed before logging started | Check VM firmware, disk attachment and controller first. |
+
+## References
+
+- [User mode and kernel mode](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode)
+- [Virtual address spaces](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/virtual-address-spaces)
+- [Windows authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)
+
+
+- [Processes and threads](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads) · Microsoft
+- [Object handles](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/object-handles) · Microsoft
+- [Boot protection](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
+- [Windows recovery environment](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference) · Microsoft
+- [Troubleshoot performance problems in Windows - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows) · Microsoft
+- [About Services - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/Services/about-services) · Microsoft
+- [Introduction to the page file - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/introduction-page-file) · Microsoft
+- [Event ID 41 The system has rebooted without cleanly shutting down first - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/troubleshoot-event-id-41-restart) · Microsoft
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)

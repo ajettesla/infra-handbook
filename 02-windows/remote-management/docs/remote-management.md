@@ -96,33 +96,30 @@ From the VM console plan a domain-profile firewall rule limited to the Ubuntu ma
 
 From Ubuntu, connect to the exact host using the authorized account, run `whoami.exe` and `hostname.exe`, then disconnect. Check OpenSSH/Operational, the service process and Windows sign-in records on the target. Windows SSH can launch a different default shell than an interactive Windows Terminal session. Verify the actual shell before sending PowerShell syntax through an automation tool. Keep a working console until key access and logging have both passed.
 
-## Verify
+### Defensive investigation: WMI subscriptions and remote access
 
-Compare one approved CIM read with an unauthorized account and inspect the associated channel records.
+A permanent WMI event subscription is stored in the repository: a filter defines the event condition, a consumer defines the response, and a binding connects the two. The subscription can continue to exist after its creator signs out. An unexpected consumer may allow unwanted execution when its condition occurs. Legitimate monitoring uses the same mechanism. Review the existing read-only subscription queries under WMI evidence, compare the filter, consumer, binding, owner and change approval with the baseline. Sysmon 19, 20 and 21 can record these three registration events if enabled; registration alone does not prove a consumer ran. Compare WMI-Activity and process records before approved remediation.
 
-## Troubleshooting
+```mermaid
+flowchart LR
+    F["WMI event filter"] --> B["Filter-to-consumer binding"]
+    B --> C["Registered consumer"]
+    E["Matching event"] --> F
+    C --> R["Configured response"]
+    B --> L["Sysmon 19/20/21 if configured"]
+    R --> P["Independent process or application evidence"]
+```
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| Test-WSMan passes but CIM fails | Namespace permissions missing | Verify Enable Account and Remote Enable in the target namespace. |
-| RDP window closed but tasks run | Session was disconnected | Check the session manager and compare disconnect with sign-out. |
+Remote management has legitimate uses, but compromised credentials or poorly scoped endpoints can let an intruder reach another host. RDP presents an interactive session, while WinRM, WMI and SMB can support noninteractive administration. Each has a separate listener, authentication and authorization boundary. Require scoped management-network firewall rules, approved accounts, strong authentication, JEA [Just Enough Administration] where suitable and monitored endpoint permissions; do not disable firewall or authentication checks to make a connection work.
 
-## References
+| Question | Evidence on the relevant host |
+|---|---|
+| Who authenticated? | Destination Security 4624 type 10 for typical RDP or type 3 for typical network access; 4776 on the validating authority for applicable NTLM |
+| Which path was used? | Destination listener/service; RDP session channels, WinRM/Operational, WMI-Activity/Operational, SMB session evidence or OpenSSH/Operational |
+| What actually ran or changed? | 4688, Sysmon 1, PowerShell 4104 where enabled, plus service and resource-specific evidence |
+| Was the connection permitted? | Firewall/WFP 5156 if enabled, network and host records |
 
-- Continue with [Certificates and AD CS](../../certificates/docs/certificates-complete.md).
-- [Access to WMI Namespaces - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/wmisdk/access-to-wmi-namespaces?source=recommendations) · Microsoft
-- [WMI-Activity Event 5858 ResultCode 0x80041032 - Windows Client](https://learn.microsoft.com/en-us/troubleshoot/windows-client/system-management-components/wmi-activity-event-5858-logged-with-resultcode-0x80041032) · Microsoft
-- [Security considerations for PowerShell Remoting using WinRM - PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security?view=powershell-7.6) · Microsoft
-- [Enable Remote Desktop on your PC](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/clients/remote-desktop-allow-access) · Microsoft
-- [Configure Windows Firewall logging](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-logging) · Microsoft
-- [SMB features in Windows and Windows Server](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-feature-descriptions) · Microsoft
-- [Setting up a Remote WMI Connection - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/wmisdk/connecting-to-wmi-remotely-starting-with-vista) · Microsoft
-- [Troubleshoot WMI high CPU usage issues - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/troubleshoot-wmi-high-cpu-issues) · Microsoft
-- [4778(S) A session was reconnected to a Window Station. - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4778) · Microsoft archive
-- [Overview of Server Message Block signing in Windows](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview) · Microsoft
-- [Get started with OpenSSH Server for Windows](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) · Microsoft
-
----
+Correlate source and destination, UTC time, principal SID, logon/session identifier and expected management windows. A successful type 3 logon alone cannot distinguish every remote protocol or prove malicious use. See [Sysmon event types](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon).
 
 ## Remote management architecture and command operator's guide
 
@@ -176,3 +173,29 @@ Some listener or endpoint commands need elevation; an unavailable component is n
 **WS-Man lab:** on an isolated member with a console, first inspect existing WinRM service state, listener, firewall, network profile, endpoint ACLs and GPO. On designated lab server use Server Manager Local Server > Remote management or approved Enable-PSRemoting configuration, never indiscriminately on a network. Compare settings, authenticate from CL01, run Invoke-Command -ComputerName fs01.lab.example -ScriptBlock { hostname; whoami }, confirm remote hostname and identity; check WinRM Operational, PowerShell logs and Security 4624 where generated. Retain the before-state; use the supported policy/management interface to revert only changes you made, with second console available. See [PowerShell remoting](../../powershell/docs/language-and-engine.md) and [network diagnostics](../../tools/docs/network-diagnostics.md).
 
 Refs: [CIM sessions](https://learn.microsoft.com/powershell/module/cimcmdlets/new-cimsession), [WS-Man remoting](https://learn.microsoft.com/powershell/scripting/security/remoting/winrm-security), [OpenSSH](https://learn.microsoft.com/windows-server/administration/openssh/openssh-overview).
+
+## Verify
+
+Compare one approved CIM read with an unauthorized account and inspect the associated channel records.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Test-WSMan passes but CIM fails | Namespace permissions missing | Verify Enable Account and Remote Enable in the target namespace. |
+| RDP window closed but tasks run | Session was disconnected | Check the session manager and compare disconnect with sign-out. |
+
+## References
+
+- Continue with [Certificates and AD CS](../../certificates/docs/certificates-complete.md).
+- [Access to WMI Namespaces - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/wmisdk/access-to-wmi-namespaces?source=recommendations) · Microsoft
+- [WMI-Activity Event 5858 ResultCode 0x80041032 - Windows Client](https://learn.microsoft.com/en-us/troubleshoot/windows-client/system-management-components/wmi-activity-event-5858-logged-with-resultcode-0x80041032) · Microsoft
+- [Security considerations for PowerShell Remoting using WinRM - PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security?view=powershell-7.6) · Microsoft
+- [Enable Remote Desktop on your PC](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/clients/remote-desktop-allow-access) · Microsoft
+- [Configure Windows Firewall logging](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-logging) · Microsoft
+- [SMB features in Windows and Windows Server](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-feature-descriptions) · Microsoft
+- [Setting up a Remote WMI Connection - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/wmisdk/connecting-to-wmi-remotely-starting-with-vista) · Microsoft
+- [Troubleshoot WMI high CPU usage issues - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/system-management-components/troubleshoot-wmi-high-cpu-issues) · Microsoft
+- [4778(S) A session was reconnected to a Window Station. - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4778) · Microsoft archive
+- [Overview of Server Message Block signing in Windows](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview) · Microsoft
+- [Get started with OpenSSH Server for Windows](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) · Microsoft

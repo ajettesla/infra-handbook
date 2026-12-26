@@ -81,7 +81,7 @@ The examples use an isolated network and disposable identities. Review commands 
 | # | Guide | What you will do | Status |
 |---|---|---|---|
 | 05 | [Users, groups and permissions](../../accounts/docs/accounts-complete.md) | Create local identities and design group-based access for a file server and a managed service. | draft |
-| 06 | [Storage, file systems and SMB](../../storage/docs/storage-complete.md) | Map Linux LVM concepts to Windows disks and pools, then publish a read-only share. | draft |
+| 06 | [Storage, file systems and SMB](../../storage/docs/storage-complete.md) | Map disks, pools, file systems and blocks locally; publish a read-only domain share only after AD DS. | draft |
 | 07 | [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md) | Observe a Registry write and verify a scheduled report under a known identity. | draft |
 
 ### Networking and identity

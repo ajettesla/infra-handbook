@@ -6,18 +6,19 @@
 
 ## Goal
 
-Create local identities and design group-based access for a file server and a managed service.
+Follow Priya from a local sign-in to a token, a file access decision, and later a domain-managed identity. Compare the identity used by a user, service and resource server.
 
 ## Prerequisites
 
 - One workstation or member server for local users, with AD required only for the later exercises.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
+- [Windows lab overview](../../overview/docs/overview-complete.md). Sections 1–4 use only a local member/workstation. Domain exercises in sections 5–7 are optional until you complete AD DS and domain join.
+- Logging is not a prerequisite: where event IDs are mentioned, treat them as optional evidence to revisit after [Windows logging](../../logging/docs/logging.md). An audit policy decides which security operations are recorded; a SACL on an object may further decide which operations are audited.
 
 ## 0. What an identity actually is
 
 An account is a record identifying a person, computer or workload. A credential is proof of that identity (password, key or certificate). A security principal is an entity represented by a SID that can be assigned rights. A process is a running program; its token is the OS representation of the identity and permissions it can exercise. They are not interchangeable.
 
-**Authentication builds a token; the resource check grants or denies.**
+**Authentication establishes identity; Windows creates the token; the resource check grants or denies the requested rights.**
 
 ```mermaid
 flowchart TD
@@ -60,25 +61,13 @@ whoami.exe /user
 whoami.exe /groups
 whoami.exe /priv
 
-# On AD management host; existing lab.
+# Optional later: on AD management host; existing domain lab.
 Get-ADUser priya -Properties Enabled,LockedOut,PasswordExpired,PasswordLastSet,UserPrincipalName,MemberOf
 Get-ADPrincipalGroupMembership priya | Select-Object Name,GroupScope,SID
 Get-ADComputer FS01 -Properties DNSHostName,Enabled,PasswordLastSet
 ```
 
 The account database and current token are different snapshots. Group changes may need a fresh logon, new Kerberos tickets or a recreated server session before they affect access. LastLogon is not a complete logon history; consult DC and destination evidence.
-
-### Three independent decisions for services
-
-| Decision | Controlled by |
-|---|---|
-| Who may start, stop or reconfigure the service? | SCM service object's security descriptor |
-| Who may log on as a service? | Effective local/domain user-right policy (including deny rights) for the applicable account |
-| What may the running service read, write or access remotely? | Process or thread token, service SID if present, filesystem/registry/share/application permissions, network identity |
-
-A service SID (`NT SERVICE\W32Time` for example) is a per-service identity used in access control when configured, not simply the account named in StartName. A virtual account can itself be the configured identity, whereas a service SID may be added to a token belonging to another account. Read both separately in [Services](../../services/docs/services-complete.md).
-
-An administrator group membership does not automatically make every process elevated. User Account Control (UAC) can start ordinary desktop programs with filtered tokens; an approved elevated process can have the higher-privilege token. A high-privilege token is still user-mode code, not kernel mode. Compare `whoami /all` in normal and approved elevated consoles. Do not disable UAC or change policy for the demonstration.
 
 ## Steps
 
@@ -96,7 +85,18 @@ At sign-in `.\Priya` selects the local machine. `LAB\Priya` selects the LAB doma
 | DSRM administrator | Separate recovery credential set during DC promotion for Directory Services Restore Mode. Protect and rotate through a recovery plan. |
 | KRBTGT | Domain account whose keys protect ticket-granting tickets. Never use it as an application identity. |
 
-A SID like `S-1-5-21-111-222-333-1107` has an authority and a domain or machine portion followed by RID 1107 [relative identifier]. `S-1-5-32-544` identifies built-in Administrators. ObjectGUID identifies a directory object across renames. Distinguished name (DN) describes its location and can change. SIDHistory can retain older SIDs after migration. Treat changes as high-impact permission changes.
+#### Identifiers: name the identity precisely
+
+| Identifier | Scope | Useful comparison |
+|---|---|---|
+| SID and RID | A SID identifies a Windows security principal. A typical account SID ends with its RID [relative identifier] following its local machine or domain SID | A name can be reused after deletion. A newly created account normally has a different SID |
+| Well-known SID | S-1-5-18 is SYSTEM, S-1-5-19 Local Service, S-1-5-20 Network Service. S-1-5-32-544 identifies built-in Administrators | Localized display names vary. Group membership and token status still matter |
+| ObjectGUID, ObjectSID, SIDHistory | GUID identifies a directory object across renames. Security principals have SIDs. SIDHistory can preserve earlier permission matches during migration | Check migration approval, trust filtering and 4765/4766 where applicable |
+| UPN and sAMAccountName | User principal name typically looks like user@lab.example. A short name needs its authority, such as LAB\user | UPN suffix can differ from the DNS domain and mailbox address |
+| DN and canonical name | `CN=Priya,OU=People,DC=lab,DC=example` and `lab.example/People/Priya` describe location | A move changes location. Join by stable identifier |
+| Logon ID and logon GUID | A logon ID is local to a machine and boot period. A populated logon GUID can connect supported authentication events | Do not join zero GUIDs, display names or unrelated computers' logon IDs |
+
+For example, `S-1-5-21-111-222-333-1107` contains the SID authority, machine/domain portion and RID 1107. Check `whoami /user` in the user’s session. A locally cached profile is a directory of preferences and files. Deleting a profile is different from deleting the account. A roaming profile copies selected state between machines and can introduce sign-in delays or conflicts.
 
 ### 2. Service identities
 
@@ -110,6 +110,16 @@ A SID like `S-1-5-21-111-222-333-1107` has an authority and a domain or machine 
 | sMSA / gMSA | Standalone managed service account on one host or group-managed account on authorized hosts. AD handles password changes. | Managed domain identity |
 
 A service SID can isolate a service even when the underlying logon account is shared. A program running as SYSTEM on FS01 may appear as FS01$ at another file server. Giving that computer broad access can benefit several services. Prefer a managed identity when separate network accountability matters. A service needs **Log on as a service**. Password-backed scheduled tasks usually need **Log on as a batch job**. Explicit deny rights can override grants.
+
+#### Three independent decisions for services
+
+| Decision | Controlled by |
+|---|---|
+| Who may start, stop or reconfigure the service? | SCM service object's security descriptor |
+| Who may log on as a service? | Effective local/domain user-right policy (including deny rights) for the applicable account |
+| What may the running service read, write or access remotely? | Process or thread token, service SID if present, filesystem/registry/share/application permissions, network identity |
+
+A service SID (`NT SERVICE\W32Time` for example) is a per-service identity used in access control when configured, not simply the account named in StartName. A virtual account can itself be the configured identity, whereas a service SID may be added to a token belonging to another account. Read both separately in [Services](../../services/docs/services-complete.md).
 
 ### 3. Local account lab on CL01 before joining
 
@@ -136,21 +146,71 @@ Get-LocalUser -Name LabReader | Select-Object Name, Enabled
 Enable-LocalUser -Name LabReader
 ```
 
-A password change by its owner differs from a reset by an administrator. A forced reset can affect protected keys or EFS files. Disabling prevents new sign-ins as checks occur but may leave sessions or tickets active. Review sessions, data ownership, jobs and access before deletion. Remove the practice membership with `Remove-LocalGroupMember -Group LabViewers -Member "$env:COMPUTERNAME\LabReader"`. After removing test permissions use `Remove-LocalUser -Name LabReader` and `Remove-LocalGroup -Name LabViewers` only for disposable identities. Profile cleanup is separate.
+A password change by its owner differs from a reset by an administrator. A forced reset can affect protected keys or EFS files. Disabling prevents new sign-ins as checks occur but may leave sessions or tickets active. Review sessions, data ownership, jobs and access before deletion. After the permission exercises below, remove the practice membership with `Remove-LocalGroupMember -Group LabViewers -Member "$env:COMPUTERNAME\LabReader"`. After removing test permissions and signing out of LabReader, use `Remove-LocalUser -Name LabReader` and `Remove-LocalGroup -Name LabViewers` only for disposable identities. Profile cleanup is separate.
 
 ### 4. A permission check from inside Windows
 
-1. Authentication establishes an identity. The security subsystem builds a token containing user SID, group SIDs, privileges, restrictions, integrity level and logon session information.
-2. A process has a primary token. A server thread may impersonate [temporarily act as] a client. UAC [User Account Control] typically gives an administrator a filtered desktop token and a full token for approved elevation. A standard user can supply another account's credentials.
-3. Windows converts a request into specific rights. A DACL [ordered list of permission rules] contains ACEs [individual entries]. Windows checks applicable entries against outstanding requested rights. In normal order explicit denies precede explicit allows, then inherited entries follow. An explicit allow may satisfy a request before a later inherited deny. “Deny always wins” misses this ordering.
-4. An empty DACL grants no ordinary access. A null DACL permits broad access. Never use a null DACL as a shortcut. Ownership, mandatory integrity controls and privileges also affect the result. A SACL specifies what to audit.
-5. An open handle retains granted rights. Group changes do not rewrite existing access tokens. Sign out and back in for a clean membership test.
+<a id="identify-the-user-whose-permission-was-checked"></a>
 
-Compare `whoami /user`, `whoami /groups` and `whoami /priv` in normal and elevated windows. A disabled privilege in a token differs from a missing privilege. Backup, restore, debugging, taking ownership, loading drivers and managing auditing can each be powerful even outside Domain Admins.
+Priya's identity is not yet a file permission. Windows authenticates her and creates an access token; the resource then checks requested rights. On this first pass use LabReader and C:\ViewerLab; after joining the domain, repeat from Priya's session on CL01 against FS01. Inspect the machine that owns the resource.
+
+#### Follow a token
+
+The sign-in service issues a primary token for the user session. A server thread may use an impersonation token [the caller's context for an operation]. The token contains user SID, group SIDs, privileges, restrictions, integrity level and the local logon session ID. A restricted token can have privileges removed and extra limits. With User Account Control (UAC) in Admin Approval Mode, an administrator can start with a filtered token. Consent or another authorized credential can produce a different elevated context. An elevated administrator is still executing user-mode code. Do not disable UAC for this comparison.
+
+```powershell
+# Inspect the current session identity
+whoami.exe /all
+whoami.exe /groups
+whoami.exe /priv
+
+# Check loaded profiles
+Get-CimInstance Win32_UserProfile | Select-Object SID, LocalPath, Loaded, Special, LastUseTime
+
+# Check a folder's security descriptor
+(Get-Acl 'C:\ViewerLab') | Format-List Owner, AreAccessRulesProtected, AccessToString
+```
+
+Use the disposable ViewerLab folder created in section 3. Run `whoami.exe /all` in the ordinary administrator session and also in its approved elevated console. For LabReader, run it in the ordinary session; elevation with another account’s credentials creates a different identity. Compare user SID, Administrators group attributes, privileges and integrity label. A deny-only group can match a denial without granting access. Low, medium, high and system integrity levels separate trust levels. Mandatory Integrity Control can prevent a lower-integrity writer from changing a higher-integrity object even with apparently permissive file rules.
+
+<a id="3-read-a-security-descriptor"></a>
+
+#### Read a security descriptor
+
+A security descriptor contains ownership, a DACL [access rules] and a SACL [audit and other system rules]. Each ACE [individual rule] has a principal, rights, type and scope. Windows evaluates applicable entries in order against remaining requested rights. Explicit entries normally precede inherited ones, with deny before allow in each applicable group. For example, an explicit allow may satisfy a requested right before a later inherited deny is reached. A blanket rule that every denial wins is unreliable. An empty DACL grants no ordinary access; a null DACL permits broad access. Ownership, privileges and mandatory integrity controls also matter. The SACL does not grant ordinary access. Never remove the DACL as a shortcut.
+
+An open handle retains its granted access rights in general, even if the DACL is later changed. A new open receives a new check, and some operations still require additional checks. Similarly, changing group membership does not rewrite existing tokens. See [the file-open story](../../internals/docs/internals-complete.md#follow-an-ordinary-file-open).
+
+```powershell
+# Detailed ACE inspection
+$acl = Get-Acl 'C:\ViewerLab'
+$acl.Access | Select-Object IdentityReference, AccessControlType, FileSystemRights, IsInherited, InheritanceFlags |
+    Format-Table -AutoSize
+
+# Optional: read SACL with appropriate auditing privilege; may be empty
+(Get-Acl 'C:\ViewerLab' -Audit).Audit | Select-Object IdentityReference, AuditFlags, FileSystemRights |
+    Format-Table -AutoSize
+```
+
+Check **Properties → Security → Advanced → Effective Access** and test as the intended user. Compare a read and a write as LabReader locally. Later, network shares impose a separate share access check; repeat against FS01 after the domain/share exercises.
+
+#### Rights that deserve review
+
+| Right | Operational reason and review question |
+|---|---|
+| SeBackupPrivilege / SeRestorePrivilege | Backup software can use special read or restore semantics. Restrict to approved agents and operators |
+| SeTakeOwnershipPrivilege | Can take ownership. Verify resulting owner and permission changes separately |
+| SeSecurityPrivilege | Manages auditing and Security log access. Ordinary readers should use delegated read access where possible |
+| SeDebugPrivilege | Debugs processes subject to additional protections. Limit to approved support roles |
+| SeImpersonatePrivilege | Lets authorized services act for authenticated clients. Review service need |
+| SeLoadDriverPrivilege | Loads or unloads drivers subject to platform controls. Review signer and driver policy |
+| SeTcbPrivilege / SeCreateTokenPrivilege | Highly trusted operating system functions. Investigate unexpected assignments |
+
+After studying logging, compare 4704/4705 (assignment), 4672 (sensitive privileges on a new logon) and 4673/4674 (applicable uses). A token containing a privilege, a currently enabled privilege and an actual operation are three different facts. After a group change create a fresh sign-in for the test. A policy refresh alone need not rebuild an existing token.
 
 ### 5. Domain group design
 
-Security groups participate in access checks. Distribution groups mainly address mail. A local machine group belongs to one member. A domain local group is an AD object.
+**Second pass — after completing [Active Directory](../../active-directory/docs/active-directory-complete.md).** Skip sections 5–7 for now if you have not created LAB and joined the members. Security groups participate in access checks. Distribution groups mainly address mail. A local machine group belongs to one member. A domain local group is an AD object.
 
 | Scope | Members in a common design | Where used |
 |---|---|---|
@@ -160,7 +220,7 @@ Security groups participate in access checks. Distribution groups mainly address
 
 Use **AGDLP** [Accounts → Global → Domain Local → Permissions]. Add Priya to `GG_ReportReaders`, nest that in `DL_FS01_Reports_Read`, grant the latter read on share and folder. For multiple domains insert a universal group between global and domain local groups. Review direct and nested membership. The [AD lab](../../active-directory/docs/active-directory-complete.md) creates these groups.
 
-Local Administrators manage one member. Domain Admins have domain-wide power. Enterprise Admins and Schema Admins in the forest root have specialized forest authority. Backup Operators can access sensitive material through backup rights. Event Log Readers is narrower but can expose secrets. Remote Desktop Users membership also needs an effective logon right and network path. Protected administrative objects can have permissions reset by the directory's AdminSDHolder protection process. Test limited administration against an ordinary account.
+Local Administrators manage one member. Domain Admins have domain-wide power. Enterprise Admins and Schema Admins in the forest root have specialized forest authority. Backup Operators can access sensitive material through backup rights. Event Log Readers is narrower but can expose secrets. Remote Desktop Users membership also needs an effective logon right and network path. Review protected administrative membership in section 7.
 
 ### 6. Managed service account exercise
 
@@ -176,144 +236,15 @@ Install-ADServiceAccount -Identity svcReports
 Test-ADServiceAccount -Identity svcReports
 ```
 
-Expect True on FS01. Configure a compatible test service through its management interface to use `LAB\svcReports$` with managed credentials. Grant only required rights. Successful password retrieval does not grant access to a share. Look for type 5 logon and a running service. Restrict who can change the authorized retrieval list.
+Expect True on FS01. Configure a compatible test service through its management interface to use `LAB\svcReports$` with managed credentials. Grant only required rights. Successful password retrieval does not grant access to a share. Look for a running service; after learning logging, look for type 5 logon as additional evidence. Restrict who can change the authorized retrieval list.
 
-## Verify
+#### Close the account lifecycle
 
-Compare the ordinary user's group SIDs with effective access and verify the expected read or write result.
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| New group has no effect | The session has an old token | Sign out and sign in again as the test user. |
-| Managed account test returns False | Host cannot retrieve its password | Check allowed computers, KDS readiness, DNS and time. |
-
-## References
-
-- [Windows authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)
-- [LocalService account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account)
-- [Access tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens)
-- [Service security and access rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)
-
-
-- Continue with [Storage, file systems and SMB](../../storage/docs/storage-complete.md).
-- [Local accounts](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts) · Microsoft
-- [Active Directory Security Groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups?src=ME_User_Academy) · Microsoft
-- [About Services - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/Services/about-services) · Microsoft
-- [Access Tokens - Win32 apps](https://learn.microsoft.com/en-us/windows/desktop/SecAuthZ/access-tokens) · Microsoft
-- [Manage Group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts) · Microsoft
-- [How User Account Control works](https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works) · Microsoft
-- [Service User Accounts - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts?redirectedfrom=MSDN) · Microsoft
-- [Order of ACEs in a DACL - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl) · Microsoft
-- [New-LocalUser (Microsoft.PowerShell.LocalAccounts) - PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/new-localuser) · Microsoft
-- [Create a Key Distribution Service (KDS) Root Key](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key) · Microsoft
-- [4723(S, F) An attempt was made to change an account's password. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4723) · Microsoft
-# Identify the user whose permission was checked
-
-> **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
-
-## Goal
-
-Identify a local user, domain user and service by SID and show group membership. Compare the current token, share rules and file rules for the same user.
-
-## Prerequisites
-
-- One workstation or member server with local users, and AD required only for the later exercises.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permissions](#users-groups-and-permissions).
-- [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
-
-## Steps
-
-Priya signs in to CL01, starts an elevated console and accesses Reports on FS01. The same display name can describe different accounts, and the same account can have several tokens [security contexts attached to a process or thread]. Inspect the decision on the computer that made it.
-
-### 1. Name the identity precisely
-
-| Identifier | Scope | Useful comparison |
-|---|---|---|
-| SID and RID | A SID identifies a Windows security principal. A typical account SID ends with its RID [relative identifier] following its local machine or domain SID | A name can be reused after deletion. A newly created account normally has a different SID |
-| Well-known SID | S-1-5-18 is SYSTEM, S-1-5-19 Local Service, S-1-5-20 Network Service. S-1-5-32-544 identifies built-in Administrators | Localized display names vary. Group membership and token status still matter |
-| ObjectGUID, ObjectSID, SIDHistory | GUID identifies a directory object across renames. Security principals have SIDs. SIDHistory can preserve earlier permission matches during migration | Check migration approval, trust filtering and 4765/4766 where applicable |
-| UPN and sAMAccountName | User principal name typically looks like user@lab.example. A short name needs its authority, such as LAB\user | UPN suffix can differ from the DNS domain and mailbox address |
-| DN and canonical name | `CN=Priya,OU=People,DC=lab,DC=example` and `lab.example/People/Priya` describe location | A move changes location. Join by stable identifier |
-| Logon ID and logon GUID | A logon ID is local to a machine and boot period. A populated logon GUID can connect supported authentication events | Do not join zero GUIDs, display names or unrelated computers' logon IDs |
-
-A local user belongs to the local SAM [account database]. A domain account is managed through AD. Check `whoami /user` in the user's session. A locally cached profile is a directory of preferences and files. Deleting a profile is different from deleting the account. A roaming profile copies selected state between machines and can introduce sign-in delays or conflicts.
-
-### 2. Follow a token
-
-The sign-in service issues a primary token for the user session. A server thread may use an impersonation token [the caller's context for an operation]. A restricted token can have privileges removed and extra limits. With User Account Control (UAC) in Admin Approval Mode, an administrator can start with a filtered token. Consent or another authorized credential can produce a different elevated context.
-
-```powershell
-# Inspect the current session identity
-whoami.exe /all
-whoami.exe /groups
-whoami.exe /priv
-
-# Check loaded profiles
-Get-CimInstance Win32_UserProfile | Select-Object SID, LocalPath, Loaded, Special, LastUseTime
-
-# Check a folder's security descriptor
-(Get-Acl 'C:\LabAudit') | Format-List Owner, AreAccessRulesProtected, AccessToString
-```
-
-Use the [disposable folder](../../logging/docs/logging.md#615-ntfs-files-and-network-shares). Run the identity commands once normally and once in an approved elevated shell. Compare user SID, Administrators group attributes, privileges and integrity label. A deny-only group can match a denial without granting access. Low, medium, high and system integrity levels separate trust levels. Mandatory Integrity Control can prevent a lower-integrity writer from changing a higher-integrity object even with apparently permissive file rules.
-
-### 3. Read a security descriptor
-
-A security descriptor contains ownership, a DACL [access rules] and a SACL [audit and other system rules]. Each ACE [individual rule] has a principal, rights, type and scope. Windows evaluates applicable entries in order against remaining requested rights. Explicit entries normally precede inherited ones, with deny before allow in each applicable group. A blanket rule that every denial wins is unreliable.
-
-```powershell
-# Detailed ACE inspection
-$acl = Get-Acl 'C:\LabAudit'
-$acl.Access | Select-Object IdentityReference, AccessControlType, FileSystemRights, IsInherited, InheritanceFlags |
-    Format-Table -AutoSize
-
-# Check the audit rules (SACL)
-$acl.Audit | Select-Object IdentityReference, AccessControlType, FileSystemRights |
-    Format-Table -AutoSize
-```
-
-Check **Properties → Security → Advanced → Effective Access** and test as the intended user. Network shares impose a separate share access check. Compare a read and a write from the client.
-
-### 4. Rights that deserve review
-
-| Right | Operational reason and review question |
-|---|---|
-| SeBackupPrivilege / SeRestorePrivilege | Backup software can use special read or restore semantics. Restrict to approved agents and operators |
-| SeTakeOwnershipPrivilege | Can take ownership. Verify resulting owner and permission changes separately |
-| SeSecurityPrivilege | Manages auditing and Security log access. Ordinary readers should use delegated read access where possible |
-| SeDebugPrivilege | Debugs processes subject to additional protections. Limit to approved support roles |
-| SeImpersonatePrivilege | Lets authorized services act for authenticated clients. Review service need |
-| SeLoadDriverPrivilege | Loads or unloads drivers subject to platform controls. Review signer and driver policy |
-| SeTcbPrivilege / SeCreateTokenPrivilege | Highly trusted operating system functions. Investigate unexpected assignments |
-
-Compare 4704/4705 (assignment), 4672 (sensitive privileges on a new logon) and 4673/4674 (applicable uses). A token containing a privilege, a currently enabled privilege and an actual operation are three different facts. After a group change create a fresh sign-in for the test. A policy refresh alone need not rebuild an existing token.
-
-### 5. Compare tokens in normal and elevated contexts
-
-```powershell
-# Normal context
-Write-Host "=== Normal context ===" -ForegroundColor Cyan
-whoami.exe /user
-whoami.exe /groups | Select-String "Administrators"
-whoami.exe /priv | Select-String "SeBackup|SeDebug|SeTcb"
-
-# Elevated context (run from an approved elevated console)
-Write-Host "=== Elevated context ===" -ForegroundColor Yellow
-whoami.exe /user
-whoami.exe /groups | Select-String "Administrators"
-whoami.exe /priv | Select-String "SeBackup|SeDebug|SeTcb"
-```
-
-Record the differences in user SID, group attributes and privileges. A filtered token and a full token can produce different access results for the same user.
-
-### 6. Close the account lifecycle
-
-Use [local users and managed identities](#users-groups-and-permissions) and [the DC group exercise](../../logging/docs/logging.md#62-ad-accounts-computers-and-groups). For AD check:
+Once LAB exists, run the domain queries from an AD management host with the ActiveDirectory module. Run the local query on CL01 only while LabReader exists. The optional [account-change logging exercise](../../logging/docs/logging.md#62-ad-accounts-computers-and-groups) comes later.
 
 ```powershell
 # Domain user properties
+$u = Get-ADUser -Identity priya -ErrorAction Stop
 Get-ADUser -Identity $u.ObjectGUID -Properties Enabled, AccountExpirationDate, LockedOut, `
     PasswordExpired, PasswordLastSet, LastLogonDate |
     Select-Object Name, Enabled, LockedOut, PasswordExpired, `
@@ -325,7 +256,7 @@ Get-LocalUser -Name LabReader | Select-Object Name, Enabled, LastLogon, Password
 
 Lockout, administrative disablement, password expiry and account expiry have distinct causes. LastLogonDate derives from a replicated value that can lag. Check fresh events before concluding an account is dormant.
 
-In AD Administrative Center open the disposable user's properties. Record the account expiration and restrictions. Set a future lab expiration on the disabled test identity, re-read it and restore the original. Compare 4738 with the attribute-specific rule for accountExpires. Use 4723 for password change attempts and 4724 for resets. Avoid creating a lockout for testing.
+In AD Administrative Center open the disposable user's properties. Record the account expiration and restrictions. Set a future lab expiration on the disabled test identity, re-read it and restore the original. After studying logging, compare 4738 with the attribute-specific rule for accountExpires. Use 4723 for password change attempts and 4724 for resets. Avoid creating a lockout for testing.
 
 ### 7. Review privileged group membership
 
@@ -345,38 +276,7 @@ foreach ($g in $groups) {
 }
 ```
 
-Protected administrative objects can have permissions reset by the directory's AdminSDHolder protection process. Test limited administration against an ordinary account.
-
-## Verify
-
-- The user SID, group SIDs and privileges are recorded in both normal and elevated contexts.
-- The security descriptor shows the expected DACL and SACL entries.
-- A controlled privilege comparison produces the expected difference.
-- Account properties (enabled, locked, expired) are recorded before and after a change.
-- Sensitive group membership is reviewed and documented.
-- The disposable test account is removed after testing.
-
-## Troubleshooting
-
-| Symptom | Likely cause | First check |
-|---|---|---|
-| Same user, different access | Filtered vs full token, or inherited vs explicit ACE | Compare `whoami /groups` in normal and elevated shells |
-| Deny appears to win | Evaluation order: explicit deny before explicit allow in the same group | Check ACE order in the DACL, not just the presence of deny |
-| Group change has no effect | Existing token not rebuilt | Sign out and back in, or create a fresh session |
-| Privilege listed but operation fails | Privilege disabled in token, or integrity level blocks it | Check `whoami /priv` for enabled state, check integrity labels |
-| Remote desktop denied | Missing logon right, listener, or network path | Check User Rights Assignment, service status, and firewall |
-
-## References
-
-- [Access tokens](https://learn.microsoft.com/en-us/windows/desktop/SecAuthZ/access-tokens) · Microsoft
-- [Privilege constants](https://learn.microsoft.com/en-us/windows/desktop/secauthz/privilege-constants) · Microsoft
-- [Mandatory integrity control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) · Microsoft
-- [Security identifiers](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-identifiers) · Microsoft
-- [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
-- Continue with [Storage, file systems and SMB](../../storage/docs/storage-complete.md).
-- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
-
----
+In AD, AdminSDHolder holds a protected permission template. The SDProp process periodically applies its permissions to protected administrative accounts and groups; inheritance may be disabled. Removing someone from a protected group does not automatically restore the earlier inherited permissions. Review membership and delegated access through the approved AD procedure rather than changing the template. Test limited administration against an ordinary account.
 
 ## Accounts and access: command and console map
 
@@ -403,3 +303,46 @@ Get-ScheduledTask | Select -First 10 TaskName,TaskPath,@{n='Principal';e={$_.Pri
 ```
 
 Compare current account, effective token, configured principal and actual runtime identity. See [PowerShell commands](../../powershell/docs/command-reference.md), [task identity types](../../scheduled-tasks/docs/task-scheduler-reference.md) and [services](../../services/docs/services-complete.md).
+
+## Verify
+
+- The user SID, group SIDs and privileges are recorded in both normal and elevated contexts.
+- The security descriptor shows the expected DACL; inspect the SACL only if you have the right to read it.
+- A controlled privilege comparison produces the expected difference.
+- For the later domain pass, account properties (enabled, locked, expired) are recorded before and after an authorized change.
+- Sensitive group membership is reviewed and documented.
+- The disposable test account is removed after testing.
+
+## Troubleshooting
+
+| Symptom | Likely cause | First check |
+|---|---|---|
+| Same user, different access | Filtered vs full token, or inherited vs explicit ACE | Compare `whoami /groups` in normal and elevated shells |
+| Deny appears to win | Evaluation order: explicit deny before explicit allow in the same group | Check ACE order in the DACL, not just the presence of deny |
+| Group change has no effect | Existing token not rebuilt | Sign out and back in, or create a fresh session |
+| Privilege listed but operation fails | Privilege disabled in token, or integrity level blocks it | Check `whoami /priv` for enabled state, check integrity labels |
+| Remote desktop denied | Missing logon right, listener, or network path | Check User Rights Assignment, service status, and firewall |
+
+## References
+
+- [Windows authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)
+- [LocalService account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account)
+- [Access tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens)
+- [Service security and access rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)
+- [Local accounts](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts) · Microsoft
+- [Active Directory Security Groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups?src=ME_User_Academy) · Microsoft
+- [About Services - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/Services/about-services) · Microsoft
+- [Access Tokens - Win32 apps](https://learn.microsoft.com/en-us/windows/desktop/SecAuthZ/access-tokens) · Microsoft
+- [Manage Group Managed Service Accounts](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts) · Microsoft
+- [How User Account Control works](https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works) · Microsoft
+- [Service User Accounts - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts?redirectedfrom=MSDN) · Microsoft
+- [Order of ACEs in a DACL - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl) · Microsoft
+- [New-LocalUser (Microsoft.PowerShell.LocalAccounts) - PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/new-localuser) · Microsoft
+- [Create a Key Distribution Service (KDS) Root Key](https://learn.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/create-the-key-distribution-services-kds-root-key) · Microsoft
+- [4723(S, F) An attempt was made to change an account's password. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4723) · Microsoft
+- [Privilege constants](https://learn.microsoft.com/en-us/windows/desktop/secauthz/privilege-constants) · Microsoft
+- [Mandatory integrity control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) · Microsoft
+- [Security identifiers](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-identifiers) · Microsoft
+- [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
+
+**Continue with [Services](../../services/docs/services-complete.md).** Return for the domain group and managed-account exercises after AD DS. Review the [Windows course map](../../overview/docs/overview-complete.md#windows-course-map).

@@ -6,12 +6,14 @@ This chapter provides a complete guide to Windows storage, from mapping Linux LV
 
 ## Goal
 
-Map Linux LVM concepts to Windows disks and pools, then publish a read-only share. Understand the building blocks and operational differences between Linux and Windows storage concepts.
+Map Linux LVM concepts to Windows disks and pools, trace a file into blocks on disk, then restore a sample. Publishing a domain share is a second-pass exercise after Active Directory.
 
 ## Prerequisites
 
 - A disposable data disk for volume practice, and two more blank disks only for the mirror exercise.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
+
+**Reading order:** On the first pass, study sections 1–4, 6 and 7 locally; skip section 5 until you complete [Networking](../../networking/docs/networking.md) and [Active Directory](../../active-directory/docs/active-directory-complete.md). You do not need a domain to learn NTFS or local permissions.
 
 ## 1. Map Linux LVM Concepts to Windows
 
@@ -64,30 +66,73 @@ On a standalone member server add two **other**, equal-sized, eligible blank dis
 | **Simple** | Stripes [spreads blocks across devices] without a redundant copy. Suitable only for replaceable test data. | Full disk capacity |
 | **Two-way mirror** | Maintains two copies. Two 20 GiB disks provide less than or roughly 20 GiB usable before formatting and reservations. Availability depends on separate failure domains. | ~20 GiB from two 20 GiB disks |
 | **Parity** | Stores reconstruction information and needs additional disks, commonly at least three for single parity. Small random writes can cost more. Use the wizard to confirm eligible layouts. | Reduced capacity for parity |
-| **Fixed** | Reserves capacity now. **Thin** | allocates as data is written. A nearly empty thin volume can fail writes when the underlying pool fills. Monitor `AllocatedSize`, `FootprintOnPool` and `SizeRemaining` at their respective layers. | 
+
+Provisioning is a separate choice from resiliency (simple, mirror or parity).
+
+| Provisioning | Allocation | Risk |
+|---|---|---|
+| **Fixed** | Pool space is reserved at virtual disk creation | Capacity must be available immediately |
+| **Thin** | Pool allocation grows as virtual disk data is written | The pool may run out of physical space even if the volume reports free space |
 
 For growth, first confirm pool free space and layout requirements. Add eligible capacity if needed. Extend the virtual disk, refresh the OS view, then extend the partition and verify the file system. `Get-StorageJob` reports repair or optimization work. Storage Spaces Direct pools across supported cluster nodes and has separate edition and hardware requirements.
 
-### 3.2 Storage Layout Details
+### 3.2 Storage capacity at three layers
 
-- **Simple** stripes [spreads blocks across devices] without a redundant copy. Suitable only for replaceable test data.
-- **Two-way mirror** maintains two copies. Two 20 GiB disks provide less than or roughly 20 GiB usable before formatting and reservations. Availability depends on separate failure domains.
-- **Parity** stores reconstruction information and needs additional disks, commonly at least three for single parity. Small random writes can cost more. Use the wizard to confirm eligible layouts.
-- **Fixed** reserves capacity now. **Thin** allocates as data is written. A nearly empty thin volume can fail writes when the underlying pool fills. Monitor `AllocatedSize`, `FootprintOnPool` and `SizeRemaining` at their respective layers.
+```powershell
+Get-StoragePool -IsPrimordial $false | Select-Object FriendlyName,Size,AllocatedSize,HealthStatus
+Get-VirtualDisk | Select-Object FriendlyName,ProvisioningType,ResiliencySettingName,Size,FootprintOnPool
+Get-Volume | Select-Object DriveLetter,Size,SizeRemaining,HealthStatus
+```
+
+Pool Size minus AllocatedSize is a rough measure of unallocated pool capacity, not a guarantee of how much a particular redundant layout can grow. FootprintOnPool accounts for underlying allocation including copies; virtual disk Size is what is presented upward. Volume SizeRemaining is file-system free space. Track all three.
 
 ## 4. File System Internals
 
 ### 4.1 NTFS
 
+#### How a disk actually holds a file
+
+A disk exposes numbered logical blocks (LBAs [logical block addresses]); a sector is the logical or physical unit of device I/O. NTFS allocates space in clusters [groups of sectors]. A GPT partition describes a range of disk addresses, and a mounted volume exposes a filesystem namespace such as R:. An SSD controller maps logical blocks to physical flash internally; a virtual disk may be backed by another file or remote storage.
+
+When a program creates R:\sample.txt, NTFS records its metadata in the MFT [master file table], links the name in the directory index and stores data in a data attribute. Small files may fit inside an MFT record (resident data); larger files use clusters (nonresident data). The file's logical cluster ranges map to volume cluster ranges through data runs; a fragmented file uses more than one extent [contiguous allocated range]. NTFS tracks free clusters in its allocation bitmap. The cache and storage stack may delay physical writes; a successful application write alone does not prove a device has made the bytes durable after power loss.
+
+```mermaid
+flowchart TD
+    A["Application writes sample.txt"] --> B["NTFS directory entry"]
+    B --> C["MFT metadata and data attribute"]
+    C -->|Small resident data| D["Bytes inside MFT record"]
+    C -->|Nonresident data| E["Allocated cluster extents"]
+    D --> F["Volume logical sectors"]
+    E --> F
+    F --> G["Partition or Storage Spaces virtual disk"]
+    G --> H["Device logical blocks"]
+    H --> I["Physical media or virtual backing"]
+```
+
+On your disposable NTFS data disk after creating the sample in section 2, inspect without changing the layout:
+
+```powershell
+Get-Volume -DriveLetter R | Select-Object FileSystem,Size,SizeRemaining,AllocationUnitSize
+fsutil.exe fsinfo ntfsinfo R:
+Get-Item -LiteralPath 'R:\sample.txt' | Select-Object Name,Length
+fsutil.exe file queryextents 'R:\sample.txt'
+```
+
+Use an elevated console where required. A tiny resident file may have no external extents to report. Logical length differs from allocated space for sparse or compressed files. Deleting a name may leave other hard links or open handles; storage is available for reuse after the filesystem releases it. Deletion does not guarantee recoverability or secure erasure. See [MFT](https://learn.microsoft.com/en-us/windows/win32/fileio/master-file-table), [files and clusters](https://learn.microsoft.com/en-us/windows/win32/fileio/files-and-clusters), and [fsutil fsinfo](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-fsinfo).
+
+#### Names, streams and file-system features
+
 NTFS tracks each file through an MFT [master file table] record. File names are directory entries. Hard links can refer to the same underlying file. Deleting one link can leave others. A symbolic link refers to a target path. A junction redirects a directory. Recursive collection can cross such boundaries. The USN change journal records changes and can wrap. It cannot reliably tell you who read a file. NTFS alternate data streams store named data such as `Zone.Identifier` attached to some downloads. Inspect a test file with `Get-Item -LiteralPath R:\sample.txt -Stream *`. Copying to another file system may drop streams.
 
-NTFS supports boot, ACLs, compression and EFS [per-file encryption tied to certificates]. ReFS emphasizes integrity, scale and supported data workloads such as virtualization. Feature support differs by version. Check application requirements before choosing it. FAT32 offers broad compatibility but a file must be smaller than 4 GiB. exFAT supports large removable files and lacks the NTFS permission model. BitLocker protects a volume at rest. Once unlocked, normal file permissions still matter.
+NTFS supports boot, ACLs, compression and EFS [per-file encryption tied to certificates]. FAT32 offers broad compatibility but a file must be smaller than 4 GiB. exFAT supports large removable files and lacks the NTFS permission model. BitLocker protects a volume at rest. Once unlocked, normal file permissions still matter.
 
 ### 4.2 ReFS
 
 ReFS [Resilient File System] emphasizes integrity, scale and supported data workloads such as virtualization. Feature support differs by version. Check application requirements before choosing it.
 
 ## 5. Publish Reports After the Domain Lab
+
+**Second pass only.** Complete AD DS, domain join and the Reports group design before running this section. On FS01 confirm the computer is joined (`Get-CimInstance Win32_ComputerSystem | Select-Object Name,Domain,PartOfDomain`) and `Test-ComputerSecureChannel` returns True on the member. On an AD management host verify `Get-ADGroup -Identity DL_FS01_Reports_Read` and Priya's nested membership. If any prerequisite is missing, do not create the share yet; continue with section 6.
 
 ### 5.1 Create a Read-Only Share
 
@@ -112,42 +157,6 @@ On FS01 inspect Security 4624 type 3, 5140, 5145 and 4663 according to [Audit La
 ## 6. Restore One File Before Relying on Backups
 
 A VSS requester starts a backup, writers coordinate application state, and a provider creates the point-in-time view. Check `vssadmin.exe list writers` after a failed backup and inspect Application VSS and System storage events. A successful snapshot alone says little about off-host recovery. Save a sample and hash, back it up to independent storage, restore to a different directory, compare content, owner and ACL. Test from the intended user. Record restore time and the newest recoverable change.
-
-## Verify
-
-Compare volume size and the test file hash after growth. Verify read success and write denial on the remote share.
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| **Extend Volume unavailable** | No adjacent free space | Inspect partition order and rescan without touching recovery partitions. |
-| **Share permissions look correct but reads fail** | NTFS or cached credentials restrict access | Check both DACLs and Get-SmbConnection. |
-
-## Read-only Inventory
-
-Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows checkout. Match DiskNumber to Disk Management, then check partition number, file system and free bytes. An offline disk, an empty disk and a partition without an accessible volume produce different results. VolumeQueryFailed needs investigation before drawing a conclusion about storage. This report makes no disk changes.
-
-## References
-
-- Continue with [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md).
-- [Deploy Storage Spaces on a stand-alone server](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/deploy-standalone-storage-spaces) · Microsoft
-- [Basic and Dynamic Disks - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/fileio/basic-and-dynamic-disks) · Microsoft
-- [Resilient File System (ReFS) overview](https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview) · Microsoft
-- [New-SmbShare (SmbShare)](https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare?view=windowsserver2022-ps) · Microsoft
-- [Volume Shadow Copy Service (VSS)](https://learn.microsoft.com/en-us/windows-server/storage/file-server/volume-shadow-copy-service) · Microsoft
-- [AD Forest Recovery - Backing up the System State data](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-backing-up-system-state) · Microsoft
-- [Extend a basic or dynamic volume in Windows and Windows Server](https://learn.microsoft.com/en-us/windows-server/storage/disk-management/extend-a-basic-volume) · Microsoft
-- [Negotiate, Session Setup, and Tree Connect failures - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/negotiate-session-setup-tree-connect-fails) · Microsoft
-- [Overview of Server Message Block signing in Windows](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview) · Microsoft
-- [BitLocker FAQ](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/faq?adhoc_referrer=5643158014) · Microsoft
-- [wbadmin get versions](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-get-versions) · Microsoft
-
----
-
-*This chapter consolidates Linux LVM concepts mapping, disk pooling, file systems, SMB sharing and forensic considerations into one complete guide for Windows storage administration.*
-
----
 
 ## 7. Storage management from device to workload
 
@@ -220,3 +229,33 @@ References: [Storage Spaces](https://learn.microsoft.com/windows-server/storage/
 - [iSCSI and data deduplication](iscsi-dedup.md): target, initiator, block device, MPIO design and dedup jobs.
 - [VSS and DFS Replication](vss-dfsr.md): snapshot and alternate file restore, replicated folder and namespace referral, convergence and negative evidence.
 - [Failover clustering](../../server-roles/docs/failover-clustering.md): supported shared storage ownership and quorum.
+
+## Verify
+
+Compare volume size and the test file hash after growth. Explain which layer contains the file data and identify its allocation. On the second pass only, verify read success and write denial on the remote share.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| **Extend Volume unavailable** | No adjacent free space | Inspect partition order and rescan without touching recovery partitions. |
+| **Share permissions look correct but reads fail** | NTFS or cached credentials restrict access | Check both DACLs and Get-SmbConnection. |
+
+## Read-only Inventory
+
+Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows checkout. Match DiskNumber to Disk Management, then check partition number, file system and free bytes. An offline disk, an empty disk and a partition without an accessible volume produce different results. VolumeQueryFailed needs investigation before drawing a conclusion about storage. This report makes no disk changes.
+
+## References
+
+- Continue with [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md).
+- [Deploy Storage Spaces on a stand-alone server](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/deploy-standalone-storage-spaces) · Microsoft
+- [Basic and Dynamic Disks - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/fileio/basic-and-dynamic-disks) · Microsoft
+- [Resilient File System (ReFS) overview](https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview) · Microsoft
+- [New-SmbShare (SmbShare)](https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbshare?view=windowsserver2022-ps) · Microsoft
+- [Volume Shadow Copy Service (VSS)](https://learn.microsoft.com/en-us/windows-server/storage/file-server/volume-shadow-copy-service) · Microsoft
+- [AD Forest Recovery - Backing up the System State data](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-backing-up-system-state) · Microsoft
+- [Extend a basic or dynamic volume in Windows and Windows Server](https://learn.microsoft.com/en-us/windows-server/storage/disk-management/extend-a-basic-volume) · Microsoft
+- [Negotiate, Session Setup, and Tree Connect failures - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/negotiate-session-setup-tree-connect-fails) · Microsoft
+- [Overview of Server Message Block signing in Windows](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview) · Microsoft
+- [BitLocker FAQ](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/faq?adhoc_referrer=5643158014) · Microsoft
+- [wbadmin get versions](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-get-versions) · Microsoft

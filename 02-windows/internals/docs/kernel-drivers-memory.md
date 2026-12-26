@@ -2,7 +2,7 @@
 
 **Implementation project** · disposable Windows Server/client VM · no intentionally induced kernel crash · live test pending
 
-Read [boot and performance](internals-complete.md). The OS is a layered execution system; diagnose the layer producing evidence before changing another layer.
+Read [boot and performance](internals-complete.md), especially [the ordinary file-open story](internals-complete.md#follow-an-ordinary-file-open), before this implementation project. This chapter builds on that model by investigating drivers, memory and tracing rather than repeating startup and account-access labs. The OS is a layered execution system; diagnose the layer producing evidence before changing another layer.
 
 ## 1. User mode and kernel mode
 

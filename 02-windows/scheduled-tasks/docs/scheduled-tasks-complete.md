@@ -392,33 +392,49 @@ The subject in these events is the account that registered or changed the task, 
 
 ### Task Operational Events
 
-The exact set depends on the Windows version. Record what your build emits.
+The following IDs belong to the `Microsoft-Windows-TaskScheduler/Operational` channel, not the Security log. Confirm messages and schema on your installed build.
 
 | Event ID | Meaning |
 |---|---|
-| 100 | Task started |
-| 101 | Task started from another source |
-| 102 | Action completed |
-| 200 | Task instance started |
-| 201 | Task instance completed |
-| 103 | Action started |
-| 104 | Task registered or updated |
-| 105 | Task updated |
-| 106 | Task registered in the console |
-| 107 | Task disabled or enabled |
-| 108 | Task deleted or removed |
-| 109 | Task disabled |
-| 110 | Task enabled |
-| 111 | Task launched manually |
-| 112 | Task launch failed |
-| 113 | Task launched on behalf of a user |
-| 114 | Task launched from a trigger |
-| 115 | Task launched as a separate process |
-| 116 | Task launched as an in-process instance |
-| 117 | Task launched as a service |
-| 118 | Task launched as a scheduled job |
-| 119 | Task launched as an event-driven job |
-| 120 | Task launched as a logon-driven job |
+| 100 | Task instance started |
+| 101 | Task failed to start |
+| 102 | Whole task instance completed |
+| 106 | Task registration created |
+| 107 | Task triggered by the schedule |
+| 110 | Task triggered by a user |
+| 111 | Task terminated |
+| 129 | Task process created |
+| 140 | Task registration updated |
+| 141 | Task registration deleted |
+| 142 | Task disabled |
+| 200 | Individual action started |
+| 201 | Individual action completed; inspect its result code |
+| 203 | Individual action failed to launch |
+
+```mermaid
+flowchart LR
+    T["Trigger 107 or 110"] --> S{"Task starts?"}
+    S -->|No| F["101 start failure"]
+    S -->|Yes| R["100 task started"]
+    R --> A{"Action launches?"}
+    A -->|No| E["203 action launch failure"]
+    A -->|Yes| B["200 action started"]
+    B --> C["201 action completed; check result"]
+    C --> D["102 task completed"]
+```
+
+Multiple actions may produce multiple 200/201 pairs in one task instance. A completed task is not proof the report is correct: inspect the per-action result, task instance identifier and output. A terminated or interrupted run need not follow this sequence.
+
+Inspect the installed event provider (read-only; message text is localized):
+
+```powershell
+$ids = 100,101,102,106,107,110,111,129,140,141,142,200,201,203
+(Get-WinEvent -ListProvider 'Microsoft-Windows-TaskScheduler').Events |
+    Where-Object { $_.Id -in $ids } |
+    Select-Object Id, Version, Description
+```
+
+See [Task Scheduler event reference](https://docs.nxlog.com/integrations/os/windows-task-scheduler.html) and confirm the provider metadata on your target Windows build.
 
 ## Controlled Test: Change and Restore
 
@@ -429,6 +445,7 @@ Use a disposable task on an isolated lab member. Never change a production task 
 ```powershell
 $name = 'LabChannelHealth'
 $before = Get-ScheduledTask -TaskName $name -TaskPath '\'
+$wasEnabled = $before.Settings.Enabled
 $before | Export-Clixml "$HOME\task-before.xml"
 $before.Triggers | Format-List *
 $before.Settings | Format-List *
@@ -454,7 +471,8 @@ Get-WinEvent -FilterHashtable @{
 4. Restore the original setting:
 
 ```powershell
-Enable-ScheduledTask -InputObject $before
+if ($wasEnabled) { Enable-ScheduledTask -InputObject $before }
+else { Disable-ScheduledTask -InputObject $before }
 Get-ScheduledTask -TaskName $name -TaskPath '\' | Select-Object State
 ```
 
@@ -466,12 +484,12 @@ Unregister-ScheduledTask -InputObject $before -Confirm:$false
 
 ## Task History and the Operational Channel
 
-Task Scheduler can keep per-task history. This is separate from the Operational channel and must be enabled.
+The History tab filters the shared Task Scheduler Operational channel to the selected task. Enable All Tasks History in the console enables that channel for future activity; it is not an independent history setting per task. Task Settings.Enabled controls whether a task itself is enabled.
 
 ```powershell
-# Check if history is enabled for the task
-Get-ScheduledTask -TaskName $name -TaskPath '\' |
-    Select-Object TaskName, @{N='HistoryEnabled';E={$_.Settings.Enabled}}
+# Inspect the shared channel, not the task's Enabled setting
+$log = 'Microsoft-Windows-TaskScheduler/Operational'
+Get-WinEvent -ListLog $log | Select-Object LogName, IsEnabled, RecordCount, MaximumSizeInBytes
 ```
 
 When history is disabled, enabling it for an approved pilot allows future activity to be recorded. It cannot reconstruct prior runs.
@@ -481,10 +499,25 @@ When history is disabled, enabling it for an approved pilot allows future activi
 Event messages depend on the installed language. Filter on task name in raw XML when messages differ.
 
 ```powershell
+$log = 'Microsoft-Windows-TaskScheduler/Operational'
+$taskPath = '\LabChannelHealth'
 Get-WinEvent -FilterHashtable @{LogName=$log; StartTime=(Get-Date).AddHours(-1)} |
-    Where-Object { $_.ToXml() -match 'LabChannelHealth' } |
-    Select-Object TimeCreated, Id, @{N='TaskName';E={[xml]$_.ToXml()} .Event.EventData.Data |
-        Where-Object { $_.Name -eq 'TaskName' } | Select-Object -ExpandProperty '#text' }
+    ForEach-Object {
+        $event = $_
+        $data = @{}
+        foreach ($field in ([xml]$event.ToXml()).Event.EventData.Data) {
+            $data[[string]$field.Name] = [string]$field.'#text'
+        }
+        if ($data.TaskName -eq $taskPath) {
+            [pscustomobject]@{
+                TimeCreated = $event.TimeCreated
+                Id = $event.Id
+                TaskName = $data.TaskName
+                InstanceId = if ($data.TaskInstanceId) { $data.TaskInstanceId } else { $data.InstanceId }
+                ResultCode = $data.ResultCode
+            }
+        }
+    }
 ```
 
 ## Verify
