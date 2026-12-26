@@ -41,7 +41,8 @@ def check():
                         'Before you start:', 'What it proves and doesn\'t prove:',
                         'Undo:', 'Reference:',
                         'Find the matching guide',
-                        'Check your understanding of Part 6'}
+                        'Check your understanding of Part 6',
+                        'How printing works: the full process flow'}
             for number, section in zip(numbers, sections[2::2]):
                 found = re.findall(r'^#### (.+)$', section, re.M)
                 # Strip HTML tags from found headings
