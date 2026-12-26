@@ -8,97 +8,232 @@ By the end of this book you can explain where a Linux log comes from, read it wi
 
 ---
 
-## Part 1: Complete Linux Logging Architecture
+## Part 1: What Is Logging? Core Concepts
 
-Before you can read a Linux log, you need to know where it originates. A Linux action can leave records in several places at once:
+Before looking at any specific tool, understand what Windows and Linux share and where they differ fundamentally.
 
-| Source | What it records | Where it lands |
-|--------|----------------|----------------|
-| Kernel | Boot messages, hardware events, driver errors | Kernel ring buffer → `dmesg`, `journalctl -k` |
-| System services | Service start/stop, errors | journald → `/var/log/journal/` |
-| Applications | Errors, access, transactions | Text files in `/var/log/` or journald |
-| Security/audit | File access, privilege use, rule matches | auditd → `/var/log/audit/audit.log` |
-| System login/logout | User sessions, authentication | `/var/log/wtmp`, `/var/log/btmp`, journald |
+### 1.1 What Is an Event?
 
-### Why the same action can appear in several places
+An **event** is one reported occurrence, such as a service starting, a file being opened, or a network packet being dropped.
 
-When a user logs in over SSH:
+### 1.2 What Is a Log Record?
 
-1. The SSH daemon (`sshd`) writes to its own log via syslog.
-2. journald captures `sshd`'s standard output and stores it in the journal.
-3. If auditd rules are active, auditd records the credential check and session opening.
-4. The login is recorded in `/var/log/wtmp` so commands like `last` and `who` can show it.
+A **log record** [the saved details of one event] is what you can read later. People often call both the event and the saved record an "event."
 
-You must check **each** source independently. Finding the event in one channel does not mean it exists in another.
+One action can produce several records on different computers. For example, when a user opens a file on a file server:
 
-### Sockets, IPC, netlink and process streams
+- The client computer records that the user signed in.
+- The file server records that the user accessed the file.
+- The domain controller may record that the user's credentials were validated.
 
-Linux logging relies on several inter-process communication mechanisms:
+### 1.3 What Is Logging?
 
-- **Unix domain sockets** (`/dev/log`, `/run/systemd/journal/socket`): Datagram or stream sockets used by syslog and journald. Applications send messages to these sockets; daemons read from them.
-- **Netlink sockets**: Used by the kernel audit subsystem to send audit records from kernel space to userspace (`auditd`).
-- **Process streams** (`stdout`, `stderr`): systemd captures service stdout/stderr and routes them to journald based on `StandardOutput=` and `StandardError=` unit settings.
-- **Files**: Applications write directly to files in `/var/log/` or other directories.
+**Logging** means choosing which details to record and keeping them for later. Windows does not record everything you do. Linux does not either. Each program, service, driver, or kernel component decides what it can report.
 
-Understanding which transport a log record uses determines where you look for it and which tools can read it.
+### 1.4 What Is Auditing?
+
+**Auditing** [a record of a selected action or decision] focuses on security-relevant activity, such as file access, privilege use, and account changes. Logging records operational activity; auditing records security-relevant decisions. They overlap, but they are not the same thing.
+
+### 1.5 What Is Telemetry?
+
+**Telemetry** [automatically collected operational information] is data sent from a system to a collector for monitoring, analysis, or alerting. Logging and auditing feed telemetry pipelines.
+
+### 1.6 What Is a Log Producer?
+
+A **log producer** [component that describes and writes events] creates log records. Examples include the Linux kernel, systemd-journald, rsyslog, auditd, SSH, Nginx, and application code.
+
+### 1.7 What Is a Log Collector?
+
+A **log collector** [program that reads selected local data] reads logs from one or more sources and forwards them elsewhere. Examples include rsyslog, systemd-journal-remote, and SIEM agents such as Bindplane or Splunk Universal Forwarder.
+
+### 1.8 What Is a Log Destination?
+
+A **log destination** [where records are kept] can be an EVTX file, a text file in `/var/log/`, a binary journal file, a SIEM index, or a database.
 
 ---
 
-## Part 2: Complete journald
+## Part 2: How Programs Generate Records
 
-journald is systemd's logging daemon. It collects messages from the kernel, system services, and applications, and stores them in a structured binary format.
+Before learning where Windows and Linux store logs, understand how programs produce them.
 
-### journald vs syslog
+### 2.1 Process File Descriptors
 
-| | journald | rsyslog |
-|---|----------|---------|
-| Format | Binary journal | Plain text |
-| Storage | `/var/log/journal/` (persistent) or `/run/log/journal/` (volatile) | `/var/log/syslog`, `/var/log/auth.log`, etc. |
-| Structured data | Yes (named fields) | No (free text) |
-| Boot tracking | Yes (`_BOOT_ID`) | No |
-| Forwarding | Can forward to syslog | Can forward to remote hosts |
+A **process** [running copy of a program] usually has file descriptors [numbered references to open input/output resources]:
 
-### Checking if journald is running
+- `0` — standard input
+- `1` — standard output
+- `2` — standard error
 
-```bash
-systemctl status systemd-journald
-journalctl --version
-```
+Writing to standard output or standard error is not the same as logging to a file. The destination depends on how the process was started and how the system is configured.
 
-### Enabling Persistent Journal Storage
+### 2.2 Application-Controlled Logging
 
-By default, journald may store logs only in memory (`/run/log/journal/`), which are lost on reboot. To keep logs across reboots:
+An application knows what happened and decides what to report. A system-wide filter cannot restore a DEBUG message that the application never emitted.
 
-1. Create the persistent journal directory:
+Example shell application:
 
 ```bash
-sudo mkdir -p /var/log/journal
-sudo systemd-tmpfiles --create --prefix /var/log/journal
+printf '%s\n' 'request completed'
+printf '%s\n' 'request failed' >&2
+printf '%s\n' 'file-only example' >> /tmp/handbook-app.log
 ```
 
-2. Or configure via drop-in file:
+The first two use process streams. The third opens a file. In an interactive shell those first two normally go to the terminal, not automatically to the journal.
+
+### 2.3 The syslog API
+
+The C library supplies `openlog()`, `syslog()` and `closelog()`. On a typical Linux system this sends a local syslog message to `/dev/log`. The application chooses the facility (category), severity and identifier.
+
+```c
+#include <syslog.h>
+int main(void) {
+    openlog("handbook-c", LOG_PID, LOG_LOCAL0);
+    syslog(LOG_NOTICE, "application event: operation=read result=success");
+    closelog();
+    return 0;
+}
+```
+
+Save as `/tmp/handbook.c` and, if a compiler is available:
+
+```bash
+cc -o /tmp/handbook-c /tmp/handbook.c
+/tmp/handbook-c
+sudo journalctl -t handbook-c --since '5 minutes ago' -o verbose
+```
+
+The shell equivalent:
+
+```bash
+logger -p local0.notice -t handbook-test "operation=read result=success"
+sudo journalctl -t handbook-test --since '5 minutes ago' -o verbose
+```
+
+If `strace` is installed, observe how the local interface is used:
+
+```bash
+strace -e trace=socket,connect,sendto,sendmsg,write logger -t handbook-trace "trace marker"
+```
+
+Exact syscalls vary by logger build. A socket send proves submission to a local transport, not durable journal storage or remote delivery.
+
+### 2.4 Native Journal API
+
+An application can send structured fields rather than one free-text message. systemd provides `sd_journal_send()` and `sd_journal_print()` in libsystemd. The local collector endpoint normally includes `/run/systemd/journal/socket`.
+
+A convenient `logger` implementation supporting `--journald` allows a shell lab:
+
+```bash
+printf 'MESSAGE=Structured lab event\nPRIORITY=5\nSYSLOG_IDENTIFIER=handbook-native\nOPERATION=READ\nRESULT=SUCCESS\n' | logger --journald
+sudo journalctl -t handbook-native -o json-pretty -n 1
+sudo journalctl OPERATION=READ RESULT=SUCCESS -n 5
+```
+
+`OPERATION` and `RESULT` are custom fields, not universal Linux fields. The process cannot create trusted underscore-prefixed journal fields as if it were journald.
+
+### 2.5 Direct File and Network Output
+
+Nginx, database servers, application frameworks and agents may use dedicated files or directly send via a network protocol. Find producer configuration first: e.g., Nginx configuration, an application framework's log handler, or an agent's own output settings.
+
+A file-only record remains file-only until another process reads it. A network-only record may have no local copy. Always identify the producer and output mechanism.
+
+---
+
+## Part 3: Syslog Message Format, Facility and Severity
+
+Syslog is both a logging convention and a protocol family. rsyslog is an implementation, not the protocol itself. journald can receive traditional local syslog messages even without rsyslog installed.
+
+### 3.1 Syslog Facility
+
+| Code | Facility | Intended category |
+|------|----------|---------|
+| 0 | kern | kernel |
+| 1 | user | user applications |
+| 2 | mail | mail |
+| 3 | daemon | background services |
+| 4 | auth | authentication/security |
+| 5 | syslog | syslog service |
+| 9 | cron | scheduler |
+| 10 | authpriv | private authentication/security |
+| 16–23 | local0–local7 | reserved for local use |
+
+Facility is metadata assigned by the producer or collector. It is not proof of an authentic security event.
+
+### 3.2 Severity
+
+| Code | Name | Meaning |
+|------|------|---------|
+| 0 | emerg | unusable system |
+| 1 | alert | immediate action |
+| 2 | crit | critical |
+| 3 | err | error |
+| 4 | warning | warning |
+| 5 | notice | notable normal event |
+| 6 | info | informational |
+| 7 | debug | diagnostic |
+
+Smaller numerical values mean higher severity. The priority value (PRI) is facility × 8 + severity. `local0.notice` = 16 × 8 + 5 = 133. In a syslog wire message the prefix is `<133>`.
+
+### 3.3 Wire Format
+
+Illustrative traditional RFC 3164-style message:
+
+```text
+<133>Dec 26 10:00:00 client01 handbook-test: operation=read result=success
+```
+
+Illustrative RFC 5424 message:
+
+```text
+<133>1 2026-12-26T10:00:00+05:30 server01 handbook-test 1234 EVENT01 - operation=read result=success
+```
+
+RFC 5424 defines VERSION, TIMESTAMP, HOSTNAME, APP-NAME, PROCID, MSGID, structured-data and optional message. RFC 3164-style output often lacks year/time zone; format and timestamp semantics affect SIEM parsing. A local journal generally has richer process metadata than forwarded plain syslog.
+
+TCP needs framing [how record boundaries are identified], such as newline or octet-counting. Match the receiving parser. TLS protects the transport; it does not prescribe an application-specific schema.
+
+---
+
+## Part 4: The Kernel Ring Buffer
+
+The kernel produces its own records for drivers, devices, network stack, memory and boot. Kernel code uses `printk` and related macros; messages enter a bounded ring buffer [fixed space in which newer data can replace older data]. It is not a conventional append-only text file.
+
+```text
+kernel code -> printk -> kernel log buffer -> /dev/kmsg -> journald
+                            +-> dmesg
+```
+
+```bash
+sudo dmesg | tail -30
+sudo dmesg --level=err,warn
+sudo journalctl -k -b
+sudo journalctl -k -p warning
+cat /proc/sys/kernel/dmesg_restrict
+cat /proc/sys/kernel/printk
+```
+
+`dmesg` displays the current kernel buffer. `journalctl -k` shows retained kernel records from the journal (normally current boot; choose another boot explicitly). Journal persistence and buffer overwrite explain different results. Console log level controls which messages appear on the console, not the entire set of retained messages.
+
+Do not modify `dmesg` restrictions or clear the kernel buffer for ordinary logging tests. User-space logger messages tagged `kern` are not equivalent to a genuine kernel event.
+
+---
+
+## Part 5: systemd and journald Internals
+
+### 5.1 Services versus logging
+
+systemd is the service manager on the target distributions. systemd-journald is a separate process. When PID 1 starts a service, its unit can determine where stdout and stderr are connected. A service that calls `syslog()` may independently use `/dev/log` even if stdout goes elsewhere.
 
 ```ini
-# /etc/systemd/journald.conf.d/90-handbook.conf
-[Journal]
-Storage=persistent
-SystemMaxUse=256M
-MaxRetentionSec=7day
+[Service]
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=handbook-service
 ```
 
-3. Restart journald:
+`SyslogIdentifier` here applies to captured streams, not a tag chosen separately by an application's `syslog()` calls. Other `StandardOutput` choices include `null`, `tty` and `append:/path/to/file`.
 
-```bash
-sudo systemctl restart systemd-journald
-```
-
-4. Verify:
-
-```bash
-journalctl --disk-usage
-```
-
-### journald inputs
+### 5.2 journald Inputs
 
 | Interface | Typical data |
 |-----------|-------------|
@@ -108,9 +243,26 @@ journalctl --disk-usage
 | `/dev/kmsg` | kernel ring buffer |
 | audit netlink socket where enabled | audit copies |
 
-Unix sockets are local IPC endpoints represented by filesystem names. Datagram sockets carry message units; stream sockets carry ordered byte streams. systemd socket units can establish endpoints before the service processes them.
+Unix sockets are local IPC [communication between processes] endpoints represented by filesystem names or other socket addressing. Datagram sockets carry message units, while stream sockets carry ordered byte streams. systemd socket units can establish endpoints before the service processes them.
 
-### journald fields and provenance
+```bash
+systemctl list-sockets --all | grep -E 'journal|syslog'
+systemctl cat systemd-journald.service
+systemctl cat systemd-journald.socket
+sudo ls -l /dev/log /run/systemd/journal/
+sudo ss -xap | grep -E 'journal|dev-log'
+```
+
+### 5.3 How journald Processes Entries
+
+1. Accept input through a configured interface.
+2. Determine payload and source transport.
+3. Attach trusted metadata where obtainable (process credentials, executable, boot, unit).
+4. Apply storage, severity and rate-limit policy.
+5. Store an indexed binary record when enabled.
+6. Optionally forward a copy to configured secondary destinations.
+
+### 5.4 journald Fields and Provenance
 
 | Field | Meaning |
 |-------|---------|
@@ -126,255 +278,275 @@ Unix sockets are local IPC endpoints represented by filesystem names. Datagram s
 | `_BOOT_ID`, `_MACHINE_ID`, `_HOSTNAME` | host/boot context |
 | `_TRANSPORT` | syslog, stdout, journal, kernel, audit or other supported source |
 | `MESSAGE_ID` | optional defined message identifier, not mandatory |
-| `__CURSOR` | opaque journal position in exported output |
+| `__CURSOR` | opaque [not designed for manual interpretation] journal position in exported output |
 | `__REALTIME_TIMESTAMP` | journal entry realtime in microseconds |
 | `__MONOTONIC_TIMESTAMP` | boot-relative timestamp in microseconds |
 
-Underscore-prefixed fields are journal-added trusted metadata. A user-selected `SYSLOG_IDENTIFIER` of `sshd` does not prove `sshd` actually generated a record.
+Underscore-prefixed fields are journal-added trusted metadata, subject to collection and attribution limits. They are not automatically available in a traditional syslog export. A user-selected `SYSLOG_IDENTIFIER` of `sshd` does not prove `sshd` actually generated a record.
 
-### journald processing pipeline
-
-```text
-1. Accept input through a configured interface.
-2. Determine payload and source transport.
-3. Attach trusted metadata where obtainable (process credentials, executable, boot, unit).
-4. Apply storage, severity and rate-limit policy.
-5. Store an indexed binary record when enabled.
-6. Optionally forward a copy to configured secondary destinations.
-```
-
-### journald configuration options
-
-| Setting | Meaning |
-|---------|---------|
-| `Storage` | `auto`, `persistent`, `volatile`, `none` |
-| `SystemMaxUse` | Maximum disk space for system journal |
-| `SystemKeepFree` | Free space to leave on disk |
-| `MaxRetentionSec` | Maximum time to keep journal entries |
-| `RuntimeMaxUse` | Maximum disk space for volatile journal |
-| `MaxFileSize` | Maximum size per journal file |
-| `MaxFileSec` | Maximum time before rotating journal file |
-| `MaxLevelStore` | Maximum severity to store |
-| `MaxLevelSyslog` | Maximum severity to forward to syslog |
-| `RateLimitIntervalSec` | Rate limit interval |
-| `RateLimitBurst` | Rate limit burst count |
-| `ForwardToSyslog` | Forward to syslog socket |
-| `ForwardToKMsg` | Forward to kernel ring buffer |
-| `ForwardToConsole` | Forward to system console |
-| `ForwardToWall` | Forward to logged-in users |
-| `SplitMode` | Split journal by `uid`, `machine-id`, or `none` |
-| `LogNamespace` | Isolate journal into separate namespaces |
-
-### journald forward settings
-
-journald can forward records to other destinations without rsyslog:
-
-```ini
-# /etc/systemd/journald.conf.d/90-handbook.conf
-[Journal]
-ForwardToSyslog=yes
-ForwardToKMsg=no
-ForwardToConsole=no
-ForwardToWall=no
-MaxLevelStore=debug
-MaxLevelSyslog=notice
-```
-
-### systemd-journal-remote
-
-systemd-journal-remote is a separate collection mechanism from rsyslog:
-
-- **systemd-journal-upload** reads journal entries and sends them over HTTP/HTTPS
-- **systemd-journal-remote** receives and stores journal records
-
-This is a separate collection mechanism from rsyslog and deserves its own configuration.
-
-### Essential journalctl Commands
-
-| Command | What it shows |
-|---------|---------------|
-| `journalctl -n 50` | Last 50 journal entries |
-| `journalctl -f` | Follow new entries in real time |
-| `journalctl -b 0` | All entries from current boot |
-| `journalctl --list-boots` | All recorded boots |
-| `journalctl -k` | Kernel messages only |
-| `journalctl -u sshd` | Messages from the sshd service |
-| `journalctl -t handbook` | Messages tagged "handbook" |
-| `journalctl --since "1 hour ago"` | Entries from the last hour |
-| `journalctl -o json` | Structured JSON output |
-| `journalctl --disk-usage` | Disk space used by the journal |
-| `journalctl --vacuum-size=500M` | Reduce journal size to 500 MB |
-
-### Lab: Find a Service Failure in the Journal
+### Lab: Compare Three Input Transports
 
 ```bash
-# Check if sshd had any recent errors
-journalctl -u sshd --since "1 hour ago" --no-pager | tail -20
+logger -t handbook-socket 'event=socket'
+printf 'event=stream\n' | systemd-cat -t handbook-stream
+printf 'MESSAGE=event=native\nSYSLOG_IDENTIFIER=handbook-native\nPRIORITY=5\n' | logger --journald
 
-# See kernel warnings
-journalctl -k -b 0 -p warning -n 10
-
-# Generate a test marker and find it
-marker="lab-test-$(date +%s)"
-logger -t handbook-test "$marker"
-journalctl -t handbook-test --since "1 minute ago"
+for tag in handbook-socket handbook-stream handbook-native; do
+  sudo journalctl -t "$tag" --since '5 minutes ago' -o verbose
+done
 ```
 
-**Proves:** journald captured the message and you can retrieve it by tag.
+Expected `_TRANSPORT` values: `syslog`, `stdout` and `journal` respectively, on supported standard implementations. Inspect actual fields rather than assume all are present. The three records can share message-like content but differ in how they arrived.
 
-**Does not prove:** rsyslog forwarded it elsewhere, or auditd recorded it.
+### Lab: Build a Real Service
 
-**Undo:** No changes to system configuration needed. Log rotation will clean up old entries.
+```bash
+sudo tee /etc/systemd/system/handbook-log.service >/dev/null <<'UNIT'
+[Unit]
+Description=Handbook logging demonstration
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo "event=start"; echo "event=diagnostic" >&2'
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=handbook-service
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl start handbook-log.service
+sudo journalctl -u handbook-log.service -o verbose -n 15
+```
+
+Observe `_SYSTEMD_UNIT`, `_TRANSPORT` and `MESSAGE`. stderr is not automatically severity err; inspect `PRIORITY` and service settings. To remove the lab, delete only this unit, then daemon-reload:
+
+```bash
+sudo rm /etc/systemd/system/handbook-log.service
+sudo systemctl daemon-reload
+```
+
+---
+
+## Part 6: Journal Storage, Reading, Configuration and Retention
+
+### Storage Modes
+
+| Storage | Behavior |
+|---------|----------|
+| `auto` | persistent if `/var/log/journal` exists; otherwise volatile |
+| `persistent` | use `/var/log/journal`, with runtime fallback during early boot/unavailable disk |
+| `volatile` | `/run/log/journal` |
+| `none` | no local journal storage; other forwarding may still operate |
+
+Journal directories typically contain a machine-ID subdirectory and system/user journal files. Active files end in `.journal`; archived records are managed by journal rotation. Runtime files may be moved/flushed into the persistent journal after the filesystem is mounted.
+
+```bash
+sudo systemd-analyze cat-config systemd/journald.conf
+sudo journalctl --disk-usage
+sudo journalctl --list-boots
+sudo ls -lah /var/log/journal /run/log/journal
+```
+
+### Persistent Storage Lab
+
+Create a new drop-in only if the filename is unused. Preserve existing site policy.
+
+```bash
+sudo mkdir -p /etc/systemd/journald.conf.d
+sudo tee /etc/systemd/journald.conf.d/90-handbook.conf >/dev/null <<'CONF'
+[Journal]
+Storage=persistent
+SystemMaxUse=256M
+SystemKeepFree=512M
+MaxRetentionSec=7day
+RuntimeMaxUse=128M
+RateLimitIntervalSec=30s
+RateLimitBurst=10000
+CONF
+sudo systemctl restart systemd-journald
+sudo journalctl --flush
+sudo journalctl --disk-usage
+sudo journalctl --list-boots
+```
+
+These are lab limits, not a sizing recommendation. Retention can be shorter than seven days due to storage pressure. Rate limiting suppresses excess records; limits may be adjusted by available storage and per-service settings. Inspect suppression messages. A busy producer may generate more records than journald retains.
+
+Additional parameters: `Compress`, `Seal`, `SyncIntervalSec`, `SystemMaxFileSize`, `MaxFileSec`, `MaxLevelStore` and `MaxLevelSyslog`. Sealing requires appropriate key setup and does not substitute for access control or remote storage.
+
+Rollback: remove only the handbook drop-in and restart journald. Previously retained records are not automatically removed. Verify effective configuration again.
+
+### Query the Journal
+
+```bash
+sudo journalctl -n 50 --no-pager
+sudo journalctl -f
+sudo journalctl --since '1 hour ago' --until now
+sudo journalctl -b -1                    # previous retained boot
+sudo journalctl -k -b                    # kernel, current boot
+sudo journalctl -u ssh.service          # Ubuntu common unit
+sudo journalctl -u sshd.service         # RHEL common unit
+sudo journalctl -t handbook-test
+sudo journalctl _TRANSPORT=syslog
+sudo journalctl _UID=0 PRIORITY=3
+sudo journalctl _SYSTEMD_UNIT=ssh.service + _SYSTEMD_UNIT=sshd.service
+sudo journalctl -p warning
+sudo journalctl -o json-pretty -n 1
+sudo journalctl -o short-iso-precise --utc -n 5
+```
+
+Different field matches are ANDed; multiple values for the same field are alternatives. The `+` operator separates OR groups. `-p warning` means warning and higher, unlike `PRIORITY=4`, which is exact notice.
+
+### Cursors, Exports and Rotation
+
+```bash
+sudo journalctl -n 1 --show-cursor
+sudo journalctl --since '10 minutes ago' -o json > /tmp/handbook-journal.jsonl
+sudo journalctl --verify
+```
+
+Save a cursor and pass it to `journalctl --after-cursor` when reading subsequent events. A collector commonly maintains such a checkpoint. Journal retention can remove records before a stalled reader catches up; a cursor is not a delivery acknowledgement.
+
+For an isolated lab, administrators can explicitly rotate journal files and vacuum archived records using `journalctl --rotate` and `--vacuum-size=500M`. Vacuuming deletes history; never use this as a routine troubleshooting step where forensic retention matters. It affects archived files, not the entire active journal.
+
+Reading full system journals generally requires root, appropriate ACLs or membership in a suitable distribution group. Treat exported logs as sensitive.
+
+---
+
+## Part 7: Connecting journald to rsyslog
+
+This is the most important boundary in the handbook.
+
+### Path A: imuxsock, Live Socket Forwarding
+
+```text
+application -> /dev/log -> journald
+                        -> /run/systemd/journal/syslog
+                        -> rsyslog imuxsock -> filters/actions
+```
+
+When journald's `ForwardToSyslog=yes` and the socket receiver exists, it can pass a traditional syslog copy to the socket. On systemd systems imuxsock can receive from that provided socket. This path does not inherently replay all stored journal history and normally lacks the full structured journal field set.
+
+Inspect rather than blindly adding module lines:
+
+```bash
+sudo grep -REn 'imuxsock|imjournal|imklog|IncludeConfig|include\(' /etc/rsyslog.conf /etc/rsyslog.d 2>/dev/null
+sudo systemd-analyze cat-config systemd/journald.conf | grep -i ForwardToSyslog
+systemctl status syslog.socket --no-pager
+sudo ss -xap | grep '/run/systemd/journal/syslog'
+```
+
+If building a lab specifically for this path, use a journald drop-in with `[Journal] ForwardToSyslog=yes`, and ensure rsyslog loads imuxsock once with its system-socket input enabled. Restart the services as required and test. The installed distro may already configure this path.
+
+### Path B: imjournal, Journal Reader
+
+```text
+application -> journald -> journal files -> journal API
+                                       -> rsyslog imjournal
+                                       -> filters/actions
+```
+
+imjournal reads journal entries and can access structured data. It does not require `ForwardToSyslog=yes`. StateFile records the journal cursor. Typical configuration fragment (do not duplicate an existing module; validate availability and working directory):
+
+```rsyslog
+module(load="imjournal"
+       StateFile="imjournal.state"
+       PersistStateInterval="100")
+```
+
+Its checkpoint helps resume reading after restart but does not guarantee that every forwarded message is committed remotely. Restart/replay and expired journal history can cause duplicates or gaps. The module has its own rate-limit settings as well.
+
+### Choosing a Path
+
+| Factor | imuxsock | imjournal |
+|--------|----------|-----------|
+| Source | live Unix socket | journal API |
+| Requires `ForwardToSyslog` | for journald socket forwarding | no |
+| Journal history | not a history reader | can resume retained records |
+| Structured journal fields | limited | available via journal metadata mapping |
+| Typical consideration | simplicity/live forwarding | richer context/checkpoint |
+
+Do not enable both for the same stream without a deliberate deduplication strategy. Some distributions use additional inputs for distinct data, such as imuxsock for private sockets or imklog for kernel messages. A duplicate kernel stream can arise if imklog and journal import ingest the same events. Actual defaults depend on distribution and package configuration.
+
+### Prove the Connection
+
+```bash
+marker="journal-route-$(date +%s)"
+logger -p user.notice -t handbook-route "$marker"
+sudo journalctl -t handbook-route --since '5 minutes ago' | grep -F "$marker"
+sudo grep -F "$marker" /var/log/syslog /var/log/messages 2>/dev/null
+```
+
+A match in both destinations proves two observations, not which rsyslog input is responsible. To prove the route, inspect active inputs, effective journal configuration and the output rule. In a controlled VM, use one input path at a time and repeat with a fresh marker.
 
 ---
 
 ## Part 8: rsyslog Configuration Language and Processing Model
 
-rsyslog functions like a log router. It receives messages from inputs, filters them through rulesets, formats them with templates, and sends them to outputs via actions.
+rsyslog functions like a log router. Think of a Bindplane pipeline: source -> processing -> destination. rsyslog expresses that flow with inputs, rulesets, filters, templates, actions and queues.
 
-### rsyslog Configuration Files
-
-| File | Purpose |
-|------|---------|
-| `/etc/rsyslog.conf` | Main configuration |
-| `/etc/rsyslog.d/` | Directory for drop-in configuration files |
-| `/etc/rsyslog.d/*.conf` | Individual rule files (loaded in alphabetical order) |
-
-### rsyslog Selector Syntax
-
-A selector line has two parts: `facility.priority action`
-
-| Facility | Meaning |
-|----------|---------|
-| `auth` / `authpriv` | Authentication and authorization |
-| `kern` | Kernel messages |
-| `mail` | Mail system |
-| `daemon` | System daemons |
-| `user` | User-level messages |
-| `local0`–`local7` | Reserved for local use |
-
-| Priority | Meaning |
-|----------|---------|
-| `debug` | Debugging information |
-| `info` | Informational messages |
-| `notice` | Normal but significant conditions |
-| `warning` | Warning conditions |
-| `err` | Error conditions |
-| `crit` | Critical conditions |
-| `alert` | Action must be taken immediately |
-| `emerg` | System is unusable |
-
-A selector like `authpriv.err` matches all messages from the `authpriv` facility at `err` level or higher.
-
-### Common rsyslog Rules
-
-```ini
-# Send all authpriv messages to /var/log/secure
-authpriv.*                                              /var/log/secure
-
-# Send all mail messages to /var/log/maillog
-mail.*                                                  -/var/log/maillog
-
-# Send all cron messages to /var/log/cron
-cron.*                                                  /var/log/cron
-
-# Send all kernel messages to /var/log/kern.log
-kern.*                                                  /var/log/kern.log
-
-# Send everything to /var/log/messages
-*.info;mail.none;authpriv.none;cron.none                /var/log/messages
+```text
+Input module -> input instance -> bound ruleset -> filters
+                                      -> template -> action queue -> output
+                                      -> second action (optional)
+                                      -> stop (optional)
 ```
 
-The leading `-` before a file path (e.g., `-/var/log/maillog`) means "asynchronous writing" — rsyslog does not wait for the write to complete, which improves performance but can lose the last few messages on a crash.
+### Modules versus Instances
 
-### Enabling UDP and TCP Listening
+| Module | Role |
+|--------|------|
+| imuxsock | local socket input |
+| imjournal | journal reader |
+| imklog | kernel log input |
+| imfile | text file input |
+| imudp | UDP listener |
+| imtcp | TCP/TLS listener |
+| omfile | file output |
+| omfwd | network syslog forwarding |
+| impstats | internal rsyslog metrics |
 
-By default, rsyslog only reads local messages. To receive messages from other hosts, you must enable a listener.
+Loading `imtcp` makes it available. It does not create a port listener until an `input()` instance is configured. Similarly, `omfwd` is an output action and does not listen on a port.
 
-#### UDP (port 514)
-
-```ini
-# /etc/rsyslog.d/01-udp.conf
-module(load="imudp")
-input(type="imudp" port="514")
-```
-
-#### TCP (port 514)
-
-```ini
-# /etc/rsyslog.d/02-tcp.conf
-module(load="imtcp")
-input(type="imtcp" port="514")
-```
-
-#### TCP with TLS (port 6514)
-
-```ini
-# /etc/rsyslog.d/03-tls.conf
-module(load="imtcp")
-input(type="imtcp" port="6514" tls="on")
-
-global(net.stream.driver="gtls")
-global(net.driver.mode="1")
-global(net.driver.authmode="anon")
-global(net.driver.permitted_peer="*")
-
-# Certificate paths (adjust to your installation)
-global(net.driver.ca_file="/etc/pki/tls/certs/ca-bundle.crt")
-global(net.driver.cert_file="/etc/pki/tls/certs/rsyslog.crt")
-global(net.driver.key_file="/etc/pki/tls/private/rsyslog.key")
-```
-
-### Forwarding Logs to Another Host
-
-To forward all logs to a remote syslog server:
-
-```ini
-# /etc/rsyslog.d/04-forward.conf
-*.* @192.168.1.100:514      # UDP forwarding
-*.* @@192.168.1.100:514     # TCP forwarding
-*.* @@192.168.1.100:6514    # TLS forwarding
-```
-
-The `@` means UDP, `@@` means TCP, and `@@` with TLS settings means encrypted TCP.
-
-### Importing Additional Configuration Files
-
-The main `/etc/rsyslog.conf` loads drop-in files with this line:
-
-```ini
-$IncludeConfig /etc/rsyslog.d/*.conf
-```
-
-This loads all `.conf` files in `/etc/rsyslog.d/` in alphabetical order. Name your files with numeric prefixes (e.g., `01-udp.conf`, `02-tcp.conf`) to control load order.
-
-### Testing rsyslog Configuration
+### Configuration Inspection
 
 ```bash
-# Check configuration syntax
+rsyslogd -v
+sudo cat /etc/rsyslog.conf
+sudo ls -l /etc/rsyslog.d/
 sudo rsyslogd -N1
-
-# Restart rsyslog
-sudo systemctl restart rsyslog
-
-# Check status
-sudo systemctl status rsyslog
-
-# Test by sending a message
-logger -t rsyslog-test "Testing rsyslog configuration"
-
-# Check if it appeared
-tail -5 /var/log/syslog      # Ubuntu/Debian
-tail -5 /var/log/messages    # RHEL/CentOS/Fedora
 ```
 
-**Proves:** rsyslog is running and writing messages to the expected log file.
+The main file usually loads distribution drop-ins with an `include()` or legacy `$IncludeConfig` statement. Read where it occurs: rules before or after the include can change outcomes. Use numeric file prefixes to control order within matching includes. Avoid replacing the entire main file on a configured host.
 
-**Does not prove:** Remote forwarding is working. Test that separately by checking the receiving host.
+Install if needed:
 
-**Undo:** Remove or comment out the configuration file, then restart rsyslog.
+```bash
+# Ubuntu
+sudo apt update
+sudo apt install rsyslog
+# RHEL
+sudo dnf install rsyslog
+# both
+sudo systemctl enable --now rsyslog
+```
+
+### Legacy Syntax
+
+```rsyslog
+authpriv.*                  /var/log/secure
+local0.notice               /var/log/handbook-notices.log
+local0.=notice              /var/log/handbook-exact.log
+*.info;mail.none;authpriv.none;cron.none /var/log/messages
+```
+
+A selector has `facility.priority` and an action. `notice` matches notice and more severe messages, but `=notice` is exact notice. `none` excludes a facility from that particular selector, not all processing. Multiple matching rules can write the same record to multiple files. A leading `-` on a legacy file action disables per-message syncing; it is not a promise about whether all writes are asynchronous or durable.
 
 ### RainerScript
+
+```rsyslog
+if $syslogfacility-text == "local0" and $syslogseverity <= 5 then {
+    action(type="omfile" file="/var/log/handbook-local0.log")
+}
+```
 
 RainerScript is rsyslog's configuration language. `module()`, `input()`, `ruleset()`, `template()`, `action()` and `global()` describe components. An `if` statement makes decisions.
 
@@ -394,7 +566,7 @@ RainerScript is rsyslog's configuration language. `module()`, `input()`, `rulese
 
 `$hostname` is potentially supplied by a remote sender. `$fromhost-ip` identifies the immediate peer, which may be a relay; it is not necessarily the original event host.
 
-### Filters and rule order
+### Filters and Rule Order
 
 ```rsyslog
 # facility/priority filter
@@ -442,7 +614,7 @@ A ruleset groups rules into an independent processing path. Local/default inputs
 
 `maxDiskSpace`, queue capacity, retry limits, disk availability, shutdown and crash behavior all affect potential loss.
 
-### Queue tuning
+### Queue Tuning
 
 ```rsyslog
 action(type="omfile" file="/var/log/handbook.log"
@@ -453,7 +625,7 @@ action(type="omfile" file="/var/log/handbook.log"
        action.resumeRetryCount="-1")
 ```
 
-### Transport failover
+### Transport Failover
 
 Forward to an alternative server during failure:
 
@@ -467,6 +639,347 @@ action(type="omfwd" target="backup.lab" port="514" protocol="tcp"
 ```
 
 Use queue tuning and failover targets for resilience.
+
+---
+
+## Part 9: Local Routing and File Collection
+
+Use unique filenames. The examples in this chapter are additive drop-ins, not replacements for `/etc/rsyslog.conf`. Run `sudo rsyslogd -N1` before restarting; if validation fails, remove the newly added file and correct it. Check permissions and existing config first.
+
+### Lab 9A: route messages by facility, severity and program
+
+Create `/etc/rsyslog.d/20-handbook-local.conf`:
+
+```rsyslog
+if $syslogfacility-text == "local0" then {
+    action(type="omfile" file="/var/log/handbook-local0.log")
+}
+if $syslogfacility-text == "local0" and $syslogseverity <= 4 then {
+    action(type="omfile" file="/var/log/handbook-warning.log")
+}
+if $programname == "handbook-test" and $msg contains "result=fail" then {
+    action(type="omfile" file="/var/log/handbook-fail.log")
+}
+```
+
+```bash
+sudo rsyslogd -N1 && sudo systemctl restart rsyslog
+logger -p local0.info -t handbook-test "case=A result=ok"
+logger -p local0.warning -t handbook-test "case=B result=fail"
+logger -p local1.warning -t handbook-test "case=C result=fail"
+sudo grep 'case=' /var/log/handbook-{local0,warning,fail}.log
+```
+
+Expected independent checks:
+
+| Record | local0 file | warning file | fail file |
+|--------|-------------|--------------|-----------|
+| A | yes | no | no |
+| B | yes | yes | yes |
+| C | no | no | yes |
+
+A catch-all distro rule may also receive these records. Undo: remove the drop-in and restart after validation. Preserve test logs unless cleanup is explicitly intended.
+
+### Lab 9B: write only to a custom file
+
+If you intentionally want selected messages to bypass subsequent default rules, a drop-in loaded before those rules can use:
+
+```rsyslog
+if $programname == "handbook-exclusive" then {
+    action(type="omfile" file="/var/log/handbook-exclusive.log")
+    stop
+}
+```
+
+Test with `logger -t handbook-exclusive`. A matching entry can still exist in the journal because journald processed it before rsyslog. `stop` affects rsyslog processing only.
+
+### Lab 9C: collect a file that does not enter journald
+
+```bash
+sudo install -d -m 0755 /var/log/handbook-app
+sudo touch /var/log/handbook-app/access.log
+sudo chmod 0644 /var/log/handbook-app/access.log
+```
+
+Use harmless lab data only; production logs often need stricter permissions. Ensure rsyslog can read the file and write its state directory. Create `25-handbook-file.conf` (load `imfile` only once):
+
+```rsyslog
+module(load="imfile")
+
+ruleset(name="handbook_file_ingest") {
+    action(type="omfile" file="/var/log/handbook-collected.log")
+}
+
+input(type="imfile"
+      File="/var/log/handbook-app/access.log"
+      Tag="handbook-app:"
+      Facility="local2"
+      Severity="info"
+      PersistStateInterval="100"
+      Ruleset="handbook_file_ingest")
+```
+
+```bash
+sudo rsyslogd -N1 && sudo systemctl restart rsyslog
+printf 'event=direct-file marker=%s\n' "$(date +%s)" | sudo tee -a /var/log/handbook-app/access.log
+sudo tail /var/log/handbook-collected.log
+```
+
+This teaches a new path, not a journal route. imfile assigns facility and severity; they may not reflect the application's real level. It tracks progress with state files in the rsyslog working directory. Multiline entries, rotation, file truncation and restart can affect boundaries and delivery. Never monitor the same file that the selected action writes, or a feedback loop can occur.
+
+### File Rotation and Permissions
+
+A conventional text file grows until a producer or logrotate manages it. logrotate typically renames old files, creates a fresh file and signals the writer so it reopens the path. `copytruncate` can lose or duplicate records around the copy/truncate boundary. Inspect the distro rsyslog rotation policy before creating one.
+
+```bash
+sudo cat /etc/logrotate.conf
+sudo ls /etc/logrotate.d/
+sudo logrotate -d /etc/logrotate.conf
+sudo ls -l /var/log/handbook*
+```
+
+A separate lab rotation policy (adjust owner/group to the actual writer, add only if not otherwise matched):
+
+```conf
+/var/log/handbook-local0.log /var/log/handbook-warning.log /var/log/handbook-fail.log {
+    weekly
+    rotate 4
+    compress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        /bin/systemctl kill -s HUP rsyslog.service >/dev/null 2>&1 || true
+    endscript
+}
+```
+
+Verify existing file mode and ownership behavior after rotation. Journal retention and auditd retention are configured separately. Do not use generic logrotate to manage journal binaries.
+
+---
+
+## Part 10: Remote Collection: Client versus Server Configuration
+
+For a working lab use two VMs on an isolated private network. Example addresses: client `192.168.56.11`, receiver `192.168.56.12`. Replace with actual addresses. Avoid exposing unencrypted listeners outside the lab.
+
+```text
+VM 1 (sender)                         VM 2 (receiver)
+producer -> local log input           imudp/imtcp listener
+    -> ruleset -> omfwd ----network----> receiver ruleset
+                                             -> omfile
+                                             -> optional onward action
+```
+
+Each machine needs its own rsyslog configuration. A listener and an output are not the same thing. Think of Bindplane endpoint collectors and gateway collectors: their roles and deployed configurations differ even if they appear together in a UI diagram.
+
+### Receiver Configuration: UDP and TCP into Separate Paths
+
+On VM 2 create `/etc/rsyslog.d/30-handbook-receiver.conf`. Load each module once; use alternate unused lab ports if 514 is already assigned.
+
+```rsyslog
+module(load="imudp")
+module(load="imtcp")
+
+ruleset(name="handbook_udp") {
+    action(type="omfile" file="/var/log/handbook-remote-udp.log")
+}
+ruleset(name="handbook_tcp") {
+    action(type="omfile" file="/var/log/handbook-remote-tcp.log")
+}
+
+input(type="imudp" address="192.168.56.12" port="514"
+      ruleset="handbook_udp")
+input(type="imtcp" address="192.168.56.12" port="514"
+      ruleset="handbook_tcp")
+```
+
+UDP and TCP can use the same port number because they are different transport protocols.
+
+```bash
+sudo rsyslogd -N1 && sudo systemctl restart rsyslog
+sudo ss -lunp | grep ':514'
+sudo ss -ltnp | grep ':514'
+sudo journalctl -u rsyslog --since '5 minutes ago'
+```
+
+Permit only the private lab client/network in your active firewall. For Ubuntu with UFW enabled, for example:
+
+```bash
+sudo ufw allow from 192.168.56.11 to any port 514 proto tcp
+sudo ufw allow from 192.168.56.11 to any port 514 proto udp
+```
+
+On RHEL with firewalld, inspect active zones and apply limited rules to the actual lab zone, not a broad public exposure. For SELinux, inspect AVC denials and permitted syslog ports, not disable enforcement.
+
+### Direct Network Test (bypasses sender rsyslog)
+
+From VM 1:
+
+```bash
+logger --udp --server 192.168.56.12 --port 514 -p local0.notice -t handbook-wire "transport=udp marker=wire-test"
+logger --tcp --server 192.168.56.12 --port 514 -p local0.notice -t handbook-wire "transport=tcp marker=wire-test"
+```
+
+On VM 2:
+
+```bash
+sudo grep -F wire-test /var/log/handbook-remote-{udp,tcp}.log
+```
+
+This tests the network and receiver. It does not prove the sender's local rsyslog forwarding is configured.
+
+### Sender Configuration: filter and forward
+
+On VM 1 create `/etc/rsyslog.d/35-handbook-forward.conf`:
+
+```rsyslog
+if $programname == "handbook-forward" then {
+    action(type="omfwd"
+           target="192.168.56.12" port="514" protocol="tcp"
+           template="RSYSLOG_SyslogProtocol23Format"
+           queue.type="LinkedList"
+           queue.filename="handbook_fwd"
+           queue.maxDiskSpace="512m"
+           queue.saveOnShutdown="on"
+           action.resumeRetryCount="-1")
+}
+```
+
+Check that rsyslog's global `workDirectory` exists and is writable, and queue filename is unique. The queue can spill to disk under pressure and save pending work on orderly shutdown; it is not an assurance of zero loss. Use a dedicated action queue to isolate delays from other actions. For UDP, change `protocol` to `udp` in a separate experiment; UDP cannot detect most network delivery failures.
+
+```bash
+sudo rsyslogd -N1 && sudo systemctl restart rsyslog
+marker="sender-forward-$(date +%s)"
+logger -p local0.notice -t handbook-forward "$marker"
+sudo journalctl -t handbook-forward --since '5 minutes ago'
+```
+
+Check the exact marker on VM 2. For legacy configuration, `*.* @host:514` is UDP and `*.* @@host:514` is TCP. Neither syntax alone configures encryption. Avoid forwarding all messages until volume, loops and data-classification requirements have been reviewed.
+
+### Receiver Routing: separate by source and application
+
+Replace the TCP ruleset for a separate exercise, rather than defining it twice:
+
+```rsyslog
+template(name="HandbookRemotePath" type="string"
+         string="/var/log/handbook-remote/%fromhost-ip:::secpath-replace%/messages.log")
+ruleset(name="handbook_tcp") {
+    action(type="omfile" dynaFile="HandbookRemotePath"
+           createDirs="on" dirCreateMode="0750" fileCreateMode="0640")
+    if $programname == "sshd" then {
+        action(type="omfile" file="/var/log/handbook-remote-ssh.log")
+    }
+}
+```
+
+Dynamic paths need safe pathname handling, controlled permissions, rotation and cardinality [number of distinct directories/files] limits. Use peer IP here for a straightforward lab; forwarded events behind a gateway share its peer IP, so route by authenticated identity or validated original host fields in production.
+
+### Collect and Forward at Once
+
+A dedicated ruleset can run both `omfile` and `omfwd` actions. Add a unique onward action to the receiving ruleset with its own queue and next-hop address. Do not point it back to VM 1 or ingest its own destination file. This is the basis of a syslog gateway.
+
+Rollback: remove created sender/receiver drop-ins, validate, restart, revert exact firewall rules added, and retain lab evidence as appropriate.
+
+---
+
+## Part 11: Reliable Transport, TLS and Operational Limits
+
+### What Transport Proves
+
+| Mechanism | Delivery properties |
+|-----------|---------------------|
+| UDP | datagrams; no connection or delivery confirmation |
+| TCP | ordered byte stream while connected; congestion/backpressure |
+| TLS over TCP | encryption and peer authentication when correctly configured |
+| RELP (additional module/protocol) | application-level acknowledgements between compatible peers |
+
+TCP ACK means bytes were acknowledged by the remote TCP stack, not proof a SIEM indexed the event. RELP improves delivery tracking at compatible peers but is not end-to-end SIEM indexing proof either.
+
+### TLS: Mutually Authenticated Configuration Outline
+
+TLS needs a CA trust chain, a receiver certificate with DNS SAN matching its identity, a sender certificate if mutual authentication is required, corresponding protected private keys, the appropriate rsyslog TLS driver and matching framing. Use organization-managed PKI or a dedicated lab CA. Do not disable peer verification.
+
+Both endpoints must have the GnuTLS rsyslog plugin installed, commonly `rsyslog-gnutls` on Ubuntu and RHEL (verify package availability). Example names: `collector.lab` and `client.lab`. Place suitable CA/cert/key files in protected paths accessible to the service. The following fragment uses `gtls`; validate installed module/version and certificate policy before running.
+
+Receiver: `/etc/rsyslog.d/36-handbook-tls-receiver.conf`:
+
+```rsyslog
+# Add to the existing global configuration without conflicting duplicate settings.
+global(DefaultNetstreamDriverCAFile="/etc/rsyslog.d/tls/ca.pem"
+       DefaultNetstreamDriverCertFile="/etc/rsyslog.d/tls/receiver.pem"
+       DefaultNetstreamDriverKeyFile="/etc/rsyslog.d/tls/receiver-key.pem")
+
+# Load imtcp once. If already loaded, merge its module-level setup as appropriate.
+module(load="imtcp")
+
+ruleset(name="handbook_tls") {
+    action(type="omfile" file="/var/log/handbook-remote-tls.log")
+}
+input(type="imtcp" port="6514"
+      address="192.168.56.12"
+      StreamDriver.Name="gtls" StreamDriver.Mode="1"
+      StreamDriver.AuthMode="x509/name"
+      PermittedPeer="client.lab"
+      ruleset="handbook_tls")
+```
+
+Sender: `/etc/rsyslog.d/36-handbook-tls-sender.conf`:
+
+```rsyslog
+global(DefaultNetstreamDriverCAFile="/etc/rsyslog.d/tls/ca.pem"
+       DefaultNetstreamDriverCertFile="/etc/rsyslog.d/tls/client.pem"
+       DefaultNetstreamDriverKeyFile="/etc/rsyslog.d/tls/client-key.pem")
+
+if $programname == "handbook-tls" then {
+    action(type="omfwd" target="collector.lab" port="6514" protocol="tcp"
+           StreamDriver="gtls" StreamDriverMode="1"
+           StreamDriverAuthMode="x509/name"
+           StreamDriverPermittedPeers="collector.lab"
+           template="RSYSLOG_SyslogProtocol23Format"
+           queue.type="LinkedList" queue.filename="handbook_tls_fwd"
+           queue.saveOnShutdown="on" action.resumeRetryCount="-1")
+}
+```
+
+On both hosts validate `rsyslogd -N1`, restart, inspect service logs. Resolve `collector.lab` to the receiver. Use restricted TCP firewall rule for 6514, then:
+
+```bash
+logger -p local0.notice -t handbook-tls "tls-marker-$(date +%s)"
+```
+
+Verify the receiver's TLS file and check service messages for handshake errors. In a disposable lab, an incorrect peer-name setting should prevent successful TLS delivery; restore the correct setting before further testing. A socket on port 6514 alone does not establish TLS. Use compatible version-specific rsyslog TLS documentation if any parameter fails validation. The TLS example is documentation-reviewed, not executed.
+
+### Queues and Availability
+
+- Main queue accepts input before default processing.
+- A named ruleset may have its own queue.
+- Action queues isolate a slow destination.
+- Disk-assisted queues use memory plus disk under configured conditions; disk-only storage and sync policies are separate choices.
+- `maxDiskSpace`, queue capacity, retry limits, disk availability, shutdown and crash behavior all affect potential loss.
+- A stalled sender can queue data; journal/file retention can still delete upstream unread data.
+- Retrying after uncertain delivery may duplicate events.
+- UDP cannot reliably notify a sender that a receiver dropped a datagram.
+
+Plan capacity from measured input rate and outage duration. Example: 2 MB/s × 600 seconds = 1.2 GB of input bytes before queue overhead; this is not enough information to determine exact disk requirements.
+
+### Observe Internal Status
+
+```bash
+sudo journalctl -u rsyslog --since '15 minutes ago'
+sudo ss -tnp
+df -h /var/log
+df -i /var/log
+sudo ls -lah /var/spool/rsyslog /var/lib/rsyslog 2>/dev/null
+```
+
+rsyslog `impstats` can emit module/queue counters. In a lab, if not already loaded:
+
+```rsyslog
+module(load="impstats" interval="60" severity="7"
+       log.syslog="off" log.file="/var/log/handbook-impstats.log")
+```
+
+Monitor queue size, enqueue and discard/suspend counters that exist in your version. A rising queue may indicate unavailable or slow destination, not more produced events. For a reliability test, stop the disposable receiver, send numbered records, observe the sender queue, restart the receiver, compare unique IDs and duplicates. Do not deliberately disrupt a production collector.
 
 ---
 
@@ -484,120 +997,113 @@ PAM or other audit-aware user-space producer -> audit subsystem
 
 Operational logs can say an application reported success; audit can independently record a watched operation's syscall return and other context. Neither gives every security fact by default. Audit requirements depend on the actual compliance policy; no universal claim that every compliance scheme mandates auditd is justified.
 
-### Installing auditd by Distribution
-
-| Distribution | Package | Install Command | Service |
-|-------------|---------|----------------|---------|
-| Ubuntu/Debian | `auditd` | `sudo apt install auditd` | `auditd.service` |
-| RHEL/CentOS/Fedora | `auditd` | `sudo dnf install auditd` | `auditd.service` |
-| Arch | `audit` | `sudo pacman -S audit` | `auditd.service` |
-| openSUSE | `audit` | `sudo zypper install audit` | `auditd.service` |
-
-After installation:
+### Install and examine
 
 ```bash
-# Enable and start auditd
-sudo systemctl enable --now auditd
-
-# Check status
-sudo systemctl status auditd
-
-# List current rules
-sudo auditctl -l
-
-# Check auditd status
+# Ubuntu
+sudo apt install auditd
+# RHEL
+sudo dnf install audit
+# inspect on either host
+sudo systemctl status auditd --no-pager
 sudo auditctl -s
-```
-
-### auditd rule language
-
-auditd supports multiple filter lists:
-
-| Filter list | Purpose |
-|-------------|---------|
-| `task` | Process creation |
-| `exit` | System call and filesystem auditing |
-| `user` | User-space audit message filtering |
-| `exclude` | Exclusion of audit records |
-| `filesystem` | Filesystem-level filtering |
-| `io_uring` | Auditing operations performed through io_uring |
-
-Rule syntax:
-
-```bash
-# Always audit executions of /usr/bin/sudo
-sudo auditctl -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/sudo -k sudo_exec
-
-# Watch writes to /etc/passwd
-sudo auditctl -w /etc/passwd -p wa -k passwd_write
-
-# Watch all writes to /etc/
-sudo auditctl -w /etc/ -p wa -k etc_writes
-
-# List all rules
 sudo auditctl -l
-
-# Delete a rule by key
-sudo auditctl -W passwd-writes
-
-# Delete all rules
-sudo auditctl -D
 ```
 
-Rule fields:
-- `-w /path` — watch this file or directory
-- `-p rwa` — permissions: `r` read, `w` write, `x` execute, `a` append
-- `-k key` — search key for finding records later
-- `-S syscall` — match specific system call (e.g., `-S execve`, `-S openat`)
-- `-F arch=b64` — match architecture (b32, b64)
-- `-F auid=UID` — match audit user ID
-- `-F uid=UID` — match real user ID
-- `-F euid=UID` — match effective user ID
-- `-F suid=UID` — match saved user ID
-- `-F fsuid=UID` — match filesystem user ID
-- `-F success=1|0` — match successful or failed syscalls
-- `-F exit=-13` — match specific exit code
-
-### Reading auditd Records
+Enable service using the distribution's supported lifecycle commands. RHEL 9 recommends the service `auditd` start/stop/restart commands for signal attribution; `systemctl enable` and `status` can still be used. An audit-enabled kernel and privileges are required; containers may lack them.
 
 ```bash
-# Search by key
-sudo ausearch -k passwd-writes
-
-# Search by message type
-sudo ausearch -m SYSCALL
-
-# Search by time
-sudo ausearch -ts recent
-
-# Generate a report
-sudo aureport
-sudo aureport -l  # login events
-sudo aureport -x  # executable events
+sudo systemctl enable auditd
+# Ubuntu if service isn't started
+sudo systemctl start auditd
+# RHEL if service isn't started
+sudo service auditd start
 ```
 
-### Lab: Create and Find an Audit Record
+`auditctl -s` reveals enabled state (2 means immutable until reboot), daemon PID, lost records, backlog and policy settings. If existing audit policy is immutable, do not try to bypass it; perform rules labs in an independent VM.
+
+### Record Types and Grouping
+
+A single audit event can contain `SYSCALL`, `PATH`, `CWD` and `PROCTITLE` records. Group by host and audit event identifier: `msg=audit(timestamp:serial)`. It is not appropriate to treat each line as a separate attack.
+
+Illustrative, shortened event (not copied from a host):
+
+```text
+type=SYSCALL msg=audit(1798260000.123:501): arch=c000003e syscall=257 success=yes exit=3 auid=1000 uid=0 euid=0 pid=2121 exe="/usr/bin/touch" key="handbook_write"
+type=CWD msg=audit(1798260000.123:501): cwd="/tmp"
+type=PATH msg=audit(1798260000.123:501): item=0 name="/tmp/handbook-audit/demo" nametype=NORMAL
+```
+
+`SYSCALL` describes operation and result; `PATH` shows affected objects; `CWD` supplies working directory; `PROCTITLE` and `EXECVE` may supplement process information. syscall numbers and arguments depend on architecture. `ausearch -i` interprets encoded fields and identifiers where possible.
+
+| Field or record | Use |
+|-----------------|-----|
+| `auid` | login audit UID; tracks original login identity if set |
+| `uid`/`euid` | real/effective UID at operation |
+| `ses` | audit session |
+| `pid`/`ppid` | process IDs |
+| `exe`/`comm` | executable and command name |
+| `success`/`exit` | syscall outcome |
+| `key` | administrator-assigned audit rule tag |
+| `USER_AUTH` | authentication-stage audit event |
+| `USER_LOGIN` | login outcome where emitted |
+| `USER_START`/`USER_END` | session start/end where emitted |
+| `USER_ACCT` | account validation |
+| `CONFIG_CHANGE` | audit configuration change |
+| `AVC` | SELinux access decision |
+
+`auid` can be unset for system services (often displayed as `4294967295`). UID 0 by itself does not identify who performed an action through `sudo`.
+
+### Install and examine
 
 ```bash
-# Create a watch rule
-sudo auditctl -w /etc/hostname -p wa -k hostname-change
-
-# Make a change (in a disposable VM only!)
-sudo hostnamectl set-hostname test-host
-
-# Find the audit record
-sudo ausearch -k hostname-change
-
-# Clean up
-sudo auditctl -W hostname-change
-sudo hostnamectl set-hostname original-host
+# Ubuntu
+sudo apt install auditd
+# RHEL
+sudo dnf install audit
+# inspect on either host
+sudo systemctl status auditd --no-pager
+sudo auditctl -s
+sudo auditctl -l
 ```
 
-**Proves:** auditd recorded the file change at the kernel level.
+Enable service using the distribution's supported lifecycle commands. RHEL 9 recommends the service `auditd` start/stop/restart commands for signal attribution; `systemctl enable` and `status` can still be used. An audit-enabled kernel and privileges are required; containers may lack them.
 
-**Does not prove:** rsyslog or journald also captured the event.
+```bash
+sudo systemctl enable auditd
+# Ubuntu if service isn't started
+sudo systemctl start auditd
+# RHEL if service isn't started
+sudo service auditd start
+```
 
-**Undo:** Remove the watch rule and restore the original hostname.
+`auditctl -s` reveals enabled state (2 means immutable until reboot), daemon PID, lost records, backlog and policy settings. If existing audit policy is immutable, do not try to bypass it; perform rules labs in an independent VM.
+
+---
+
+## Part 13: Audit Rules, Persistence and Investigation
+
+### Rule Model
+
+A rule specifies a filter list, action and conditions. For example, `always,exit` applies an audit decision at syscall exit. File/path, architecture, UID, syscall name, permission category and other conditions select activity.
+
+For compatibility old watch syntax uses `-w path -p permissions -k key`. In this context `a` means attribute changes (e.g., ownership/mode), not append. `r`=read, `w`=write, `x`=execute. Modern syscall-form rules are preferred for new policy.
+
+### Safe lab: track writes to a disposable file
+
+```bash
+sudo mkdir -p /tmp/handbook-audit
+sudo touch /tmp/handbook-audit/demo
+sudo auditctl -w /tmp/handbook-audit/demo -p wa -k handbook_write
+printf 'test\n' | sudo tee -a /tmp/handbook-audit/demo
+sudo chmod 0600 /tmp/handbook-audit/demo
+sudo ausearch -k handbook_write -ts recent -i
+sudo auditctl -W /tmp/handbook-audit/demo -p wa -k handbook_write
+```
+
+Delete the same exact rule by its path and conditions, not by writing `-W handbook_write`. Check `auditctl -l` after cleanup. Do not run `auditctl -D` on operational systems; it deletes existing loaded rules.
+
+**Proves:** a configured file modification or attribute change can generate correlated audit records. **Does not prove:** logging of every file or forwarding to SIEM.
 
 ### Modern persistent rules (example 64-bit x86_64 host)
 
