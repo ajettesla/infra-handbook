@@ -4622,9 +4622,36 @@ The commands do not move roles. Protect the generated files and verify the curre
 
 ### 6.32 Entra Connect Sync operations
 
-A **connector** exchanges directory data with one system. An **import** reads changes. Synchronisation processes them. An **export** sends the results onward. Check each stage before assuming a cloud account was updated.
+**Question:** Did a directory change reach the cloud through sync?
 
-A completed import does not prove that a directory change reached the cloud. Follow the export step.
+**Machine:** The active Entra Connect Sync server (not a staging server).
+
+**Turn on:** No audit policy needed — inspect Synchronization Service Manager and Application log (read-only).
+
+**Test:** Follow one scheduled sync cycle from connector through import, synchronization and export.
+
+**Find:**
+
+```powershell
+Get-Service ADSync
+Get-ADSyncScheduler | Format-List SyncCycleEnabled,StagingModeEnabled,NextSyncCycleStartTimeInUTC
+(Get-WinEvent -ListLog Application).ProviderNames |
+    Where-Object { $_ -match 'ADSync|Directory Synchronization|Azure AD Connect' }
+```
+
+| Stage | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| Import | Changes read from the directory | That changes reached the cloud |
+| Synchronization | Changes processed by the sync engine | That export succeeded |
+| Export | Changes sent to the cloud service | That the cloud account was updated |
+
+**Proves:** A sync cycle ran and completed (or failed) at each stage.
+
+**Does not prove:** A completed import means the change reached the cloud. You must verify the export step too.
+
+**Undo:** No sync settings need changing. Protect run history and leave the schedule intact. Avoid forcing full syncs or changing staging mode for a test.
+
+**Reference:** [Connect Sync operations](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-service-manager-ui-operations)
 
 #### Prerequisites
 
@@ -4634,12 +4661,29 @@ Start with read access. Keep the service settings and any exports private. Only 
 
 #### Steps
 
-On the active sync server inspect `Get-Service ADSync` and, in the installed ADSync module, `Get-ADSyncScheduler | Format-List SyncCycleEnabled,StagingModeEnabled,NextSyncCycleStartTimeInUTC`. Confirm the active server and configured interval. A staging server normally skips exports. This lab concerns Entra Connect Sync, not the separate Cloud Sync agent.
+1. **Check the sync service and scheduler:**
 
-1. Open **Synchronization Service Manager → Operations** with authorized sync access. Pick a scheduled run. Record the connector [link to a directory], partition, start and end times, run profile and result.
-2. Follow import → synchronization → export. Inspect changed counts and open the relevant error list for a known test object. Use a permitted, in-scope lab description change only if that attribute is part of the configured flow. Verify the target independently. A successful import proves only the first stage.
-3. Look in Application on this host. Discover actual provider names with `(Get-WinEvent -ListLog Application).ProviderNames | Where-Object { $_ -match 'ADSync|Directory Synchronization|Azure AD Connect' }`. Use the returned names in a provider/time filter. Correlate sync engine failures with the Operations record and separate tenant audit history.
-4. Preserve run evidence before history cleanup. Investigate stale cycles, repeated export failures or a sudden unexpected change in counts. Avoid forcing full syncs or changing staging mode for a test.
+```powershell
+Get-Service ADSync
+Get-ADSyncScheduler | Format-List SyncCycleEnabled,StagingModeEnabled,NextSyncCycleStartTimeInUTC
+```
+
+Confirm the active server and configured interval. A staging server normally skips exports. This lab concerns Entra Connect Sync, not the separate Cloud Sync agent.
+
+2. **Discover Application log providers:**
+
+```powershell
+(Get-WinEvent -ListLog Application).ProviderNames |
+    Where-Object { $_ -match 'ADSync|Directory Synchronization|Azure AD Connect' }
+```
+
+Use the returned names in a provider/time filter. Correlate sync engine failures with the Operations record and separate tenant audit history.
+
+3. **Open Synchronization Service Manager → Operations.** Pick a scheduled run. Record the connector, partition, start and end times, run profile and result.
+
+4. **Follow import → synchronization → export.** Inspect changed counts and open the relevant error list for a known test object. Verify the target independently. A successful import proves only the first stage.
+
+5. **Preserve run evidence** before history cleanup. Investigate stale cycles, repeated export failures or a sudden unexpected change in counts.
 
 #### What you should see
 
