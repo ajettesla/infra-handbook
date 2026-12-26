@@ -1,5 +1,9 @@
 # Windows handbook: reverse-order coverage review
 
+**Chapter 00 · Further study 00.01 — Start here and course map**
+
+[Main lesson](overview-complete.md) · [Course map](overview-complete.md#reading-order)
+
 > 26 December 2026 · documentation review, live Windows lab pending. Scope: on-premises Windows 11 / Windows Server 2022 and 2025; keep existing optional hybrid/cloud content unchanged (repair obsolete links only). Review followed folders in reverse alphabetical order to avoid losing late topics, then indexed additions by learning order.
 
 ## Review inventory and changes

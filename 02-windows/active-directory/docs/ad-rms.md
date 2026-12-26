@@ -1,5 +1,9 @@
 # Active Directory Rights Management Services (AD RMS)
 
+**Chapter 10 · Further study 10.04 — Active Directory and Group Policy**
+
+[Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](ad-lds.md)
+
 **Implementation project** · on-premises Windows Server member VM · isolated test domain · client compatibility and live test pending
 
 AD RMS protects content beyond the filesystem ACL: it applies rights to encrypted documents that supported applications enforce. This is separate from AD DS authentication, AD FS federation, BitLocker disk encryption, EFS file encryption and SMB permissions. Start with [AD DS](active-directory-complete.md) and [role operations](../../server-roles/docs/roles-operations.md).

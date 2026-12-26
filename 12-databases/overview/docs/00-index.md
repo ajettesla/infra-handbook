@@ -137,7 +137,7 @@ To repeat the container checks on a Linux host with Docker, use a trusted checko
 
 ## Related
 
-- [Windows audit settings](../../../02-windows/logging/docs/README.md#75-audit-settings-by-role)
+- [Windows audit settings](../../../02-windows/logging/docs/logging.md#75-audit-settings-by-role)
 - [Linux administration](../../../01-linux/overview/docs/00-index.md)
 - [Scripting](../../../11-scripting/overview/docs/00-index.md)
 - [Security and SIEM](../../../08-security/overview/docs/00-index.md)

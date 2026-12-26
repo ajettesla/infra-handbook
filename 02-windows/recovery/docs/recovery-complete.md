@@ -1,5 +1,11 @@
 # Role-specific backup and restore drills
 
+**Chapter 22 — Backup and recovery**
+
+[← 21 Investigation and forensics](../../forensics/docs/forensics-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [23 Integrated lab workbook →](../../labs/docs/labs-complete.md)
+
+**Further study:** [Backup, bare-metal and AD forest recovery](backup-bare-metal-forest.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
 ## Goal

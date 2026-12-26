@@ -1,5 +1,9 @@
 # PowerShell Desired State Configuration (DSC): build, apply and verify desired state
 
+**Chapter 03 · Further study 03.03 — PowerShell**
+
+[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](command-reference.md) · [Next further study →](jea.md)
+
 **Implementation project** · dedicated Windows Server 2022/2025 member VM · Windows PowerShell 5.1 DSC 1.1 + orientation to modern DSC · live validation pending
 
 Read [PowerShell language and engine](language-and-engine.md) and [command reference](command-reference.md). An imperative script says how to perform actions; a declarative configuration describes the required end state. Idempotence [reapplying a correct configuration without unnecessary change] is a goal of properly authored resources, not a guarantee of any script.

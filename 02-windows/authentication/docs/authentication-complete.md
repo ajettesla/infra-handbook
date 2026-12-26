@@ -1,5 +1,9 @@
 # Windows Authentication: Complete Guide
 
+**Chapter 11 — Windows authentication**
+
+[← 10 Active Directory and Group Policy](../../active-directory/docs/active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [12 Active Directory Certificate Services →](../../certificates/docs/certificates-complete.md)
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows authentication, from naming the credential verifier and tracing one user from desktop sign-in to a remote service, to understanding logon types, Kerberos, NTLM and LDAP. Learn how credentials are checked at each stage and identify where authentication failures occur.
@@ -339,7 +343,7 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 - [4624 logon events](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
 
 
-- Continue with [WMI, WinRM, RDP and SSH](../../remote-management/docs/remote-management.md).
+- Related lesson: [WMI, WinRM, RDP and SSH](../../remote-management/docs/remote-management.md).
 - [Authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture) · Microsoft
 - [4624 fields and types](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) · Microsoft
 - [NTLM messages](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-ntlm) · Microsoft

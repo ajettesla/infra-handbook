@@ -1,5 +1,9 @@
 # Windows Labs: Investigation Workbook and Enterprise Network Lab
 
+**Chapter 23 — Integrated lab workbook**
+
+[← 22 Backup and recovery](../../recovery/docs/recovery-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order)
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides two lab exercises: an investigation workbook for testing complete workflows from authorized actions to events, and an enterprise network lab for building isolated virtual machines with routed VLANs.

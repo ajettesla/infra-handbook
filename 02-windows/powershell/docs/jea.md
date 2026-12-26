@@ -1,5 +1,9 @@
 # Just Enough Administration (JEA): delegated PowerShell administration
 
+**Chapter 03 · Further study 03.04 — PowerShell**
+
+[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](dsc.md) · [Next further study →](runspaces.md)
+
 **Implementation project** · isolated domain-joined Windows Server member VM, Windows PowerShell 5.1 · live test pending
 
 JEA lets a user authenticate and execute only a defined set of administrative operations under a controlled endpoint. It is not a replacement for AD group design, authorization, auditing, or patching. Read [PowerShell language and engine](language-and-engine.md).

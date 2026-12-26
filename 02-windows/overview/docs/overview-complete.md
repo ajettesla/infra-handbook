@@ -1,5 +1,11 @@
 # Windows Overview and Course Map
 
+**Chapter 00 — Start here and course map**
+
+[Course map](overview-complete.md#reading-order) · [01 Installation and Windows basics →](../../basics/docs/01-server-basics.md)
+
+**Further study:** [Reverse-order coverage review](windows-coverage-review.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 [67-module Windows course map](#windows-course-map) · [KVM and GNS3](../../labs/docs/labs-complete.md) · [Detection cases](../../detections/docs/detections-complete.md) · [Investigation guide](../../forensics/docs/forensics-complete.md)
@@ -14,102 +20,64 @@ Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sig
 
 ## On-premises identity and system learning path
 
-**Read the Windows handbook as connected layers.**
+The numbered reading folders (00–23) show the study order in GitHub; 99 is optional existing material outside the on-premises course. Each numbered folder contains a short README linking to the actual lesson and further study. The unnumbered source folders retain their original paths to preserve existing documentation URLs and automated checks. Inside the source folder, `docs/` holds lessons, `scripts/` holds helpers and `config/` holds example settings and fixtures. Start with the main lesson and use its Previous / Course map / Next links. Further-study lessons have their own links and may be revisited after completing prerequisites.
 
 ```mermaid
 flowchart TD
-    A["Windows installation and internals"] --> B["Accounts, storage, Registry and networking"]
-    B --> C["Active Directory, authentication and certificates"]
-    C --> D["Group Policy and server roles"]
-    D --> E["PowerShell, services and scheduled automation"]
-    D --> F["Logging, monitoring and security"]
-    E --> F
-    F --> G["Diagnostics, detection and investigation"]
-    G --> H["Recovery and advanced projects"]
+    A["00–03 Start, installation, internals, PowerShell"] --> B["04–08 Accounts, services, tasks, Registry, storage"]
+    B --> C["09–11 Network, AD DS and authentication"]
+    C --> D["12–15 AD CS, AD FS, remote management, server roles"]
+    D --> E["16–19 Tools, logging, collection and protection"]
+    E --> F["20–23 Detections, investigation, recovery and labs"]
+    C -.->|Revisit domain exercises| B
+    E -.->|Revisit evidence exercises| A
 ```
 
-Complete these books in order; the cloud/hybrid material already present in the repository is separate and not needed.
-
-1. [Windows internals](../../internals/docs/internals-complete.md) — processes, kernel, memory, system calls and security.
-2. [Accounts and permissions](../../accounts/docs/accounts-complete.md) — local SAM, domain accounts, machine/service accounts, groups, SIDs, tokens and rights.
-3. [Services](../../services/docs/services-complete.md) and [scheduled tasks](../../scheduled-tasks/docs/scheduled-tasks-complete.md) — background work, SCM, startup and identity.
-4. [Networking](../../networking/docs/networking.md) and [AD DS](../../active-directory/docs/active-directory-complete.md) — DNS, domain join, directory storage, replication, Group Policy and recovery.
-5. [Authentication](../../authentication/docs/authentication-complete.md) — LSA, sign-in, token creation, Kerberos, NTLM, LDAP, RDP and network access.
-6. [AD CS](../../certificates/docs/certificates-complete.md) — certificates, enrollment, TLS, trust, auditing and PKI operation.
-7. [AD FS](../../ad-fs/docs/ad-fs-complete.md) — federation, claims, relying parties, SAML/OIDC, farm and proxy operations.
-8. [Logging](../../logging/docs/logging.md), [collection](../../collection/docs/collection-complete.md), [security](../../security/docs/security-complete.md) and [recovery](../../recovery/docs/recovery-complete.md) — prove each stage with evidence.
-
-The AD DS, AD CS and AD FS books use the same domain and lab network. Prefer the existing shared topology in the overview, with optional PKI and second farm nodes only when completing those separate exercises. Each book remains a draft pending execution in the Windows lab.
-
-## Windows system reference by subsection
-
-Read the beginner books first; use detailed references for configuration and repeatable administration. Existing 67-module course map remains the exercise sequence; the references add depth without renumbering its lab worksheet.
-
-| Area | Study and practice |
-|---|---|
-| OS and diagnostics | [Basics](../../basics/docs/01-server-basics.md), [internals](../../internals/docs/internals-complete.md), [built-in tools](../../tools/docs/system-and-performance.md), [network tools](../../tools/docs/network-diagnostics.md), [Sysinternals and traces](../../tools/docs/sysinternals.md) |
-| PowerShell | [First command](../../powershell/docs/powershell-complete.md), [engine and language](../../powershell/docs/language-and-engine.md), [command catalog and automation](../../powershell/docs/command-reference.md) |
-| Local work and state | [Accounts](../../accounts/docs/accounts-complete.md), [services](../../services/docs/services-complete.md), [Task Scheduler lab](../../scheduled-tasks/docs/scheduled-tasks-complete.md), [scheduler architecture/configuration](../../scheduled-tasks/docs/task-scheduler-reference.md), [registry](../../registry/docs/registry-complete.md), [storage](../../storage/docs/storage-complete.md) |
-| Network and identity | [Networking](../../networking/docs/networking.md), [AD DS](../../active-directory/docs/active-directory-complete.md), [Group Policy](../../active-directory/docs/group-policy.md), [authentication](../../authentication/docs/authentication-complete.md), [AD CS](../../certificates/docs/certificates-complete.md), [AD FS](../../ad-fs/docs/ad-fs-complete.md), [remote management](../../remote-management/docs/remote-management.md) |
-| Infrastructure roles | [Server roles overview](../../server-roles/docs/server-roles-complete.md), [IIS, NPS, AD LDS, Hyper-V, cluster and more](../../server-roles/docs/roles-operations.md), [security](../../security/docs/security-complete.md), [recovery](../../recovery/docs/recovery-complete.md) |
-| Logs and evidence | [Logging](../../logging/docs/logging.md), [rotation, archives and automation](../../logging/docs/log-lifecycle.md), [collection](../../collection/docs/collection-complete.md), [detections](../../detections/docs/detections-complete.md), [forensics](../../forensics/docs/forensics-complete.md), [labs](../../labs/docs/labs-complete.md) |
-
-See the [reverse-order coverage review](windows-coverage-review.md) for missing topics found and the remaining work, with live validation tracked separately. Hybrid/cloud coverage is outside this on-premises path.
+The existing 67-module lab worksheet below keeps its **original module IDs**; they are practice checkpoints, not the physical folder numbers. Use the chapter sequence as the reading order, and the worksheet when you are ready to prove an operation.
 
 ## Reading order
 
-- **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell from your first command](../../powershell/docs/powershell-complete.md) and [event logging](../../logging/docs/logging.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
-- **Domain lab** — assign the [server address](../../networking/docs/networking.md#33-set-the-first-server-address), [create the forest](../../active-directory/docs/active-directory-complete.md), then return to DHCP authorization and client enrollment. Add FS01 before testing group permissions on a share.
-- **Security monitoring** — choose the [audit settings](../../logging/docs/logging.md#75-audit-settings-by-role) that match your server role. Compare [raw events](../../logging/docs/logging.md#81-read-xml-and-follow-a-session) with their [forwarded copies](../../collection/docs/collection-complete.md).
-- **Investigation practice** — use the [workbook](../../labs/docs/labs-complete.md) to distinguish failed authentication, denied access and missing logs.
+### First pass and prerequisites
 
-The examples use an isolated network and disposable identities. Review commands before applying them. These drafts still need a live Windows lab test.
+- **00–03:** Set up the lab; learn the OS and PowerShell. Reading an existing log is safe before learning the full audit system. Use [the first Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) only as a short introduction if needed.
+- **04–08:** Work locally. Domain account and SMB projects wait until after AD DS. Read the general concepts of service and task logging, then revisit the audit details in 17.
+- **09–11:** Complete Networking Parts 1–3, then use its DNS and domain steps with chapter 10 (AD DS); return to the DHCP, domain-join, SMB and traffic exercises. Once the forest exists, complete the domain groups and managed account exercises in 04 and domain share in 08. Then trace the authentication paths in 11.
+- **12–15:** Learn PKI before AD FS. Complete certificates and DNS prerequisites before installing federation. For optional AD RMS, finish AD CS first; revisit DSC/JEA and remote runspace projects after remote management.
+- **16–19:** Use diagnostic tools at any earlier stage as a reference. Learn logging and auditing thoroughly here, then forwarding, collection and host protection. Revisit role-specific logging after installing each role.
+- **20–23:** Investigate, restore and complete the workbook. Use the recovery chapter before any destructive or large configuration change; always keep a protected independent backup and console access.
 
 ## Guides
 
-### Getting started
+<a id="windows-system-reference-by-subsection"></a>
 
-| # | Guide | What you will do | Status |
+| Folder | Main lesson | What to learn | Further study |
 |---|---|---|---|
-| 01 | [Server editions and first lab](../../basics/docs/01-server-basics.md) | Select a Windows edition and prepare an isolated Windows Server 2022 lab on KVM. | draft |
-| 02 | [Boot and performance](../../internals/docs/internals-complete.md) | Locate a startup problem and connect a running service to its process, CPU, memory and disk activity. | draft |
-| 03 | [PowerShell and automation](../../powershell/docs/powershell-complete.md) | Work with PowerShell objects, read named XML fields and verify a two-channel report. | Local report checked |
-| 04 | [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) | Read an existing System event in PowerShell and Event Viewer. | draft |
+| `00-overview` | [00 Start here and course map](overview-complete.md) | How to read this handbook and use the shared lab. | [00.01 Reverse-order coverage review](windows-coverage-review.md) |
+| `01-basics` | [01 Installation and Windows basics](../../basics/docs/01-server-basics.md) | Prepare the VM, install Windows and learn the operating environment. | [01.01 OS installation, imaging, Sysprep and deployment](../../basics/docs/windows-deployment.md) · [01.02 Servicing, MSI and MSIX](../../basics/docs/windows-packaging-servicing.md) |
+| `02-internals` | [02 Windows internals](../../internals/docs/internals-complete.md) | Boot, processes, kernel, memory, handles and I/O. | [02.01 Drivers, kernel diagnostics and memory](../../internals/docs/kernel-drivers-memory.md) |
+| `03-powershell` | [03 PowerShell](../../powershell/docs/powershell-complete.md) | Learn the shell, objects, pipelines, scripting and automation. | [03.01 Language and engine architecture](../../powershell/docs/language-and-engine.md) · [03.02 Command reference and automation](../../powershell/docs/command-reference.md) · [03.03 Desired State Configuration (DSC)](../../powershell/docs/dsc.md) · [03.04 Just Enough Administration (JEA)](../../powershell/docs/jea.md) · [03.05 Runspaces and concurrency](../../powershell/docs/runspaces.md) |
+| `04-accounts` | [04 Accounts and permissions](../../accounts/docs/accounts-complete.md) | Start with local identities, tokens, groups, ACLs and rights. | — |
+| `05-services` | [05 Windows services](../../services/docs/services-complete.md) | Understand background programs, SCM, dependencies and service accounts. | — |
+| `06-scheduled-tasks` | [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) | Follow a scheduled report from definition to verified output. | [06.01 Architecture, triggers, XML and automation](../../scheduled-tasks/docs/task-scheduler-reference.md) |
+| `07-registry` | [07 Registry](../../registry/docs/registry-complete.md) | Understand configuration hives, registry views, ACLs and value changes. | — |
+| `08-storage` | [08 Storage, file systems and SMB](../../storage/docs/storage-complete.md) | Learn local disks, partitions, pools, NTFS and ReFS; defer domain share until 10. | [08.01 iSCSI and data deduplication](../../storage/docs/iscsi-dedup.md) · [08.02 VSS and DFS Replication](../../storage/docs/vss-dfsr.md) |
+| `09-networking` | [09 Networking](../../networking/docs/networking.md) | Follow a connection, addresses, routes, DNS, DHCP and domain reachability. | — |
+| `10-active-directory` | [10 Active Directory and Group Policy](../../active-directory/docs/active-directory-complete.md) | Create the lab forest and join members; learn directory objects, replication and GPO. | [10.01 Group Policy architecture and configuration](../../active-directory/docs/group-policy.md) · [10.02 Advanced Group Policy implementation](../../active-directory/docs/group-policy-advanced.md) · [10.03 AD Lightweight Directory Services](../../active-directory/docs/ad-lds.md) · [10.04 AD Rights Management Services](../../active-directory/docs/ad-rms.md) |
+| `11-authentication` | [11 Windows authentication](../../authentication/docs/authentication-complete.md) | Trace local and domain sign-in, Kerberos, NTLM, LDAP and access checks. | — |
+| `12-certificates` | [12 Active Directory Certificate Services](../../certificates/docs/certificates-complete.md) | Establish certificate trust, issue certificates and study PKI. | — |
+| `13-ad-fs` | [13 Active Directory Federation Services](../../ad-fs/docs/ad-fs-complete.md) | Follow on-premises federation, claims, trust and application sign-in. | — |
+| `14-remote-management` | [14 Remote management](../../remote-management/docs/remote-management.md) | Use WMI, WinRM, RDP and SSH with scoped permissions. | — |
+| `15-server-roles` | [15 Windows Server roles](../../server-roles/docs/server-roles-complete.md) | Operate IIS, NPS, file services and other on-premises roles. | [15.01 Role operations](../../server-roles/docs/roles-operations.md) · [15.02 IIS application pools and authentication](../../server-roles/docs/iis-implementation.md) · [15.03 Hyper-V virtual machine implementation](../../server-roles/docs/hyper-v.md) · [15.04 Failover Clustering and quorum](../../server-roles/docs/failover-clustering.md) |
+| `16-tools` | [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Use Task Manager, Resource Monitor, PerfMon, network tools and Sysinternals. | [16.01 Network connections and packet diagnostics](../../tools/docs/network-diagnostics.md) · [16.02 Sysinternals and ETW traces](../../tools/docs/sysinternals.md) |
+| `17-logging` | [17 Windows logging and auditing](../../logging/docs/logging.md) | Understand event generation, channels, retention, audit policy and evidence. | [17.01 Log lifecycle, rotation and automation](../../logging/docs/log-lifecycle.md) |
+| `18-collection` | [18 Log collection](../../collection/docs/collection-complete.md) | Forward, collect and verify events, including Sysmon and SIEM delivery. | — |
+| `19-security` | [19 Host and domain protection](../../security/docs/security-complete.md) | Apply and verify endpoint, policy, account and service controls. | — |
+| `20-detections` | [20 Detection engineering](../../detections/docs/detections-complete.md) | Interpret event patterns, develop checks and investigate false positives. | — |
+| `21-forensics` | [21 Investigation and forensics](../../forensics/docs/forensics-complete.md) | Preserve evidence and reconstruct an incident. | — |
+| `22-recovery` | [22 Backup and recovery](../../recovery/docs/recovery-complete.md) | Restore files, systems and AD; verify backup and recovery. | [22.01 Backup, bare-metal and AD forest recovery](../../recovery/docs/backup-bare-metal-forest.md) |
+| `23-labs` | [23 Integrated lab workbook](../../labs/docs/labs-complete.md) | Use the 67-module worksheet to prove the complete system. | — |
 
-### Local administration
-
-| # | Guide | What you will do | Status |
-|---|---|---|---|
-| 05 | [Users, groups and permissions](../../accounts/docs/accounts-complete.md) | Create local identities and design group-based access for a file server and a managed service. | draft |
-| 06 | [Storage, file systems and SMB](../../storage/docs/storage-complete.md) | Map disks, pools, file systems and blocks locally; publish a read-only domain share only after AD DS. | draft |
-| 07 | [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md) | Observe a Registry write and verify a scheduled report under a known identity. | draft |
-
-### Networking and identity
-
-| # | Guide | What you will do | Status |
-|---|---|---|---|
-| 08 | [Windows networking book](../../networking/docs/networking.md) | Follow a connection through DNS, DHCP, domain access, firewall decisions and packet capture. | Local exercises checked |
-| 09 | [Active Directory and Group Policy](../../active-directory/docs/active-directory-complete.md) | Build a forest, join a client, create users and groups, scope policy and verify changes on a DC. | draft |
-| 10 | [Kerberos, NTLM and LDAP](../../authentication/docs/authentication-complete.md) | Trace one user from desktop sign-in to a remote service and identify where credentials were checked. | draft |
-| 11 | [WMI, WinRM, RDP and SSH](../../remote-management/docs/remote-management.md) | Authorize scoped management access and separate host reachability from authentication and namespace rights. | draft |
-| 12 | [Certificates and AD CS](../../certificates/docs/certificates-complete.md) | Configure an isolated certification authority, issue a machine certificate and follow the request into the audit log. | draft |
-| 13 | [AD FS and application sign-in](../../ad-fs/docs/ad-fs-complete.md) | Trace federation from an application request through credential validation and token issuance. | draft |
-
-### Auditing and detection
-
-| # | Guide | What you will do | Status |
-|---|---|---|---|
-| 14 | [Audit settings by role](../../logging/docs/logging.md#75-audit-settings-by-role) | Select a source machine, policy, extra audit requirement and controlled test for each event family. | draft |
-| 15 | [Read XML and follow a session](../../logging/docs/logging.md#81-read-xml-and-follow-a-session) | Connect a destination logon with share activity using named fields and a short local timeline. | draft |
-| 16 | [Sysmon, forwarding and SIEM](../../collection/docs/collection-complete.md) | Compare source XML with received data in Windows Event Collector, Bindplane, Splunk or Google SecOps. | draft |
-
-### Operations and practice
-
-| # | Guide | What you will do | Status |
-|---|---|---|---|
-| 17 | [Host protection and recovery](../../security/docs/security-complete.md) | Pilot endpoint controls, preserve investigation evidence and test an independent restore. | draft |
-| 18 | [Additional server roles (cloud material optional)](../../server-roles/docs/server-roles-complete.md) | Follow the request and identity across IIS, RADIUS and file services; defer hybrid directory exercises. | draft |
-| 19 | [Investigation workbook](../../labs/docs/labs-complete.md) | Test a complete workflow from an authorized action to its local event, collected copy and detection. | draft |
+**Outside the main course:** [99 Optional existing hybrid identity material](../../hybrid-identity/docs/hybrid-identity-complete.md). This does not add cloud material to the on-premises learning path.
 
 ## Related
 
@@ -132,11 +100,7 @@ The examples use an isolated network and disposable identities. Review commands 
 
 ## Suggested study order
 
-On one machine work through (1) architecture, (2) event XML and basic auditing, (3) users and permissions, (4) Registry, services and tasks, then (5) PowerShell and remote management.
-
-Build the network in stages with (6) DNS and DHCP, (7) the directory, (8) Group Policy and object auditing, (9) sign-in protocols, (10) Sysmon, (11) certificates, (12) federation, (13) other server roles and (14) host protection. Revisit parts 10, 11 and 18 after installing **each** role. Check new log sources before enabling a collector.
-
-Then practice (15) collection, (16) detections, (17) investigations, (19) recovery and performance; (18) hybrid identity is optional follow-up outside this on-premises sequence. A licensing or server requirement can make an exercise a design review. Record that limit in the sheet. Use invented records when the activity would be unsafe or change a real account. Keep real results, tokens, logs and passwords out of the repository.
+Follow the [numbered folder reading order](#reading-order) above. The 67 rows below preserve their existing module numbers and 18 worksheet parts so your saved results remain comparable. Use the module links as practice checkpoints after studying the relevant chapter. Treat hybrid identity as optional study outside the on-premises path. Record whether each result was tested live, verified offline or only reviewed as a design. Keep real credentials, records and private lab data out of the repository.
 
 ## What to record for each module
 

@@ -1,5 +1,9 @@
 # Windows tools — network connections, routes, DNS, firewall and capture
 
+**Chapter 16 · Further study 16.01 — Diagnostic tools**
+
+[Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](sysinternals.md)
+
 > Draft; authorized local and isolated domain lab only. Live test pending. See [networking architecture](../../networking/docs/networking.md) first.
 
 ## 1. Choose the observable layer

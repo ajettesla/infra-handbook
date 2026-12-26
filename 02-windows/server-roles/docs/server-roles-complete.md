@@ -1,5 +1,11 @@
 # Additional server roles and cloud identity
 
+**Chapter 15 — Windows Server roles**
+
+[← 14 Remote management](../../remote-management/docs/remote-management.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [16 Diagnostic tools →](../../tools/docs/system-and-performance.md)
+
+**Further study:** [Role operations](roles-operations.md) · [IIS application pools and authentication](iis-implementation.md) · [Hyper-V virtual machine implementation](hyper-v.md) · [Failover Clustering and quorum](failover-clustering.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 [Service roles](#web-file-radius-and-infrastructure-roles) · [Hybrid identity](../../hybrid-identity/docs/hybrid-identity-complete.md)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
@@ -93,7 +99,7 @@ Compare an application result with the corresponding service event, request iden
 
 ## References
 
-- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
+- Related lesson: [Investigation workbook](../../labs/docs/labs-complete.md).
 - [Configure Logging in IIS](https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/configure-logging-in-iis) · Microsoft
 - [DFS Namespaces overview in Windows Server](https://learn.microsoft.com/en-us/windows-server/storage/dfs-namespaces/dfs-overview) · Microsoft
 - [Failover Clustering](https://learn.microsoft.com/en-us/windows-server/failover-clustering/failover-clustering-overview) · Microsoft
@@ -227,7 +233,7 @@ In File Server Resource Manager use a new empty test folder. Create a **soft** q
 - [Deprecated server features](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server) · Microsoft
 - [WDS boot support](https://learn.microsoft.com/en-us/windows/deployment/wds-boot-support) · Microsoft
 - [Storage Spaces Direct](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-direct-overview) · Microsoft
-- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
+- Related lesson: [Investigation workbook](../../labs/docs/labs-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 ---

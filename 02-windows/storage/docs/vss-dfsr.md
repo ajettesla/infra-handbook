@@ -1,5 +1,9 @@
 # VSS snapshots and DFS Replication: recover files and distribute data
 
+**Chapter 08 · Further study 08.02 — Storage, file systems and SMB**
+
+[Main lesson](storage-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](iscsi-dedup.md)
+
 **Implementation project** · Windows Server 2022/2025 · separate member servers and data volumes · live test pending
 
 Read [storage fundamentals](storage-complete.md) and [backup recovery](../../recovery/docs/backup-bare-metal-forest.md). A shadow copy is a point-in-time view; replication copies changes between servers. Neither is by itself an independent offline backup.

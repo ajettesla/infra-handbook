@@ -1,5 +1,11 @@
 # Windows Internals: Boot, Processes and Performance
 
+**Chapter 02 — Windows internals**
+
+[← 01 Installation and Windows basics](../../basics/docs/01-server-basics.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [03 PowerShell →](../../powershell/docs/powershell-complete.md)
+
+**Further study:** [Drivers, kernel diagnostics and memory](kernel-drivers-memory.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows internals, from boot through process life cycle to performance monitoring. Follow one realistic problem from power-on to a running service, understanding every stage along the way.

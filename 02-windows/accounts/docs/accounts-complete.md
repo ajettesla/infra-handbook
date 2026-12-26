@@ -1,5 +1,9 @@
 # Users, groups and permissions
 
+**Chapter 04 — Accounts and permissions**
+
+[← 03 PowerShell](../../powershell/docs/powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [05 Windows services →](../../services/docs/services-complete.md)
+
 [Tokens and rights](#identify-the-user-whose-permission-was-checked)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11

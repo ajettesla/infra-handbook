@@ -1,5 +1,9 @@
 # Sysmon, forwarding and SIEM
 
+**Chapter 18 — Log collection**
+
+[← 17 Windows logging and auditing](../../logging/docs/logging.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [19 Host and domain protection →](../../security/docs/security-complete.md)
+
 [Sysmon IDs and Defender](#distinguish-sysmon-security-and-defender-for-endpoint) · [Collection checks](#forwarding-reliability-and-parser-checks)
 
 [Verify source generation](../../logging/docs/logging.md) and [test a detection against raw and parsed events](../../logging/docs/logging.md#56-prove-delivery-from-source-to-detection).
@@ -363,7 +367,7 @@ In a test feed compare raw and parsed records. Start with a time window and conf
 - [DHCP parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/windows-dhcp) · Google Cloud
 - [Defender parser](https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/msdefender-atp) · Google Cloud
 - [Parser extension examples](https://docs.cloud.google.com/chronicle/docs/event-processing/parser-extension-examples) · Google Cloud
-- Continue with [94 detection ideas and false-positive checks](../../detections/docs/detections-complete.md).
+- Related lesson: [94 detection ideas and false-positive checks](../../detections/docs/detections-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 ---

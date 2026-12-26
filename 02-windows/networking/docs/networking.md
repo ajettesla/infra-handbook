@@ -1,5 +1,9 @@
 # Windows networking from one computer to a working domain
 
+**Chapter 09 — Networking**
+
+[← 08 Storage, file systems and SMB](../../storage/docs/storage-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [10 Active Directory and Group Policy →](../../active-directory/docs/active-directory-complete.md)
+
 Priya opens `\\FS01.lab.example\Reports\sample.txt`. Yesterday it worked. Today Windows says it cannot find the path. Another user sees “Access is denied.”
 
 Do they have the same problem? Before you change a password or a firewall rule, find out how far each request travelled.

@@ -1,5 +1,9 @@
 # Windows Registry: Services, Security and Change Evidence
 
+**Chapter 07 — Registry**
+
+[← 06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [08 Storage, file systems and SMB →](../../storage/docs/storage-complete.md)
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to the Windows Registry, from understanding its hierarchy and value types to observing writes and capturing audit evidence (4657). Learn how to identify the owner and view, read paths with context, and exercise with a safe target.
@@ -277,5 +281,5 @@ Refs: [Registry](https://learn.microsoft.com/windows/win32/sysinfo/registry), [R
 - [Registry virtualization](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-virtualization) · Microsoft
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [File system redirector](https://learn.microsoft.com/en-us/windows/desktop/winprog64/file-system-redirector) · Microsoft
-- Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
+- Related lesson: [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md) · [Windows logging book](../../logging/docs/logging.md]

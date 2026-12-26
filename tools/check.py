@@ -41,9 +41,11 @@ def check():
             errors.append(f"{base.name} menu mismatch or duplicate: {docs ^ set(nav)}")
         pages.extend(base / key for key in docs)
         for p in base.rglob("*"):
-            if not p.is_file() or p == menu:
+            if not p.is_file() or p == menu or (base.name == "02-windows" and p == base / "README.md"):
                 continue
             parts = p.relative_to(base).parts
+            if base.name == "02-windows" and len(parts) == 2 and parts[1] == "README.md" and re.fullmatch(r"\d{2}-[a-z][a-z-]+", parts[0]):
+                continue  # GitHub reading-order entry, not a second copy of the lesson.
             if len(parts) < 3 or parts[0] in ("config", "docs", "scripts", "configs") or not set(parts[1:-1]) & {"config", "docs", "scripts"}:
                 errors.append(f"Choose a topic and file type for {p}")
             if p.suffix == ".xml":

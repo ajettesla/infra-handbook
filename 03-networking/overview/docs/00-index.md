@@ -1576,7 +1576,7 @@ Both source ports can copy the same frame. A busy destination can drop copies. A
 5. Run the automation again. An idempotent task [one that leaves an already correct system unchanged] should report no further change.
 6. Save the reviewed change and redacted results in version control. Restore the snapshot and verify the original service too.
 
-Continue with [Ansible](../../../05-infrastructure-automation/ansible/docs/00-index.md) and [Windows logging](../../../02-windows/logging/docs/README.md) to connect device events with the workstation view.
+Continue with [Ansible](../../../05-infrastructure-automation/ansible/docs/00-index.md) and [Windows logging](../../../02-windows/logging/docs/logging.md) to connect device events with the workstation view.
 
 **Check yourself.** A rule counter increased, but there is no record in search. What can you prove? The rule matched. Check whether logging was enabled, then locate the first missing copy in 9.4.
 

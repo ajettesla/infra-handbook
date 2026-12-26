@@ -1,5 +1,9 @@
 # Windows PowerShell command reference and automation cookbook
 
+**Chapter 03 · Further study 03.02 — PowerShell**
+
+[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](language-and-engine.md) · [Next further study →](dsc.md)
+
 > Draft; Windows PowerShell 5.1 base, Windows Server 2022 and Windows 11. Optional roles, RSAT, editions, module versions and PowerShell 7 affect availability. Read [engine and language](language-and-engine.md) before running unfamiliar commands.
 
 ## 1. Find every command available to your Windows installation

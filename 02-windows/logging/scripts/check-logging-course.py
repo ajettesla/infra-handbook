@@ -20,7 +20,7 @@ def require(passed, message):
 def check():
     nav = yaml.safe_load((ROOT.parent / 'mkdocs.yml').read_text(encoding='utf-8'))['nav']
     require(set(DOCS.glob('*.md')) == {BOOK, DOCS / 'log-lifecycle.md'}, 'Unexpected logging reference set')
-    logging_nav = next(item['Windows logging'] for item in nav if 'Windows logging' in item)
+    logging_nav = next(item['17 Windows logging and auditing'] for item in nav if '17 Windows logging and auditing' in item)
     require({'Windows logging book': 'logging/docs/logging.md'} in logging_nav, 'Book missing from menu')
     require({'Log lifecycle, rotation and automation': 'logging/docs/log-lifecycle.md'} in logging_nav, 'Lifecycle missing from menu')
     text = BOOK.read_text(encoding='utf-8')

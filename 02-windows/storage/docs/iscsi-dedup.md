@@ -1,5 +1,9 @@
 # Windows block storage: iSCSI, multipathing and data deduplication
 
+**Chapter 08 · Further study 08.01 — Storage, file systems and SMB**
+
+[Main lesson](storage-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](vss-dfsr.md)
+
 **Implementation project** · Windows Server 2022/2025 · disposable storage and initiator VMs · live test pending
 
 Read [storage fundamentals](storage-complete.md). SMB presents files; iSCSI presents block devices. Data deduplication changes how eligible file data is stored, not how the client opens it.

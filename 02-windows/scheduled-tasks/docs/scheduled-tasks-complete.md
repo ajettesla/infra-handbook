@@ -1,5 +1,11 @@
 # Windows Scheduled Tasks: From Definition to Verified Report
 
+**Chapter 06 — Task Scheduler**
+
+[← 05 Windows services](../../services/docs/services-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [07 Registry →](../../registry/docs/registry-complete.md)
+
+**Further study:** [Architecture, triggers, XML and automation](task-scheduler-reference.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 > **Status:** draft · **Applies to:** Windows 11 and Windows Server 2022
 
 This chapter provides a complete guide to Windows Task Scheduler, from reading a task definition to verifying one run, troubleshooting and restoring the lab. Follow one local report from its definition to the two rows it must produce, understanding every stage along the way.
@@ -547,7 +553,7 @@ Get-WinEvent -FilterHashtable @{LogName=$log; StartTime=(Get-Date).AddHours(-1)}
 - [4698: A scheduled task was created](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698) · Microsoft
 - [4702: A scheduled task was updated](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4702) · Microsoft
 - [Task Scheduler operational channel](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-operational-channel) · Microsoft
-- Continue with [Host protection and recovery](../../security/docs/security-complete.md).
+- Related lesson: [Host protection and recovery](../../security/docs/security-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md)
 
 ---

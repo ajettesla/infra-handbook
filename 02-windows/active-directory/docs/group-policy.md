@@ -1,5 +1,9 @@
 # Group Policy — architecture, configuration, processing and troubleshooting
 
+**Chapter 10 · Further study 10.01 — Active Directory and Group Policy**
+
+[Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](group-policy-advanced.md)
+
 > Draft; Windows Server 2022/2025 domain, Windows 11 Pro/Enterprise member CL01, lab.example. Live test pending. Start with [AD DS book](active-directory-complete.md).
 
 ## 1. Why Group Policy is not merely a Registry file

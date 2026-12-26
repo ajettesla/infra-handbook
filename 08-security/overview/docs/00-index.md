@@ -21,5 +21,5 @@ These are listed so the shape of the category is clear; they are not written yet
 ## Related
 
 - [Monitoring](../../../09-monitoring/overview/docs/00-index.md) — observability logs often double as security telemetry
-- [Linux](../../../01-linux/overview/docs/00-index.md) and [Windows](../../../02-windows/overview/docs/00-index.md) — the systems hardening targets
+- [Linux](../../../01-linux/overview/docs/00-index.md) and [Windows](../../../02-windows/overview/docs/overview-complete.md) — the systems hardening targets
 - [Networking firewalls](../../../03-networking/overview/docs/00-index.md#part-7-control) — perimeter and segmentation controls

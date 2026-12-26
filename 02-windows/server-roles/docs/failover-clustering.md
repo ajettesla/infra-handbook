@@ -1,5 +1,9 @@
 # Windows Failover Clustering: quorum, shared storage, file-server role and failover
 
+**Chapter 15 · Further study 15.04 — Windows Server roles**
+
+[Main lesson](server-roles-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](hyper-v.md)
+
 **Implementation project** · two dedicated Windows Server 2022/2025 nodes, domain lab, supported storage · live test pending
 
 Read [Hyper-V](hyper-v.md), [iSCSI](../../storage/docs/iscsi-dedup.md) and [AD DS](../../active-directory/docs/active-directory-complete.md). Failover clustering makes supported workloads restart or move between nodes. It is not load balancing for every application, backup, or a method to make any service highly available.

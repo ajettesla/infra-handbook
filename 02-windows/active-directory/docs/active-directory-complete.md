@@ -1,5 +1,11 @@
 # Active Directory Domain Services — From Scratch to Enterprise Administration
 
+**Chapter 10 — Active Directory and Group Policy**
+
+[← 09 Networking](../../networking/docs/networking.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [11 Windows authentication →](../../authentication/docs/authentication-complete.md)
+
+**Further study:** [Group Policy architecture and configuration](group-policy.md) · [Advanced Group Policy implementation](group-policy-advanced.md) · [AD Lightweight Directory Services](ad-lds.md) · [AD Rights Management Services](ad-rms.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 **On-premises identity book 1 of 3** · Start with [accounts](../../accounts/docs/accounts-complete.md) and [networking](../../networking/docs/networking.md); continue with [AD CS](../../certificates/docs/certificates-complete.md) and [AD FS](../../ad-fs/docs/ad-fs-complete.md).
 
 **Scope:** On-premises Active Directory Domain Services (AD DS), Windows Server 2022 / 2025 and Windows 11 · **Revision:** December 2026  

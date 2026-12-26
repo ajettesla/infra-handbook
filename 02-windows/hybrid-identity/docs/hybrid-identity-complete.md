@@ -1,5 +1,7 @@
 # Windows Hybrid Identity: On-Premises to Cloud
 
+**Optional material 99 — outside the on-premises course.** [Course map](../../overview/docs/overview-complete.md#reading-order)
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows hybrid identity, from following an identity from on-premises AD to a cloud application to deciding which identity and scope matter. Learn how to distinguish cloud-only users, synchronized users, guests and guests, and how to locate the identity decision across sync paths and audit planes.

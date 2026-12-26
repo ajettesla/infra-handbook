@@ -99,4 +99,4 @@ Keep a private copy of this table for each system. Do not commit raw host or ide
 
 ## Related
 
-[Ansible](../../../05-infrastructure-automation/ansible/docs/00-index.md) · [Windows](../../../02-windows/overview/docs/00-index.md) · [Security monitoring](../../../08-security/siem/docs/00-index.md)
+[Ansible](../../../05-infrastructure-automation/ansible/docs/00-index.md) · [Windows](../../../02-windows/overview/docs/overview-complete.md) · [Security monitoring](../../../08-security/siem/docs/00-index.md)

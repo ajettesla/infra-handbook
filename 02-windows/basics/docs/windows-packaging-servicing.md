@@ -1,5 +1,9 @@
 # Windows servicing, software installation, MSI, MSIX and automation
 
+**Chapter 01 · Further study 01.02 — Installation and Windows basics**
+
+[Main lesson](01-server-basics.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](windows-deployment.md)
+
 **Implementation project** · Windows Server 2022/2025 and supported Windows client (MSIX feature availability varies) · approved signed lab packages only · live test pending
 
 Read [deployment and Sysprep](windows-deployment.md). An OS update, optional feature, application installer and provisioned app package are different objects with different lifecycle owners. Do not use one command to uninstall all types.

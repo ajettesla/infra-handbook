@@ -1,5 +1,9 @@
 # Active Directory Certificate Services — From Scratch to Enterprise PKI
 
+**Chapter 12 — Active Directory Certificate Services**
+
+[← 11 Windows authentication](../../authentication/docs/authentication-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [13 Active Directory Federation Services →](../../ad-fs/docs/ad-fs-complete.md)
+
 **On-premises identity book 2 of 3** · Windows Server 2022/2025 · 26 December 2026  
 **Status:** documentation and lab design; not executed on a live Windows environment.  
 **Prerequisites:** [Book 1 — AD DS](../../active-directory/docs/active-directory-complete.md), a disposable forest, internal DNS, console access, secure lab backup storage. Production deployment requires a separately approved PKI design.

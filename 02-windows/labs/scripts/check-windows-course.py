@@ -27,6 +27,58 @@ def require(condition, detail):
         raise ValueError(detail)
 
 
+def check_reading_order():
+    """Keep the physical folders, website menu, main links and worksheet distinct."""
+    nav = yaml.safe_load(read("mkdocs.yml"))["nav"]
+    numbers = [f"{i:02d}" for i in range(24)] + ["99"]
+    expected = []
+    main = []
+    listed = set()
+    for prefix, section in zip(numbers, nav, strict=True):
+        (label, lessons), = section.items()
+        require(label.startswith(prefix + " "), f"Wrong chapter number in menu: {label}")
+        paths = [next(iter(lesson.values())) for lesson in lessons]
+        folder = paths[0].split("/")[0]
+        require(folder and not folder[0].isdigit(), f"Canonical source folder unexpectedly changed: {folder}")
+        require(all(p.startswith(folder + "/docs/") for p in paths), label)
+        require(not listed.intersection(paths), f"Duplicate lesson: {label}")
+        listed.update(paths)
+        expected.append(prefix + "-" + folder)
+        main.append(paths[0])
+    actual = sorted(p.name for p in ROOT.iterdir() if p.is_dir() and re.fullmatch(r"\d{2}-[a-z][a-z-]+", p.name))
+    require(actual == expected, "Numbered reading folder order differs from navigation")
+    require(all((ROOT / chapter / "README.md").is_file() for chapter in actual), "Missing folder index")
+    require(all(f"]({chapter}/README.md)" in read("README.md") for chapter in actual), "Missing directory entry")
+    for chapter, path in zip(actual, main):
+        require(f"](../{path})" in read(f"{chapter}/README.md"), f"Missing main lesson link: {chapter}")
+    require(listed == {p.relative_to(ROOT).as_posix() for p in ROOT.glob("*/docs/*.md")},
+            "A Windows lesson is missing or duplicated in the course menu")
+    import posixpath
+    for i, path in enumerate(main[:-1]):
+        # Only the on-premises main path is chained; folder 99 stays optional.
+        source = read(path)
+        require(f"**Chapter {numbers[i]} —" in source, f"Missing chapter indicator: {path}")
+        for neighbor in (i - 1, i + 1):
+            if 0 <= neighbor < len(main) - 1:
+                relative = posixpath.relpath(main[neighbor], posixpath.dirname(path))
+                require(f"]({relative})" in source.split("\n> **Status", 1)[0][:6500],
+                        f"Missing reading-order link from {path} to {main[neighbor]}")
+        require("#reading-order)" in source[:6500], f"Missing course map link: {path}")
+    require("outside the on-premises course" in read(main[-1])[:6500], "Optional material")
+    repo = ROOT.parent
+    # Verify repository-relative links that point into Windows, including indexes in other categories.
+    count = 0
+    for page in repo.rglob("*.md"):
+        if ".git" in page.parts or "site" in page.parts:
+            continue
+        for match in re.finditer(r"\]\(([^()#\s:]+\.md)(?=[#)])", page.read_text(encoding="utf-8")):
+            destination = (page.parent / match[1]).resolve()
+            if destination.is_relative_to(ROOT.resolve()):
+                require(destination.is_file(), f"{page.relative_to(repo)}: {match[1]}")
+                count += 1
+    print(f"PASS {len(actual)} numbered reading folders, {len(listed)} navigable lessons, {count} Windows file links")
+
+
 def check_course():
     course = read("overview/docs/overview-complete.md").split("\n# Windows Course Map", 1)[1]
     rows = re.findall(r"^\| (\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", course, re.M)
@@ -152,6 +204,7 @@ def check_detections():
 
 
 if __name__ == "__main__":
+    check_reading_order()
     check_course()
     check_books()
     check_diagram_coverage()

@@ -1,5 +1,9 @@
 # Windows internals implementation: drivers, kernel diagnostics, memory and tracing
 
+**Chapter 02 · Further study 02.01 — Windows internals**
+
+[Main lesson](internals-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order)
+
 **Implementation project** · disposable Windows Server/client VM · no intentionally induced kernel crash · live test pending
 
 Read [boot and performance](internals-complete.md), especially [the ordinary file-open story](internals-complete.md#follow-an-ordinary-file-open), before this implementation project. This chapter builds on that model by investigating drivers, memory and tracing rather than repeating startup and account-access labs. The OS is a layered execution system; diagnose the layer producing evidence before changing another layer.

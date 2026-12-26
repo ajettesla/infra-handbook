@@ -1,5 +1,9 @@
 # Windows Detection Engineering: Complete Guide
 
+**Chapter 20 — Detection engineering**
+
+[← 19 Host and domain protection](../../security/docs/security-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [21 Investigation and forensics →](../../forensics/docs/forensics-complete.md)
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows detection engineering, from understanding the detection catalogue to testing event sequences offline. Learn how to follow one event to the collector, then test three related event sequences offline. A SIEM [system that collects and searches security events] can only check the fields it receives.

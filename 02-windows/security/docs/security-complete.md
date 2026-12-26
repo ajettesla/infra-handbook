@@ -1,5 +1,9 @@
 # Host protection and recovery
 
+**Chapter 19 — Host and domain protection**
+
+[← 18 Log collection](../../collection/docs/collection-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [20 Detection engineering →](../../detections/docs/detections-complete.md)
+
 [Security controls](#defender-firewall-and-security-baselines) · [Restore exercises](../../recovery/docs/recovery-complete.md)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
@@ -104,7 +108,7 @@ Compare configured and running controls, then restore a sample file and test con
 
 ## References
 
-- Continue with [Additional server roles and cloud identity](../../server-roles/docs/server-roles-complete.md).
+- Related lesson: [Additional server roles and cloud identity](../../server-roles/docs/server-roles-complete.md).
 - [Configure Policy Settings for Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings) · Microsoft
 - [Microsoft Defender Antivirus event IDs and error codes - Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus?view=o365-worldwide) · Microsoft
 - [Understanding App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations) · Microsoft
@@ -249,7 +253,7 @@ No difference covers only those fields. Separately record password and lockout p
 - [Microsoft security baselines](https://learn.microsoft.com/en-us/windows/security/threat-protection/windows-security-configuration-framework/windows-security-baselines) · Microsoft
 - [Server 2025 OSConfig baselines](https://learn.microsoft.com/en-us/windows-server/security/osconfig/osconfig-how-to-configure-security-baselines) · Microsoft
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
-- Continue with [Investigation workbook](../../labs/docs/labs-complete.md).
+- Related lesson: [Investigation workbook](../../labs/docs/labs-complete.md).
 - [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 ---

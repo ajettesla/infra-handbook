@@ -1,5 +1,9 @@
 # PowerShell from the language to the engine
 
+**Chapter 03 · Further study 03.01 — PowerShell**
+
+[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](command-reference.md)
+
 > Windows PowerShell 5.1 (Windows 11 and Server 2022/2025), PowerShell 7 separately installed where indicated. Draft; live Windows execution pending. The [first-command book](powershell-complete.md) is the practical starting point.
 
 ## 1. Architecture: terminal, host, engine, OS

@@ -1,5 +1,9 @@
 # WMI, WinRM, RDP and SSH
 
+**Chapter 14 — Remote management**
+
+[← 13 Active Directory Federation Services](../../ad-fs/docs/ad-fs-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [15 Windows Server roles →](../../server-roles/docs/server-roles-complete.md)
+
 [WMI and WinRM](../../logging/docs/logging.md#610-wmi-and-winrm-logging), [RDP](../../logging/docs/logging.md#611-remote-desktop-and-gateway-sessions) and [firewall logging](../../logging/docs/logging.md#613-firewall-decisions-and-changes).
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
@@ -187,7 +191,7 @@ Compare one approved CIM read with an unauthorized account and inspect the assoc
 
 ## References
 
-- Continue with [Certificates and AD CS](../../certificates/docs/certificates-complete.md).
+- Related lesson: [Certificates and AD CS](../../certificates/docs/certificates-complete.md).
 - [Access to WMI Namespaces - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/wmisdk/access-to-wmi-namespaces?source=recommendations) · Microsoft
 - [WMI-Activity Event 5858 ResultCode 0x80041032 - Windows Client](https://learn.microsoft.com/en-us/troubleshoot/windows-client/system-management-components/wmi-activity-event-5858-logged-with-resultcode-0x80041032) · Microsoft
 - [Security considerations for PowerShell Remoting using WinRM - PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/winrm-security?view=powershell-7.6) · Microsoft

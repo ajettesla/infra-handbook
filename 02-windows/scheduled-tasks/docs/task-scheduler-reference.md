@@ -1,5 +1,9 @@
 # Task Scheduler — Architecture, configuration and automation reference
 
+**Chapter 06 · Further study 06.01 — Task Scheduler**
+
+[Main lesson](scheduled-tasks-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order)
+
 > Draft; applies to Windows 11 and Windows Server 2022/2025. All changes are for disposable VMs only. Live lab test pending. Start with [the first report](scheduled-tasks-complete.md).
 
 ## 1. What schedules, registers and runs a task?

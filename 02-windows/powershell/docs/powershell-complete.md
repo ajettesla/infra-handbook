@@ -1,5 +1,11 @@
 # PowerShell from First Command to Reliable Windows Report
 
+**Chapter 03 — PowerShell**
+
+[← 02 Windows internals](../../internals/docs/internals-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [04 Accounts and permissions →](../../accounts/docs/accounts-complete.md)
+
+**Further study:** [Language and engine architecture](language-and-engine.md) · [Command reference and automation](command-reference.md) · [Desired State Configuration (DSC)](dsc.md) · [Just Enough Administration (JEA)](jea.md) · [Runspaces and concurrency](runspaces.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 **PowerShell** is a way to give the computer instructions. You can type one command, inspect the answer and save several instructions in a **script** [a text file of commands]. This book builds a report that can say "I couldn't check" without turning that answer into zero.

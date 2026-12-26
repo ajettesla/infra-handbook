@@ -1,5 +1,9 @@
 # Windows installation, imaging, Sysprep and deployment
 
+**Chapter 01 · Further study 01.01 — Installation and Windows basics**
+
+[Main lesson](01-server-basics.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](windows-packaging-servicing.md)
+
 **Implementation project** · Windows Server 2022/2025 and supported Windows client where noted · new disposable UEFI VMs · live test pending
 
 Read [server basics](01-server-basics.md), [boot internals](../../internals/docs/internals-complete.md) and [Hyper-V](../../server-roles/docs/hyper-v.md).

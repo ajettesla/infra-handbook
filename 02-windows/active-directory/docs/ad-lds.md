@@ -1,5 +1,9 @@
 # Active Directory Lightweight Directory Services (AD LDS)
 
+**Chapter 10 · Further study 10.03 — Active Directory and Group Policy**
+
+[Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](group-policy-advanced.md) · [Next further study →](ad-rms.md)
+
 **Implementation project** · Windows Server 2022/2025 member server with Desktop Experience · isolated lab · live validation pending
 
 Read [AD DS](active-directory-complete.md) first. AD LDS is an LDAP directory for applications; it is not another domain controller. This project makes the directory, sends requests to it and tests the boundary between operating-system identity and application identity.

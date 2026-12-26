@@ -1,5 +1,9 @@
 # Advanced Group Policy implementation projects
 
+**Chapter 10 · Further study 10.02 — Active Directory and Group Policy**
+
+[Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](group-policy.md) · [Next further study →](ad-lds.md)
+
 > Draft · lab.example, DC01, CL01 and optional CL02 · Windows Server 2022/2025 · live test pending. Read [Group Policy architecture](group-policy.md) and [AD DS](active-directory-complete.md).
 
 ## 1. Design the policy lab instead of changing baseline GPOs

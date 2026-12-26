@@ -1,5 +1,9 @@
 # IIS: request pipeline, application pools, recycling, bindings and authentication
 
+**Chapter 15 · Further study 15.02 — Windows Server roles**
+
+[Main lesson](server-roles-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](roles-operations.md) · [Next further study →](hyper-v.md)
+
 **Implementation project** · Windows Server 2022/2025 member server APP01 · isolated loopback test then optional domain client test · live validation pending
 
 Read [server roles](server-roles-complete.md), [networking](../../networking/docs/networking.md) and [AD DS](../../active-directory/docs/active-directory-complete.md).

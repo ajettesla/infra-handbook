@@ -1,5 +1,9 @@
 # Windows recovery projects — file, system state, bare metal and AD forest
 
+**Chapter 22 · Further study 22.01 — Backup and recovery**
+
+[Main lesson](recovery-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order)
+
 > Lab workbook · Windows Server 2022/2025 · disposable infrastructure only · live execution pending. Read [recovery fundamentals](recovery-complete.md), [AD DS](../../active-directory/docs/active-directory-complete.md), [storage](../../storage/docs/storage-complete.md) and [log lifecycle](../../logging/docs/log-lifecycle.md). This is a staged recovery rehearsal, not a production incident runbook.
 
 ## 1. Choose what is being protected before choosing a restore command

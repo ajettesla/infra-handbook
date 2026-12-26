@@ -1,5 +1,11 @@
 # Windows logging from the first record to an investigation
 
+**Chapter 17 — Windows logging and auditing**
+
+[← 16 Diagnostic tools](../../tools/docs/system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [18 Log collection →](../../collection/docs/collection-complete.md)
+
+**Further study:** [Log lifecycle, rotation and automation](log-lifecycle.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 You click **Print**. Nothing comes out. At 10:15 Windows says a printing service started. Did your document print?
 
 A **log** [a history of recorded activity] can answer part of that question. **Logging** means choosing which details to record and keeping them for later.
@@ -1243,7 +1249,7 @@ Keep a private copy of results. Remove only the entry and files created for this
 
 #### References
 
-- Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
+- Related lesson: [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
 - [System Audit Policy recommendations](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/Audit-Policy-Recommendations) · Microsoft
 - [5136(S) A directory service object was modified. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) · Microsoft
 - [Audit Directory Service Access - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-access) · Microsoft

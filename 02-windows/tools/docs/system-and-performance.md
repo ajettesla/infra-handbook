@@ -1,5 +1,11 @@
 # Windows built-in tools — system, process, memory, disk and performance
 
+**Chapter 16 — Diagnostic tools**
+
+[← 15 Windows Server roles](../../server-roles/docs/server-roles-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [17 Windows logging and auditing →](../../logging/docs/logging.md)
+
+**Further study:** [Network connections and packet diagnostics](network-diagnostics.md) · [Sysinternals and ETW traces](sysinternals.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 > Draft; Windows Server 2022/2025 and Windows 11; desktop tools may need Desktop Experience or remote management computer. Read-only unless explicitly stated. Live Windows lab pending.
 
 ## 1. What tool answers what question?

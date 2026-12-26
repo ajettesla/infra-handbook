@@ -1,7 +1,12 @@
 # Active Directory Federation Services — From Scratch to Federation Operations
 
+**Chapter 13 — Active Directory Federation Services**
+
+[← 12 Active Directory Certificate Services](../../certificates/docs/certificates-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [14 Remote management →](../../remote-management/docs/remote-management.md)
+
 **On-premises identity book 3 of 3** · Windows Server 2022/2025 · 26 December 2026  
-**Prerequisites:** [AD DS](../../active-directory/docs/active-directory-complete.md) and [AD CS](../../certificates/docs/certificates-complete.md).  
+**Prerequisites:** [AD DS](../../active-directory/docs/active-directory-complete.md) and [AD CS](../../certificates/docs/certificates-complete.md).
+
 **Status:** proposed isolated lab and engineering guide; no live federation farm or application was deployed or tested.
 
 AD FS is important for understanding and operating existing on-premises federation. This course uses it for application federation only; do not install it unless a supported application and operational requirement justify it.
@@ -687,7 +692,7 @@ Compare AD FS audit events, the service node and the relying application's accep
 
 ## References
 
-- Continue with [Audit settings by role](../../logging/docs/logging.md#75-audit-settings-by-role).
+- Related lesson: [Audit settings by role](../../logging/docs/logging.md#75-audit-settings-by-role).
 - [Troubleshoot Active Directory Federation Services with events and logging](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · Microsoft
 - [Manage TLS/SSL Certificates in AD FS and WAP in Windows Server 2016](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/manage-ssl-certificates-ad-fs-wap) · Microsoft
 - [Obtain and configure token signing and token decryption certificates for AD FS](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs) · Microsoft

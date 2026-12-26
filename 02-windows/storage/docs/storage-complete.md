@@ -1,5 +1,11 @@
 # Windows Storage, File Systems and SMB: Complete Guide
 
+**Chapter 08 — Storage, file systems and SMB**
+
+[← 07 Registry](../../registry/docs/registry-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [09 Networking →](../../networking/docs/networking.md)
+
+**Further study:** [iSCSI and data deduplication](iscsi-dedup.md) · [VSS and DFS Replication](vss-dfsr.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows storage, from mapping Linux LVM concepts to Windows disks and pools to publishing read-only shares. Learn how to manage volumes, file systems and SMB shares, understand NTFS internals and troubleshoot common storage problems.
@@ -247,7 +253,7 @@ Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows check
 
 ## References
 
-- Continue with [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md).
+- Related lesson: [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md).
 - [Deploy Storage Spaces on a stand-alone server](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/deploy-standalone-storage-spaces) · Microsoft
 - [Basic and Dynamic Disks - Win32 apps](https://learn.microsoft.com/en-us/windows/win32/fileio/basic-and-dynamic-disks) · Microsoft
 - [Resilient File System (ReFS) overview](https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview) · Microsoft

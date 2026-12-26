@@ -1,5 +1,9 @@
 # Windows advanced tools — Sysinternals, ETW and diagnostics
 
+**Chapter 16 · Further study 16.02 — Diagnostic tools**
+
+[Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](network-diagnostics.md)
+
 > Draft; optional Microsoft Sysinternals and Windows Performance Toolkit; install only from approved sources. Capture and dump data can be sensitive. Live testing pending.
 
 ## 1. Choose a tool and its evidence limits

@@ -1,5 +1,11 @@
 # Windows Server from the first installation to a verified lab
 
+**Chapter 01 — Installation and Windows basics**
+
+[← 00 Start here and course map](../../overview/docs/overview-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [02 Windows internals →](../../internals/docs/internals-complete.md)
+
+**Further study:** [OS installation, imaging, Sysprep and deployment](windows-deployment.md) · [Servicing, MSI and MSIX](windows-packaging-servicing.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+
 [KVM and GNS3](../../labs/docs/labs-complete.md#part-2-kvm-and-gns3-enterprise-lab)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022/2025 and Windows 11; use Server 2022 in the worked lab

@@ -1,5 +1,9 @@
 # Windows Forensics: Evidence Collection and Analysis
 
+**Chapter 21 — Investigation and forensics**
+
+[← 20 Detection engineering](../../detections/docs/detections-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [22 Backup and recovery →](../../recovery/docs/recovery-complete.md)
+
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
 This chapter provides a complete guide to Windows forensics, from preserving the minimum useful set of evidence to understanding file systems and selecting tools with specific questions. Learn how to reconstruct a Windows event without overstating the evidence, build ordered timelines and work with file systems, registry hives and other forensic sources.
@@ -134,7 +138,7 @@ Record observation, source, confidence, missing data, competing explanation, sco
 - [Change journals](https://learn.microsoft.com/en-us/windows/desktop/FileIO/change-journals) · Microsoft
 - [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns) · Microsoft
 - [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/logging.md]
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 ---
 
