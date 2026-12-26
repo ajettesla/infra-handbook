@@ -4789,9 +4789,34 @@ Restore the recorded mailbox audit flag and connector level for the selected tri
 
 ### 6.34 SQL Server audit and diagnostic files
 
-A **database instance** is a running SQL Server installation. An **audit specification** selects actions to record. A database action may be visible only in the configured audit destination.
+**Question:** Did a database operation occur as expected?
 
-The audit records a selected database operation. Extended Events helps diagnose the query separately.
+**Machine:** The SQL Server instance (not the client application).
+
+**Turn on:** SQL Server Audit (database-level audit specification) — read-only inspection otherwise.
+
+**Test:** Perform a permitted table read (`SELECT 1 AS HandbookCheck`) on the lab database.
+
+**Find:**
+
+```powershell
+# Use SSMS → Management → Extended Events → Sessions → New Session
+# Choose a lab name, add sql_batch_completed, filter on lab database ID
+# Use event_file target with small size and rollover count
+```
+
+| Tool | What it proves | What it does NOT prove |
+|------|---------------|------------------------|
+| SQL Server Audit | The database operation was recorded | Query performance (use Extended Events for that) |
+| Extended Events (.xel) | Query text and completion | Audit policy coverage |
+
+**Proves:** A database action was audited at this time. Match database, user, operation, UTC time and result.
+
+**Does not prove:** Application behavior outside SQL Server, or that another database was affected (query against another database is the negative control).
+
+**Undo:** End the temporary session and confirm automatic startup remains off. Retain approved audit files securely.
+
+**Reference:** [SQL Server Audit](https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine) · [Extended Events](https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/quick-start-extended-events-in-sql-server)
 
 #### Prerequisites
 
@@ -4801,11 +4826,11 @@ Start with read access. Keep the service settings and any exports private. Only 
 
 #### Steps
 
-Use the [SQL Server Audit lab](../../../12-databases/sql-server/docs/02-audit.md) to create a bounded file target, enable both the audit and database specification, perform a permitted table read and query the resulting audit record. Verify the instance and service account's file access. Files ending in `.sqlaudit` require an audit reader. For a Windows Security target separately verify Application Generated, service rights and the target configuration.
+1. **Use the SQL Server Audit lab** to create a bounded file target, enable both the audit and database specification, perform a permitted table read and query the resulting audit record. Verify the instance and service account's file access. Files ending in `.sqlaudit` require an audit reader. For a Windows Security target separately verify Application Generated, service rights and the target configuration.
 
-For short performance investigations use **SSMS → Management → Extended Events → Sessions → New Session**. Choose a new lab name, leave start at server startup off, add `sql_batch_completed` and filter on the dedicated lab database ID. Add the database name and client application actions. Use a protected `event_file` target with a small size and rollover count. Even a short trace can capture query text.
+2. **For short performance investigations** use SSMS → Management → Extended Events → Sessions → New Session. Choose a new lab name, leave start at server startup off, add `sql_batch_completed` and filter on the dedicated lab database ID. Add the database name and client application actions. Use a protected `event_file` target with a small size and rollover count. Even a short trace can capture query text.
 
-Start the session, execute `SELECT 1 AS HandbookCheck` in a new batch connected to that database and open **Watch Live Data** or **View Target Data**. Verify the database, time and completion record. A query against another database is the negative control. Stop and remove only the lab session. A stopped session can leave files. Apply the agreed retention policy. Use an Extended Events reader for `.xel`. Keep the independent security audit enabled.
+3. **Start the session, execute `SELECT 1 AS HandbookCheck`** in a new batch connected to that database and open Watch Live Data or View Target Data. Verify the database, time and completion record. A query against another database is the negative control. Stop and remove only the lab session. A stopped session can leave files. Apply the agreed retention policy. Use an Extended Events reader for `.xel`. Keep the independent security audit enabled.
 
 #### What you should see
 
@@ -4821,7 +4846,8 @@ End the temporary session and confirm automatic startup remains off. Follow the 
 
 #### References
 
-- [SQL Server Audit](https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine), [Extended Events](https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/quick-start-extended-events-in-sql-server)
+- [SQL Server Audit](https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine)
+- [Extended Events](https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/quick-start-extended-events-in-sql-server)
 
 ### 6.35 Windows Error Reporting
 
