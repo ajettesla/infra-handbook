@@ -25,7 +25,7 @@ By the end of this book you can explain what Windows recorded, find the original
 
 **Working on a live issue?** Go to [Find a missing event](#find-a-missing-event), [Test status](#test-status) or the [Glossary](#glossary). The examples use made-up names and values unless marked otherwise. Leave real records, passwords and private data out of public notes.
 
-**Quick lookups for returning readers** · [First exercise](#21-find-your-first-windows-event) · [Account changes](#62-ad-accounts-computers-and-groups) · [Directory changes](#63-ad-object-changes-and-access) · [Application sign-ins](#66-ad-fs-sign-in-and-token-auditing) · [Settings by number](#72-windows-logging-settings-by-event-id) · [Helper scripts](#74-scripts-and-sample-configurations) · [Self-test](#83-check-your-work-and-test-yourself)
+**Quick lookups for returning readers** · [First exercise](#21-find-your-first-windows-event) · [Quick start](#start-here-quick-start) · [Account changes](#62-ad-accounts-computers-and-groups) · [Directory changes](#63-ad-object-changes-and-access) · [Application sign-ins](#66-ad-fs-sign-in-and-token-auditing) · [Settings by number](#72-windows-logging-settings-by-event-id) · [Helper scripts](#74-scripts-and-sample-configurations) · [Self-test](#83-check-your-work-and-test-yourself)
 
 ## Start here: Quick start
 
@@ -56,10 +56,12 @@ Get-WinEvent -ListLog Security,System |
 auditpol.exe /get /category:*
 ```
 
-3. **Adjust Security log size** (run as administrator, check current size first):
+3. **Adjust Security log size** (run as administrator — only increase, never shrink):
 
 ```powershell
-wevtutil.exe sl Security "/ms:209715200"
+$want = 500MB   # PC: 100MB, member server: 200MB, DC: 500MB
+$now = (Get-WinEvent -ListLog Security).MaximumSizeInBytes
+if ($now -lt $want) { wevtutil.exe sl Security "/ms:$want" }
 ```
 
 4. **Enable one audit subcategory** (example: Logon on a member server):
@@ -2109,6 +2111,10 @@ The client, the web server and the directory server can each tell a different pa
 | [6.32 · Entra Connect Sync operations](#632-entra-connect-sync-operations) | Import through export |
 | [6.33 · Exchange Server audit and transport logs](#633-exchange-server-audit-and-transport-logs) | Admin, mailbox and protocol |
 | [6.34 · SQL Server audit and diagnostic files](#634-sql-server-audit-and-diagnostic-files) | Audit and Extended Events |
+| [6.35 · Windows Error Reporting](#635-windows-error-reporting) | Crash and hang events |
+| [6.36 · Application Compatibility](#636-application-compatibility) | Shim and block events |
+| [6.37 · Windows Hello for Business](#637-windows-hello-for-business) | PIN and biometric sign-in |
+| [6.38 · Windows Time Service](#638-windows-time-service) | Clock sync and time changes |
 
 For an endpoint, see [process creation](#36-record-process-creation-and-arguments), [PowerShell](#37-powershell-logging-across-two-shells) or [Sysmon](#38-choose-a-sysmon-test-configuration). For a delivery problem use [the decision guide](#82-find-the-first-missing-event).
 
@@ -4422,11 +4428,11 @@ foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Op
 
 When Priya clicks **Print** in Word, here is what happens step by step on her computer and on the print server:
 
-^##### 1. Priya clicks Print (client computer)
+##### 1. Priya clicks Print (client computer)
 
 Priya's application (Word) does not talk directly to the printer. Instead, it calls the Windows **print spooler** service (`spoolsv.exe`) on her computer. The application says: "Here is a document, print it to queue `\\FS01\Reports`."
 
-^##### 2. The client spooler creates a print job
+##### 2. The client spooler creates a print job
 
 The client spooler:
 - Assigns a **job number** (unique within that queue)
@@ -4434,7 +4440,7 @@ The client spooler:
 - Renders the document into a printer-ready format (XPS, EMF, or RAW)
 - Sends the job over the network to the print server's spooler
 
-^##### 3. The server spooler receives the job (FS01)
+##### 3. The server spooler receives the job (FS01)
 
 FS01's print spooler (`spoolsv.exe`) receives the job and does two things:
 
@@ -4447,7 +4453,7 @@ Two files are created per job:
 - **`.SPL`** — the actual print data (the rendered document)
 - **`.SHD`** — the job header (job number, owner, document name, print settings, priority)
 
-^##### 4. Why the queue exists (this is the key part)
+##### 4. Why the queue exists (this is the key part)
 
 A printer is slow. It can only print one page at a time, and it may take minutes to finish a large document. If every print job went straight to the printer:
 - Priya's 50-page report would block everyone else
@@ -4456,14 +4462,14 @@ A printer is slow. It can only print one page at a time, and it may take minutes
 
 **The queue solves this.** It holds jobs on disk until the printer is ready. Multiple jobs can wait in line. The printer pulls them one at a time. This is called **spooling** (Simultaneous Peripheral Operations On-Line).
 
-^##### 5. The server spooler sends the job to the printer
+##### 5. The server spooler sends the job to the printer
 
 When the printer is idle, the server spooler:
 - Reads the `.SPL` file from the spool folder
 - Sends it to the printer over the network (using the printer's TCP/IP port, usually 9100)
 - Watches for the printer's "ready" and "job complete" signals
 
-^##### 6. Event 307 is generated
+##### 6. Event 307 is generated
 
 When the server spooler confirms the job finished printing, it writes **Event ID 307** to `PrintService/Operational`. This record includes:
 - Job number
@@ -4474,7 +4480,7 @@ When the server spooler confirms the job finished printing, it writes **Event ID
 
 **But 307 means the server finished sending data — not that paper came out of the tray.** The printer may still be warming up, or the paper may be in the output tray waiting for someone to collect it.
 
-^##### 7. Cleanup
+##### 7. Cleanup
 
 After the job prints successfully, the spooler deletes the `.SPL` and `.SHD` files from the spool folder. If printing fails, the files may remain so the job can be reprinted.
 
@@ -4996,7 +5002,7 @@ Restore the recorded mailbox audit flag and connector level for the selected tri
 
 **Turn on:** SQL Server Audit (database-level audit specification) — read-only inspection otherwise.
 
-**Test:** Perform a permitted table read (`SELECT 1 AS HandbookCheck`) on the lab database.
+**Test:** Perform a permitted table read (`SELECT * FROM LabTestTable`) on the lab database — a table audit won't fire for `SELECT 1` since it reads no table.
 
 **Find:**
 
@@ -5031,7 +5037,7 @@ Start with read access. Keep the service settings and any exports private. Only 
 
 2. **For short performance investigations** use SSMS → Management → Extended Events → Sessions → New Session. Choose a new lab name, leave start at server startup off, add `sql_batch_completed` and filter on the dedicated lab database ID. Add the database name and client application actions. Use a protected `event_file` target with a small size and rollover count. Even a short trace can capture query text.
 
-3. **Start the session, execute `SELECT 1 AS HandbookCheck`** in a new batch connected to that database and open Watch Live Data or View Target Data. Verify the database, time and completion record. A query against another database is the negative control. Stop and remove only the lab session. A stopped session can leave files. Apply the agreed retention policy. Use an Extended Events reader for `.xel`. Keep the independent security audit enabled.
+3. **Start the session, execute `SELECT * FROM LabTestTable`** in a new batch connected to that database and open Watch Live Data or View Target Data. Verify the database, time and completion record. A query against another database is the negative control. Stop and remove only the lab session. A stopped session can leave files. Apply the agreed retention policy. Use an Extended Events reader for `.xel`. Keep the independent security audit enabled.
 
 #### What you should see
 
@@ -6431,44 +6437,35 @@ Write one sentence describing what the records establish and one describing what
 
 **Question:** Is a computer still sending logs, or has it gone silent?
 
-**Machine:** The collector or central system, compared against the source.
+**Machine:** The collector or central system, compared against each source by name.
 
-**Turn on:** No new policy — compare what the source has vs. what the collector received.
+**Turn on:** No new policy — compare what each source has vs. what the collector received.
 
-**Test:** Pick one known event on the source, then check if it arrived at the collector.
+**Test:** For each source computer, check if its most recent event arrived at the collector.
 
 **Find:**
 
 ```powershell
-# On the source: last Security event
-$sourceLast = Get-WinEvent -FilterHashtable @{LogName='Security'} -MaxEvents 1 |
-    Select-Object TimeCreated,RecordId,MachineName
-
-# On the collector: same event in ForwardedEvents
-$collectorLast = Get-WinEvent -FilterHashtable @{LogName='ForwardedEvents'} -MaxEvents 1 |
-    Select-Object TimeCreated,RecordId,MachineName
+# Run on the collector
+foreach ($pc in 'DC01.lab.example','FS01.lab.example') {
+    $last = Get-WinEvent -LogName ForwardedEvents -FilterXPath "*[System[Computer='$pc']]" -MaxEvents 1 -ErrorAction SilentlyContinue
+    [pscustomobject]@{ Computer = $pc; LastSeen = $last.TimeCreated }
+}
 ```
 
-| Check | What it proves | What it does NOT prove |
-|-------|---------------|------------------------|
-| Source has recent events | The source is generating logs | That logs are being collected |
-| Collector has matching events | Delivery is working at least sometimes | That ALL events are delivered |
-| Source last event newer than collector | A gap exists in delivery | The exact cause (network, agent, subscription) |
+| Result | Meaning |
+|--------|---------|
+| Recent LastSeen | Computer is still sending logs |
+| Old LastSeen | Check this computer — delivery may have stopped |
+| Empty / no results | Check this computer — no events forwarded recently |
 
-**Proves:** Whether a source has stopped delivering logs to the collector.
-
-**Does not prove:** The root cause (could be network, subscription expiry, agent stopped, clock skew).
-
-**Undo:** No settings changed. Restore any temporary filters after testing.
-
-**Reference:** [Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection)
+An old or empty time means "check this computer", not proof that it stopped. It could be network, subscription expiry, agent stopped, clock skew, or the source simply had no events.
 
 **Steps:**
 
-1. **On the source**, record the time and ID of the most recent Security event.
-2. **On the collector**, search ForwardedEvents for that same event (match MachineName, ProviderName, Id, TimeCreated).
-3. **If not found**, check: subscription runtime status (`wecutil.exe gr <subscription>`), source enrollment, firewall (5985/5986), and whether the source log was cleared or full (1102, 1104).
-4. **Repeat** with a fresh test event after fixing the first gap.
+1. **On the collector**, run the per-computer check above for each source.
+2. **If a computer is old or empty**, check: subscription runtime status (`wecutil.exe gr <subscription>`), source enrollment, firewall (5985/5986), and whether the source log was cleared or full (1102, 1104).
+3. **Repeat** with a fresh test event after fixing the first gap.
 
 ---
 
