@@ -43,13 +43,18 @@ Linux does **not** use numeric event IDs like Windows (4624 for logon, 4720 for 
 | `_COMM`, `_PID`, `_UID`, `MESSAGE` (journald fields) | Event fields | `journalctl -o json` |
 | Record type `SYSCALL`, `USER_START`, `CRYPTO_KEY_USER` (auditd) | Event categories | `/var/log/audit/audit.log` |
 
+### syslog facility
+
 **syslog facility** tells you which subsystem generated the message:
-- `auth` / `authpriv` — authentication and authorization
-- `kern` — kernel messages
-- `mail` — mail system
-- `daemon` — system daemons
-- `user` — user-level messages
-- `local0` through `local7` — reserved for local use
+
+| Facility | Meaning |
+|----------|---------|
+| `auth` / `authpriv` | Authentication and authorization |
+| `kern` | Kernel messages |
+| `mail` | Mail system |
+| `daemon` | System daemons |
+| `user` | User-level messages |
+| `local0` through `local7` | Reserved for local use |
 
 **syslog priority** tells you how serious it is (from lowest to highest):
 - `debug`, `info`, `notice`, `warning`, `err`, `crit`, `alert`, `emerg`
@@ -69,6 +74,8 @@ journald stores structured data. Each journal entry has fields such as:
 - `_HOSTNAME` — the host name
 
 You view these with `journalctl -o json` or `journalctl -o verbose`.
+
+Underscore-prefixed fields are journal-added trusted metadata. A user-selected `SYSLOG_IDENTIFIER` of `sshd` does not prove `sshd` actually generated a record.
 
 ---
 
@@ -108,7 +115,7 @@ grep handbook-test /var/log/messages    # RHEL/CentOS/Fedora
 
 **Does not prove:** That auditd captured the event, or that the message reached a remote collector.
 
-**Undo:** No cleanup needed — log rotation will eventually remove old entries.
+**Undo:** No changes to system configuration needed. Log rotation will eventually remove old entries.
 
 ---
 
@@ -228,7 +235,7 @@ A selector line has two parts: `facility.priority action`
 | `mail` | Mail system |
 | `daemon` | System daemons |
 | `user` | User-level messages |
-| `local0`–`local7` | Reserved for local applications |
+| `local0`–`local7` | Reserved for local use |
 
 | Priority | Meaning |
 |----------|---------|
@@ -360,7 +367,7 @@ auditd is the Linux kernel's audit daemon. It records security-relevant events a
 ### Why auditd is Separate from syslog/journald
 
 | | syslog/journald | auditd |
-|---|-----------------|--------|
+|---|-----------------|---------|
 | Purpose | Operational logging | Security auditing |
 | Hook level | Application/service level | Kernel syscall level |
 | Can be disabled | Yes | Requires kernel support |
@@ -466,59 +473,7 @@ sudo hostnamectl set-hostname original-host
 
 ---
 
-## Part 7: rsyslog Configuration Reference
-
-### Complete rsyslog.conf Example
-
-```ini
-# /etc/rsyslog.conf
-
-# Modules
-module(load="imuxsock")    # systemd journal
-module(load="imklog")      # kernel messages
-
-# UDP listener (remote syslog)
-module(load="imudp")
-input(type="imudp" port="514")
-
-# Global directives
-global(workDirectory="/var/lib/rsyslog")
-global(net.timeout="10")
-
-# Rules
-authpriv.*                                              /var/log/secure
-mail.*                                                  -/var/log/maillog
-cron.*                                                  /var/log/cron
-kern.*                                                  /var/log/kern.log
-*.info;mail.none;authpriv.none;cron.none                /var/log/messages
-
-# Forward to remote
-*.* @@192.168.1.100:514
-```
-
-### Testing rsyslog Changes
-
-```bash
-# Validate configuration
-sudo rsyslogd -N1
-
-# Restart service
-sudo systemctl restart rsyslog
-
-# Check status
-systemctl status rsyslog
-
-# Check for errors
-journalctl -u rsyslog --no-pager | tail -20
-
-# Test message flow
-logger -t rsyslog-test "Configuration test message"
-tail -5 /var/log/syslog
-```
-
----
-
-## Part 8: Complete Logging Pipeline
+## Part 7: Complete Logging Pipeline
 
 Here is how a single action travels through a Linux logging system:
 
@@ -537,15 +492,15 @@ Here is how a single action travels through a Linux logging system:
 └──────┬──────┘      └──────┬──────┘
        │                   │
        ▼                   ▼
-  /var/log/journal/   /var/log/syslog
-                        /var/log/auth.log
-                        /var/log/messages
+   /var/log/journal/   /var/log/syslog
+                         /var/log/auth.log
+                         /var/log/messages
        │
        ▼
    auditd (separate path)
        │
        ▼
-  /var/log/audit/audit.log
+   /var/log/audit/audit.log
 
 Forwarding:
 rsyslog → @192.168.1.100:514 (UDP)
@@ -566,7 +521,7 @@ rsyslog → @@192.168.1.100:514 (TCP)
 
 ---
 
-## Part 9: Troubleshooting
+## Part 8: Troubleshooting
 
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
@@ -576,11 +531,11 @@ rsyslog → @@192.168.1.100:514 (TCP)
 | auditd not recording | Rule not loaded | `sudo auditctl -l` to verify |
 | Journal too large | No retention limit | Set `SystemMaxUse` in journald.conf |
 | Logs missing after reboot | journald volatile storage | Set `Storage=persistent` |
-| SELinux blocking rsyslog | SELinux in Enforcing mode | Check `ausearch -m avc` |
+| Unexpected time | NTP, timezone, missing year | `timedatectl status` |
 
 ---
 
-## Part 10: Quick Reference Card
+## Part 9: Quick Reference Card
 
 | Task | Command |
 |------|---------|
