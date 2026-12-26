@@ -339,14 +339,14 @@ A **query** [request for matching records] leaves the stored events unchanged. A
 | `-LogName System` | Choose the local System channel |
 | `-MaxEvents 1` | Return at most one record. This channel is read newest first by default |
 | `-ErrorAction Stop` | Stop on an error so the example cannot silently continue with a bad result |
-| `$event =` | Keep the result under a name for the current PowerShell window |
-| `$event.RecordId` | Read one property [named value] of that result |
+| `$entry =` | Keep the result under a name for the current PowerShell window |
+| `$entry.RecordId` | Read one property [named value] of that result |
 | Pipe symbol (&#124;) | Pass the result to the next command |
 | `Format-List` | Display selected properties one per line |
 | `-FilterXPath` | Match a path through the XML. Here System means the header element within the record |
 | `-eq` and `-and` | Compare for equality and require both tests to pass |
 
-**Server Core** is a Windows Server installation without the usual desktop tools. A **shell** is the program interpreting your commands. Start one PowerShell window and keep it open. Variables such as `$event` disappear when that session closes.
+**Server Core** is a Windows Server installation without the usual desktop tools. A **shell** is the program interpreting your commands. Start one PowerShell window and keep it open. Variables such as `$entry` disappear when that session closes.
 
 #### Goal
 
@@ -362,9 +362,9 @@ Use a Windows desktop with permission to read System. Start as an ordinary user.
 2. Run this block. It reads the newest available record and saves its number.
 
 ```powershell
-$event = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction Stop
-$record = $event.RecordId
-$event | Format-List MachineName,LogName,ProviderName,Id,RecordId,TimeCreated,Message
+$entry = Get-WinEvent -LogName System -MaxEvents 1 -ErrorAction Stop
+$record = $entry.RecordId
+$entry | Format-List MachineName,LogName,ProviderName,Id,RecordId,TimeCreated,Message
 ```
 
 3. Press Windows+R and run `eventvwr.msc`. Select **Windows Logs → System**.
@@ -373,7 +373,7 @@ $event | Format-List MachineName,LogName,ProviderName,Id,RecordId,TimeCreated,Me
 
 ```powershell
 $again = Get-WinEvent -LogName System -FilterXPath "*[System[EventRecordID=$record]]" -MaxEvents 1 -ErrorAction Stop
-$again.RecordId -eq $record -and $again.ProviderName -eq $event.ProviderName -and $again.Id -eq $event.Id
+$again.RecordId -eq $record -and $again.ProviderName -eq $entry.ProviderName -and $again.Id -eq $entry.Id
 ```
 
 #### What you should see
@@ -1440,7 +1440,7 @@ An EVTX file, a hash and up to three sample records. A quiet window can contain 
 | Evidence | Check first |
 |---|---|
 | Security 1102 or System 104 from the log service | Which log was cleared, actor if available, maintenance record and earlier forwarded copy |
-| Security 1101 or 1104 | Dropped audit records or a full Security log. Inspect capacity and activity at the time |
+| Security 1101 or 1104 | Audit events dropped or Security log full. Inspect capacity and activity at the time |
 | Security 4719 | Which audit choices changed and whether the effective policy still matches the approved baseline |
 | Security 4616 | Previous and new times, account, process and clock synchronization |
 | Hash differs | Preserve both versions. Check exact file, transfer history and original trusted record before analysis |
@@ -4522,11 +4522,11 @@ Get-WinEvent -ListLog '*Windows Error Reporting*','*Application Error*' -Force |
     Select-Object LogName,IsEnabled,RecordCount
 ```
 
-2. Reproduce a known harmless crash or hang in a lab application. Check `Application` log for Event ID 1000 (application crash) or 1001 (application hang).
+2. Reproduce a known harmless crash or hang in a lab application. Check `Application` log for Event ID 1000 (application crash), 1001 (Windows Error Reporting record), or 1002 (application hang).
 
 ```powershell
-Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001;StartTime=(Get-Date).AddHours(-1)} |
-    Select-Object TimeCreated,Source,Id,Message
+Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1002;StartTime=(Get-Date).AddHours(-1)} |
+    Select-Object TimeCreated,ProviderName,Id,Message
 ```
 
 3. Check WER metadata in `%ProgramData%\Microsoft\Windows\WER\` and `%LocalAppData%\CrashDumps\` for report cab files. Do not extract or share crash dumps containing sensitive memory.
@@ -4690,17 +4690,17 @@ Use these tables after choosing the question and machine. A number by itself can
 
 **Worked lookup.** A user description changed on DC01. Section 7.1 identifies 5136 as a directory change. Section 7.2 adds the required policy and matching object rule. Section 6.3 shows how to change one test value and restore it. An account change event alone does not prove which attribute changed.
 
-- [7.1 Read 74 Windows Security and System event IDs](#71-read-74-windows-security-and-system-event-ids)
+- [7.1 Read 75 Windows Security and System event IDs](#71-read-75-windows-security-and-system-event-ids)
 - [7.2 Windows logging settings by event ID](#72-windows-logging-settings-by-event-id)
 - [7.3 Source inventory and field reference](#73-source-inventory-and-field-reference)
 - [7.4 Scripts and sample configurations](#74-scripts-and-sample-configurations)
 - [7.5 Audit settings by role](#75-audit-settings-by-role)
 
-### 7.1 Read 74 Windows Security and System event IDs
+### 7.1 Read 75 Windows Security and System event IDs
 
 Look up the computer, control and evidence before treating a missing ID as a collection problem.
 
-Use **ID + channel + provider + version** together. This list covers 72 IDs to look for when the relevant conditions occur, plus two unused definitions. To find an AD FS request (1200–1207), a certificate request (4886–4889), a DNS record or other sources, use the [full settings table](#72-windows-logging-settings-by-event-id). Sysmon has its own [event numbers](../../collection/docs/17-sysmon-and-defender.md).
+Use **ID + channel + provider + version** together. This list covers 73 IDs to look for when the relevant conditions occur, plus two unused definitions. To find an AD FS request (1200–1207), a certificate request (4886–4889), a DNS record or other sources, use the [full settings table](#72-windows-logging-settings-by-event-id). Sysmon has its own [event numbers](../../collection/docs/17-sysmon-and-defender.md).
 
 #### How to test one row
 
@@ -4855,7 +4855,7 @@ Compare the [XML fields](#81-read-xml-and-follow-a-session) with the user's acti
 
 ### 7.2 Windows logging settings by event ID
 
-[Interpret individual Security and System IDs](#71-read-74-windows-security-and-system-event-ids) · **[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Scripts and configurations](#74-scripts-and-sample-configurations)
+[Interpret individual Security and System IDs](#71-read-75-windows-security-and-system-event-ids) · **[Open the full 25-column CSV](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/windows-logging-matrix.csv)** · [Download CSV](https://raw.githubusercontent.com/ajettesla/infra-handbook/main/02-windows/logging/config/windows-logging-matrix.csv) · [Scripts and configurations](#74-scripts-and-sample-configurations)
 
 Search for an event number or the activity, then follow the linked source for the commands, prerequisites [conditions that must be met], test and cleanup. The host column identifies the machine making the decision. **S** means Success, **F** Failure and **SF** both in the audit policy. A setting can cover events with different outcomes. An enabled policy only affects future activity.
 
@@ -4889,7 +4889,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Log integrity](#42-protect-evidence-and-investigate-gaps) · Any | Log health. Dropped events, clear or full log | Security · 1101 - Security log cleared (event log service). \| 1102 - Security log cleared (audit). \| 1104 - Security log full. | Essential · Low |
+| [Log integrity](#42-protect-evidence-and-investigate-gaps) · Any | Log health. Dropped events, clear or full log | Security · 1101 - Audit events were dropped. \| 1102 - Security log cleared. \| 1104 - Security log full. | Essential · Low |
 
 #### Desktop, devices, network and clock
 
@@ -4898,7 +4898,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [Desktop lock and unlock](#621-lock-unlock-and-clock-changes) · Client | Audit Other Logon/Logoff Events (S). Interactive desktop. Compare session ID | Security · 4800 - Workstation locked. \| 4801 - Workstation unlocked. | Essential · Low |
 | [System time](#621-lock-unlock-and-clock-changes) · Any | Review Audit Security State Change. 4616 recorded independently of subcategory | Security · 4616 - System time changed. Recorded independently of subcategory. | Essential · Low |
 | [NetworkProfile](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *NetworkProfile* · 10000 \| 10001 | Extended · Medium |
-| [WLAN-AutoConfig](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 - Outgoing NTLM traffic. \| 8002 - Incoming NTLM traffic. \| 8003 - NTLM authentication in domain. | Extended · Medium |
+| [WLAN-AutoConfig](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 - WLAN connection attempt. \| 8002 - WLAN connection success. \| 8003 - WLAN connection failure. | Extended · Medium |
 | [User Device Registration](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *User Device Registration* · By \| join \| path | Extended · Medium |
 | [HelloForBusiness](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *HelloForBusiness* · By \| method | Extended · Medium |
 | [AAD](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *AAD* · By \| provider | Extended · Medium |
@@ -4970,7 +4970,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 |---|---|---|---|
 | [Kerberos initial](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Authentication Service (SF). No generated 4772. Check status | Security · 4768 - Kerberos TGT requested (initial authentication). Check pre-authentication and result. \| 4771 - Kerberos pre-authentication failed. | Essential · Medium |
 | [Service ticket](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Service Ticket Operations (SF). No generated 4773. Cache may avoid request | Security · 4769 - Kerberos service ticket requested. \| 4770 - Kerberos service ticket renewed. | Essential · High |
-| [NTLM validation](#67-ntlm-kerberos-and-logon-results) · Account authority | Audit Credential Validation (SF). Domain account on DC. Local on target | Security · 4776 - NTLM or Kerberos credential validation at account authority. | Essential · Medium |
+| [NTLM validation](#67-ntlm-kerberos-and-logon-results) · Account authority | Audit Credential Validation (SF). Domain account on DC. Local on target | Security · 4776 - NTLM credential validation at account authority. | Essential · Medium |
 | [Logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logon (SF). 4648 on explicit credential caller | Security · 4624 - Logon succeeded. LogonType: 0=System, 2=Interactive(local console), 3=Network(SMB/IIS/AD FS), 4=Batch(scheduled task), 5=Service(start), 7=Unlock(workstation), 8=NetworkCleartext, 9=NewCredentials(RunAs /netonly), 10=RemoteInteractive(RDP), 11=CachedInteractive, 12=CachedRemoteInteractive, 13=CachedUnlock \| 4625 - Logon failed. Read Status and SubStatus for failure reason. A locked account has an extra policy path. \| 4648 - Logon attempted using explicit credentials. Verify success separately on destination. | Essential · High |
 | [Logoff](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logoff (S). Join same host and logon ID | Security · 4634 - Session ended (logoff). Join TargetLogonId with matching 4624 on same host and boot. \| 4647 - User requested sign-off. | Extended · Medium |
 | [Special logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Special Logon (S). Privileges assigned to session | Security · 4672 - Special privileges assigned to new logon. Match SubjectLogonId with 4624. | Essential · Medium |
@@ -5014,7 +5014,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [Service install](#619-service-installation-and-state) · Server | Audit Security System Extension (S). Compare system service event | Security · 4697 - Service installed. | Essential · Low |
 | [Service state](#619-service-installation-and-state) · Server | Service Control Manager. Inspect service path and state | System · 7045 - Service installed. System channel. \| 7040 - Service startup type changed. System channel. \| 7036 - Service entered new state (running/stopped). System channel. | Essential · Medium |
 | [Task change](#620-scheduled-task-changes-and-execution) · Any | Audit Other Object Access Events (SF). Definition and task path | Security · 4698–4702 | Essential · Low |
-| [Task execution](#620-scheduled-task-changes-and-execution) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 \| 102 \| IIS W3C status 200 - Success. \| 201 | Extended · Medium |
+| [Task execution](#620-scheduled-task-changes-and-execution) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 - Task registered. \| 102 - Task completed. \| 200 - Task action started. \| 201 - Task action completed. | Extended · Medium |
 | [PS modules](#37-powershell-logging-across-two-shells) · Any | Turn on Module Logging. Choose module names | PowerShell/Operational · 4103 - PowerShell module logging event. | Extended · High |
 | [PS script block](#37-powershell-logging-across-two-shells) · Any | Turn on PowerShell Script Block Logging. New shell and multipart reconstruction | PowerShell/Operational · 4104 - PowerShell script block logging event. | Essential · High |
 | [PS invocation](#37-powershell-logging-across-two-shells) · Any | Log invocation start and stop. Script Block Logging option | PowerShell/Operational · 4105 - PowerShell script block invocation start. \| 4106 - PowerShell script block invocation stop. | Diagnostic · High |
@@ -5022,7 +5022,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [PowerShell 7](#37-powershell-logging-across-two-shells) · Any | PowerShell Core policy. Install provider, check separate policy | PowerShellCore/Operational · 4103 - PowerShell module logging event. \| 4104 - PowerShell script block logging event. | Essential · High |
 | [Sysmon processes](#38-choose-a-sysmon-test-configuration) · Any | ProcessCreate and FileCreate filters. Compatible installed schema | Sysmon/Operational · Sysmon 1 - Process creation. \| Sysmon 11 - File creation. \| Sysmon 16 - Sysmon configuration change. | Extended · High |
 | [Sysmon Registry](#38-choose-a-sysmon-test-configuration) · Any | RegistryEvent rules. Selected Registry paths | Sysmon/Operational · Sysmon 12 - Registry object create/delete. \| Sysmon 13 - Registry value set. \| Sysmon 14 - Registry object renamed. | Extended · Medium |
-| [Sysmon WMI](#38-choose-a-sysmon-test-configuration) · Any | WmiEvent rules. Permanent registration, no backfill | Sysmon/Operational · System 19 - Windows Update installation success. \| System 20 - Windows Update installation failure. \| TerminalServices-LocalSessionManager 21 - Session created. | Extended · Low |
+| [Sysmon WMI](#38-choose-a-sysmon-test-configuration) · Any | WmiEvent rules. Permanent registration, no backfill | Sysmon/Operational · Sysmon 19 - WMI filter created. \| Sysmon 20 - WMI consumer created. \| Sysmon 21 - WMI filter-to-consumer binding. | Extended · Low |
 | [Sysmon DNS](#38-choose-a-sysmon-test-configuration) · Any | DnsQuery rule. Name must match filter | Sysmon/Operational · Sysmon 22 - DNS query. | Extended · High |
 
 #### WMI, RDP, network access and firewall
@@ -5070,7 +5070,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [DNS transfers](#617-dns-changes-queries-and-debug-files) · DNS | DNS Analytical. IXFR, AXFR and notifications | DNSServer/Analytical · 265–276 | Diagnostic · High |
 | [DNS debug](#617-dns-changes-queries-and-debug-files) · DNS | Packet debug file. IP filter, packet directions, rollover | file:dns.log · Text | Diagnostic · High |
 | [DNS client](#617-dns-changes-queries-and-debug-files) · Client | Client Operational. Check cache and chosen resolver | DNS-Client/Operational · 3008 \| where \| present | Extended · High |
-| [DHCP leases](#618-dhcp-lease-and-configuration-logging) · DHCP | DHCP audit logging. Text codes, daily rotation | file:DhcpSrvLog-*.log · DHCP text code 10 - New address assignment. \| Sysmon 11 - File creation. \| Sysmon 12 - Registry object create/delete. \| DHCP text code 30 - DNS update request. \| DHCP text code 31 - DNS update failure. \| DHCP text code 32 - DNS update success. | Essential · Medium |
+| [DHCP leases](#618-dhcp-lease-and-configuration-logging) · DHCP | DHCP audit logging. Text codes, daily rotation | file:DhcpSrvLog-*.log · DHCP text code 10 - New address assignment. \| DHCP text code 11 - Lease renewal. \| DHCP text code 12 - Lease release. \| DHCP text code 30 - DNS update request. \| DHCP text code 31 - DNS update failure. \| DHCP text code 32 - DNS update success. | Essential · Medium |
 | [DHCP changes](#618-dhcp-lease-and-configuration-logging) · DHCP | Admin and Operational. Check authorization and scope | *DHCP* · By \| operation | Essential · Low |
 | [DHCP failover](#618-dhcp-lease-and-configuration-logging) · Both partners | Failover state. Compare old and new state | *DHCP* · DHCP failover event 20252 - Partner state changed. \| DHCP failover event 20253 - Partner state changed. \| examples | Essential · Low |
 | [DHCP client](#618-dhcp-lease-and-configuration-logging) · Client | Client DHCP logs. DHCP-enabled adapter | *DHCP* · By \| provider | Extended · Medium |
@@ -5082,7 +5082,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [IIS](#622-iis-access-logs-and-request-tracing) · Web server | W3C site logging. Select fields and rollover | file:W3SVC · HTTP \| status | Essential · High |
 | [IIS trace](#622-iis-access-logs-and-request-tracing) · Web server | Failed Request Tracing. Rule for HTTP 404 | trace:FREB XML · Per \| request | Diagnostic · High |
 | [Defender](#623-defender-antivirus-activity) · Endpoint | Antivirus Operational. Verify active product | Windows Defender/Operational · 1000 \| 1001 \| 1116 \| 1117 \| 5007 | Essential · Medium |
-| [AppLocker](#624-applocker-and-app-control-decisions) · Endpoint | Audit only by collection. Rule set and Application Identity | *AppLocker* · 8003 - NTLM authentication in domain. \| 8006 \| 8004 - NTLM authentication in domain detail. \| 8007 | Extended · Medium |
+| [AppLocker](#624-applocker-and-app-control-decisions) · Endpoint | Audit only by collection. Rule set and Application Identity | *AppLocker* · 8003 - AppLocker would-block (EXE/DLL). \| 8006 - AppLocker would-block (MSI/Script). \| 8004 - AppLocker enforced block (EXE/DLL). \| 8007 - AppLocker enforced block (MSI/Script). | Extended · Medium |
 | [App Control](#624-applocker-and-app-control-decisions) · Endpoint | Audit mode policy. Verify active policy ID | CodeIntegrity/Operational · 3076 \| 3077 \| 3089 \| 3099 | Essential · Medium |
 | [BitLocker](#625-bitlocker-protection-history) · Endpoint | Management channels. Volume protection status | *BitLocker* · By \| provider | Essential · Low |
 | [LAPS backup](#626-windows-laps-backup-and-read-audits) · Endpoint | Windows LAPS policy. Updated build with Windows LAPS | LAPS/Operational · 10003 - LAPS processing start. \| 10004 - LAPS processing success. \| 10005 - LAPS processing failure. \| 10018 - LAPS AD backup. \| 10029 - LAPS Entra ID backup. | Essential · Low |
