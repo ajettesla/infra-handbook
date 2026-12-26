@@ -4889,177 +4889,177 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Log integrity](#42-protect-evidence-and-investigate-gaps) · Any | Log health. Dropped events, clear or full log | Security · 1101 1102 1104 | Essential · Low |
+| [Log integrity](#42-protect-evidence-and-investigate-gaps) · Any | Log health. Dropped events, clear or full log | Security · 1101 - Security log cleared (event log service). \| 1102 - Security log cleared (audit). \| 1104 - Security log full. | Essential · Low |
 
 #### Desktop, devices, network and clock
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Desktop lock and unlock](#621-lock-unlock-and-clock-changes) · Client | Audit Other Logon/Logoff Events (S). Interactive desktop. Compare session ID | Security · 4800 4801 | Essential · Low |
-| [System time](#621-lock-unlock-and-clock-changes) · Any | Review Audit Security State Change. 4616 recorded independently of subcategory | Security · 4616 | Essential · Low |
-| [NetworkProfile](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *NetworkProfile* · 10000 10001 | Extended · Medium |
-| [WLAN-AutoConfig](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 8002 8003 | Extended · Medium |
-| [User Device Registration](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *User Device Registration* · By join path | Extended · Medium |
-| [HelloForBusiness](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *HelloForBusiness* · By method | Extended · Medium |
-| [AAD](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *AAD* · By provider | Extended · Medium |
-| [Kernel-PnP](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Kernel-PnP* · By instance | Extended · Medium |
-| [DriverFrameworks-UserMode](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *DriverFrameworks-UserMode* · By driver | Extended · Medium |
-| [Time-Service](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Time-Service* · By provider | Extended · Medium |
-| [Windows Firewall With Advanced Security](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Windows Firewall With Advanced Security* · By provider | Extended · Medium |
+| [Desktop lock and unlock](#621-lock-unlock-and-clock-changes) · Client | Audit Other Logon/Logoff Events (S). Interactive desktop. Compare session ID | Security · 4800 - Workstation locked. \| 4801 - Workstation unlocked. | Essential · Low |
+| [System time](#621-lock-unlock-and-clock-changes) · Any | Review Audit Security State Change. 4616 recorded independently of subcategory | Security · 4616 - System time changed. Recorded independently of subcategory. | Essential · Low |
+| [NetworkProfile](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *NetworkProfile* · 10000 \| 10001 | Extended · Medium |
+| [WLAN-AutoConfig](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 - Outgoing NTLM traffic. \| 8002 - Incoming NTLM traffic. \| 8003 - NTLM authentication in domain. | Extended · Medium |
+| [User Device Registration](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *User Device Registration* · By \| join \| path | Extended · Medium |
+| [HelloForBusiness](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *HelloForBusiness* · By \| method | Extended · Medium |
+| [AAD](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *AAD* · By \| provider | Extended · Medium |
+| [Kernel-PnP](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Kernel-PnP* · By \| instance | Extended · Medium |
+| [DriverFrameworks-UserMode](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *DriverFrameworks-UserMode* · By \| driver | Extended · Medium |
+| [Time-Service](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Time-Service* · By \| provider | Extended · Medium |
+| [Windows Firewall With Advanced Security](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *Windows Firewall With Advanced Security* · By \| provider | Extended · Medium |
 
 #### AD accounts, groups and policy
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [AD user](#62-ad-accounts-computers-and-groups) · DC | Audit User Account Management (SF). Create, enable, disable, delete, change, rename | Security · 4720 4722 4725 4726 4738 4781 | Essential · Low |
-| [AD password](#62-ad-accounts-computers-and-groups) · DC | Audit User Account Management (SF). Change, reset, lock, unlock. Check outcome | Security · 4723 4724 4740 4767 | Essential · Low |
-| [AD computer](#62-ad-accounts-computers-and-groups) · DC | Audit Computer Account Management (S). Inspect reuse of existing object | Security · 4741 4742 4743 | Essential · Low |
-| [AD global group](#62-ad-accounts-computers-and-groups) · DC | Audit Security Group Management (S). Group SID and member SID | Security · 4727 4728 4729 4730 4737 | Essential · Low |
-| [Domain local group](#62-ad-accounts-computers-and-groups) · DC | Audit Security Group Management (S). Workstation local group records on workstation | Security · 4731 4732 4733 4734 4735 | Essential · Low |
-| [Universal group](#62-ad-accounts-computers-and-groups) · DC | Audit Security Group Management (S). Verify scope and affected domain | Security · 4754 4755 4756 4757 4758 | Essential · Low |
-| [AD trusts](#62-ad-accounts-computers-and-groups) · DC | Audit Authentication Policy Change (S). Trust and domain policy changes | Security · 4706 4707 4713 4716 4739 | Essential · Low |
-| [User rights](#62-ad-accounts-computers-and-groups) · Affected host | Audit Authorization Policy Change (S). Inspect principal and assigned privilege | Security · 4704 4705 | Essential · Low |
-| [Audit policy](#62-ad-accounts-computers-and-groups) · Affected host | Audit Audit Policy Change (S). 4719 independent of setting | Security · 4719 | Essential · Low |
+| [AD user](#62-ad-accounts-computers-and-groups) · DC | Audit User Account Management (SF). Create, enable, disable, delete, change, rename | Security · 4720 - User account created. \| 4722 - User account enabled. \| 4725 - User account disabled. \| 4726 - User account deleted. \| 4738 - User account properties changed. \| 4781 - User account renamed. Follow SID across old and new names. | Essential · Low |
+| [AD password](#62-ad-accounts-computers-and-groups) · DC | Audit User Account Management (SF). Change, reset, lock, unlock. Check outcome | Security · 4723 - Password change attempted. \| 4724 - Password reset attempted. \| 4740 - User account locked out. \| 4767 - User account unlocked. | Essential · Low |
+| [AD computer](#62-ad-accounts-computers-and-groups) · DC | Audit Computer Account Management (S). Inspect reuse of existing object | Security · 4741 - Computer account created. \| 4742 - Computer account changed. \| 4743 - Computer account deleted. | Essential · Low |
+| [AD global group](#62-ad-accounts-computers-and-groups) · DC | Audit Security Group Management (S). Group SID and member SID | Security · 4727 - Global security group created. \| 4728 - Member added to global group. MemberSid = account added, TargetSid = group. \| 4729 - Member removed from global group. \| 4730 \| 4737 - Security group changed. | Essential · Low |
+| [Domain local group](#62-ad-accounts-computers-and-groups) · DC | Audit Security Group Management (S). Workstation local group records on workstation | Security · 4731 \| 4732 - Member added to local/domain local group. \| 4733 - Member removed from local/domain local group. \| 4734 \| 4735 | Essential · Low |
+| [Universal group](#62-ad-accounts-computers-and-groups) · DC | Audit Security Group Management (S). Verify scope and affected domain | Security · 4754 - Universal security group created. \| 4755 - Universal security group changed. \| 4756 - Member added to universal group. \| 4757 - Member removed from universal group. \| 4758 | Essential · Low |
+| [AD trusts](#62-ad-accounts-computers-and-groups) · DC | Audit Authentication Policy Change (S). Trust and domain policy changes | Security · 4706 \| 4707 \| 4713 \| 4716 \| 4739 - Domain policy changed. | Essential · Low |
+| [User rights](#62-ad-accounts-computers-and-groups) · Affected host | Audit Authorization Policy Change (S). Inspect principal and assigned privilege | Security · 4704 \| 4705 | Essential · Low |
+| [Audit policy](#62-ad-accounts-computers-and-groups) · Affected host | Audit Audit Policy Change (S). 4719 independent of setting | Security · 4719 - Audit policy changed. Logged independently of its own switch setting. | Essential · Low |
 
 #### AD object access and changes
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [AD attribute](#63-ad-object-changes-and-access) · DC | Audit Directory Service Changes (S). SACL on exact object and property | Security · 5136 | Essential · Medium |
-| [AD lifecycle](#63-ad-object-changes-and-access) · DC | Audit Directory Service Changes (S). Parent and object SACLs depend on operation | Security · 5137 5138 5139 5141 | Extended · Medium |
-| [AD rights](#63-ad-object-changes-and-access) · DC | Audit Directory Service Access (SF). SACL selects actor, right and outcome | Security · 4662 | Extended · High |
+| [AD attribute](#63-ad-object-changes-and-access) · DC | Audit Directory Service Changes (S). SACL on exact object and property | Security · 5136 - Directory attribute modified. Group removal/addition by correlation ID. | Essential · Medium |
+| [AD lifecycle](#63-ad-object-changes-and-access) · DC | Audit Directory Service Changes (S). Parent and object SACLs depend on operation | Security · 5137 - Directory object created. \| 5138 - Deleted object restored. \| 5139 - Directory object moved. \| 5141 - Directory object deleted. | Extended · Medium |
+| [AD rights](#63-ad-object-changes-and-access) · DC | Audit Directory Service Access (SF). SACL selects actor, right and outcome | Security · 4662 - Directory object access (right exercised or attempted). Check AccessMask and Properties. | Extended · High |
 
 #### Directory scope and replication
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [AD policy object](#64-ad-scope-and-replication) · DC | Audit Directory Service Changes (S). GPO version and gPLink SACL plus file audit | Security · 5136 | Extended · Medium |
-| [AD service identity](#64-ad-scope-and-replication) · DC | Audit Directory Service Changes (S). SPN or delegation attribute SACL | Security · 5136 | Essential · Medium |
-| [Distribution group](#64-ad-scope-and-replication) · DC | Audit Distribution Group Management (S). Scope selects ID family | Security · 4744–4748 4749–4753 4759–4763 | Extended · Low |
-| [Other accounts](#64-ad-scope-and-replication) · DC | Audit Other Account Management Events (S). Special account operations | Security · 4782 4793 | Extended · Low |
-| [Replication](#64-ad-scope-and-replication) · DC | Audit Directory Service Replication (SF). Two controllers and replication activity | Security · 4932 4933 | Extended · Medium |
-| [Detailed replication](#64-ad-scope-and-replication) · DC | Audit Detailed Directory Service Replication (SF). Short window on selected controller | Security · 4928–4931 4934–4937 | Diagnostic · High |
-| [Privilege use](#64-ad-scope-and-replication) · Any | Audit Sensitive Privilege Use (SF). Actual privileged operation required | Security · 4673 4674 | Extended · High |
+| [AD policy object](#64-ad-scope-and-replication) · DC | Audit Directory Service Changes (S). GPO version and gPLink SACL plus file audit | Security · 5136 - Directory attribute modified. Group removal/addition by correlation ID. | Extended · Medium |
+| [AD service identity](#64-ad-scope-and-replication) · DC | Audit Directory Service Changes (S). SPN or delegation attribute SACL | Security · 5136 - Directory attribute modified. Group removal/addition by correlation ID. | Essential · Medium |
+| [Distribution group](#64-ad-scope-and-replication) · DC | Audit Distribution Group Management (S). Scope selects ID family | Security · 4744–4748 \| 4749–4753 \| 4759–4763 | Extended · Low |
+| [Other accounts](#64-ad-scope-and-replication) · DC | Audit Other Account Management Events (S). Special account operations | Security · 4782 \| 4793 | Extended · Low |
+| [Replication](#64-ad-scope-and-replication) · DC | Audit Directory Service Replication (SF). Two controllers and replication activity | Security · 4932 \| 4933 | Extended · Medium |
+| [Detailed replication](#64-ad-scope-and-replication) · DC | Audit Detailed Directory Service Replication (SF). Short window on selected controller | Security · 4928–4931 \| 4934–4937 | Diagnostic · High |
+| [Privilege use](#64-ad-scope-and-replication) · Any | Audit Sensitive Privilege Use (SF). Actual privileged operation required | Security · 4673 \| 4674 | Extended · High |
 
 #### NTDS and LDAP
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [NTDS](#65-ldap-and-directory-diagnostics) · DC | NTDS diagnostic category. Raise one level for one issue | Directory Service · By category | Diagnostic · High |
-| [LDAP binds](#65-ldap-and-directory-diagnostics) · DC | 16 LDAP Interface Events = 2. Summary depends on policy. 2889 per client | Directory Service · 2886 2887 2888 2889 | Extended · Medium |
-| [LDAP channel binding](#65-ldap-and-directory-diagnostics) · DC | 16 LDAP Interface Events = 2. TLS, CBT policy and update level | Directory Service · 3039 3040 3041 3074 3075 | Extended · Medium |
+| [NTDS](#65-ldap-and-directory-diagnostics) · DC | NTDS diagnostic category. Raise one level for one issue | Directory Service · By \| category | Diagnostic · High |
+| [LDAP binds](#65-ldap-and-directory-diagnostics) · DC | 16 LDAP Interface Events = 2. Summary depends on policy. 2889 per client | Directory Service · 2886 \| 2887 \| 2888 \| 2889 | Extended · Medium |
+| [LDAP channel binding](#65-ldap-and-directory-diagnostics) · DC | 16 LDAP Interface Events = 2. TLS, CBT policy and update level | Directory Service · 3039 \| 3040 \| 3041 \| 3074 \| 3075 | Extended · Medium |
 | [LDAP searches](#65-ldap-and-directory-diagnostics) · DC | 15 Field Engineering = 5. Query thresholds and short window | Directory Service · 1644 | Diagnostic · High |
 
 #### AD FS and Web Application Proxy
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [AD FS credentials](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). SeAuditPrivilege, both audit flags and audit level | Security · 1202 1203 | Essential · Medium |
-| [AD FS token](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Same four controls and token request | Security · 1200 1201 | Essential · Medium |
-| [AD FS password](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Same controls and password change endpoint | Security · 1204 1205 | Extended · Low |
-| [AD FS sign-out](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Same controls and federated sign-out | Security · 1206 1207 | Extended · Medium |
-| [AD FS lockout](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Extranet Smart Lockout Log-Only or Enforce and AD FS audits | Security · 1210 | Essential · Low |
-| [AD FS admin](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Admin events. Check selected service levels | AD FS/Admin · 364 and service events | Essential · Low |
-| [AD FS trace](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Temporary tracing. Short window, protect data | AD FS Tracing/Debug · Activity ID | Diagnostic · High |
-| [WCF tracing](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Review service trace settings. Back up service config and plan restart | trace:WCF · Trace records | Diagnostic · High |
-| [Web Application Proxy](#66-ad-fs-sign-in-and-token-auditing) · WAP | Proxy Admin channel. External path must traverse proxy | *WebApplicationProxy* · By provider | Essential · Medium |
+| [AD FS credentials](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). SeAuditPrivilege, both audit flags and audit level | Security · 1202 - AD FS credential validation succeeded. \| 1203 - AD FS credential validation failed. | Essential · Medium |
+| [AD FS token](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Same four controls and token request | Security · 1200 - AD FS token issuance succeeded. \| 1201 - AD FS token issuance failed. | Essential · Medium |
+| [AD FS password](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Same controls and password change endpoint | Security · 1204 - AD FS password change succeeded. \| 1205 - AD FS password change failed. | Extended · Low |
+| [AD FS sign-out](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Same controls and federated sign-out | Security · 1206 - AD FS sign-out succeeded. \| 1207 - AD FS sign-out failed. | Extended · Medium |
+| [AD FS lockout](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Audit Application Generated (SF). Extranet Smart Lockout Log-Only or Enforce and AD FS audits | Security · 1210 - AD FS extranet lockout activity. | Essential · Low |
+| [AD FS admin](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Admin events. Check selected service levels | AD FS/Admin · 364 - AD FS Admin service event. \| and \| service \| events | Essential · Low |
+| [AD FS trace](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Temporary tracing. Short window, protect data | AD FS Tracing/Debug · Activity \| ID | Diagnostic · High |
+| [WCF tracing](#66-ad-fs-sign-in-and-token-auditing) · AD FS node | Review service trace settings. Back up service config and plan restart | trace:WCF · Trace \| records | Diagnostic · High |
+| [Web Application Proxy](#66-ad-fs-sign-in-and-token-auditing) · WAP | Proxy Admin channel. External path must traverse proxy | *WebApplicationProxy* · By \| provider | Essential · Medium |
 
 #### Kerberos, NTLM and logons
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Kerberos initial](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Authentication Service (SF). No generated 4772. Check status | Security · 4768 4771 | Essential · Medium |
-| [Service ticket](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Service Ticket Operations (SF). No generated 4773. Cache may avoid request | Security · 4769 4770 | Essential · High |
-| [NTLM validation](#67-ntlm-kerberos-and-logon-results) · Account authority | Audit Credential Validation (SF). Domain account on DC. Local on target | Security · 4776 | Essential · Medium |
-| [Logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logon (SF). 4648 on explicit credential caller | Security · 4624 4625 4648 | Essential · High |
-| [Logoff](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logoff (S). Join same host and logon ID | Security · 4634 4647 | Extended · Medium |
-| [Special logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Special Logon (S). Privileges assigned to session | Security · 4672 | Essential · Medium |
-| [Locked logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Account Lockout (F). Review locked status and DC 4740 separately | Security · 4625 | Essential · Low |
-| [NTLM client](#67-ntlm-kerberos-and-logon-results) · Client | Outgoing NTLM traffic to remote servers. Audit all, no deny | NTLM/Operational · 8001 + 4020 4021 on supported newer builds | Extended · Medium |
-| [NTLM server](#67-ntlm-kerberos-and-logon-results) · Server | Audit Incoming NTLM Traffic. Enable auditing for all accounts | NTLM/Operational · 8002 + 4022 4023 on supported newer builds | Extended · Medium |
-| [NTLM domain](#67-ntlm-kerberos-and-logon-results) · DC | Audit NTLM authentication in this domain. Enable all. Inspect actual emitting machine and message | NTLM/Operational · 8003 8004 + 4032 4033 on supported newer builds | Extended · Medium |
+| [Kerberos initial](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Authentication Service (SF). No generated 4772. Check status | Security · 4768 - Kerberos TGT requested (initial authentication). Check pre-authentication and result. \| 4771 - Kerberos pre-authentication failed. | Essential · Medium |
+| [Service ticket](#67-ntlm-kerberos-and-logon-results) · DC | Audit Kerberos Service Ticket Operations (SF). No generated 4773. Cache may avoid request | Security · 4769 - Kerberos service ticket requested. \| 4770 - Kerberos service ticket renewed. | Essential · High |
+| [NTLM validation](#67-ntlm-kerberos-and-logon-results) · Account authority | Audit Credential Validation (SF). Domain account on DC. Local on target | Security · 4776 - NTLM or Kerberos credential validation at account authority. | Essential · Medium |
+| [Logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logon (SF). 4648 on explicit credential caller | Security · 4624 - Logon succeeded. LogonType: 0=System, 2=Interactive(local console), 3=Network(SMB/IIS/AD FS), 4=Batch(scheduled task), 5=Service(start), 7=Unlock(workstation), 8=NetworkCleartext, 9=NewCredentials(RunAs /netonly), 10=RemoteInteractive(RDP), 11=CachedInteractive, 12=CachedRemoteInteractive, 13=CachedUnlock \| 4625 - Logon failed. Read Status and SubStatus for failure reason. A locked account has an extra policy path. \| 4648 - Logon attempted using explicit credentials. Verify success separately on destination. | Essential · High |
+| [Logoff](#67-ntlm-kerberos-and-logon-results) · Target | Audit Logoff (S). Join same host and logon ID | Security · 4634 - Session ended (logoff). Join TargetLogonId with matching 4624 on same host and boot. \| 4647 - User requested sign-off. | Extended · Medium |
+| [Special logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Special Logon (S). Privileges assigned to session | Security · 4672 - Special privileges assigned to new logon. Match SubjectLogonId with 4624. | Essential · Medium |
+| [Locked logon](#67-ntlm-kerberos-and-logon-results) · Target | Audit Account Lockout (F). Review locked status and DC 4740 separately | Security · 4625 - Logon failed. Read Status and SubStatus for failure reason. A locked account has an extra policy path. | Essential · Low |
+| [NTLM client](#67-ntlm-kerberos-and-logon-results) · Client | Outgoing NTLM traffic to remote servers. Audit all, no deny | NTLM/Operational · 8001 - Outgoing NTLM traffic. \| + \| 4020 - NTLM client enhanced event (newer builds). \| 4021 - NTLM client enhanced event (newer builds). \| on \| supported \| newer \| builds | Extended · Medium |
+| [NTLM server](#67-ntlm-kerberos-and-logon-results) · Server | Audit Incoming NTLM Traffic. Enable auditing for all accounts | NTLM/Operational · 8002 - Incoming NTLM traffic. \| + \| 4022 - NTLM server enhanced event (newer builds). \| 4023 - NTLM server enhanced event (newer builds). \| on \| supported \| newer \| builds | Extended · Medium |
+| [NTLM domain](#67-ntlm-kerberos-and-logon-results) · DC | Audit NTLM authentication in this domain. Enable all. Inspect actual emitting machine and message | NTLM/Operational · 8003 - NTLM authentication in domain. \| 8004 - NTLM authentication in domain detail. \| + \| 4032 - NTLM domain enhanced event (newer builds). \| 4033 - NTLM domain enhanced event (newer builds). \| on \| supported \| newer \| builds | Extended · Medium |
 
 #### Authentication and policy diagnostics
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Kerberos client](#68-kerberos-netlogon-and-tls-traces) · Client | LogLevel. Short trace window | System · Kerberos errors | Diagnostic · High |
+| [Kerberos client](#68-kerberos-netlogon-and-tls-traces) · Client | LogLevel. Short trace window | System · Kerberos \| errors | Diagnostic · High |
 | [KDC](#68-kerberos-netlogon-and-tls-traces) · DC | KDC diagnostics. Discover KDC logs and current flags | *Kerberos* · Build-specific | Diagnostic · High |
 | [Netlogon](#68-kerberos-netlogon-and-tls-traces) · DC or member | Netlogon debug. Record original DBFlag | file:Netlogon.log · Text | Diagnostic · High |
-| [Group Policy](#68-kerberos-netlogon-and-tls-traces) · Member | Group Policy processing. Compare winning GPO | GroupPolicy/Operational · Activity ID | Essential · Medium |
+| [Group Policy](#68-kerberos-netlogon-and-tls-traces) · Member | Group Policy processing. Compare winning GPO | GroupPolicy/Operational · Activity \| ID | Essential · Medium |
 | [Group Policy debug](#68-kerberos-netlogon-and-tls-traces) · Member | GPSvcDebugLevel. Create restricted diagnostic folder | file:gpsvc.log · Text | Diagnostic · High |
-| [Schannel](#68-kerberos-netlogon-and-tls-traces) · TLS endpoint | EventLogging. Choose severity bits | System · Schannel provider | Diagnostic · Medium |
+| [Schannel](#68-kerberos-netlogon-and-tls-traces) · TLS endpoint | EventLogging. Choose severity bits | System · Schannel \| provider | Diagnostic · Medium |
 
 #### Certificate services
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [CA requests](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). CA AuditFilter 4 | Security · 4886 4887 4888 4889 | Essential · Medium |
-| [CA revocation](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). CA AuditFilter 8 | Security · 4870 4871 4872 | Essential · Low |
-| [CA changes](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). CA security 16, configuration 64 | Security · 4882 4885 4890 4891 4892 | Essential · Low |
-| [CA lifecycle](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). Start/stop 1, backup and restore 2 | Security · 4880 4881 4876–4879 | Essential · Low |
-| [CA keys](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). Archived key 32. Check import separately | Security · 4883 4884 | Essential · Low |
-| [CA templates](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). Template load, publication and additional CA settings | Security · 4898 4899 4900 | Extended · Low |
-| [Template in AD](#69-ad-cs-issuance-and-template-auditing) · DC | Audit Directory Service Changes (S). Configuration partition template SACL | Security · 5136 | Essential · Low |
-| [Certificate validation](#69-ad-cs-issuance-and-template-auditing) · Client | CAPI2 Operational. Client must build a chain | CAPI2/Operational · Chain events | Diagnostic · High |
-| [Enrollment](#69-ad-cs-issuance-and-template-auditing) · Client | Certificate enrollment channels. Policy and template eligibility | *CertificateServicesClient* · By provider | Extended · Medium |
-| [Key operations](#69-ad-cs-issuance-and-template-auditing) · Key host | Provider-specific key auditing. Provider and key storage matter | Security · 5058 5059 where supported | Extended · Medium |
+| [CA requests](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). CA AuditFilter 4 | Security · 4886 - Certificate request received. \| 4887 - Certificate issued. \| 4888 - Certificate request denied. \| 4889 - Certificate request pending. | Essential · Medium |
+| [CA revocation](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). CA AuditFilter 8 | Security · 4870 - Certificate revoked. \| 4871 - CRL publication requested. \| 4872 - CRL published. | Essential · Low |
+| [CA changes](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). CA security 16, configuration 64 | Security · 4882 - CA permissions changed. \| 4885 - CA audit filter changed. \| 4890 \| 4891 \| 4892 | Essential · Low |
+| [CA lifecycle](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). Start/stop 1, backup and restore 2 | Security · 4880 - Certificate Services started. \| 4881 - Certificate Services stopped. \| 4876–4879 | Essential · Low |
+| [CA keys](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). Archived key 32. Check import separately | Security · 4883 \| 4884 | Essential · Low |
+| [CA templates](#69-ad-cs-issuance-and-template-auditing) · CA | Audit Certification Services (SF). Template load, publication and additional CA settings | Security · 4898 - Certificate template loaded. \| 4899 - Certificate template updated. \| 4900 - Certificate template permissions changed. | Extended · Low |
+| [Template in AD](#69-ad-cs-issuance-and-template-auditing) · DC | Audit Directory Service Changes (S). Configuration partition template SACL | Security · 5136 - Directory attribute modified. Group removal/addition by correlation ID. | Essential · Low |
+| [Certificate validation](#69-ad-cs-issuance-and-template-auditing) · Client | CAPI2 Operational. Client must build a chain | CAPI2/Operational · Chain \| events | Diagnostic · High |
+| [Enrollment](#69-ad-cs-issuance-and-template-auditing) · Client | Certificate enrollment channels. Policy and template eligibility | *CertificateServicesClient* · By \| provider | Extended · Medium |
+| [Key operations](#69-ad-cs-issuance-and-template-auditing) · Key host | Provider-specific key auditing. Provider and key storage matter | Security · 5058 \| 5059 \| where \| supported | Extended · Medium |
 
 #### Processes, tasks, PowerShell and Sysmon
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Process](#36-record-process-creation-and-arguments) · Any | Audit Process Creation (S). Separate command-line policy | Security · 4688 | Essential · High |
-| [Process exit](#36-record-process-creation-and-arguments) · Any | Audit Process Termination (S). Pair with start and time | Security · 4689 | Extended · High |
-| [Service install](#619-service-installation-and-state) · Server | Audit Security System Extension (S). Compare system service event | Security · 4697 | Essential · Low |
-| [Service state](#619-service-installation-and-state) · Server | Service Control Manager. Inspect service path and state | System · 7045 7040 7036 | Essential · Medium |
+| [Process](#36-record-process-creation-and-arguments) · Any | Audit Process Creation (S). Separate command-line policy | Security · 4688 - Process created. CommandLine requires separate policy setting. | Essential · High |
+| [Process exit](#36-record-process-creation-and-arguments) · Any | Audit Process Termination (S). Pair with start and time | Security · 4689 - Process exited. Match ProcessId to NewProcessId from 4688. | Extended · High |
+| [Service install](#619-service-installation-and-state) · Server | Audit Security System Extension (S). Compare system service event | Security · 4697 - Service installed. | Essential · Low |
+| [Service state](#619-service-installation-and-state) · Server | Service Control Manager. Inspect service path and state | System · 7045 - Service installed. System channel. \| 7040 - Service startup type changed. System channel. \| 7036 - Service entered new state (running/stopped). System channel. | Essential · Medium |
 | [Task change](#620-scheduled-task-changes-and-execution) · Any | Audit Other Object Access Events (SF). Definition and task path | Security · 4698–4702 | Essential · Low |
-| [Task execution](#620-scheduled-task-changes-and-execution) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 102 200 201 | Extended · Medium |
-| [PS modules](#37-powershell-logging-across-two-shells) · Any | Turn on Module Logging. Choose module names | PowerShell/Operational · 4103 | Extended · High |
-| [PS script block](#37-powershell-logging-across-two-shells) · Any | Turn on PowerShell Script Block Logging. New shell and multipart reconstruction | PowerShell/Operational · 4104 | Essential · High |
-| [PS invocation](#37-powershell-logging-across-two-shells) · Any | Log invocation start and stop. Script Block Logging option | PowerShell/Operational · 4105 4106 | Diagnostic · High |
+| [Task execution](#620-scheduled-task-changes-and-execution) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 \| 102 \| IIS W3C status 200 - Success. \| 201 | Extended · Medium |
+| [PS modules](#37-powershell-logging-across-two-shells) · Any | Turn on Module Logging. Choose module names | PowerShell/Operational · 4103 - PowerShell module logging event. | Extended · High |
+| [PS script block](#37-powershell-logging-across-two-shells) · Any | Turn on PowerShell Script Block Logging. New shell and multipart reconstruction | PowerShell/Operational · 4104 - PowerShell script block logging event. | Essential · High |
+| [PS invocation](#37-powershell-logging-across-two-shells) · Any | Log invocation start and stop. Script Block Logging option | PowerShell/Operational · 4105 - PowerShell script block invocation start. \| 4106 - PowerShell script block invocation stop. | Diagnostic · High |
 | [PS transcript](#37-powershell-logging-across-two-shells) · Any | Turn on PowerShell Transcription. Restricted directory and headers | file:Transcripts · Text | Extended · High |
-| [PowerShell 7](#37-powershell-logging-across-two-shells) · Any | PowerShell Core policy. Install provider, check separate policy | PowerShellCore/Operational · 4103 4104 | Essential · High |
-| [Sysmon processes](#38-choose-a-sysmon-test-configuration) · Any | ProcessCreate and FileCreate filters. Compatible installed schema | Sysmon/Operational · 1 11 16 | Extended · High |
-| [Sysmon Registry](#38-choose-a-sysmon-test-configuration) · Any | RegistryEvent rules. Selected Registry paths | Sysmon/Operational · 12 13 14 | Extended · Medium |
-| [Sysmon WMI](#38-choose-a-sysmon-test-configuration) · Any | WmiEvent rules. Permanent registration, no backfill | Sysmon/Operational · 19 20 21 | Extended · Low |
-| [Sysmon DNS](#38-choose-a-sysmon-test-configuration) · Any | DnsQuery rule. Name must match filter | Sysmon/Operational · 22 | Extended · High |
+| [PowerShell 7](#37-powershell-logging-across-two-shells) · Any | PowerShell Core policy. Install provider, check separate policy | PowerShellCore/Operational · 4103 - PowerShell module logging event. \| 4104 - PowerShell script block logging event. | Essential · High |
+| [Sysmon processes](#38-choose-a-sysmon-test-configuration) · Any | ProcessCreate and FileCreate filters. Compatible installed schema | Sysmon/Operational · Sysmon 1 - Process creation. \| Sysmon 11 - File creation. \| Sysmon 16 - Sysmon configuration change. | Extended · High |
+| [Sysmon Registry](#38-choose-a-sysmon-test-configuration) · Any | RegistryEvent rules. Selected Registry paths | Sysmon/Operational · Sysmon 12 - Registry object create/delete. \| Sysmon 13 - Registry value set. \| Sysmon 14 - Registry object renamed. | Extended · Medium |
+| [Sysmon WMI](#38-choose-a-sysmon-test-configuration) · Any | WmiEvent rules. Permanent registration, no backfill | Sysmon/Operational · System 19 - Windows Update installation success. \| System 20 - Windows Update installation failure. \| TerminalServices-LocalSessionManager 21 - Session created. | Extended · Low |
+| [Sysmon DNS](#38-choose-a-sysmon-test-configuration) · Any | DnsQuery rule. Name must match filter | Sysmon/Operational · Sysmon 22 - DNS query. | Extended · High |
 
 #### WMI, RDP, network access and firewall
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [WMI activity](#610-wmi-and-winrm-logging) · Managed host | WMI Activity. Provider activity, errors or registrations | WMI-Activity/Operational · 5857 5858 5859–5861 | Extended · Medium |
-| [WMI trace](#610-wmi-and-winrm-logging) · Managed host | Short trace. Hidden analytic channel | WMI-Activity/Trace · Trace records | Diagnostic · High |
-| [WMI namespace](#610-wmi-and-winrm-logging) · Managed host | Object access and namespace auditing. Namespace SACL, verify object server | Security · 4662 where supported | Extended · Medium |
-| [WinRM](#610-wmi-and-winrm-logging) · Client and server | WS-Management. DCOM uses another path | WinRM/Operational · By operation | Extended · Medium |
-| [RDP session](#611-remote-desktop-and-gateway-sessions) · RDP host | Audit Other Logon/Logoff Events (SF). Inspect session and client | Security · 4778 4779 | Essential · Low |
-| [RDP authentication](#611-remote-desktop-and-gateway-sessions) · RDP host | RemoteConnectionManager. Compare 4624 type 10 and NLA | TerminalServices-RemoteConnectionManager/Operational · 1149 | Essential · Medium |
-| [RDP desktop](#611-remote-desktop-and-gateway-sessions) · RDP host | LocalSessionManager. Session ID and user | TerminalServices-LocalSessionManager/Operational · 21 23 24 25 | Essential · Medium |
-| [RDP transport](#611-remote-desktop-and-gateway-sessions) · RDP host | RdpCoreTS. TCP or UDP path | *RdpCoreTS* · By transport | Extended · Medium |
-| [RDP client](#611-remote-desktop-and-gateway-sessions) · Client | RDP client activity. ClientActiveXCore where installed | *RDPClient* · By provider | Extended · Medium |
-| [RD Gateway](#611-remote-desktop-and-gateway-sessions) · Gateway | Gateway Operational. Request crosses gateway | *TerminalServices-Gateway* · By policy | Essential · Medium |
-| [NPS](#612-nps-radius-and-vpn-accounting) · NPS | Audit Network Policy Server (SF). Policy result and reason | Security · 6272 6273 | Essential · Medium |
-| [RADIUS accounting](#612-nps-radius-and-vpn-accounting) · NPS | NPS Accounting wizard. Enable request and accounting records | file:NPS accounting · Text or SQL | Extended · Medium |
-| [VPN](#612-nps-radius-and-vpn-accounting) · RRAS and client | Remote access channels. Compare RRAS and NPS decision | *RasClient* · By provider | Essential · Medium |
-| [Firewall traffic](#613-firewall-decisions-and-changes) · Any | Audit Filtering Platform Connection (SF). Allow and block events can flood Security | Security · 5156 5157 | Diagnostic · High |
-| [Packet drop](#613-firewall-decisions-and-changes) · Any | Audit Filtering Platform Packet Drop (F). Check direction and protocol | Security · 5152 | Diagnostic · High |
-| [Firewall rules](#613-firewall-decisions-and-changes) · Any | Audit MPSSVC Rule-Level Policy Change (S). Rule source and active profile matter | Security · 4946 4947 4948 | Essential · Low |
+| [WMI activity](#610-wmi-and-winrm-logging) · Managed host | WMI Activity. Provider activity, errors or registrations | WMI-Activity/Operational · 5857 - WMI provider start. \| 5858 - WMI operation/error. \| 5859–5861 | Extended · Medium |
+| [WMI trace](#610-wmi-and-winrm-logging) · Managed host | Short trace. Hidden analytic channel | WMI-Activity/Trace · Trace \| records | Diagnostic · High |
+| [WMI namespace](#610-wmi-and-winrm-logging) · Managed host | Object access and namespace auditing. Namespace SACL, verify object server | Security · 4662 - Directory object access (right exercised or attempted). Check AccessMask and Properties. \| where \| supported | Extended · Medium |
+| [WinRM](#610-wmi-and-winrm-logging) · Client and server | WS-Management. DCOM uses another path | WinRM/Operational · By \| operation | Extended · Medium |
+| [RDP session](#611-remote-desktop-and-gateway-sessions) · RDP host | Audit Other Logon/Logoff Events (SF). Inspect session and client | Security · 4778 - RDP session reconnected. Compare client address and LogonID with prior disconnect. \| 4779 - RDP session disconnected. Programs may keep running after disconnect. | Essential · Low |
+| [RDP authentication](#611-remote-desktop-and-gateway-sessions) · RDP host | RemoteConnectionManager. Compare 4624 type 10 and NLA | TerminalServices-RemoteConnectionManager/Operational · 1149 - RDP RemoteConnectionManager authentication event. | Essential · Medium |
+| [RDP desktop](#611-remote-desktop-and-gateway-sessions) · RDP host | LocalSessionManager. Session ID and user | TerminalServices-LocalSessionManager/Operational · TerminalServices-LocalSessionManager 21 - Session created. \| TerminalServices-LocalSessionManager 23 - Session signed out. \| TerminalServices-LocalSessionManager 24 - Session disconnected. \| TerminalServices-LocalSessionManager 25 - Session reconnected. | Essential · Medium |
+| [RDP transport](#611-remote-desktop-and-gateway-sessions) · RDP host | RdpCoreTS. TCP or UDP path | *RdpCoreTS* · By \| transport | Extended · Medium |
+| [RDP client](#611-remote-desktop-and-gateway-sessions) · Client | RDP client activity. ClientActiveXCore where installed | *RDPClient* · By \| provider | Extended · Medium |
+| [RD Gateway](#611-remote-desktop-and-gateway-sessions) · Gateway | Gateway Operational. Request crosses gateway | *TerminalServices-Gateway* · By \| policy | Essential · Medium |
+| [NPS](#612-nps-radius-and-vpn-accounting) · NPS | Audit Network Policy Server (SF). Policy result and reason | Security · 6272 - NPS RADIUS access granted. \| 6273 - NPS RADIUS access denied. | Essential · Medium |
+| [RADIUS accounting](#612-nps-radius-and-vpn-accounting) · NPS | NPS Accounting wizard. Enable request and accounting records | file:NPS accounting · Text \| or \| SQL | Extended · Medium |
+| [VPN](#612-nps-radius-and-vpn-accounting) · RRAS and client | Remote access channels. Compare RRAS and NPS decision | *RasClient* · By \| provider | Essential · Medium |
+| [Firewall traffic](#613-firewall-decisions-and-changes) · Any | Audit Filtering Platform Connection (SF). Allow and block events can flood Security | Security · 5156 - WFP connection allowed. \| 5157 - WFP connection blocked. | Diagnostic · High |
+| [Packet drop](#613-firewall-decisions-and-changes) · Any | Audit Filtering Platform Packet Drop (F). Check direction and protocol | Security · 5152 - WFP packet dropped. | Diagnostic · High |
+| [Firewall rules](#613-firewall-decisions-and-changes) · Any | Audit MPSSVC Rule-Level Policy Change (S). Rule source and active profile matter | Security · 4946 - Firewall rule added. \| 4947 - Firewall rule modified. \| 4948 - Firewall rule deleted. | Essential · Low |
 | [Firewall file](#613-firewall-decisions-and-changes) · Any | Log dropped or allowed packets. Profile-specific path and service ACL | file:pfirewall.log · Text | Extended · High |
 
 #### Registry, files, shares and devices
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Registry](#614-registry-value-auditing) · Any | Audit Registry (SF). Key SACL, Set Value, view and operation | Security · 4657 4656 4660 4670 | Extended · Medium |
-| [NTFS files](#615-ntfs-files-and-network-shares) · File host | Audit File System (SF). File or folder SACL and inheritance | Security · 4656 4663 4660 4670 | Extended · Medium |
-| [Handles](#615-ntfs-files-and-network-shares) · File host | Audit Handle Manipulation (SF). Object audit and applicable access policy | Security · 4658 4690 | Diagnostic · High |
-| [Global objects](#615-ntfs-files-and-network-shares) · Any | Global Object Access Auditing. Global SACL plus File System or Registry policy | Security · 4657 4663 as applicable | Extended · High |
-| [SMB share](#615-ntfs-files-and-network-shares) · File host | Audit File Share (SF). Network share access or administration | Security · 5140 5142 5143 5144 | Essential · Medium |
-| [SMB path](#615-ntfs-files-and-network-shares) · File host | Audit Detailed File Share (SF). Share check, compare NTFS result | Security · 5145 | Extended · High |
-| [SMB service](#615-ntfs-files-and-network-shares) · Client and server | SMB operational and security logs. Match client and server time | *SMB* · By provider | Extended · Medium |
-| [USB or device](#616-device-attachment-and-removable-files) · Endpoint | Audit Plug and Play Events (S). Recognized device may not be storage | Security · 6416 | Extended · Low |
-| [Removable media](#616-device-attachment-and-removable-files) · Endpoint | Audit Removable Storage (SF). Device class must qualify | Security · 4663 4656 | Extended · High |
+| [Registry](#614-registry-value-auditing) · Any | Audit Registry (SF). Key SACL, Set Value, view and operation | Security · 4657 - Registry value modified. \| 4656 - Handle to object requested. \| 4660 - Object deleted. \| 4670 - Object permissions changed. | Extended · Medium |
+| [NTFS files](#615-ntfs-files-and-network-shares) · File host | Audit File System (SF). File or folder SACL and inheritance | Security · 4656 - Handle to object requested. \| 4663 - Audited object access used (file/registry right exercised). \| 4660 - Object deleted. \| 4670 - Object permissions changed. | Extended · Medium |
+| [Handles](#615-ntfs-files-and-network-shares) · File host | Audit Handle Manipulation (SF). Object audit and applicable access policy | Security · 4658 - Handle to object closed. \| 4690 - Attempt to duplicate handle to object. | Diagnostic · High |
+| [Global objects](#615-ntfs-files-and-network-shares) · Any | Global Object Access Auditing. Global SACL plus File System or Registry policy | Security · 4657 - Registry value modified. \| 4663 - Audited object access used (file/registry right exercised). \| as \| applicable | Extended · High |
+| [SMB share](#615-ntfs-files-and-network-shares) · File host | Audit File Share (SF). Network share access or administration | Security · 5140 - Network share accessed (initial share check per session). \| 5142 - Network share created. \| 5143 - Network share modified. \| 5144 - Network share deleted. | Essential · Medium |
+| [SMB path](#615-ntfs-files-and-network-shares) · File host | Audit Detailed File Share (SF). Share check, compare NTFS result | Security · 5145 - Network share access check (Detailed File Share). NTFS may still deny after this passes. | Extended · High |
+| [SMB service](#615-ntfs-files-and-network-shares) · Client and server | SMB operational and security logs. Match client and server time | *SMB* · By \| provider | Extended · Medium |
+| [USB or device](#616-device-attachment-and-removable-files) · Endpoint | Audit Plug and Play Events (S). Recognized device may not be storage | Security · 6416 - PnP device recognized. | Extended · Low |
+| [Removable media](#616-device-attachment-and-removable-files) · Endpoint | Audit Removable Storage (SF). Device class must qualify | Security · 4663 - Audited object access used (file/registry right exercised). \| 4656 - Handle to object requested. | Extended · High |
 
 #### DNS and DHCP
 
@@ -5069,42 +5069,42 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [DNS resolver](#617-dns-changes-queries-and-debug-files) · DNS | DNS Analytical. Short trace, read closed ETL | DNSServer/Analytical · 257–264 | Diagnostic · High |
 | [DNS transfers](#617-dns-changes-queries-and-debug-files) · DNS | DNS Analytical. IXFR, AXFR and notifications | DNSServer/Analytical · 265–276 | Diagnostic · High |
 | [DNS debug](#617-dns-changes-queries-and-debug-files) · DNS | Packet debug file. IP filter, packet directions, rollover | file:dns.log · Text | Diagnostic · High |
-| [DNS client](#617-dns-changes-queries-and-debug-files) · Client | Client Operational. Check cache and chosen resolver | DNS-Client/Operational · 3008 where present | Extended · High |
-| [DHCP leases](#618-dhcp-lease-and-configuration-logging) · DHCP | DHCP audit logging. Text codes, daily rotation | file:DhcpSrvLog-*.log · 10 11 12 30 31 32 | Essential · Medium |
-| [DHCP changes](#618-dhcp-lease-and-configuration-logging) · DHCP | Admin and Operational. Check authorization and scope | *DHCP* · By operation | Essential · Low |
-| [DHCP failover](#618-dhcp-lease-and-configuration-logging) · Both partners | Failover state. Compare old and new state | *DHCP* · 20252 20253 examples | Essential · Low |
-| [DHCP client](#618-dhcp-lease-and-configuration-logging) · Client | Client DHCP logs. DHCP-enabled adapter | *DHCP* · By provider | Extended · Medium |
+| [DNS client](#617-dns-changes-queries-and-debug-files) · Client | Client Operational. Check cache and chosen resolver | DNS-Client/Operational · 3008 \| where \| present | Extended · High |
+| [DHCP leases](#618-dhcp-lease-and-configuration-logging) · DHCP | DHCP audit logging. Text codes, daily rotation | file:DhcpSrvLog-*.log · DHCP text code 10 - New address assignment. \| Sysmon 11 - File creation. \| Sysmon 12 - Registry object create/delete. \| DHCP text code 30 - DNS update request. \| DHCP text code 31 - DNS update failure. \| DHCP text code 32 - DNS update success. | Essential · Medium |
+| [DHCP changes](#618-dhcp-lease-and-configuration-logging) · DHCP | Admin and Operational. Check authorization and scope | *DHCP* · By \| operation | Essential · Low |
+| [DHCP failover](#618-dhcp-lease-and-configuration-logging) · Both partners | Failover state. Compare old and new state | *DHCP* · DHCP failover event 20252 - Partner state changed. \| DHCP failover event 20253 - Partner state changed. \| examples | Essential · Low |
+| [DHCP client](#618-dhcp-lease-and-configuration-logging) · Client | Client DHCP logs. DHCP-enabled adapter | *DHCP* · By \| provider | Extended · Medium |
 
 #### Other Windows services and applications
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [IIS](#622-iis-access-logs-and-request-tracing) · Web server | W3C site logging. Select fields and rollover | file:W3SVC · HTTP status | Essential · High |
-| [IIS trace](#622-iis-access-logs-and-request-tracing) · Web server | Failed Request Tracing. Rule for HTTP 404 | trace:FREB XML · Per request | Diagnostic · High |
-| [Defender](#623-defender-antivirus-activity) · Endpoint | Antivirus Operational. Verify active product | Windows Defender/Operational · 1000 1001 1116 1117 5007 | Essential · Medium |
-| [AppLocker](#624-applocker-and-app-control-decisions) · Endpoint | Audit only by collection. Rule set and Application Identity | *AppLocker* · 8003 8006 8004 8007 | Extended · Medium |
-| [App Control](#624-applocker-and-app-control-decisions) · Endpoint | Audit mode policy. Verify active policy ID | CodeIntegrity/Operational · 3076 3077 3089 3099 | Essential · Medium |
-| [BitLocker](#625-bitlocker-protection-history) · Endpoint | Management channels. Volume protection status | *BitLocker* · By provider | Essential · Low |
-| [LAPS backup](#626-windows-laps-backup-and-read-audits) · Endpoint | Windows LAPS policy. Updated build with Windows LAPS | LAPS/Operational · 10003 10004 10005 10018 10029 | Essential · Low |
-| [LAPS read](#626-windows-laps-backup-and-read-audits) · DC | Audit Directory Service Access (SF). Set-LapsADAuditing on specific OU | Security · 4662 | Essential · Low |
-| [Printing](#627-print-jobs-and-queues) · Print server | PrintService Operational. Job sent to that server | PrintService/Operational · 307 | Extended · Medium |
-| [BITS](#628-background-transfer-jobs) · Client | BITS Client Operational. Check service and job identity | Bits-Client/Operational · Job records | Extended · Medium |
-| [Windows Update](#629-windows-update-activity) · Any | Update client logs. Compare WindowsUpdateClient/Operational | System · 19 20 | Essential · Medium |
-| [Hyper-V](#630-hyper-v-host-and-guest-events) · VM host | VMMS and Worker. Host and VM ID | *Hyper-V* · By provider | Extended · Medium |
-| [Clustering](#631-cluster-membership-and-health) · Cluster node | FailoverClustering. Compare all nodes and cluster logs | System · 1135 | Essential · Low |
-| [Entra Connect](#632-entra-connect-sync-operations) · Sync server | Sync Operations and Application. Active vs staging server | Application · By connector | Essential · Medium |
+| [IIS](#622-iis-access-logs-and-request-tracing) · Web server | W3C site logging. Select fields and rollover | file:W3SVC · HTTP \| status | Essential · High |
+| [IIS trace](#622-iis-access-logs-and-request-tracing) · Web server | Failed Request Tracing. Rule for HTTP 404 | trace:FREB XML · Per \| request | Diagnostic · High |
+| [Defender](#623-defender-antivirus-activity) · Endpoint | Antivirus Operational. Verify active product | Windows Defender/Operational · 1000 \| 1001 \| 1116 \| 1117 \| 5007 | Essential · Medium |
+| [AppLocker](#624-applocker-and-app-control-decisions) · Endpoint | Audit only by collection. Rule set and Application Identity | *AppLocker* · 8003 - NTLM authentication in domain. \| 8006 \| 8004 - NTLM authentication in domain detail. \| 8007 | Extended · Medium |
+| [App Control](#624-applocker-and-app-control-decisions) · Endpoint | Audit mode policy. Verify active policy ID | CodeIntegrity/Operational · 3076 \| 3077 \| 3089 \| 3099 | Essential · Medium |
+| [BitLocker](#625-bitlocker-protection-history) · Endpoint | Management channels. Volume protection status | *BitLocker* · By \| provider | Essential · Low |
+| [LAPS backup](#626-windows-laps-backup-and-read-audits) · Endpoint | Windows LAPS policy. Updated build with Windows LAPS | LAPS/Operational · 10003 - LAPS processing start. \| 10004 - LAPS processing success. \| 10005 - LAPS processing failure. \| 10018 - LAPS AD backup. \| 10029 - LAPS Entra ID backup. | Essential · Low |
+| [LAPS read](#626-windows-laps-backup-and-read-audits) · DC | Audit Directory Service Access (SF). Set-LapsADAuditing on specific OU | Security · 4662 - Directory object access (right exercised or attempted). Check AccessMask and Properties. | Essential · Low |
+| [Printing](#627-print-jobs-and-queues) · Print server | PrintService Operational. Job sent to that server | PrintService/Operational · 307 - Print job completed (PrintService Operational). | Extended · Medium |
+| [BITS](#628-background-transfer-jobs) · Client | BITS Client Operational. Check service and job identity | Bits-Client/Operational · Job \| records | Extended · Medium |
+| [Windows Update](#629-windows-update-activity) · Any | Update client logs. Compare WindowsUpdateClient/Operational | System · System 19 - Windows Update installation success. \| System 20 - Windows Update installation failure. | Essential · Medium |
+| [Hyper-V](#630-hyper-v-host-and-guest-events) · VM host | VMMS and Worker. Host and VM ID | *Hyper-V* · By \| provider | Extended · Medium |
+| [Clustering](#631-cluster-membership-and-health) · Cluster node | FailoverClustering. Compare all nodes and cluster logs | System · 1135 - Cluster node removed from active membership. | Essential · Low |
+| [Entra Connect](#632-entra-connect-sync-operations) · Sync server | Sync Operations and Application. Active vs staging server | Application · By \| connector | Essential · Medium |
 | [Exchange mailbox](#633-exchange-server-audit-and-transport-logs) · Exchange | Mailbox auditing. Mailbox and logon type | app:Mailbox audit · Action | Extended · Medium |
 | [Exchange admin](#633-exchange-server-audit-and-transport-logs) · Exchange | Admin audit filters. Organization-level settings | app:Admin audit · Cmdlet | Essential · Low |
-| [Exchange SMTP](#633-exchange-server-audit-and-transport-logs) · Exchange | ProtocolLoggingLevel Verbose. Connector and transport role | file:SMTP logs · SMTP codes | Diagnostic · High |
-| [SQL Server](#634-sql-server-audit-and-diagnostic-files) · SQL instance | SQL Server Audit. Active audit and specification | app:sqlaudit · Action ID | Essential · Medium |
+| [Exchange SMTP](#633-exchange-server-audit-and-transport-logs) · Exchange | ProtocolLoggingLevel Verbose. Connector and transport role | file:SMTP logs · SMTP \| codes | Diagnostic · High |
+| [SQL Server](#634-sql-server-audit-and-diagnostic-files) · SQL instance | SQL Server Audit. Active audit and specification | app:sqlaudit · Action \| ID | Essential · Medium |
 | [SQL trace](#634-sql-server-audit-and-diagnostic-files) · SQL instance | Extended Events. Database filter and file cap | trace:xel · sql_batch_completed | Diagnostic · High |
 
 #### Forwarding
 
 | Source and host | Control and extra condition | Channel and records | Class and volume |
 |---|---|---|---|
-| [Forwarding](#52-forward-windows-events-to-a-collector) · Collector | WEF subscription. Source permission and XML query | ForwardedEvents · Selected IDs | Essential · Medium |
-| [Forwarding health](#52-forward-windows-events-to-a-collector) · Source and WEC | Forwarding and collector logs. Also check EventCollector channels | *Forward* · Subscription status | Essential · Low |
+| [Forwarding](#52-forward-windows-events-to-a-collector) · Collector | WEF subscription. Source permission and XML query | ForwardedEvents · Selected \| IDs | Essential · Medium |
+| [Forwarding health](#52-forward-windows-events-to-a-collector) · Source and WEC | Forwarding and collector logs. Also check EventCollector channels | *Forward* · Subscription \| status | Essential · Low |
 
 <!-- windows-settings:end -->
 
