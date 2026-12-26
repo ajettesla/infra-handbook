@@ -4448,19 +4448,15 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 
 ### 6.30 Hyper-V host and guest events
 
-The **host** runs the virtualisation service. Each **guest** is a virtual computer with its own logs. The host can start a guest without proving the guest applications are healthy.
+**Question:** Did the Hyper-V host start, stop, or move a virtual machine?
 
-A virtual machine can stop because the host changed. A guest log alone cannot explain a host move.
+**Machine:** The Hyper-V host (not the guest VM).
 
-#### Prerequisites
+**Turn on:** No audit policy needed — inspect VMMS, Worker and virtual switch logs (read-only).
 
-Use an existing Hyper-V host with read access. For clustered guests also inspect [cluster membership](#631-cluster-membership-and-health).
+**Test:** Follow an already planned VM start by VM ID, host and time.
 
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-On a Hyper-V host inspect VMMS [Virtual Machine Management Service], Worker and virtual switch log names with `Get-WinEvent -ListLog '*Hyper-V*' -Force`. Inspect Admin first. Enable only the relevant installed Operational log for a short investigation.
+**Find:**
 
 ```powershell
 Get-VM | Select-Object Name,Id,State,ComputerName
@@ -4472,9 +4468,55 @@ foreach ($log in $channels | Where-Object { $_.IsEnabled -and $_.LogName -match 
 }
 ```
 
+| Log | What it shows |
+|-----|--------------|
+| VMMS | Virtual Machine Management Service — VM start, stop, move |
+| Worker | Worker process — VM execution details |
+| Guest System | Inside the VM — separate from host logs |
+
+**Proves:** The host started, stopped or moved a VM at this time. Match by VM ID, host and time.
+
+**Does not prove:** Guest applications are healthy, or who logged into the guest. A guest log alone cannot explain a host move.
+
+**Undo:** Restore any temporarily enabled Operational channel. Keep VM power and placement unchanged for this check.
+
+**Reference:** [Hyper-V troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-server/virtualization/troubleshoot-hyper-v-virtual-machine-performance) · [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135) · [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
+
+#### Prerequisites
+
+Use an existing Hyper-V host with read access. For clustered guests also inspect [cluster membership](#631-cluster-membership-and-health).
+
+Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
+
+#### Steps
+
+1. **List VMs and their states:**
+
+```powershell
+Get-VM | Select-Object Name,Id,State,ComputerName
+```
+
+2. **List Hyper-V channels:**
+
+```powershell
+$channels = Get-WinEvent -ListLog '*Hyper-V*' -Force
+$channels | Select-Object LogName,IsEnabled,RecordCount
+```
+
+3. **Read recent events from enabled VMMS/Worker channels:**
+
+```powershell
+foreach ($log in $channels | Where-Object { $_.IsEnabled -and $_.LogName -match 'VMMS|Worker' -and $_.RecordCount -gt 0 }) {
+    Get-WinEvent -LogName $log.LogName -MaxEvents 3 |
+        Select-Object TimeCreated,LogName,Id,RecordId,Message
+}
+```
+
+4. **Compare with the guest System log** — host and guest logs are separate.
+
 #### What you should see
 
-Follow an already planned VM start by VM ID, host and time. Compare with the guest System log.
+Follow an already planned VM start by VM ID, host and time. Compare with the guest System log — they are independent.
 
 #### If it goes wrong
 
@@ -4486,7 +4528,9 @@ Restore any temporary Operational channel. Keep VM power and placement unchanged
 
 #### References
 
-- [Hyper-V troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-server/virtualization/troubleshoot-hyper-v-virtual-machine-performance), [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135), [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
+- [Hyper-V troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-server/virtualization/troubleshoot-hyper-v-virtual-machine-performance)
+- [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135)
+- [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
 
 ### 6.31 Cluster membership and health
 
