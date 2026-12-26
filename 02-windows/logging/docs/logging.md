@@ -4118,19 +4118,15 @@ Return the pilot policy through the same management tool. Verify the original en
 
 ### 6.25 BitLocker protection history
 
-A **volume** is a storage area such as the Windows drive. Encryption describes the data on disk. Protection status describes whether the configured safeguards currently protect access. Keep recovery secrets out of logs.
+**Question:** Is the volume encrypted and actively protected?
 
-An encrypted volume and an actively protected volume describe different states. Inspect both without exposing a recovery password.
+**Machine:** The endpoint with BitLocker enabled.
 
-#### Prerequisites
+**Turn on:** No audit policy needed. Inspect `Get-BitLockerVolume` and BitLocker-API channels (read-only).
 
-Use an authorized host with BitLocker tools. Keep recovery keys out of screenshots and exports.
+**Test:** Compare an existing maintenance event with the approved maintenance record.
 
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-BitLocker encrypts volumes. Inspect `Get-BitLockerVolume | Select-Object MountPoint,VolumeStatus,ProtectionStatus,EncryptionPercentage` and compare with the installed BitLocker-API Management and Operational channels. Match volume, boot time and message to an authorized maintenance record. On supported hosts use `Get-WinEvent -ListLog '*BitLocker*' -Force` before selecting a channel. Use history to investigate unexpected suspension or recovery. Do not suspend protection or collect recovery passwords for a logging exercise.
+**Find:**
 
 ```powershell
 Get-BitLockerVolume | Select-Object MountPoint,VolumeStatus,ProtectionStatus,EncryptionPercentage
@@ -4142,7 +4138,50 @@ foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.RecordCount -gt 0 }
 }
 ```
 
-Choose an existing maintenance event. Compare its volume and time privately with the approved maintenance record. Avoid forcing a recovery or suspending protection.
+| Concept | Meaning |
+|---------|---------|
+| VolumeStatus | Encryption state of the volume |
+| ProtectionStatus | Whether safeguards currently protect access |
+
+**Proves:** The volume's encryption and protection state at the time of the check.
+
+**Does not prove:** Who accessed the data, or that recovery keys are safe. Keep recovery keys out of screenshots and exports.
+
+**Undo:** No setting changes required. Retain only minimal state and timestamps. Escalate unexplained protection changes to the device owner.
+
+**Reference:** [BitLocker troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/bitlocker-issues-troubleshooting) · [Windows LAPS events](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-event-log)
+
+#### Prerequisites
+
+Use an authorized host with BitLocker tools. Keep recovery keys out of screenshots and exports.
+
+Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
+
+#### Steps
+
+1. **Inspect BitLocker volumes:**
+
+```powershell
+Get-BitLockerVolume | Select-Object MountPoint,VolumeStatus,ProtectionStatus,EncryptionPercentage
+```
+
+2. **List installed BitLocker channels:**
+
+```powershell
+$logs = Get-WinEvent -ListLog '*BitLocker*' -Force
+$logs | Select-Object LogName,IsEnabled,RecordCount
+```
+
+3. **Read recent events from enabled channels:**
+
+```powershell
+foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.RecordCount -gt 0 }) {
+    Get-WinEvent -LogName $log.LogName -MaxEvents 3 |
+        Select-Object TimeCreated,ProviderName,LogName,Id,RecordId
+}
+```
+
+4. **Compare with maintenance records.** Match volume, boot time and message to an authorized maintenance record. Avoid forcing a recovery or suspending protection.
 
 #### What you should see
 
@@ -4154,11 +4193,12 @@ Check the role or feature, current volume, command rights and exact channel on t
 
 #### Restore and verify
 
-No setting changes are required. Retain only the minimal state and timestamps. Escalate an unexplained protection change to the device owner.
+No setting changes required. Retain only the minimal state and timestamps. Escalate an unexplained protection change to the device owner.
 
 #### References
 
-- [BitLocker troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/bitlocker-issues-troubleshooting), [Windows LAPS events](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-event-log), [Set-LapsADAuditing](https://learn.microsoft.com/en-us/powershell/module/laps/set-lapsadauditing)
+- [BitLocker troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/bitlocker-issues-troubleshooting)
+- [Windows LAPS events](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-event-log)
 
 ### 6.26 Windows LAPS backup and read audits
 
