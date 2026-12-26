@@ -103,9 +103,42 @@ One action can leave several records on different computers. For example, when y
 - The file server may record that you accessed the file.
 - A domain controller may record that your credentials were checked.
 
+### Complete event flow: from action to record
+
+A single action can pass through multiple Windows components before it becomes a record:
+
+```text
+Application / operating system component
+    |
+    |-- Provider emits an event using a supported API
+    |      |
+    |      |-- Classic Event Log: ReportEvent
+    |      |-- Modern eventing: EventRegister / EventWrite / TraceLogging
+    |      |
+    |      +-- Windows Event Log channel (where configured)
+    |              |
+    |              +-- Windows Event Log service -> EVTX file
+    |                      |
+    |                      +-- Event Viewer / Get-WinEvent / native reader APIs
+    |                      +-- WEF or third-party agent -> receiver -> SIEM
+    |
+    |-- ETW provider -> enabled trace session -> live consumer or ETL file
+    |
+    +-- Application-managed text, JSON or database log (separate path)
+
+Security event generation:
+Security-relevant action -> auditing subsystem / policy checks
+       -> Security event, if the specific conditions are met
+       -> Security channel -> authorized collector
+```
+
+This describes possible paths, not a required sequence. Not every ETW event becomes an EVTX record. Not every application writes to the Windows Event Log service. The Security log is not a generic destination for arbitrary application test events.
+
 ### Who reports an event
 
 A **provider** is the component that describes and writes events. For example, Service Control Manager reports when services start or stop. Microsoft-Windows-Security-Auditing reports security decisions such as sign-ins. The provider name appears on every record and tells you which component produced it.
+
+A **provider definition** describes what events a provider *could* report — it proves nothing about which actions actually occurred.
 
 ### Where events are stored
 
@@ -123,10 +156,107 @@ These two numbers are easy to confuse but mean different things:
 
 | Number | What it identifies | Example |
 |--------|-------------------|---------|
-| Event ID | The **kind** of event | 4624 means "an account was successfully logged on." The same Event ID can appear thousands of times. |
+| Event ID | The **kind** of event from a provider | 4624 means "an account was successfully logged on." The same Event ID can appear thousands of times across different computers and providers. |
 | Record ID | **One occurrence** in this log's history | Record 812 in PC01's System log identifies this specific saved entry. Another computer can also have a record numbered 812. |
 
 Always use **provider + event ID + channel** together to identify an event definition. Use **computer + channel + record ID** to find one specific occurrence again.
+
+### What you can prove from one record
+
+A single event record proves that Windows reported something at a specific time. It does not prove:
+
+- What happened before or after the event.
+- Who was physically at the keyboard.
+- That an attack occurred or did not occur.
+
+Look at multiple records together, across computers when needed, to build a fuller picture.
+
+---
+
+## Part 1.6: Producer-side lab — Create and capture a Windows event
+
+**Goal:** Generate a known Windows event on your own computer, read it back, and inspect its XML fields — before enabling any new auditing or changing any settings.
+
+**Machine:** The computer you are studying (lab Windows 11 or Server 2022).
+
+**Turn on:** Nothing new. This uses existing, already-enabled channels.
+
+**Test:** Generate one known System event using `eventcreate.exe`, then read it back with PowerShell.
+
+**Find:**
+
+```powershell
+# Generate a known Application event
+$marker = "LAB-EVENT-" + [guid]::NewGuid().ToString("N")
+eventcreate /L APPLICATION /T INFORMATION /ID 901 /D "$marker"
+
+# Read it back from the local channel
+Get-WinEvent -FilterHashtable @{
+    LogName = 'Application'
+    Id      = 901
+    StartTime = (Get-Date).AddMinutes(-5)
+} | Where-Object { $_.Message -contains $marker } |
+    Select-Object TimeCreated, ProviderName, Id, RecordId, MachineName, Message
+```
+
+**What you should see:** A single record with your marker text, timestamp, provider name `Application`, Event ID `901`, and a Record ID unique to this computer's Application log history.
+
+**Proves:** Windows recorded an application event, and you can read it back by provider, event ID, and message content.
+
+**Does not prove:** Security audit policy works, all providers are enabled, or forwarding to a collector works.
+
+**Undo:** No configuration change was made. The test record will age out of the Application log according to retention settings. Do not clear the Application log to remove the test record.
+
+---
+
+## Part 1.7: Classic application events
+
+Older applications may register an event source and call `ReportEvent`. The source identifies the program and its message resources [text used to display an event]. Windows still supports reading these records. Their fields may be less descriptive than modern named fields.
+
+### Security audits
+
+An **audit** [a record of a selected action or decision] can show whether Windows accepted a sign-in. An **audit policy** [rules choosing which security results to record] controls many such events.
+
+Windows protects the Security log. The Local Security Authority [Windows component responsible for local security decisions] controls writes to it. It runs in a process [running copy of a program] called `lsass.exe`. Other components can request audits through supported Windows mechanisms. An ordinary application cannot write arbitrary messages into Security like an application log.
+
+The provider name on a sign-in record may be `Microsoft-Windows-Security-Auditing`. The account signing in is a separate field. Neither the provider name nor the logging service identifies that user.
+
+### Detailed tracing
+
+A **trace** [a detailed stream of activity captured for diagnosis] can show work inside an application or driver. Event Tracing for Windows **(ETW)** provides a shared way to collect these reports. Many modern Windows events use ETW too.
+
+| Role in ETW | Job |
+|-------------|-----|
+| Controller | Starts a capture, selects providers and chooses detail and storage |
+| Provider | Reports enabled events when the relevant code runs |
+| Session [one running capture] | Holds reports briefly in memory and sends them to a file or live reader |
+| Consumer [reader] | Interprets the captured data |
+
+A **buffer** [temporary memory for waiting data] can fill when a reader or disk falls behind. A trace can lose events. Review capture statistics before treating a gap as proof of inactivity.
+
+### Follow the possible paths
+
+A **subscription** selects existing or new matching channel records for delivery. A **SIEM** [central system for searching security data and raising alerts] can receive copies from several paths.
+
+A provider can feed both an event channel and a trace. A service can also keep its own text log. Each arrow represents a possible path. No single Windows switch enables every path.
+
+```mermaid
+flowchart TD
+    A["An action occurs"] --> B["Provider reports fields"]
+    A --> C["Service writes text"]
+    B --> D["Event Log channel"]
+    B --> E["ETW trace session"]
+    D --> F["Stored records in an EVTX file"]
+    D --> G["Subscription or local reader"]
+    E --> H["Live reader or ETL file"]
+    C --> I["Text file reader"]
+    G --> J["Collector"]
+    I --> J
+    J --> K["SIEM search"]
+```
+
+---
+
 
 ### What you can prove from one record
 
@@ -1099,7 +1229,7 @@ Keep a private copy of results. Remove only the entry and files created for this
 
 #### References
 
-- Continue with [Users, groups and permissions](../../accounts/docs/05-accounts-and-permissions.md).
+- Continue with [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
 - [System Audit Policy recommendations](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/Audit-Policy-Recommendations) · Microsoft
 - [5136(S) A directory service object was modified. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) · Microsoft
 - [Audit Directory Service Access - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-access) · Microsoft
@@ -1313,7 +1443,7 @@ Compare two observations of the same exercise. Security 4688 depends on Windows 
 
 #### Prerequisites
 
-Use an isolated domain member with permission to manage the service. Start with [signed installation and the small sample](../../collection/docs/16-sysmon-and-forwarding.md).
+Use an isolated domain member with permission to manage the service. Start with [signed installation and the small sample](../../collection/docs/collection-complete.md).
 
 Record the [starting settings](#32-save-settings-before-a-change) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
 
@@ -1342,7 +1472,7 @@ Confirm configuration change 16 where supported. Run the Registry and file lab a
 
 #### What you should see
 
-Expect a matching process in Sysmon Operational. Check ProcessGuid and image. Use the [30-event reference](../../collection/docs/17-sysmon-and-defender.md) to identify what the active filter selects.
+Expect a matching process in Sysmon Operational. Check ProcessGuid and image. Use the [30-event reference](../../collection/docs/collection-complete.md) to identify what the active filter selects.
 
 #### If it goes wrong
 
@@ -1570,7 +1700,7 @@ Keep the original read-only for analysts. Apply the agreed access and disposal p
 
 #### References
 
-[Microsoft wevtutil commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil) · [Microsoft 1102](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102) · [Investigation procedure](../../forensics/docs/01-evidence.md)
+[Microsoft wevtutil commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil) · [Microsoft 1102](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102) · [Investigation procedure](../../forensics/docs/forensics-complete.md)
 
 ### 4.3 Measure volume, noise and cost
 
@@ -1738,7 +1868,7 @@ Record the [starting settings](#32-save-settings-before-a-change) before any cha
 
 #### Steps
 
-1. Use [the domain setup](../../collection/docs/16-sysmon-and-forwarding.md) for WinRM, domain trust and limited reader permissions. On WEC01 run `wecutil.exe qc` for initial setup. Create **source computer initiated** subscriptions LabDC and LabADFS in Event Viewer → Subscriptions. Give each only the appropriate computer group and set Forwarded Events as destination.
+1. Use [the domain setup](../../collection/docs/collection-complete.md) for WinRM, domain trust and limited reader permissions. On WEC01 run `wecutil.exe qc` for initial setup. Create **source computer initiated** subscriptions LabDC and LabADFS in Event Viewer → Subscriptions. Give each only the appropriate computer group and set Forwarded Events as destination.
 2. Under Select Events → XML → Edit query manually paste the [DC QueryList](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/wef-dc.xml) or [AD FS QueryList](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/wef-adfs.xml). These files contain selectors only. The DC list intentionally omits broad 4662 reads. The federation list selects 1200–1207 in Security and critical, error and warning records from AD FS/Admin. Add 1210 explicitly to the Security clause if needed.
 3. Set **Computer Configuration → Policies → Administrative Templates → Windows Components → Event Forwarding → Configure target Subscription Manager** on the source computer group. For a trusted Kerberos lab use `Server=http://WEC01.lab.example:5985/wsman/SubscriptionManager/WEC,Refresh=60`. Limit the listener and firewall to intended hosts. Follow the separate certificate and HTTPS configuration for other trust boundaries.
 4. On each source check NETWORK SERVICE's effective read access to the selected log, leaving existing rights in place. On a DC consider the domain-wide scope of built-in groups. Use a scoped change authorized for the source, never broad administrative rights. A successful administrative query does not establish agent access.
@@ -1841,7 +1971,7 @@ Save the current routing, filters and parser version. Work in a test destination
 
 Do not install both Security definitions. Two files in this repository do not imply two active readings. Splunk combines settings according to configuration priority.
 
-Review the [disabled input samples](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/inputs.conf). Prepare the receiving index `winlab` and approved forwarding route first. Copy only required sections into a managed lab app under `etc\apps\lab_windows\local\inputs.conf`. Set `disabled = 0` there. The existing [forwarding guide](../../collection/docs/16-sysmon-and-forwarding.md) already has a Security input. Keep one owner and check its effective settings. Restrict initial collection to a lab host. The sample Security stanza reads the full channel.
+Review the [disabled input samples](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/logging/config/inputs.conf). Prepare the receiving index `winlab` and approved forwarding route first. Copy only required sections into a managed lab app under `etc\apps\lab_windows\local\inputs.conf`. Set `disabled = 0` there. The existing [forwarding guide](../../collection/docs/collection-complete.md) already has a Security input. Keep one owner and check its effective settings. Restrict initial collection to a lab host. The sample Security stanza reads the full channel.
 
 ```powershell
 $uf = "$env:ProgramFiles\SplunkUniversalForwarder\bin\splunk.exe"
@@ -2236,7 +2366,7 @@ Follow a new account and a membership change to the domain controller that accep
 
 #### Prerequisites
 
-Use DC01.lab.example in the [isolated AD lab](../../active-directory/docs/09-active-directory.md). A DC [domain controller] validates domain credentials and stores directory data. Changes made through a management console are audited by the DC processing the write. A local group on a workstation is audited by that workstation.
+Use DC01.lab.example in the [isolated AD lab](../../active-directory/docs/active-directory-complete.md). A DC [domain controller] validates domain credentials and stores directory data. Changes made through a management console are audited by the DC processing the write. A local group on a workstation is audited by that workstation.
 
 #### Steps
 
@@ -2391,6 +2521,70 @@ Use the Finish the lab commands above only after any linked object exercise. Rec
 #### References
 
 [User accounts](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-user-account-management) · [Security groups](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management) · [Computer accounts](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-computer-account-management) · [4719](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4719) · [Logging index](#contents)
+
+### 6.2.1 Investigation: Audit policy change detected
+
+**Scenario:** An alert fires: "Security audit policy was changed on DC01." Investigate who changed it, what changed, and whether the change was authorized.
+
+**Scenario:** An alert fires: "Security audit policy was changed on DC01." Investigate who changed it, what changed, and whether the change was authorized.
+
+**Step 1: Confirm the alert at the source**
+
+On DC01, search Security for 4719 (System audit policy was changed):
+
+```powershell
+Get-WinEvent -FilterHashtable @{
+    LogName='Security'
+    ProviderName='Microsoft-Windows-Security-Auditing'
+    Id=4719
+    StartTime=(Get-Date).AddHours(-1)
+} | Select-Object TimeCreated, MachineName, Id, RecordId, Message | Format-List
+```
+
+**Result:** 4719 at 10:15:02 UTC on DC01, subject = lab-admin, changed subcategory = Detailed Tracking, new flags = Success,Failure.
+
+**Step 2: Identify who made the change**
+
+The 4719 event's `SubjectUserName` identifies who made the change. Compare this against your authorized administrators list.
+
+**Step 3: Identify what changed**
+
+4719 records the changed subcategory GUID and the new audit flags. Compare against your approved baseline to determine what changed:
+
+```powershell
+Get-WinEvent -FilterHashtable @{
+    LogName='Security'
+    Id=4719
+    StartTime=(Get-Date).AddHours(-1)
+} | ForEach-Object {
+    $xml = $_.ToXml()
+    $xml.Event.EventData | ForEach-Object {
+        if ($_.Name -eq 'SubCategory') { $subcat = $_.InnerText }
+        if ($_.Name -eq 'NewValue') { $newval = $_.InnerText }
+    }
+    [pscustomobject]@{ Time = $_.TimeCreated; Subcategory = $subcat; NewValue = $newval }
+}
+```
+
+**Step 3: Verify authorization**
+
+Check whether the operator (lab-admin) is authorized to change audit policy. Review your change management records for an approved change ticket.
+
+**Step 4: Verify the change took effect**
+
+Run `auditpol.exe /get /category:*` on DC01 and compare against the previous baseline to confirm the change took effect.
+
+**Proves:** Audit policy was changed on DC01, who changed it, and what changed.
+
+**Does not prove:** The change was authorized (requires checking change management records).
+
+**Undo:** Restore the previous audit policy settings from your saved baseline:
+
+```powershell
+auditpol.exe /restore /file:"$out\audit-before-*.csv"
+```
+
+---
 
 ### 6.3 AD object changes and access
 
@@ -2817,7 +3011,7 @@ This is a simplified path when auditing is active. One request can produce sever
 | DC Security | Separate [authentication policies](#67-ntlm-kerberos-and-logon-results) | Kerberos or NTLM decisions if that request reached a DC |
 | Application audit trail | Controlled by the application | Whether it accepted the token and opened an application session |
 
-Start from a working [test relying party](../../ad-fs/docs/13-ad-fs.md) [application trusting AD FS]. Metadata retrieval alone is an HTTPS check. Use Windows PowerShell 5.1 as an authorized operator on ADFS01. Save the [initial state](#32-save-settings-before-a-change), including a private `$out` directory. Repeat local checks on every node in scope.
+Start from a working [test relying party](../../ad-fs/docs/ad-fs-complete.md) [application trusting AD FS]. Metadata retrieval alone is an HTTPS check. Use Windows PowerShell 5.1 as an authorized operator on ADFS01. Save the [initial state](#32-save-settings-before-a-change), including a private `$out` directory. Repeat local checks on every node in scope.
 
 ##### 1. Check the identity and the right to generate audits
 
@@ -3202,7 +3396,69 @@ Verify each touched Registry value against its saved type and data. Restore any 
 
 [Kerberos client logging](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/enable-kerberos-event-logging) · [KDC flags](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/kerberos-protocol-registry-kdc-configuration-keys) · [Netlogon](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/enable-debug-logging-netlogon-service) · [Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance) · [Schannel](https://learn.microsoft.com/en-us/windows-server/security/tls/tls-registry-settings) · [Logging index](#contents)
 
-### 6.9 AD CS issuance and template auditing
+### 6.9 OpenSSH server auditing
+
+Windows can include the optional OpenSSH server component. OpenSSH is not part of Windows native event logging; it writes its own logs and uses a different event provider than Windows Security events.
+
+**Question:** Did a user sign in via OpenSSH? Did an SSH key authentication succeed or fail?
+
+**Machine:** The Windows server running OpenSSH server.
+
+**Turn on:** OpenSSH server must be installed and the `sshd` service running. Logging is configured in `sshd_config`, not through Windows audit policy.
+
+**Test:** Generate an SSH sign-in attempt (successful and failed) and check the OpenSSH logs.
+
+**Find:**
+
+```powershell
+# Check if OpenSSH server is installed
+Get-WindowsFeature -Name OpenSSH.Server
+
+# Check OpenSSH service status
+Get-Service sshd
+
+# Check sshd_config for logging level
+Get-Content "$env:ProgramData\ssh\sshd_config" | Select-String -Pattern '^(#?LogLevel|#?SyslogFacility)'
+```
+
+**OpenSSH event channels:**
+- **Security channel**: Windows sign-on events (4624/4625) appear in Security when the user authenticates through Windows authentication
+- **OpenSSH operational log**: `%ProgramData%\ssh\logs\sshd.log` (when `SyslogFacility AUTH` and `LogLevel VERBOSE` are configured in `sshd_config`)
+
+**Test steps:**
+
+```powershell
+# Check if OpenSSH server is installed
+Get-WindowsFeature -Name OpenSSH.Server
+
+# Check sshd service status
+Get-Service sshd
+
+# Check sshd_config for logging settings
+Get-Content "$env:ProgramData\ssh\sshd_config" | Select-String -Pattern '^(#?LogLevel|#?SyslogFacility)'
+```
+
+**Expected output:** `LogLevel VERBOSE` and `SyslogFacility AUTH` should be set for detailed logging. If commented out, add them to `sshd_config` and restart `sshd`:
+
+```powershell
+# Enable verbose logging in sshd_config (isolated lab only)
+$sshdConfig = "$env:ProgramData\ssh\sshd_config"
+$content = Get-Content $sshdConfig -Raw
+$content = $content -replace '#LogLevel INFO', 'LogLevel VERBOSE'
+$content = $content -replace '#SyslogFacility AUTH', 'SyslogFacility AUTH'
+$content | Out-File -FilePath $sshdConfig -Encoding utf8
+Restart-Service sshd
+```
+
+**Proves:** Windows Security event 4624/4625 records the Windows authentication result; OpenSSH logs record the SSH protocol-level authentication attempt.
+
+**Does not prove:** OpenSSH logon events appear in the Windows Security log unless Windows authentication is also used.
+
+**Undo:** Restore the original `sshd_config` and restart `sshd`.
+
+---
+
+### 6.10 AD CS issuance and template auditing
 
 A **certificate** links an identity to a public key. A **template** defines rules for requesting and issuing certificates. A request, a decision by the certificate authority and later use of a certificate are separate actions. The request number connects the first two on that authority.
 
@@ -3216,7 +3472,7 @@ One certificate request can leave evidence on the requesting computer, the certi
 
 ##### On CA01, record both filters
 
-Open elevated Windows PowerShell under a designated CA administrator in the [certificate lab](../../certificates/docs/12-certificate-services.md). Use the [backup procedure](#32-save-settings-before-a-change) first. Record the original filter and edit flags, who can change them, and the active issuing CA.
+Open elevated Windows PowerShell under a designated CA administrator in the [certificate lab](../../certificates/docs/certificates-complete.md). Use the [backup procedure](#32-save-settings-before-a-change) first. Record the original filter and edit flags, who can change them, and the active issuing CA.
 
 ```powershell
 Get-Service CertSvc
@@ -3317,7 +3573,7 @@ Use CL01 and FS01 with a permitted internal management path. For other remote ac
 
 ##### WMI and WinRM
 
-WMI [Windows Management Instrumentation] organizes providers in namespaces [named groups of management objects with their own permissions]. CIM [Common Information Model] cmdlets can use WS-Management through WinRM or a separate DCOM [distributed component communication] path. A WinRM test cannot prove DCOM works. Use the [remote administration guide](../../remote-management/docs/11-remote-management.md) for service, listener and firewall setup.
+WMI [Windows Management Instrumentation] organizes providers in namespaces [named groups of management objects with their own permissions]. CIM [Common Information Model] cmdlets can use WS-Management through WinRM or a separate DCOM [distributed component communication] path. A WinRM test cannot prove DCOM works. Use the [remote administration guide](../../remote-management/docs/remote-management.md) for service, listener and firewall setup.
 
 On both endpoints inspect the installed channels. Record IsEnabled before any change. Enable only the missing Operational channels on authorized test hosts. Agree on one UTC time window.
 
@@ -3628,7 +3884,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4656,4658,4660,4663,4670;S
 
 For the deletion exercise record the path and handle before removing only the disposable note file with confirmation. Compare 4656 request, 4663 exercised right, 4658 handle closure where enabled, 4660 deletion and 4670 permissions. A permission change and ownership change require comparing before and after security descriptors. For continuous integrity monitoring keep an independently protected baseline, schedule an authorized comparison, validate expected updates and alert on unexplained changes. Hashes alone miss permission changes.
 
-On CL01 read an allowed test document via [the lab share](../../storage/docs/06-storage-and-shares.md). On FS01 check Security 5140 initial share access per session, 5145 per-object access checks, and NTFS outcomes separately. Share creation, modification and deletion can generate 5142–5144. A successful share check can precede an NTFS denial. Enable the selected installed SMBServer/Security or Operational channel and SMBClient/Connectivity only on the relevant side with `wevtutil.exe sl "Microsoft-Windows-SMBClient/Connectivity" /e:true` or the discovered server name. Confirm the channel was present first.
+On CL01 read an allowed test document via [the lab share](../../storage/docs/storage-complete.md). On FS01 check Security 5140 initial share access per session, 5145 per-object access checks, and NTFS outcomes separately. Share creation, modification and deletion can generate 5142–5144. A successful share check can precede an NTFS denial. Enable the selected installed SMBServer/Security or Operational channel and SMBClient/Connectivity only on the relevant side with `wevtutil.exe sl "Microsoft-Windows-SMBClient/Connectivity" /e:true` or the discovered server name. Confirm the channel was present first.
 
 #### What you should see
 
@@ -3918,7 +4174,7 @@ Service installation, a start and a configuration change have different evidence
 
 #### Prerequisites
 
-Use an approved lab member. Open [the service identity exercise](../../services/docs/01-service-identity.md). Record the correct service name. Do not install a service just to produce a record.
+Use an approved lab member. Open [the service identity exercise](../../services/docs/services-complete.md). Record the correct service name. Do not install a service just to produce a record.
 
 Record the [starting settings](#32-save-settings-before-a-change) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
 
@@ -3951,7 +4207,35 @@ Restore only the trial audit choice. No service changes are required. Keep the d
 
 #### References
 
-[4697](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) · [Test the limits of a 7045 match](../../detections/docs/02-event-sequences.md)
+[4697](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) · [Test the limits of a 7045 match](../../detections/docs/detections-complete.md)
+
+### 6.19.1 Windows Installer (MSI) auditing
+
+**Question:** Did an application install or uninstall via Windows Installer?
+
+**Machine:** The endpoint where the application was installed or uninstalled.
+
+**Turn on:** No separate audit policy needed — Windows Installer events are written to the Application log by the MsiInstaller provider.
+
+**Test:** Perform a permitted MSI installation or uninstallation on the lab machine.
+
+**Find:**
+
+```powershell
+# Search for Windows Installer events in the Application log
+Get-WinEvent -FilterHashtable @{
+    LogName = 'Application'
+    ProviderName = 'MsiInstaller'
+} | Select-Object TimeCreated, Id, RecordId, MachineName, Message
+```
+
+**Proves:** Windows Installer recorded an installation, modification, or removal of an application.
+
+**Does not prove:** Application behavior after installation, or that the application was launched successfully.
+
+**Undo:** Uninstall the test application using its supported uninstall procedure; preserve logs and check for sensitive content before sharing.
+
+**Reference:** [Windows Installer event logging](https://learn.microsoft.com/en-us/windows/desktop/Msi/event-logging) · [Windows Installer logging policy](https://learn.microsoft.com/en-us/windows/win32/msi/logging)
 
 ### 6.20 Scheduled task changes and execution
 
@@ -3959,7 +4243,7 @@ Registration records a task definition. An action can still fail when the task a
 
 #### Prerequisites
 
-Use a member with the [scheduled report exercise](../../scheduled-tasks/docs/01-task-history.md) and Task Scheduler access.
+Use a member with the [scheduled report exercise](../../scheduled-tasks/docs/scheduled-tasks-complete.md) and Task Scheduler access.
 
 Record the [starting settings](#32-save-settings-before-a-change) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
 
@@ -4002,7 +4286,7 @@ Use the task lab cleanup for the specific test task. Restore prior history state
 
 #### References
 
-[4698](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698) · [Task exercise](../../scheduled-tasks/docs/01-task-history.md)
+[4698](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698) · [Task exercise](../../scheduled-tasks/docs/scheduled-tasks-complete.md)
 
 ### 6.21 Lock, unlock and clock changes
 
@@ -4176,7 +4460,7 @@ Get-WinEvent -FilterHashtable @{LogName=$channel;Id=1000,1001,1116,1117,5007;Sta
 
 **Proves:** Defender recorded a scan, detection, action, or configuration change at this time.
 
-**Does not prove:** The system is clean (a healthy machine need not have detections), or that Defender for Endpoint cloud records agree ([separate cloud records](../../collection/docs/17-sysmon-and-defender.md)).
+**Does not prove:** The system is clean (a healthy machine need not have detections), or that Defender for Endpoint cloud records agree ([separate cloud records](../../collection/docs/collection-complete.md)).
 
 **Undo:** The inspection is read-only. Preserve protection settings. Store only necessary results in a private report.
 
@@ -4229,6 +4513,17 @@ The inspection is read-only. Preserve protection settings. Store only necessary 
 - [Defender Antivirus events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus)
 - [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker)
 - [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
+
+### 6.23.1 Defender Antivirus advanced features
+
+Microsoft Defender Antivirus includes additional protection features beyond basic antivirus scanning:
+
+| Feature | Event ID | What it proves | What it does NOT prove |
+|---------|----------|----------------|------------------------|
+| AppLocker | 8003 / 8006 | Audit mode: would have blocked | That enforcement actually blocked |
+| AppLocker | 8004 / 8007 | Enforcement mode: blocked | Audit mode coverage |
+| WDAC | 3076 | Audit mode: would have blocked | That the file was actually blocked |
+| WDAC | 3077 | Enforcement mode: blocked | Audit mode coverage |
 
 ### 6.24 AppLocker and App Control decisions
 
@@ -5440,7 +5735,7 @@ Use these tables after choosing the question and machine. A number by itself can
 
 Look up the computer, control and evidence before treating a missing ID as a collection problem.
 
-Use **ID + channel + provider + version** together. This list covers 73 IDs to look for when the relevant conditions occur, plus two unused definitions. To find an AD FS request (1200–1207), a certificate request (4886–4889), a DNS record or other sources, use the [full settings table](#72-windows-logging-settings-by-event-id). Sysmon has its own [event numbers](../../collection/docs/17-sysmon-and-defender.md).
+Use **ID + channel + provider + version** together. This list covers 73 IDs to look for when the relevant conditions occur, plus two unused definitions. To find an AD FS request (1200–1207), a certificate request (4886–4889), a DNS record or other sources, use the [full settings table](#72-windows-logging-settings-by-event-id). Sysmon has its own [event numbers](../../collection/docs/collection-complete.md).
 
 #### How to test one row
 
@@ -5574,7 +5869,10 @@ Compare the [XML fields](#81-read-xml-and-follow-a-session) with the user's acti
 
 | ID | Meaning | Computer and setting | Fields and interpretation |
 |---|---|---|---|
+| 1100 | Security log service stopped | Affected host · [Eventlog provider](#42-protect-evidence-and-investigate-gaps) | Inspect the Eventlog provider and subject in UserData. The Security log service stopped unexpectedly. |
 | 1102 | Security log cleared | Affected host · [Eventlog provider](#42-protect-evidence-and-investigate-gaps) | Inspect the Eventlog provider and subject in UserData. Compare the final forwarded and first surviving records |
+| 1105 | Event log file corrupted | Affected host · [Eventlog provider](#42-protect-evidence-and-investigate-gaps) | Inspect the Eventlog provider and channel settings. The log file may be corrupted. |
+| 1108 | Event log service error | Affected host · [Eventlog provider](#42-protect-evidence-and-investigate-gaps) | Inspect the Eventlog provider and error details. The event log service encountered an error while processing an event. |
 | 4616 | System time changed | Affected host · [Independent of setting](#621-lock-unlock-and-clock-changes) | Compare old and new UTC time, process and user with clock service activity |
 | 4704 | User right assigned | Affected host · [Authorization Policy Change (S)](#62-ad-accounts-computers-and-groups) | Identify the receiving SID and right. Check the effective policy on the affected machine |
 | 4705 | User right removed | Affected host · [Authorization Policy Change (S)](#62-ad-accounts-computers-and-groups) | Compare the affected principal and later service logons with the change record |
@@ -5591,7 +5889,7 @@ Compare the [XML fields](#81-read-xml-and-follow-a-session) with the user's acti
 - [Advanced audit policy](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/advanced-security-audit-policy-settings) · [Account changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-user-account-management) · [Group changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management)
 - [Security log clearing](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102) · [Clock changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616) · [Policy changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4719)
 - [Unused 4772](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4772) · [Unused 4773](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4773) · [Directory changes](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-directory-service-changes) · [Access checks](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145)
-- [Practice with related events](../../detections/docs/02-event-sequences.md) · [Return to the contents](#contents) · [Windows course map](../../overview/docs/01-course-map.md)
+- [Practice with related events](../../detections/docs/detections-complete.md) · [Return to the contents](#contents) · [Windows course map](../../overview/docs/overview-complete.md)
 
 ### 7.2 Windows logging settings by event ID
 
@@ -5638,7 +5936,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [Desktop lock and unlock](#621-lock-unlock-and-clock-changes) · Client | Audit Other Logon/Logoff Events (S). Interactive desktop. Compare session ID | Security · 4800 - Workstation locked. \| 4801 - Workstation unlocked. | Essential · Low |
 | [System time](#621-lock-unlock-and-clock-changes) · Any | Review Audit Security State Change. 4616 recorded independently of subcategory | Security · 4616 - System time changed. Recorded independently of subcategory. | Essential · Low |
 | [NetworkProfile](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *NetworkProfile* · 10000 \| 10001 | Extended · Medium |
-| [WLAN-AutoConfig](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 - WLAN connection attempt. \| 8002 - WLAN connection success. \| 8003 - WLAN connection failure. | Extended · Medium |
+| [WLAN-AutoConfig](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *WLAN-AutoConfig* · 8001 - WLAN connected. \| 8002 - WLAN connection failed. \| 8003 - WLAN disconnected. | Extended · Medium |
 | [User Device Registration](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *User Device Registration* · By \| join \| path | Extended · Medium |
 | [HelloForBusiness](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *HelloForBusiness* · By \| method | Extended · Medium |
 | [AAD](#73-source-inventory-and-field-reference) · Applicable endpoint | Check installed Admin or Operational channel. Resolve local channel name and check feature state | *AAD* · By \| provider | Extended · Medium |
@@ -5754,7 +6052,7 @@ Bindplane and Splunk columns describe the input for **direct** reads. For forwar
 | [Service install](#619-service-installation-and-state) · Server | Audit Security System Extension (S). Compare system service event | Security · 4697 - Service installed. | Essential · Low |
 | [Service state](#619-service-installation-and-state) · Server | Service Control Manager. Inspect service path and state | System · 7045 - Service installed. System channel. \| 7040 - Service startup type changed. System channel. \| 7036 - Service entered new state (running/stopped). System channel. | Essential · Medium |
 | [Task change](#620-scheduled-task-changes-and-execution) · Any | Audit Other Object Access Events (SF). Definition and task path | Security · 4698–4702 | Essential · Low |
-| [Task execution](#620-scheduled-task-changes-and-execution) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 - Task registered. \| 102 - Task completed. \| 200 - Task action started. \| 201 - Task action completed. | Extended · Medium |
+| [Task execution](#620-scheduled-task-changes-and-execution) · Any | Task history. Enable history if disabled | TaskScheduler/Operational · 100 - Task started. \| 102 - Task completed. \| 106 - Task registered. \| 200 - Task action started. \| 201 - Task action completed. | Extended · Medium |
 | [PS modules](#37-powershell-logging-across-two-shells) · Any | Turn on Module Logging. Choose module names | PowerShell/Operational · 4103 - PowerShell module logging event. | Extended · High |
 | [PS script block](#37-powershell-logging-across-two-shells) · Any | Turn on PowerShell Script Block Logging. New shell and multipart reconstruction | PowerShell/Operational · 4104 - PowerShell script block logging event. | Essential · High |
 | [PS invocation](#37-powershell-logging-across-two-shells) · Any | Log invocation start and stop. Script Block Logging option | PowerShell/Operational · 4105 - PowerShell script block invocation start. \| 4106 - PowerShell script block invocation stop. | Diagnostic · High |
@@ -5958,7 +6256,7 @@ Before forwarding text, record filename, timezone, encoding, new-record boundary
 - [4624 field reference](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
 - [Collecting Windows events](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection)
 - [Audit change event 4907](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4907)
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](#contents)
+- [Windows course map](../../overview/docs/overview-complete.md) · [Windows logging book](#contents)
 
 ### 7.4 Scripts and sample configurations
 
@@ -6029,7 +6327,7 @@ Select a source machine, policy, extra audit requirement and controlled test for
 #### Prerequisites
 
 - Permission to review the relevant policy and read the source channel.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [AD FS and application sign-in](../../ad-fs/docs/13-ad-fs.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [AD FS and application sign-in](../../ad-fs/docs/ad-fs-complete.md).
 
 #### Steps
 
@@ -6091,8 +6389,8 @@ A local group edit on CL01 belongs to CL01. A group change executed in a managem
 | DC | Policy Change → Authentication Policy Change, S | 4706/4707 trust add/remove, 4713 Kerberos policy, 4716 trust change, 4739 domain policy. Use existing change records or historical samples. Avoid changing trust simply for evidence. |
 | Affected machine | Policy Change → Audit Policy Change, S+F | 4719 subcategory changes. Some records, including 4719, have special generation behavior. Check policy GUID and changed flags. |
 | Affected machine | Policy Change → Authorization Policy Change, S | 4704 or 4705 for assigned or removed user rights. Compare affected SID with operator. |
-| AD FS node | Object Access → Application Generated, S+F. Service rights, event checkboxes and farm audit level. | 1200/1201 application token, 1202/1203 fresh credential check. See [AD FS](../../ad-fs/docs/13-ad-fs.md). |
-| CA | Object Access → Certification Services, S+F and CA Properties → Auditing | 4886 received, 4887 issued, 4888 denied, 4889 pending. 4882 permissions, 4885 audit filter, 4891 configuration. See [AD CS](../../certificates/docs/12-certificate-services.md). |
+| AD FS node | Object Access → Application Generated, S+F. Service rights, event checkboxes and farm audit level. | 1200/1201 application token, 1202/1203 fresh credential check. See [AD FS](../../ad-fs/docs/ad-fs-complete.md). |
+| CA | Object Access → Certification Services, S+F and CA Properties → Auditing | 4886 received, 4887 issued, 4888 denied, 4889 pending. 4882 permissions, 4885 audit filter, 4891 configuration. See [AD CS](../../certificates/docs/certificates-complete.md). |
 | NPS | Logon/Logoff → Network Policy Server, S+F | 6272 accept, 6273 deny. Capture policy, RADIUS client, user and reason code. Accounting is a separate file or database setting. |
 
 For AD-integrated DNS changes, also inspect DNS Server Audit. For a GPO edit inspect the directory and SYSVOL portions and the affected client's GroupPolicy/Operational channel. A policy edit is not proof a particular computer applied it.
@@ -6122,10 +6420,10 @@ The remaining audit families matter when an application needs them. Inspect `aud
 | Component | Enable or inspect | Controlled test |
 |---|---|---|
 | PowerShell | [5.1 vs 7 module, script and transcript settings](../../powershell/docs/powershell-complete.md#92-find-the-right-powershell-log) | Record a unique marker. Match 4104 fragments by host, ScriptBlockId and sequence. |
-| WMI | [WMI Activity, namespace auditing and Sysmon](../../remote-management/docs/11-remote-management.md) | Compare a read, a permission denial and registration inventory. Do not expect a full query log in Operational. |
+| WMI | [WMI Activity, namespace auditing and Sysmon](../../remote-management/docs/remote-management.md) | Compare a read, a permission denial and registration inventory. Do not expect a full query log in Operational. |
 | WinRM | Microsoft-Windows-WinRM/Operational on both ends | Compare Test-WSMan with an actual authorized session. |
 | RDP | TerminalServices-RemoteConnectionManager and LocalSessionManager Operational | Separate authentication, session creation, disconnect and reconnect. |
-| NTLM | Security Options audit policies plus NTLM/Operational | Check outgoing, incoming and domain audit points in [Authentication](../../authentication/docs/10-windows-authentication.md). |
+| NTLM | Security Options audit policies plus NTLM/Operational | Check outgoing, incoming and domain audit points in [Authentication](../../authentication/docs/authentication-complete.md). |
 | Directory Service | NTDS Diagnostics, 16 LDAP Interface Events, temporary 15 Field Engineering if needed | 2889 for applicable binds and 1644 for qualifying searches. Restore original values. |
 | DNS | DNS-Server Audit for changes, Analytical for traffic, optional debug file | Create, query and delete one test record. Estimate query volume. |
 | DHCP | Enable audit logging and collect text rotation plus server channels | Match a lease and renewal to a client ID, scope and time. |
@@ -6201,7 +6499,7 @@ Keep one original record, a comparison action, effective settings and any cleanu
 
 Return to the sign-in in section 1.4. Can you connect that session to a network share? Start by matching computer, session and time. Separate the request for access from actual use of a file. Then work through a missing event and check your conclusions.
 
-A **false positive** is an alert that matches the rule for a harmless reason. Keep a normal example alongside each result. For more practice see [Windows detection cases](../../detections/docs/01-catalogue.md) and [three event sequences](../../detections/docs/02-event-sequences.md).
+A **false positive** is an alert that matches the rule for a harmless reason. Keep a normal example alongside each result. For more practice see [Windows detection cases](../../detections/docs/detections-complete.md) and [three event sequences](../../detections/docs/detections-complete.md).
 
 - [8.1 Read XML and follow a session](#81-read-xml-and-follow-a-session)
 - [8.2 Find the first missing event](#82-find-the-first-missing-event)
@@ -6351,7 +6649,7 @@ Match the 4624 target session to the subject session on a later file check and e
 
 #### References
 
-- Continue with [Sysmon, forwarding and SIEM](../../collection/docs/16-sysmon-and-forwarding.md).
+- Continue with [Sysmon, forwarding and SIEM](../../collection/docs/collection-complete.md).
 - [4624(S) An account was successfully logged on.](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) · Microsoft
 - [5136(S) A directory service object was modified. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) · Microsoft
 - [5145(S, F) A network share object was checked to see whether client can be granted desired access. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5145) · Microsoft
@@ -6435,6 +6733,24 @@ Restore temporary filters, inputs and destinations through their owner. Keep pri
 
 [Microsoft Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection) · [Trace one real record](#56-prove-delivery-from-source-to-detection)
 
+### 8.3 End-to-end delivery proof: marker-based evidence table
+
+When testing a collection route, use a unique marker to trace one event from source to destination:
+
+| Stage | What to check | Expected result | If missing |
+|-------|--------------|-----------------|------------|
+| Source record generated | `Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624}` | Event exists locally | Check audit policy, SACL, provider |
+| Source → Collector | `wecutil.exe gr <subscription>` | Runtime status = Active | Check subscription status, enrollment |
+| Receiver has copy | `Get-WinEvent -ListLog ForwardedEvents` | Raw XML matches source | Check transport, filters, retention |
+| Parser extracts fields | SIEM search for target fields | Account, IP, time present | Check parser version, mapping |
+| Rule fires | Detection rule fires on test marker | Alert created | Check rule logic, time window, exclusions |
+
+**Proves:** The complete pipeline from source event to detection alert works end-to-end.
+
+**Does not prove:** All events are collected, all fields survive, or all detections fire.
+
+---
+
 ### 8.3 Check your work and test yourself
 
 Use one permitted action to show what the records prove. A rule that matches everything cannot distinguish a test from normal activity.
@@ -6445,10 +6761,10 @@ Start with your [first System event](#21-find-your-first-windows-event) or a red
 
 #### Steps
 
-1. Select an [investigation idea](../../detections/docs/01-catalogue.md). Write down the exact operation, expected computer and source conditions.
+1. Select an [investigation idea](../../detections/docs/detections-complete.md). Write down the exact operation, expected computer and source conditions.
 2. Keep a private copy of the [lab sheet](https://github.com/ajettesla/infra-handbook/blob/main/02-windows/labs/config/windows-lab-results.csv). Give every stage a result of observed, missing, untested or not applicable.
 3. Try a matching action and a near miss. Compare timestamps, provider, identity, result and the raw copy. Mark any field you cannot establish.
-4. Use the [three offline examples](../../detections/docs/02-event-sequences.md) to practice matching accounts, hosts and certificate requests.
+4. Use the [three offline examples](../../detections/docs/detections-complete.md) to practice matching accounts, hosts and certificate requests.
 
 #### Questions
 
@@ -6484,7 +6800,7 @@ Use [the missing event guide](#82-find-the-first-missing-event) for your first u
 
 #### Finish the investigation
 
-Write one sentence describing what the records establish and one describing what remains unknown. Keep raw files private. Continue with the [investigation guide](../../forensics/docs/01-evidence.md).
+Write one sentence describing what the records establish and one describing what remains unknown. Keep raw files private. Continue with the [investigation guide](../../forensics/docs/forensics-complete.md).
 
 #### Check your understanding of Part 8
 
@@ -6603,7 +6919,7 @@ The records prove: jdoe was added to Domain Admins by lab-admin at 10:15:02 UTC 
 
 **For each detection:** Confirm at the source first. Then check the collector. Then verify the field survived parsing. Then decide if it's a real incident or a false positive.
 
-**Reference:** [Find the first missing event](#82-find-the-first-missing-event) · [Windows detection cases](../../detections/docs/01-catalogue.md) · [Event sequences](../../detections/docs/02-event-sequences.md)
+**Reference:** [Find the first missing event](#82-find-the-first-missing-event) · [Windows detection cases](../../detections/docs/detections-complete.md) · [Event sequences](../../detections/docs/detections-complete.md)
 
 ---
 
@@ -6696,4 +7012,4 @@ The examples target Windows Server 2022 and Windows 11. The local Windows check 
 
 Record the machine, operating system build, time, policy before and after, expected event, actual record and cleanup result. Mark a check as untested if you have no direct evidence.
 
-[Contents](#contents) · [Windows course map](../../overview/docs/01-course-map.md) · [Investigation workbook](../../labs/docs/19-investigation-workbook.md)
+[Contents](#contents) · [Windows course map](../../overview/docs/overview-complete.md) · [Investigation workbook](../../labs/docs/labs-complete.md)
