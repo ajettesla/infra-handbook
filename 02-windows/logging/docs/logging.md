@@ -4206,9 +4206,37 @@ Remove only the audit entry introduced for the lab. Confirm inheritance and orig
 
 ### 6.27 Print jobs and queues
 
-Return to the opening print job. The spooler service can be running while the job is still queued. Match a job number, queue and time. A software completion message cannot prove that someone collected the paper.
+**Question:** Did a print job complete on the server?
 
-Match the server, queue, job and submitting user. A spooler record does not prove paper reached the tray.
+**Machine:** The print server that owns the queue (FS01 in the lab).
+
+**Turn on:** `PrintService/Operational` channel on the print server.
+
+**Test:** Send a one-page test document to a permitted queue.
+
+**Find:**
+
+```powershell
+$logs = Get-WinEvent -ListLog '*PrintService*' -Force
+$logs | Select-Object LogName,IsEnabled,RecordCount
+foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Operational' }) {
+    Get-WinEvent -FilterHashtable @{LogName=$log.LogName;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 15 |
+        Select-Object TimeCreated,Id,ProviderName,RecordId,Message
+}
+```
+
+| Event | What it proves | What it does NOT prove |
+|-------|---------------|------------------------|
+| 307 | Print job completed on the server | That someone collected the paper |
+| — | The spooler service is running | That the job reached the printer tray |
+
+**Proves:** Windows recorded a completed print job on this server at this time. Match queue, owner, time and size.
+
+**Does not prove:** Paper reached the tray. A local PDF printer can bypass the server entirely. Treat document names and usernames as sensitive.
+
+**Undo:** Return any temporarily enabled channel to its recorded state. Remove only disposable test output; keep the original job history.
+
+**Reference:** [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers)
 
 #### Prerequisites
 
@@ -4218,11 +4246,13 @@ Record the [starting settings](#32-save-settings-before-a-change) before any cha
 
 #### Steps
 
-Inspect the installed channel first. Follow [the channel procedure](#61-choose-a-service-and-check-its-channels) if it needs enabling. Use your own exact channel name.
+1. **Inspect the installed channel first.** If it needs enabling, follow [the channel procedure](#61-choose-a-service-and-check-its-channels). Use your own exact channel name.
 
-| Source | Configure and generate | Look for |
-|---|---|---|
-| Print server | Enable PrintService/Operational on the print server. Send a one-page test to a permitted queue on the selected print server | 307 for a completed print job on applicable builds. Compare queue, owner, time and size. Review PrintService/Admin for faults. A local PDF printer can bypass the server. Treat document names as sensitive |
+2. **Enable PrintService/Operational** on the print server if disabled.
+
+3. **Send a one-page test document** to a permitted queue on the selected print server.
+
+4. **Read the results:**
 
 ```powershell
 $logs = Get-WinEvent -ListLog '*PrintService*' -Force
@@ -4235,11 +4265,11 @@ foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Op
 
 #### What you should see
 
-Look for a record near the agreed time. Match the server, queue, job and submitting user. A spooler record does not prove paper reached the tray.
+Look for a record near the agreed time — event 307 for a completed print job on applicable builds. Match the server, queue, job and submitting user. Review PrintService/Admin for faults.
 
 #### If it goes wrong
 
-Check which server owns the queue and whether printing occurred directly on the client.
+Check which server owns the queue and whether printing occurred directly on the client (bypassing the server).
 
 #### Restore and verify
 
@@ -4247,7 +4277,9 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 
 #### References
 
-- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
+- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers)
+- [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits)
+- [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
 
 ### 6.28 Background transfer jobs
 
