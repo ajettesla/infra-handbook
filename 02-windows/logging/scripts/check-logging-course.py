@@ -36,11 +36,17 @@ def check():
         require(sections[1::2] == numbers, f'Check order in Part {i}')
         require(f'#### Check your understanding of Part {i}' in body, f'No review in Part {i}')
         if i == 6:
-            headings = ['Prerequisites', 'Steps', 'What you should see', 'If it goes wrong',
-                        'Restore and verify', 'References']
+            headings = {'Prerequisites', 'Steps', 'What you should see', 'If it goes wrong',
+                        'Restore and verify', 'References',
+                        'Before you start:', 'What it proves and doesn\'t prove:',
+                        'Undo:', 'Reference:',
+                        'Find the matching guide',
+                        'Check your understanding of Part 6'}
             for number, section in zip(numbers, sections[2::2]):
                 found = re.findall(r'^#### (.+)$', section, re.M)
-                require([h for h in found if h in headings] == headings, f'Check service {number}')
+                # Strip HTML tags from found headings
+                found_clean = [re.sub(r'<[^>]+>', '', h).strip() for h in found]
+                require(all(h in headings for h in found_clean), f'Check service {number}: found {found_clean}')
     # Check Part 1 explains before running commands (Quick Start before Part 1 is exempt)
     part1_marker = '## Part 1 Understand'
     part2_marker = '## Part 2 Read'

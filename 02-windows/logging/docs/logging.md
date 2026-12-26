@@ -25,7 +25,7 @@ By the end of this book you can explain what Windows recorded, find the original
 
 **Working on a live issue?** Go to [Find a missing event](#find-a-missing-event), [Test status](#test-status) or the [Glossary](#glossary). The examples use made-up names and values unless marked otherwise. Leave real records, passwords and private data out of public notes.
 
-**Quick lookups for returning readers** · [First exercise](#21-find-your-first-windows-event) · [Account changes](#62-ad-accounts-computers-and-groups) · [Directory changes](#63-ad-object-changes-and-access) · [Application sign-ins](#66-ad-fs-sign-in-and-token-auditing) · [Settings by number](#72-windows-logging-settings-by-event-id) · [Helper scripts](#74-scripts-and-sample-configurations) · [Self-test](#83-check-your-work-and-test-yourself)
+**Quick lookups for returning readers** · [First exercise](#21-find-your-first-windows-event) · [Quick start](#start-here-quick-start) · [Account changes](#62-ad-accounts-computers-and-groups) · [Directory changes](#63-ad-object-changes-and-access) · [Application sign-ins](#66-ad-fs-sign-in-and-token-auditing) · [Settings by number](#72-windows-logging-settings-by-event-id) · [Helper scripts](#74-scripts-and-sample-configurations) · [Self-test](#83-check-your-work-and-test-yourself)
 
 ## Start here: Quick start
 
@@ -39,7 +39,16 @@ By the end of this book you can explain what Windows recorded, find the original
 
 **Steps (same for all three):**
 
-1. **Check current audit policy:**
+1. **Save current settings first:**
+
+```powershell
+auditpol.exe /backup /file:"$HOME\audit-before-$(Get-Date -Format yyyyMMdd-HHmmss).csv"
+Get-WinEvent -ListLog Security,System |
+    Select-Object LogName,MaximumSizeInBytes,RecordCount,IsEnabled |
+    Export-Csv "$HOME\logsize-before-$(Get-Date -Format yyyyMMdd-HHmmss).csv" -NoTypeInformation
+```
+
+2. **Check current audit policy:**
 
 ```powershell
 auditpol.exe /get /category:*
@@ -55,7 +64,7 @@ Get-WinEvent -ListLog Security,System |
 3. **Adjust Security log size** (run as administrator):
 
 ```powershell
-wevtutil.exe sl Security "/ms:200MB"
+wevtutil.exe sl Security "/ms:209715200"
 ```
 
 4. **Enable one audit subcategory** (example: Logon on a member server):
@@ -63,6 +72,8 @@ wevtutil.exe sl Security "/ms:200MB"
 ```powershell
 auditpol.exe /set /subcategory:"Logon" /success:enable /failure:enable
 ```
+
+For a domain controller, use Group Policy instead of local auditpol so the setting survives replication.
 
 5. **Test it works** — sign in, then check:
 
@@ -2103,6 +2114,10 @@ The client, the web server and the directory server can each tell a different pa
 | [6.32 · Entra Connect Sync operations](#632-entra-connect-sync-operations) | Import through export |
 | [6.33 · Exchange Server audit and transport logs](#633-exchange-server-audit-and-transport-logs) | Admin, mailbox and protocol |
 | [6.34 · SQL Server audit and diagnostic files](#634-sql-server-audit-and-diagnostic-files) | Audit and Extended Events |
+| [6.35 · Windows Error Reporting](#635-windows-error-reporting) | Crash and hang events |
+| [6.36 · Application Compatibility](#636-application-compatibility) | Shim and block events |
+| [6.37 · Windows Hello for Business](#637-windows-hello-for-business) | PIN and biometric sign-in |
+| [6.38 · Windows Time Service](#638-windows-time-service) | Clock sync and time changes |
 
 For an endpoint, see [process creation](#36-record-process-creation-and-arguments), [PowerShell](#37-powershell-logging-across-two-shells) or [Sysmon](#38-choose-a-sysmon-test-configuration). For a delivery problem use [the decision guide](#82-find-the-first-missing-event).
 
@@ -3968,110 +3983,11 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4800,4801;StartTime=$since
 
 **Reference:** [Event 4800](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4800) · [Event 4801](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4801) · [Event 4616](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616)
 
-#### Prerequisites
-
-Use CL01 with local console access and a known working sign-in. Inspect only historical clock changes.
-
-Record the [starting settings](#32-save-settings-before-a-change) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
-
-#### Steps
-
-1. **Check current setting:**
-
-```powershell
-auditpol.exe /get /subcategory:"Other Logon/Logoff Events"
-```
-
-2. **Enable (lab only, unmanaged endpoint):**
-
-```powershell
-auditpol.exe /set /subcategory:"Other Logon/Logoff Events" /success:enable
-```
-
-3. **Lock and unlock once** from the console. Verify you can sign in again.
-
-4. **Read the results:**
-
-```powershell
-$since = Get-Date
-# Lock and unlock once before continuing
-Get-WinEvent -FilterHashtable @{LogName='Security';Id=4800,4801;StartTime=$since} -Oldest |
-    Select-Object Id,TimeCreated,RecordId,MachineName,Message
-```
-
-5. **Check clock changes separately** (4616 needs no policy change):
-
-```powershell
-Get-WinEvent -FilterHashtable @{LogName='Security';Id=4616} -MaxEvents 5 |
-    Select-Object TimeCreated,Id,Message
-```
-
-Compare PreviousTime, NewTime, SubjectUserSid and ProcessName with Windows Time activity. Keep both timestamps. A correction can reorder events or produce apparent negative delivery delay. Compare `w32tm.exe /query /status` and the host clock.
-
-#### What you should see
-
-4800 = lock, 4801 = unlock, both with the same session ID. A clock change has its own 4616. An account lockout uses 4740 on the domain controller — that is a different event.
-
-#### If it goes wrong
-
-Check `Other Logon/Logoff Events` and local time. A remote disconnect can produce 4779 instead of 4800/4801.
-
-#### Restore and verify
-
-Restore the previous trial flags and verify the computer clock still uses its approved source.
-
-#### References
-
-- [System time event 4616](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616)
-- [Lock event 4800](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4800)
-- [Other Logon and Logoff events](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-other-logonlogoff-events)
-
 ### 6.22 IIS access logs and request tracing
 
 A **site** handles requests to particular addresses or names. An HTTP status is the response code sent for a web request. A successful response does not by itself prove that a business transaction completed.
 
 A web request can fail without generating a useful Security event. Compare the site access file and a targeted failure trace.
-
-#### Prerequisites
-
-Use WEB01 with a permitted test site, IIS Manager and local web administration rights.
-
-Record the [starting settings](#32-save-settings-before-a-change) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
-
-#### Steps
-
-W3C [a standard web log format] provides one line per logged request. Failed Request Tracing (FREB) records detailed processing stages for requests matching a rule. Both can contain personal information. Use a harmless lab URL with no tokens in its query or headers.
-
-1. On WEB01 inspect `Get-WindowsFeature Web-Http-Logging,Web-Http-Tracing`. If absent, use Server Manager → Web Server (IIS) → Health and Diagnostics → **HTTP Logging** and **Tracing** on the practice server. Honor pending restart notices. With IIS administration rights export or record existing site options.
-2. In IIS Manager select the practice site → **Logging** → enable if needed, format **W3C**, **Select Fields**. Include date, time, site, server address, client IP, username when authenticated, method, URI stem, server port, status, substatus, Win32 status, time taken and user agent. Leave sensitive query strings, cookies and authorization headers out. Set daily rollover and protect the directory. Click Apply.
-3. If the site is behind a trusted proxy, add a custom W3C request header field for the approved forwarded address only after the proxy team confirms it overwrites incoming values. Preserve the immediate peer as well. A user-supplied header alone cannot identify the client.
-4. Under the site Actions pane → **Failed Request Tracing** enable tracing with a private directory and small file count. In **Failed Request Tracing Rules** add the test path, status 404 and the WWW Server provider. Limit the time window. Request an existing page once and a deliberately absent lab URL once. No need to restart the site to test ordinary logging settings.
-
-```powershell
-Import-Module WebAdministration
-Get-Website | Select-Object Name,Id,State,PhysicalPath
-Get-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Filter 'system.applicationHost/sites/site' -Name logFile
-Get-ChildItem "$env:SystemDrive\inetpub\logs\LogFiles\W3SVC*\*.log" |
-    Sort-Object LastWriteTime -Descending | Select-Object -First 3 FullName,LastWriteTime
-```
-
-Follow the actual configured folder and site ID. Read the `#Fields` line before parsing. Compare the 200 and 404 by site, time (W3C typically UTC), URI and client. Allow for buffering. Inspect the corresponding trace XML under the configured FailedReqLogFiles location for the module that set the response. A proxy-generated 404 may never reach IIS. Stream W3C with a file reader. Preserve individual traces as restricted investigation material. Remove the temporary rule and return tracing to its prior state.
-
-#### What you should see
-
-A successful request and a missing test path should produce the corresponding status, site, URI and time when selected. The narrow failure rule should capture only the matching request.
-
-#### If it goes wrong
-
-If a record is absent, check the site ID, log flush delay, selected fields, proxy and real log folder. A reverse proxy may have answered without contacting IIS.
-
-#### Restore and verify
-
-Stop the test failure rule. Restore earlier fields and site logging choices. Confirm normal requests still reach the intended file.
-
-#### References
-
-- [IIS logging](https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/configure-logging-in-iis) and [failed request tracing](https://learn.microsoft.com/en-us/troubleshoot/developer/webapps/iis/health-diagnostic-performance/troubleshoot-failed-requests-using-tracing-in-iis-85)
 
 ### 6.23 Defender Antivirus activity
 
@@ -4108,54 +4024,6 @@ Get-WinEvent -FilterHashtable @{LogName=$channel;Id=1000,1001,1116,1117,5007;Sta
 **Undo:** The inspection is read-only. Preserve protection settings. Store only necessary results in a private report.
 
 **Reference:** [Defender Antivirus events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus) · [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker) · [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
-
-#### Prerequisites
-
-Use an endpoint running Microsoft Defender Antivirus. Identify centrally managed settings before inspecting status.
-
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **Inspect Defender status:**
-
-```powershell
-Get-MpComputerStatus | Select-Object AMRunningMode,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated
-```
-
-2. **Check the Operational channel exists:**
-
-```powershell
-$channel = 'Microsoft-Windows-Windows Defender/Operational'
-Get-WinEvent -ListLog $channel
-```
-
-3. **Read recent Defender events:**
-
-```powershell
-Get-WinEvent -FilterHashtable @{LogName=$channel;Id=1000,1001,1116,1117,5007;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 30 |
-    Select-Object TimeCreated,Id,RecordId,Message
-```
-
-4. **Compare start and end times** for a scheduled quick scan. A healthy machine need not have threat detections.
-
-#### What you should see
-
-1000 and 1001 can describe scan start and finish. Review 1116 detection, 1117 action and 5007 settings changes independently.
-
-#### If it goes wrong
-
-Check product mode, channel status and the previous scan window. A missing local event is different from a delayed cloud report.
-
-#### Restore and verify
-
-The inspection is read-only. Preserve protection settings. Store only necessary results in a private report.
-
-#### References
-
-- [Defender Antivirus events](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus)
-- [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker)
-- [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
 
 ### 6.24 AppLocker and App Control decisions
 
@@ -4196,54 +4064,6 @@ Get-WinEvent -FilterHashtable @{
 
 **Reference:** [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker) · [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
 
-#### Prerequisites
-
-Use an application-control lab host with existing approved policies. Do not replace production enforcement.
-
-Prepare the private `$out` folder and [save the original settings](#32-save-settings-before-a-change) in the same session. Use an isolated test environment.
-
-#### Steps
-
-1. **Check services and effective policy:**
-
-```powershell
-Get-Service AppIDSvc,WinDefend -ErrorAction Continue
-Get-AppLockerPolicy -Effective -Xml | Out-File "$out\effective-applocker.xml" -NoClobber
-Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard |
-    Select-Object CodeIntegrityPolicyEnforcementStatus,UsermodeCodeIntegrityPolicyEnforcementStatus
-```
-
-2. **Read Code Integrity events:**
-
-```powershell
-Get-WinEvent -FilterHashtable @{
-    LogName='Microsoft-Windows-CodeIntegrity/Operational'
-    Id=3076,3077,3089,3099
-    StartTime=(Get-Date).AddDays(-1)
-} -MaxEvents 30
-```
-
-3. **Compare an allowed binary and a harmless lab file outside the allow list.** Check AppLocker/EXE and DLL 8003 or MSI and Script 8006 for would-be blocks. 8004/8007 indicate enforced decisions.
-
-4. **Confirm policy application** and any required reboot with the management tool. Keep existing enforcement intact. Avoid changing antivirus protection or enforcing untested rules to manufacture an event.
-
-#### What you should see
-
-For a permitted test, compare the policy, file, user and signing data. Code Integrity 3076 indicates an audit decision and 3077 an enforced block.
-
-#### If it goes wrong
-
-Verify the actual policy version, event family and file type. Confirm whether the host received policy and any required restart occurred.
-
-#### Restore and verify
-
-Return the pilot policy through the same management tool. Verify the original enforcement state. Preserve the policy export under restricted access.
-
-#### References
-
-- [AppLocker logs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/using-event-viewer-with-applocker)
-- [App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/windows-defender-application-control/operations/event-id-explanations)
-
 ### 6.25 BitLocker protection history
 
 **Question:** Is the volume encrypted and actively protected?
@@ -4279,98 +4099,11 @@ foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.RecordCount -gt 0 }
 
 **Reference:** [BitLocker troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/bitlocker-issues-troubleshooting) · [Windows LAPS events](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-event-log)
 
-#### Prerequisites
-
-Use an authorized host with BitLocker tools. Keep recovery keys out of screenshots and exports.
-
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **Inspect BitLocker volumes:**
-
-```powershell
-Get-BitLockerVolume | Select-Object MountPoint,VolumeStatus,ProtectionStatus,EncryptionPercentage
-```
-
-2. **List installed BitLocker channels:**
-
-```powershell
-$logs = Get-WinEvent -ListLog '*BitLocker*' -Force
-$logs | Select-Object LogName,IsEnabled,RecordCount
-```
-
-3. **Read recent events from enabled channels:**
-
-```powershell
-foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.RecordCount -gt 0 }) {
-    Get-WinEvent -LogName $log.LogName -MaxEvents 3 |
-        Select-Object TimeCreated,ProviderName,LogName,Id,RecordId
-}
-```
-
-4. **Compare with maintenance records.** Match volume, boot time and message to an authorized maintenance record. Avoid forcing a recovery or suspending protection.
-
-#### What you should see
-
-Record VolumeStatus and ProtectionStatus together. A fully encrypted volume can have protection suspended during maintenance.
-
-#### If it goes wrong
-
-Check the role or feature, current volume, command rights and exact channel on that build. A disk on another VM has its own event history.
-
-#### Restore and verify
-
-No setting changes required. Retain only the minimal state and timestamps. Escalate an unexplained protection change to the device owner.
-
-#### References
-
-- [BitLocker troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/bitlocker-issues-troubleshooting)
-- [Windows LAPS events](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-event-log)
-
 ### 6.26 Windows LAPS backup and read audits
 
 **Windows LAPS** manages a local administrator password. A processing cycle, a password update and a later retrieval are different operations. The password itself has no place in the evidence.
 
 A local administrator password backup and a directory read are separate actions. Check both without displaying any password.
-
-#### Prerequisites
-
-Use a supported managed endpoint and a test OU containing only lab machines. For AD use delegated rights and the installed LAPS and ActiveDirectory modules.
-
-Record the [starting settings](#32-save-settings-before-a-change) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
-
-#### Steps
-
-Windows LAPS [Local Administrator Password Solution] manages a local account password. Use an updated Windows build with Windows LAPS installed. Separate successful password **backup** on the endpoint from audited **read access** to AD.
-
-1. On the endpoint check **Computer Configuration → Administrative Templates → System → LAPS → Configure password backup directory** and the actual managed policy. A directory backup requires the correct platform setup and permissions. Avoid changing the destination for testing.
-2. Open **Microsoft-Windows-LAPS/Operational**. Run `Invoke-LapsPolicyProcessing` on an approved lab endpoint. Check 10003 processing start, 10004 success or 10005 failure. A successful cycle can leave the password unchanged. On a real update, 10018 reports AD backup and 10029 reports Entra ID backup.
-3. For AD only, check [Directory Service Access and object scope](#63-ad-object-changes-and-access) on the DC. Record the previous OU audit entries. Preview the following with delegated directory audit rights. Select only the lab OU and the group whose access is in scope.
-
-```powershell
-$ou = 'OU=Workstations,OU=Lab,DC=lab,DC=example'
-(Get-Acl -Path "AD:\$ou" -Audit).Audit | Format-List *
-Set-LapsADAuditing -Identity $ou -AuditedPrincipals 'LAB\LabLapsReaders' -AuditType Success -WhatIf
-```
-
-After review, remove `-WhatIf` once. Confirm the relevant inherited entries on the lab computer object. Review 4662 during an already authorized password retrieval, checking actor, property or control right, scope and object. Avoid storing any secret in transcripts or exporting a password. A directory access check does not prove that a secret was decrypted or used for logon. Remove only lab audit entries after comparison. For cloud retrieval inspect the tenant audit trail separately.
-
-#### What you should see
-
-Distinguish cycle success from a new password backup. A qualifying audited AD read can separately produce 4662.
-
-#### If it goes wrong
-
-Check the selected backup directory and actual computer location. An Entra ID backup does not imply an AD DS read event.
-
-#### Restore and verify
-
-Remove only the audit entry introduced for the lab. Confirm inheritance and original directory policy. Keep credentials and raw sensitive attributes out of the results.
-
-#### References
-
-- [BitLocker troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/bitlocker-issues-troubleshooting), [Windows LAPS events](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-event-log), [Set-LapsADAuditing](https://learn.microsoft.com/en-us/powershell/module/laps/set-lapsadauditing)
 
 ### 6.27 Print jobs and queues
 
@@ -4470,92 +4203,11 @@ After the job prints successfully, the spooler deletes the `.SPL` and `.SHD` fil
 
 ---
 
-#### Prerequisites
-
-Use a dedicated test queue. Job titles and usernames can be sensitive.
-
-Record the [starting settings](#32-save-settings-before-a-change) before any change. Use only your own isolated lab. Follow the domain policy owner for managed computers.
-
-#### Steps
-
-1. **Inspect the installed channel first.** If it needs enabling, follow [the channel procedure](#61-choose-a-service-and-check-its-channels). Use your own exact channel name.
-
-2. **Enable PrintService/Operational** on the print server if disabled.
-
-3. **Send a one-page test document** to a permitted queue on the selected print server.
-
-4. **Read the results:**
-
-```powershell
-$logs = Get-WinEvent -ListLog '*PrintService*' -Force
-$logs | Select-Object LogName,IsEnabled,RecordCount
-foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Operational' }) {
-    Get-WinEvent -FilterHashtable @{LogName=$log.LogName;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 15 |
-        Select-Object TimeCreated,Id,ProviderName,RecordId,Message
-}
-```
-
-#### What you should see
-
-Look for a record near the agreed time — event 307 for a completed print job on applicable builds. Match the server, queue, job and submitting user. Review PrintService/Admin for faults.
-
-#### If it goes wrong
-
-Check which server owns the queue and whether printing occurred directly on the client (bypassing the server). Check the spool folder `%SystemRoot%\System32\spool\PRINTERS\` for stuck `.SPL`/`.SHD` files.
-
-#### Restore and verify
-
-Return any temporarily enabled channel to its recorded state. Remove only disposable test output and keep the original job history.
-
-#### References
-
-- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers)
-- [Print spooler](https://learn.microsoft.com/en-us/windows/win32/printdocs/print-spooler)
-
 ### 6.28 Background transfer jobs
 
 **BITS** [Background Intelligent Transfer Service] moves data in jobs that may pause and resume. Use the job identifier to distinguish a retry from a new transfer.
 
 Match job ID, owner and state transitions. A queued transfer may not have finished.
-
-#### Prerequisites
-
-Use an approved internal HTTPS file and a private test folder.
-
-Prepare the private `$out` folder and [save the original settings](#32-save-settings-before-a-change) in the same session. Use an isolated test environment.
-
-#### Steps
-
-Inspect the installed channel first. Follow [the channel procedure](#61-choose-a-service-and-check-its-channels) if it needs enabling. Use your own exact channel name.
-
-| Source | Configure and generate | Look for |
-|---|---|---|
-| BITS [Background Intelligent Transfer Service] | Enable installed Bits-Client/Operational. On a lab client use `Start-BitsTransfer -Source 'https://web01.lab.example/health.txt' -Destination "$out\health.txt" -DisplayName 'HandbookTest'` with an existing trusted internal file | Compare job ID, owner, remote and local names, completion and error messages. `Get-BitsTransfer` shows current jobs for the user. A finished job can disappear. A browser download may use a different service |
-
-```powershell
-$logs = Get-WinEvent -ListLog '*Bits-Client*' -Force
-$logs | Select-Object LogName,IsEnabled,RecordCount
-foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Operational' }) {
-    Get-WinEvent -FilterHashtable @{LogName=$log.LogName;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 15 |
-        Select-Object TimeCreated,Id,ProviderName,RecordId,Message
-}
-```
-
-#### What you should see
-
-Look for a record near the agreed time. Match job ID, owner and state transitions. A queued transfer may not have finished.
-
-#### If it goes wrong
-
-Check network policy, source availability and job owner before assuming a lost event.
-
-#### Restore and verify
-
-Return any temporarily enabled channel to its recorded state. Remove only disposable test output and keep the original job history.
-
-#### References
-
-- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
 
 ### 6.29 Windows Update activity
 
@@ -4592,51 +4244,6 @@ foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Op
 
 **Reference:** [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
 
-#### Prerequisites
-
-Use a planned update window and read-only access to the update history.
-
-Use the same session as [the private output folder setup](#32-save-settings-before-a-change) for `$out`. Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **Inspect installed channels first.** If one needs enabling, follow [the channel procedure](#61-choose-a-service-and-check-its-channels). Use your own exact channel name.
-
-2. **Read WindowsUpdateClient events:**
-
-```powershell
-$logs = Get-WinEvent -ListLog '*WindowsUpdateClient*' -Force
-$logs | Select-Object LogName,IsEnabled,RecordCount
-foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Operational' }) {
-    Get-WinEvent -FilterHashtable @{LogName=$log.LogName;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 15 |
-        Select-Object TimeCreated,Id,ProviderName,RecordId,Message
-}
-```
-
-3. **Convert ETL traces to text** (optional, for deeper inspection):
-
-```powershell
-Get-WindowsUpdateLog -LogPath "$out\WindowsUpdate.log"
-```
-
-4. **Compare** update title, error code, KB and reboot state against installed history.
-
-#### What you should see
-
-Look for a record near the agreed time. System event 19 commonly means installation success, 20 means failure. A scan alone will not produce an installation result.
-
-#### If it goes wrong
-
-Check update source, maintenance window, pending restart and the service on the affected host.
-
-#### Restore and verify
-
-Return any temporarily enabled channel to its recorded state. Remove only disposable test output and keep the original job history.
-
-#### References
-
-- [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
-
 ### 6.30 Hyper-V host and guest events
 
 **Question:** Did the Hyper-V host start, stop, or move a virtual machine?
@@ -4672,56 +4279,6 @@ foreach ($log in $channels | Where-Object { $_.IsEnabled -and $_.LogName -match 
 **Undo:** Restore any temporarily enabled Operational channel. Keep VM power and placement unchanged for this check.
 
 **Reference:** [Hyper-V troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-server/virtualization/troubleshoot-hyper-v-virtual-machine-performance) · [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135) · [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
-
-#### Prerequisites
-
-Use an existing Hyper-V host with read access. For clustered guests also inspect [cluster membership](#631-cluster-membership-and-health).
-
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **List VMs and their states:**
-
-```powershell
-Get-VM | Select-Object Name,Id,State,ComputerName
-```
-
-2. **List Hyper-V channels:**
-
-```powershell
-$channels = Get-WinEvent -ListLog '*Hyper-V*' -Force
-$channels | Select-Object LogName,IsEnabled,RecordCount
-```
-
-3. **Read recent events from enabled VMMS/Worker channels:**
-
-```powershell
-foreach ($log in $channels | Where-Object { $_.IsEnabled -and $_.LogName -match 'VMMS|Worker' -and $_.RecordCount -gt 0 }) {
-    Get-WinEvent -LogName $log.LogName -MaxEvents 3 |
-        Select-Object TimeCreated,LogName,Id,RecordId,Message
-}
-```
-
-4. **Compare with the guest System log** — host and guest logs are separate.
-
-#### What you should see
-
-Follow an already planned VM start by VM ID, host and time. Compare with the guest System log — they are independent.
-
-#### If it goes wrong
-
-Inspect the actual host at the time, including the previous host after migration. A display name is insufficient across hosts.
-
-#### Restore and verify
-
-Restore any temporary Operational channel. Keep VM power and placement unchanged for this check.
-
-#### References
-
-- [Hyper-V troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-server/virtualization/troubleshoot-hyper-v-virtual-machine-performance)
-- [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135)
-- [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
 
 ### 6.31 Cluster membership and health
 
@@ -4760,57 +4317,6 @@ Get-ClusterLog -TimeSpan 15 -UseLocalTime -Destination $out
 
 **Reference:** [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135) · [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
 
-#### Prerequisites
-
-Use an existing Failover Clustering lab with read access and a protected `$out` folder. Use the server's local time offset when reading the cluster log.
-
-Use the same session as [the private output folder setup](#32-save-settings-before-a-change) for `$out`. Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **Check cluster node states:**
-
-```powershell
-Get-ClusterNode | Select-Object Name,State
-Get-ClusterGroup | Select-Object Name,OwnerNode,State
-```
-
-2. **Check for membership change events (1135):**
-
-```powershell
-Get-WinEvent -FilterHashtable @{
-    LogName='System'
-    ProviderName='Microsoft-Windows-FailoverClustering'
-    Id=1135
-    StartTime=(Get-Date).AddDays(-7)
-}
-```
-
-3. **Generate cluster logs for the last 15 minutes:**
-
-```powershell
-Get-ClusterLog -TimeSpan 15 -UseLocalTime -Destination $out
-```
-
-4. **Compare all nodes.** Check network and storage events. Note local time versus UTC.
-
-#### What you should see
-
-A past System 1135 can indicate a membership loss. Match the event, node, cluster log and role owner at that time.
-
-#### If it goes wrong
-
-Read the other nodes and network history. Do not disconnect a node to force a record.
-
-#### Restore and verify
-
-The commands do not move roles. Protect the generated files and verify the current owners with `Get-ClusterGroup`.
-
-#### References
-
-- [cluster event 1135](https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshooting-cluster-event-id-1135)
-- [Get-ClusterLog](https://learn.microsoft.com/en-us/powershell/module/failoverclusters/get-clusterlog)
-
 ### 6.32 Entra Connect Sync operations
 
 **Question:** Did a directory change reach the cloud through sync?
@@ -4843,54 +4349,6 @@ Get-ADSyncScheduler | Format-List SyncCycleEnabled,StagingModeEnabled,NextSyncCy
 **Undo:** No sync settings need changing. Protect run history and leave the schedule intact. Avoid forcing full syncs or changing staging mode for a test.
 
 **Reference:** [Connect Sync operations](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-service-manager-ui-operations)
-
-#### Prerequisites
-
-Use the active synchronization server. Confirm the environment uses Connect Sync before choosing these tools.
-
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **Check the sync service and scheduler:**
-
-```powershell
-Get-Service ADSync
-Get-ADSyncScheduler | Format-List SyncCycleEnabled,StagingModeEnabled,NextSyncCycleStartTimeInUTC
-```
-
-Confirm the active server and configured interval. A staging server normally skips exports. This lab concerns Entra Connect Sync, not the separate Cloud Sync agent.
-
-2. **Discover Application log providers:**
-
-```powershell
-(Get-WinEvent -ListLog Application).ProviderNames |
-    Where-Object { $_ -match 'ADSync|Directory Synchronization|Azure AD Connect' }
-```
-
-Use the returned names in a provider/time filter. Correlate sync engine failures with the Operations record and separate tenant audit history.
-
-3. **Open Synchronization Service Manager → Operations.** Pick a scheduled run. Record the connector, partition, start and end times, run profile and result.
-
-4. **Follow import → synchronization → export.** Inspect changed counts and open the relevant error list for a known test object. Verify the target independently. A successful import proves only the first stage.
-
-5. **Preserve run evidence** before history cleanup. Investigate stale cycles, repeated export failures or a sudden unexpected change in counts.
-
-#### What you should see
-
-Follow one scheduled cycle from connector and run profile to import, synchronization and export results. Verify the change at the destination.
-
-#### If it goes wrong
-
-Identify staging mode and export errors. Distinguish filtering from failed synchronization and from a separate sign-in failure.
-
-#### Restore and verify
-
-No sync settings need changing. Protect run history and leave the schedule intact.
-
-#### References
-
-- [Connect Sync operations](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-service-manager-ui-operations)
 
 ### 6.33 Exchange Server audit and transport logs
 
@@ -4928,56 +4386,6 @@ Get-FrontEndTransportService EX01 | Format-List *ProtocolLog*
 
 **Reference:** [Exchange mailbox auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/mailbox-audit-logging/enable-or-disable) · [admin auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/admin-audit-logging/admin-audit-logging) · [SMTP protocol logging](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/configure-protocol-logging)
 
-#### Prerequisites
-
-Use a supported on-premises Exchange lab and an isolated test mailbox. Replace server and connector examples with approved lab identities.
-
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **Use Exchange Management Shell** on a supported on-premises installation with the appropriate management role. Microsoft 365 uses different audit controls. Administrator commands, mailbox actions and SMTP conversations have different stores. Check the installed cmdlets and saved state before applying anything.
-
-2. **Check current audit settings:**
-
-```powershell
-$mb = 'audit-test@lab.example'
-$rc = 'EX01\LabReceive'
-Get-AdminAuditLogConfig | Format-List AdminAuditLogEnabled,AdminAuditLogCmdlets,AdminAuditLogParameters,AdminAuditLogAgeLimit
-Get-Mailbox $mb | Format-List AuditEnabled,AuditOwner,AuditAdmin,AuditDelegate,AuditLogAgeLimit
-Get-ReceiveConnector -Identity $rc | Format-List Identity,ProtocolLoggingLevel
-Get-TransportService EX01 | Format-List *ProtocolLog*
-Get-FrontEndTransportService EX01 | Format-List *ProtocolLog*
-```
-
-3. **Enable only what you need to test:**
-
-| Source | Setting when approved | Validation |
-|--------|----------------------|------------|
-| Organization admin audit | `Set-AdminAuditLogConfig -AdminAuditLogEnabled $true` | Search `Search-AdminAuditLog` after an approved change |
-| Test mailbox | `Set-Mailbox -Identity $mb -AuditEnabled $true` | Search `Search-MailboxAuditLog` after a permitted action |
-| SMTP protocol | `Set-ReceiveConnector -Identity $rc -ProtocolLoggingLevel Verbose` | Send one test message; compare with message tracking |
-
-4. **Check retention and file sizes** per transport service. Use restricted file inputs for protocol logs and the product's audit search/export for mailbox and admin actions.
-
-#### What you should see
-
-For a selected administrative change, compare cmdlet, target and time. For a connector test, compare the SMTP session and connector with the mail-flow record.
-
-#### If it goes wrong
-
-Check role rights, excluded operations, service, transport layer, configured path and retention. Do not assume cloud audit searches use the same tools.
-
-#### Restore and verify
-
-Restore the recorded mailbox audit flag and connector level for the selected trial. Verify normal mail flow. Review organization-wide settings with the owner first.
-
-#### References
-
-- [Exchange mailbox auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/mailbox-audit-logging/enable-or-disable)
-- [admin auditing](https://learn.microsoft.com/en-us/exchange/policy-and-compliance/admin-audit-logging/admin-audit-logging)
-- [SMTP protocol logging](https://learn.microsoft.com/en-us/exchange/mail-flow/connectors/configure-protocol-logging)
-
 ### 6.34 SQL Server audit and diagnostic files
 
 **Question:** Did a database operation occur as expected?
@@ -4986,7 +4394,7 @@ Restore the recorded mailbox audit flag and connector level for the selected tri
 
 **Turn on:** SQL Server Audit (database-level audit specification) — read-only inspection otherwise.
 
-**Test:** Perform a permitted table read (`SELECT 1 AS HandbookCheck`) on the lab database.
+**Test:** Perform a permitted table read (`SELECT * FROM LabTestTable`) on the lab database — a table audit won't fire for `SELECT 1` since it reads no table.
 
 **Find:**
 
@@ -5008,37 +4416,6 @@ Restore the recorded mailbox audit flag and connector level for the selected tri
 **Undo:** End the temporary session and confirm automatic startup remains off. Retain approved audit files securely.
 
 **Reference:** [SQL Server Audit](https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine) · [Extended Events](https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/quick-start-extended-events-in-sql-server)
-
-#### Prerequisites
-
-Use a test database, management tooling and permission to inspect only the approved audit target.
-
-Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-1. **Use the SQL Server Audit lab** to create a bounded file target, enable both the audit and database specification, perform a permitted table read and query the resulting audit record. Verify the instance and service account's file access. Files ending in `.sqlaudit` require an audit reader. For a Windows Security target separately verify Application Generated, service rights and the target configuration.
-
-2. **For short performance investigations** use SSMS → Management → Extended Events → Sessions → New Session. Choose a new lab name, leave start at server startup off, add `sql_batch_completed` and filter on the dedicated lab database ID. Add the database name and client application actions. Use a protected `event_file` target with a small size and rollover count. Even a short trace can capture query text.
-
-3. **Start the session, execute `SELECT 1 AS HandbookCheck`** in a new batch connected to that database and open Watch Live Data or View Target Data. Verify the database, time and completion record. A query against another database is the negative control. Stop and remove only the lab session. A stopped session can leave files. Apply the agreed retention policy. Use an Extended Events reader for `.xel`. Keep the independent security audit enabled.
-
-#### What you should see
-
-Compare the database, user, operation, UTC time and result in the audit file. A completed batch belongs to the separate diagnostic session.
-
-#### If it goes wrong
-
-Check the audit destination, database specification, action group, enabled state and file permissions of the SQL Server service.
-
-#### Restore and verify
-
-End the temporary session and confirm automatic startup remains off. Follow the database exercise cleanup. Retain approved audit files securely.
-
-#### References
-
-- [SQL Server Audit](https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine)
-- [Extended Events](https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/quick-start-extended-events-in-sql-server)
 
 ### 6.35 Windows Error Reporting
 
@@ -5073,45 +4450,6 @@ Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1002;StartTim
 
 **Reference:** [Windows Error Reporting](https://learn.microsoft.com/en-us/windows/win32/wer/windows-error-reporting) · [Event 1000](https://learn.microsoft.com/en-us/windows/win32/wer/event-1000)
 
-#### Prerequisites
-
-Use a lab endpoint with local administrator access. Do not collect crash reports containing personal data or customer content.
-
-#### Steps
-
-1. **Inspect installed WER channels:**
-
-```powershell
-Get-WinEvent -ListLog '*Windows Error Reporting*','*Application Error*' -Force |
-    Select-Object LogName,IsEnabled,RecordCount
-```
-
-2. **Check Application log for crash/hang events:**
-
-```powershell
-Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001,1002;StartTime=(Get-Date).AddHours(-1)} |
-    Select-Object TimeCreated,ProviderName,Id,Message
-```
-
-3. **Check WER metadata** in `%ProgramData%\Microsoft\Windows\WER\` and `%LocalAppData%\CrashDumps\` for report cab files. Do not extract or share crash dumps containing sensitive memory.
-
-#### What you should see
-
-Application Error 1000 records the faulting module, exception code, and offset. WER reports may be queued for Microsoft but are not automatically sent in an isolated lab.
-
-#### If it goes wrong
-
-Check WER service state, consent settings, and whether crash reporting is disabled by Group Policy.
-
-#### Restore and verify
-
-No settings need changing. Keep crash dumps private with a deletion date.
-
-#### References
-
-- [Windows Error Reporting](https://learn.microsoft.com/en-us/windows/win32/wer/windows-error-reporting)
-- [Event 1000](https://learn.microsoft.com/en-us/windows/win32/wer/event-1000)
-
 ### 6.36 Application Compatibility
 
 **Question:** Did Windows apply a compatibility shim or block an application?
@@ -5143,40 +4481,6 @@ Get-WinEvent -FilterHashtable @{LogName='Application-Experience';StartTime=(Get-
 **Undo:** No settings need changing. Preserve existing compatibility fixes.
 
 **Reference:** [Application Compatibility](https://learn.microsoft.com/en-us/windows/application-management/application-compatibility) · [Application Experience](https://learn.microsoft.com/en-us/windows/win32/wer/app-experience)
-
-#### Prerequisites
-
-Use a lab endpoint with Application Compatibility telemetry enabled. Do not remove production compatibility fixes.
-
-#### Steps
-
-1. **Inspect installed channels:**
-
-```powershell
-Get-WinEvent -ListLog '*AppCompat*','*Compatibility*' -Force |
-    Select-Object LogName,IsEnabled,RecordCount
-```
-
-2. **Run an application known to have compatibility behavior.** Check for AppCompat events in `Applications and Services Logs → Microsoft → Windows → Application-Experience` or `Application-Compatibility`.
-
-3. **Review the Compatibility Administrator database** (`sdbinst.exe`) for installed shims on the lab machine only.
-
-#### What you should see
-
-AppCompat events identify the application, shim applied, and block reason. A compatibility block does not indicate malware.
-
-#### If it goes wrong
-
-Check whether the Application Experience service is running and whether compatibility telemetry is enabled.
-
-#### Restore and verify
-
-No settings need changing. Preserve existing compatibility fixes.
-
-#### References
-
-- [Application Compatibility](https://learn.microsoft.com/en-us/windows/application-management/application-compatibility)
-- [Application Experience](https://learn.microsoft.com/en-us/windows/win32/wer/app-experience)
 
 ### 6.37 Windows Hello for Business
 
@@ -5212,40 +4516,6 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624;StartTime=(Get-Date).
 
 **Reference:** [Windows Hello for Business](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-identity-verification) · [HelloForBusiness event channel](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-event-channel)
 
-#### Prerequisites
-
-Use a domain-joined Windows 11 or Server 2022 lab machine with Windows Hello for Business configured. Do not provision real user biometric data.
-
-#### Steps
-
-1. **Inspect installed channels:**
-
-```powershell
-Get-WinEvent -ListLog '*HelloForBusiness*','*Microsoft-Windows-User Device Registration*' -Force |
-    Select-Object LogName,IsEnabled,RecordCount
-```
-
-2. **Perform a Windows Hello for Business sign-in or PIN setup** on the lab machine.
-
-3. **Compare with Security 4624** on the same machine to correlate Hello authentication with logon session creation.
-
-#### What you should see
-
-HelloForBusiness events record PIN setup, biometric enrollment, and sign-in attempts. A successful Hello sign-in may not produce a traditional Kerberos TGT if cloud trust is used.
-
-#### If it goes wrong
-
-Check device registration state, Hello for Business policy, and whether the machine is hybrid-joined.
-
-#### Restore and verify
-
-No settings need changing. Remove only lab test biometric or PIN data.
-
-#### References
-
-- [Windows Hello for Business](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-identity-verification)
-- [HelloForBusiness event channel](https://learn.microsoft.com/en-us/windows/access-protection/hello-for-business/hello-event-channel)
-
 ### 6.38 Windows Time Service
 
 **Question:** Is the computer clock synchronized, or was it manually changed?
@@ -5279,42 +4549,6 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4616;StartTime=(Get-Date).
 **Undo:** No settings need changing. Do not change a domain controller's clock to generate events.
 
 **Reference:** [Windows Time Service](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-top-level) · [Event 4616](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616)
-
-#### Prerequisites
-
-Use a domain member or standalone lab machine. Do not change a domain controller's clock to generate events.
-
-#### Steps
-
-1. **Inspect time service channels and status:**
-
-```powershell
-Get-WinEvent -ListLog '*Time-Service*','*W32Time*' -Force |
-    Select-Object LogName,IsEnabled,RecordCount
-w32tm.exe /query /status
-w32tm.exe /query /peers
-```
-
-2. **Compare `Get-Date` output with `w32tm /query /status`.** Record the last successful sync time and source.
-
-3. **Check Security 4616** for manual time adjustments. A time change can reorder events or produce apparent negative delivery delay.
-
-#### What you should see
-
-Time-Service events record sync success/failure, source, and offset. Security 4616 records manual time changes with previous and new UTC time.
-
-#### If it goes wrong
-
-Check time source, NTP ports (123), and whether the domain hierarchy is providing time. A VM can sync from the host instead of the domain.
-
-#### Restore and verify
-
-No settings need changing. Keep the approved time source.
-
-#### References
-
-- [Windows Time Service](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-top-level)
-- [Event 4616](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4616)
 
 #### Check your understanding of Part 6
 
@@ -6416,35 +5650,29 @@ Write one sentence describing what the records establish and one describing what
 **Find:**
 
 ```powershell
-# On the source: last Security event
-$sourceLast = Get-WinEvent -FilterHashtable @{LogName='Security'} -MaxEvents 1 |
-    Select-Object TimeCreated,RecordId,MachineName
-
-# On the collector: same event in ForwardedEvents
-$collectorLast = Get-WinEvent -FilterHashtable @{LogName='ForwardedEvents'} -MaxEvents 1 |
-    Select-Object TimeCreated,RecordId,MachineName
+# Run on the collector: check each source computer by name
+foreach ($pc in 'DC01.lab.example','FS01.lab.example') {
+    $last = Get-WinEvent -LogName ForwardedEvents -FilterXPath "*[System[Computer='$pc']]" -MaxEvents 1 -ErrorAction SilentlyContinue
+    [pscustomobject]@{
+        Computer = $pc
+        LastSeen = $last.TimeCreated
+    }
+}
 ```
 
-| Check | What it proves | What it does NOT prove |
-|-------|---------------|------------------------|
-| Source has recent events | The source is generating logs | That logs are being collected |
-| Collector has matching events | Delivery is working at least sometimes | That ALL events are delivered |
-| Source last event newer than collector | A gap exists in delivery | The exact cause (network, agent, subscription) |
+| Result | Meaning |
+|--------|---------|
+| Recent LastSeen | Computer is still sending logs |
+| Old LastSeen | Check this computer — delivery may have stopped |
+| Empty / no results | Check this computer — no events forwarded recently |
 
-**Proves:** Whether a source has stopped delivering logs to the collector.
-
-**Does not prove:** The root cause (could be network, subscription expiry, agent stopped, clock skew).
-
-**Undo:** No settings changed. Restore any temporary filters after testing.
-
-**Reference:** [Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection)
+An old or empty time means "check this computer", not proof that it stopped. It could be network, subscription expiry, agent stopped, clock skew, or the source simply had no events.
 
 **Steps:**
 
-1. **On the source**, record the time and ID of the most recent Security event.
-2. **On the collector**, search ForwardedEvents for that same event (match MachineName, ProviderName, Id, TimeCreated).
-3. **If not found**, check: subscription runtime status (`wecutil.exe gr <subscription>`), source enrollment, firewall (5985/5986), and whether the source log was cleared or full (1102, 1104).
-4. **Repeat** with a fresh test event after fixing the first gap.
+1. **On the collector**, run the per-computer check above for each source.
+2. **If a computer is old or empty**, check: subscription runtime status (`wecutil.exe gr <subscription>`), source enrollment, firewall (5985/5986), and whether the source log was cleared or full (1102, 1104).
+3. **Repeat** with a fresh test event after fixing the first gap.
 
 ---
 
@@ -6469,18 +5697,19 @@ Result: 4728 at 10:15:02 UTC, TargetSid = Domain Admins group, MemberSid = S-1-5
 
 **Step 2: Identify who made the change**
 
-In the 4728 XML, SubjectUserName = "lab-admin", SubjectLogonId = 0x3e7.
+In the 4728 XML, SubjectUserName = "lab-admin", SubjectLogonId = 0x8a42.
 
 **Step 3: Correlate with the admin's logon**
 
 Search for 4624 with matching SubjectLogonId on DC01:
 
 ```powershell
-Get-WinEvent -FilterHashtable @{
-    LogName='Security'
-    Id=4624
-    StartTime=(Get-Date).AddHours(-1)
-} | Where-Object { $_.ToXml() -contains '0x3e7' } |
+$id = '0x8a42'   # SubjectLogonId from your 4728
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624;StartTime=(Get-Date).AddHours(-8)} |
+    Where-Object {
+        ([xml]$_.ToXml()).Event.EventData.Data |
+            Where-Object { $_.Name -eq 'TargetLogonId' -and $_.'#text' -eq $id }
+    } |
     Select-Object TimeCreated,Id,Message
 ```
 
