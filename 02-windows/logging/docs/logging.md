@@ -4368,23 +4368,15 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 
 ### 6.29 Windows Update activity
 
-Finding an update, downloading it and installing it are separate stages. A pending restart may leave an installed update waiting to take effect.
+**Question:** Did Windows Update scan, download, or install an update?
 
-Compare the update identifier, result and time with installed history. A scan need not install anything.
+**Machine:** The endpoint where updates are managed.
 
-#### Prerequisites
+**Turn on:** No policy needed — `WindowsUpdateClient/Operational` and `System` (events 19/20) are typically already enabled.
 
-Use a planned update window and read-only access to the update history.
+**Test:** Observe a scheduled scan or update. Compare update identifier, result and time with installed history.
 
-Use the same session as [the private output folder setup](#32-save-settings-before-a-change) for `$out`. Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
-
-#### Steps
-
-Inspect the installed channel first. Follow [the channel procedure](#61-choose-a-service-and-check-its-channels) if it needs enabling. Use your own exact channel name.
-
-| Source | Configure and generate | Look for |
-|---|---|---|
-| Windows Update | Check WindowsUpdateClient/Operational and the WindowsUpdateClient provider in System. Observe a scheduled scan or update. Use `Get-WindowsUpdateLog -LogPath "$out\WindowsUpdate.log"` for a point-in-time conversion of existing ETL traces | Compare update title, error code, KB and reboot state. System 19/20 commonly represent installation success/failure. A scan alone will not produce an installation result. Regenerate the text log for later activity |
+**Find:**
 
 ```powershell
 $logs = Get-WinEvent -ListLog '*WindowsUpdateClient*' -Force
@@ -4395,9 +4387,52 @@ foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Op
 }
 ```
 
+| Concept | Meaning |
+|---------|---------|
+| Scan | Windows checks for updates (no installation result) |
+| Install | Update actually installed (System 19 = success, 20 = failure) |
+| Pending restart | Installed but not yet active |
+
+**Proves:** Windows Update activity happened at this time. A scan alone does not prove installation.
+
+**Does not prove:** The update was applied successfully without a restart, or that the update fixed a specific issue.
+
+**Undo:** Return any temporarily enabled channel to its recorded state. Remove only disposable test output; keep the original job history.
+
+**Reference:** [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
+
+#### Prerequisites
+
+Use a planned update window and read-only access to the update history.
+
+Use the same session as [the private output folder setup](#32-save-settings-before-a-change) for `$out`. Start with read access. Keep the service settings and any exports private. Only run optional changes in an isolated practice environment.
+
+#### Steps
+
+1. **Inspect installed channels first.** If one needs enabling, follow [the channel procedure](#61-choose-a-service-and-check-its-channels). Use your own exact channel name.
+
+2. **Read WindowsUpdateClient events:**
+
+```powershell
+$logs = Get-WinEvent -ListLog '*WindowsUpdateClient*' -Force
+$logs | Select-Object LogName,IsEnabled,RecordCount
+foreach ($log in $logs | Where-Object { $_.IsEnabled -and $_.LogName -like '*/Operational' }) {
+    Get-WinEvent -FilterHashtable @{LogName=$log.LogName;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 15 |
+        Select-Object TimeCreated,Id,ProviderName,RecordId,Message
+}
+```
+
+3. **Convert ETL traces to text** (optional, for deeper inspection):
+
+```powershell
+Get-WindowsUpdateLog -LogPath "$out\WindowsUpdate.log"
+```
+
+4. **Compare** update title, error code, KB and reboot state against installed history.
+
 #### What you should see
 
-Look for a record near the agreed time. Compare the update identifier, result and time with installed history. A scan need not install anything.
+Look for a record near the agreed time. System event 19 commonly means installation success, 20 means failure. A scan alone will not produce an installation result.
 
 #### If it goes wrong
 
@@ -4409,7 +4444,7 @@ Return any temporarily enabled channel to its recorded state. Remove only dispos
 
 #### References
 
-- [Printing events](https://learn.microsoft.com/en-us/answers/questions/4249740/how-to-get-print-start-and-end-time) (community example, Microsoft Answers), [BITS](https://learn.microsoft.com/en-us/windows/win32/bits/about-bits), [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
+- [Get-WindowsUpdateLog](https://learn.microsoft.com/en-us/powershell/module/windowsupdate/get-windowsupdatelog)
 
 ### 6.30 Hyper-V host and guest events
 
