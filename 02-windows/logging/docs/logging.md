@@ -87,6 +87,59 @@ Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624;StartTime=(Get-Date).
 
 ---
 
+## Basic Concepts: Read First if You Are New to Windows Logging
+
+**Skip this section if you already know:** what a provider, channel, event ID, and record ID are in Windows. Go straight to [Part 1 Understand](#part-1-understand).
+
+**Read this section if:** you are new to Windows logging. It explains the core terms used throughout the book in one place. Parts 1–8 assume you know these ideas.
+
+### What Windows records
+
+Windows does not record everything you do. Each program, service, or driver decides what it can report. Windows calls each reported occurrence an **event**. The saved details of an event are called a **record**. People often call both an "event."
+
+One action can leave several records on different computers. For example, when you open a file on a file server:
+
+- Your computer may record that you signed in.
+- The file server may record that you accessed the file.
+- A domain controller may record that your credentials were checked.
+
+### Who reports an event
+
+A **provider** is the component that describes and writes events. For example, Service Control Manager reports when services start or stop. Microsoft-Windows-Security-Auditing reports security decisions such as sign-ins. The provider name appears on every record and tells you which component produced it.
+
+### Where events are stored
+
+A **channel** is a named destination for events. It works like one notebook. Several providers can share one channel. Common channels include:
+
+- **System** — operating system, service, and driver reports
+- **Security** — selected security decisions such as sign-ins and account changes
+- **Application** — reports from programs
+- **Setup** — installation and changes to Windows components
+- **Forwarded Events** — selected copies received from other computers
+
+### Event ID vs Record ID
+
+These two numbers are easy to confuse but mean different things:
+
+| Number | What it identifies | Example |
+|--------|-------------------|---------|
+| Event ID | The **kind** of event | 4624 means "an account was successfully logged on." The same Event ID can appear thousands of times. |
+| Record ID | **One occurrence** in this log's history | Record 812 in PC01's System log identifies this specific saved entry. Another computer can also have a record numbered 812. |
+
+Always use **provider + event ID + channel** together to identify an event definition. Use **computer + channel + record ID** to find one specific occurrence again.
+
+### What you can prove from one record
+
+A single event record proves that Windows reported something at a specific time. It does not prove:
+
+- What happened before or after the event.
+- Who was physically at the keyboard.
+- That an attack occurred or did not occur.
+
+Look at multiple records together, across computers when needed, to build a fuller picture.
+
+---
+
 ## Part 1 Understand
 
 [1.1 One record](#11-what-a-log-records) · [1.2 Who writes it](#12-how-windows-writes-logs) · [1.3 Categories](#13-how-windows-groups-events) · [1.4 Fields](#14-read-the-parts-of-one-event)
@@ -374,6 +427,10 @@ Some readers show a warning that the description cannot be found. The viewing ma
 **Answer.** No. Look for evidence about that job and the device.
 
 [Back to contents](#contents)
+
+---
+
+**Next:** You now know what a record means. In Part 2, you will find one on your own computer, compare three views of that same entry, and learn how to save it.
 
 ## Part 2 Read
 
@@ -5355,6 +5412,10 @@ No settings need changing. Keep the approved time source.
 
 [Back to contents](#contents)
 
+---
+
+**Next:** You have seen how to set up auditing for individual services. In Part 7, you will look up event IDs and settings to interpret what you find in your own logs.
+
 ## Part 7 Look up
 
 Use these tables after choosing the question and machine. A number by itself cannot identify a record across all providers.
@@ -6132,6 +6193,10 @@ Keep one original record, a comparison action, effective settings and any cleanu
 
 [Back to contents](#contents)
 
+---
+
+**Next:** You can look up any event ID and find its settings. In Part 8, you will use that knowledge to investigate a real case from start to finish.
+
 ## Part 8 Investigate
 
 Return to the sign-in in section 1.4. Can you connect that session to a network share? Start by matching computer, session and time. Separate the request for access from actual use of a file. Then work through a missing event and check your conclusions.
@@ -6539,6 +6604,10 @@ The records prove: jdoe was added to Domain Admins by lab-admin at 10:15:02 UTC 
 **For each detection:** Confirm at the source first. Then check the collector. Then verify the field survived parsing. Then decide if it's a real incident or a false positive.
 
 **Reference:** [Find the first missing event](#82-find-the-first-missing-event) · [Windows detection cases](../../detections/docs/01-catalogue.md) · [Event sequences](../../detections/docs/02-event-sequences.md)
+
+---
+
+**Next:** You have read through all eight parts. The Glossary defines the key terms used throughout this book. Use it to refresh your memory on any term.
 
 ## Glossary
 
