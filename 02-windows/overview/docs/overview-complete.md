@@ -12,6 +12,21 @@
 
 Build a Windows Server 2022 and Windows 11 lab in stages. Start with a local sign-in and a process event. Then trace one user's request across a domain controller, a file server and a log collector.
 
+## On-premises identity and system learning path
+
+Complete these books in order; the cloud/hybrid material already present in the repository is separate and not needed.
+
+1. [Windows internals](../../internals/docs/internals-complete.md) — processes, kernel, memory, system calls and security.
+2. [Accounts and permissions](../../accounts/docs/accounts-complete.md) — local SAM, domain accounts, machine/service accounts, groups, SIDs, tokens and rights.
+3. [Services](../../services/docs/services-complete.md) and [scheduled tasks](../../scheduled-tasks/docs/scheduled-tasks-complete.md) — background work, SCM, startup and identity.
+4. [Networking](../../networking/docs/networking.md) and [AD DS](../../active-directory/docs/active-directory-complete.md) — DNS, domain join, directory storage, replication, Group Policy and recovery.
+5. [Authentication](../../authentication/docs/authentication-complete.md) — LSA, sign-in, token creation, Kerberos, NTLM, LDAP, RDP and network access.
+6. [AD CS](../../certificates/docs/certificates-complete.md) — certificates, enrollment, TLS, trust, auditing and PKI operation.
+7. [AD FS](../../ad-fs/docs/ad-fs-complete.md) — federation, claims, relying parties, SAML/OIDC, farm and proxy operations.
+8. [Logging](../../logging/docs/logging.md), [collection](../../collection/docs/collection-complete.md), [security](../../security/docs/security-complete.md) and [recovery](../../recovery/docs/recovery-complete.md) — prove each stage with evidence.
+
+The AD DS, AD CS and AD FS books use the same domain and lab network. Prefer the existing shared topology in the overview, with optional PKI and second farm nodes only when completing those separate exercises. Each book remains a draft pending execution in the Windows lab.
+
 ## Reading order
 
 - **One computer** — start with [server basics](../../basics/docs/01-server-basics.md), [PowerShell from your first command](../../powershell/docs/powershell-complete.md) and [event logging](../../logging/docs/logging.md#21-find-your-first-windows-event). The first Registry and task exercises also work on one machine.
@@ -64,7 +79,7 @@ The examples use an isolated network and disposable identities. Review commands 
 | # | Guide | What you will do | Status |
 |---|---|---|---|
 | 17 | [Host protection and recovery](../../security/docs/security-complete.md) | Pilot endpoint controls, preserve investigation evidence and test an independent restore. | draft |
-| 18 | [Additional server roles and cloud identity](../../server-roles/docs/server-roles-complete.md) | Follow the request and identity across IIS, RADIUS, file services and a hybrid directory. | draft |
+| 18 | [Additional server roles (cloud material optional)](../../server-roles/docs/server-roles-complete.md) | Follow the request and identity across IIS, RADIUS and file services; defer hybrid directory exercises. | draft |
 | 19 | [Investigation workbook](../../labs/docs/labs-complete.md) | Test a complete workflow from an authorized action to its local event, collected copy and detection. | draft |
 
 ## Related
@@ -92,7 +107,7 @@ On one machine work through (1) architecture, (2) event XML and basic auditing, 
 
 Build the network in stages with (6) DNS and DHCP, (7) the directory, (8) Group Policy and object auditing, (9) sign-in protocols, (10) Sysmon, (11) certificates, (12) federation, (13) other server roles and (14) host protection. Revisit parts 10, 11 and 18 after installing **each** role. Check new log sources before enabling a collector.
 
-Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid identity and (19) recovery and performance. A licensing or server requirement can make an exercise a design review. Record that limit in the sheet. Use invented records when the activity would be unsafe or change a real account. Keep real results, tokens, logs and passwords out of the repository.
+Then practice (15) collection, (16) detections, (17) investigations, (19) recovery and performance; (18) hybrid identity is optional follow-up outside this on-premises sequence. A licensing or server requirement can make an exercise a design review. Record that limit in the sheet. Use invented records when the activity would be unsafe or change a real account. Keep real results, tokens, logs and passwords out of the repository.
 
 ## What to record for each module
 
@@ -241,7 +256,7 @@ Then practice (15) collection, (16) detections, (17) investigations, (18) hybrid
 | 59 | Digital evidence | [Investigation guide](../../forensics/docs/forensics-complete.md) | Build a timeline retaining original time, host, source and confidence |
 | 60 | Investigation tools | [Investigation guide](../../forensics/docs/forensics-complete.md) · [Workbook](../../labs/docs/labs-complete.md) | Document collection scope, tool version, file integrity, analysis copy and unanswered questions |
 
-## Part 16 · Hybrid identity and cloud services
+## Part 16 · Optional hybrid identity and cloud services (outside the on-premises course)
 
 | Module | Topic | Lessons | Evidence to collect |
 |---|---|---|---|

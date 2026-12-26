@@ -1,42 +1,462 @@
-# AD FS and Federation Services: Complete Guide
+# Active Directory Federation Services — From Scratch to Federation Operations
 
-> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
+**On-premises identity book 3 of 3** · Windows Server 2022/2025 · 26 December 2026  
+**Prerequisites:** [AD DS](../../active-directory/docs/active-directory-complete.md) and [AD CS](../../certificates/docs/certificates-complete.md).  
+**Status:** proposed isolated lab and engineering guide; no live federation farm or application was deployed or tested.
 
-This chapter provides a complete guide to Active Directory Federation Services (AD FS), from fundamentals through federation protocols, settings, protection, logging, and certificate management. Learn how to trace federation from an application request through credential validation and token issuance.
+AD FS is important for understanding and operating existing on-premises federation. This course uses it for application federation only; do not install it unless a supported application and operational requirement justify it.
+
+## 1. Why federation exists
+
+A web application needs to authenticate employees. Creating a second password database in every application duplicates identity, password reset and access administration. Federation lets the application trust an identity provider's cryptographically protected assertion about the user instead.
+
+**Example:** Priya is an AD domain user. She visits the Finance web app. Instead of asking Finance to validate her AD password directly, the application redirects the browser to the federation service. AD FS authenticates Priya against configured authentication providers, applies policy, and returns a signed token to the application. The application validates that token and decides access.
+
+| Term | Meaning |
+|---|---|
+| Identity provider (IdP) | Authenticates users and supplies identity claims |
+| Security token service (STS) | Service that issues security tokens |
+| Service provider (SP) | Common SAML term for the application receiving an assertion |
+| Relying party (RP) | Application or service trusting the token issuer |
+| Claim | Statement about an identity, e.g. subject or department |
+| Federation trust | Configuration describing issuer, recipients, keys, identifiers, endpoints and policy |
+| Single sign-on (SSO) | Reusing an established authenticated session for supported applications |
+| Metadata | Machine-readable descriptions of federation identity, endpoints and public keys |
+| Assertion/token | Structured representation of identity/authentication/authorization information, protected as required |
+
+Federation does not share the user's password with the target app. SSO does not automatically grant the app permissions. A configured trust alone does not establish that the relying application accepts every token or authorizes every authenticated user.
+
+## 2. AD DS vs AD FS vs AD CS
+
+| Technology | Main job | Protocols/output |
+|---|---|---|
+| AD DS | Directory, domain logon and authentication | LDAP, Kerberos, NTLM, domain accounts |
+| AD FS | Federation server using configured identity and authentication providers | SAML, WS-Federation, OAuth/OIDC and applicable WS-Trust endpoints |
+| AD CS | Certificates and PKI | Certificate issuance, enrollment/revocation |
+
+AD FS is not a DC. It runs on separate supported Windows servers. AD DS may authenticate the identity or supply attributes; AD FS transforms that information into a token suitable for the application.
+
+## 3. Protocols and token anatomy
+
+### 3.1 SAML 2.0
+
+Security Assertion Markup Language is XML-based federation. Common browser SSO involves a SAML authentication request and signed response/assertion.
+
+```text
+1. Browser -> application (SP)
+2. Application -> browser redirects to IdP with AuthnRequest
+3. Browser -> AD FS /adfs/ls/ endpoint
+4. AD FS -> authenticates user, checks access policy and constructs claims
+5. Browser <- SAML response
+6. Browser -> SP Assertion Consumer Service (ACS)
+7. SP -> verifies signature, issuer, destination, audience, times, request correlation
+8. SP -> local app session and authorization
+```
+
+Important fields: Issuer, Subject/NameID, AudienceRestriction, Conditions, NotBefore/NotOnOrAfter, InResponseTo (when applicable), Destination, attributes and signature. ACS URL is the application's endpoint for receiving the SAML response. Entity ID identifies the party, and is not necessarily a browsable URL.
+
+Validate signatures over the correct assertion/response according to the agreed profile, and reject unexpected issuer, audience, response destination, expired/replayed response or invalid request correlation. Use established libraries rather than handwritten XML signature validation.
+
+### 3.2 WS-Federation and WS-Trust
+
+WS-Federation supports federated browser sign-in, with parameters such as realm (application identifier), reply endpoint and sign-in request. WS-Trust uses SOAP-based exchanges for supported clients and services. These protocols are distinct from SAML-P even when they carry an assertion of a similar format. Enable only needed endpoints; evaluate legacy application dependencies before removal.
+
+### 3.3 OAuth 2.0 and OpenID Connect
+
+OAuth is primarily authorization for API access; OpenID Connect (OIDC) adds authentication semantics and ID tokens.
+
+| Item | Purpose |
+|---|---|
+| Authorization code | Short-lived code exchanged at token endpoint |
+| Access token | Presented to API/resource, audience-specific |
+| ID token | Intended for the client application to identify authentication result |
+| Refresh token | Used when supported to obtain new tokens; highly sensitive |
+| Client ID | Identifies registered application |
+| Redirect URI | Approved callback address |
+| Scope | Requested access scope or OIDC identity information |
+| PKCE | Proof Key for Code Exchange: binds code exchange to initial client request |
+| state / nonce | Correlation and replay/request protection in applicable flows |
+
+```text
+Browser/client -> authorization endpoint (client ID, redirect URI, scope, state,
+                                     nonce as appropriate, PKCE challenge)
+               <- authorized redirect carrying code
+Client         -> token endpoint (code, PKCE verifier, client auth if required)
+               <- tokens
+Client         -> API using access token
+API            -> validates issuer, signature, audience, expiry and authorization
+```
+
+AD FS supports PKCE for authorization code flow from Windows Server 2019; use a maintained compatible client library and documented AD FS endpoints. Public clients must not hold secrets intended for confidential applications. An ID token is not an API access token. A JWT is a representation, typically encoded header/payload and signature; decoding is not signature verification. Never paste actual tokens into public decoder sites or logs.
+
+## 4. Federation infrastructure and component communication
+
+```text
+External browser -> public DNS / external LB -> WAP (perimeter)
+                                             -> AD FS service / internal LB
+Internal browser -> internal DNS ------------------^
+                                                       |
+                               AD FS -> AD DS (user auth, attributes)
+                                     -> farm configuration DB
+                                     -> configured authentication providers
+                                     -> certificates/signing keys
+                                                       |
+                               Browser returns token to relying application
+```
+
+| Component | Responsibility |
+|---|---|
+| Federation service name | Stable client-facing HTTPS name e.g. fs.lab.example |
+| Federation nodes | Run AD FS service and process authentication/token requests |
+| WID | Windows Internal Database configuration store; WID farm uses primary/secondary configuration replication |
+| SQL configuration store | Alternative supported design for selected scale/features |
+| Service account/gMSA | Runs federation service and requires narrowly scoped rights |
+| DKM | Distributed Key Manager; protected AD containers help secure automatically managed signing/decryption secrets |
+| Web Application Proxy (WAP) | Perimeter reverse proxy for supported federation and application publishing |
+| Load balancer | Routes healthy traffic among deployed nodes; does not issue tokens |
+| AD DS | Identity and authentication infrastructure |
+| PKI | TLS and any configured additional certificate trust |
+
+WID configuration replication is not AD DS replication. The CA's database is not the AD FS configuration database. WAP is not another federation token issuer: it forwards appropriate requests to the internal federation farm.
+
+### 4.1 Certificates
+
+| Certificate | Function |
+|---|---|
+| TLS/SSL | Secures HTTPS endpoint and service name; private key required |
+| Service communications | Used for appropriate service identity/communication configuration |
+| Token-signing | Signs issued tokens; relying parties trust the public certificate/key |
+| Token-decrypting | Decrypts tokens encrypted to AD FS where applicable |
+| RP encryption certificate | Encrypts tokens for a relying party when configured; AD FS needs RP's public key |
+
+TLS certificate renewal does not automatically update all relying parties' token-signing trust. Signing certificate rollover does not change TLS SAN. Protect private keys, review metadata refresh and allow supported rollover overlap.
+
+## 5. Build a single-node federation farm
+
+### 5.1 Lab plan
+
+| Machine | Role/address |
+|---|---|
+| DC01/DC02 | 10.10.10.10/.11, AD infrastructure |
+| CA01 | 10.10.10.30, isolated lab CA from Book 2 |
+| ADFS01 | 10.10.10.40, domain-joined Windows Server |
+| ADFS02 | 10.10.10.41, optional second node |
+| WAP01 | Optional isolated perimeter host |
+| APP01 | 10.10.10.60, separate compatible test application |
+| CL01 | 10.10.10.21 (initial static; or DHCP), browser test client |
+
+Federation service name fs.lab.example, separate from ADFS01's computer name. Internal DNS A record points fs to ADFS01 in single-node lab, or load balancer VIP in farm. Use a valid TLS certificate with SAN fs.lab.example, appropriate server-authentication purpose, private key in Local Computer Personal store, trusted chain. Check the current certificate requirements for any additional names/features. Book 2 provides enrollment stages. Do not select a certificate by a guessed thumbprint; confirm identity, expiration, purpose and key association.
+
+Common flows: browser/WAP to federation HTTPS on TCP 443; federation nodes to required AD DS/DNS/time/RPC services and SQL where chosen; partner metadata/CRL endpoints as designed. Some certificate-authentication configurations require additional endpoints/ports; consult actual feature requirements. Do not expose DCs, SQL or internal AD FS nodes directly to internet clients.
+
+### 5.2 Prepare service identity
+
+Prefer a supported gMSA. Create KDS root key only when needed under approved forest setup, and allow documented replication convergence (up to 10 hours). Book 1 explains this. Use a dedicated allowed-host group and register only the appropriate SPN(s) using the supported AD FS deployment process. Inspect existing service principal ownership beforehand.
+
+```powershell
+# On authorized AD management host; existing lab forest
+$base = (Get-ADDomain).DistinguishedName
+New-ADGroup -Name 'GG-ADFS-Hosts' -GroupScope Global -GroupCategory Security `
+ -Path "OU=Groups,OU=Lab,$base"
+Add-ADGroupMember 'GG-ADFS-Hosts' -Members (Get-ADComputer ADFS01)
+New-ADServiceAccount -Name 'svcAdfs' -DNSHostName 'fs.lab.example' `
+ -PrincipalsAllowedToRetrieveManagedPassword 'GG-ADFS-Hosts'
+setspn -Q HOST/fs.lab.example
+```
+
+Verify that no unrelated service owns the federation SPN; use documented setup to configure correct SPN, not duplicate it. On ADFS01, confirm group membership refresh and gMSA eligibility with supported AD management tools where necessary. A gMSA does not need a manually specified password.
+
+### 5.3 GUI install
+
+Server Manager → Add Roles and Features → Active Directory Federation Services → Install. Post-deployment Configuration Wizard → Create first federation server in a federation server farm → authorized administrative credentials → select valid SSL certificate → federation service name and display name → supported gMSA → create WID database for this lab → review prerequisites → Configure.
+
+First farm creation may require privileged domain preparation. Delegated installation is available through documented AD preparation workflows. Don't run daily farm administration with Enterprise Admin credentials.
+
+### 5.4 PowerShell alternative
+
+```powershell
+Install-WindowsFeature ADFS-Federation -IncludeManagementTools
+Get-ChildItem Cert:\LocalMachine\My |
+ Select-Object Subject,Thumbprint,NotAfter,HasPrivateKey
+$thumb = Read-Host 'Verified federation TLS certificate thumbprint'
+
+Install-AdfsFarm -CertificateThumbprint $thumb `
+ -FederationServiceName 'fs.lab.example' `
+ -FederationServiceDisplayName 'LAB Lab Federation' `
+ -GroupServiceAccountIdentifier 'LAB\svcAdfs$'
+```
+
+Review prerequisites and installer output. Do not use OverwriteConfiguration to bypass failures on an existing farm. Verify role-specific account/SPN and certificate permission configuration. Do not modify real relying party trusts while learning.
+
+### 5.5 Verify endpoint and configuration
+
+```powershell
+Get-Service adfssrv
+Get-AdfsProperties | Select-Object HostName,Identifier,AuditLevel,AutoCertificateRollover
+Get-AdfsCertificate
+Get-AdfsSslCertificate
+Get-AdfsEndpoint | Select-Object Protocol,AddressPath,Enabled,Proxy
+Get-AdfsSyncProperties
+Resolve-DnsName fs.lab.example
+Test-NetConnection fs.lab.example -Port 443
+```
+
+From CL01, open the federation metadata URL:
+https://fs.lab.example/FederationMetadata/2007-06/FederationMetadata.xml
+
+Verify HTTPS trust, correct issuer/entity ID, supported endpoints and expected public signing key information. Do not accept certificate warnings. A successful metadata response proves endpoint availability, not end-user auth or application acceptance.
+
+For a real SSO test use a configured RP/application; the IdP-initiated test page may be disabled depending on configuration/version. Do not enable public unsolicited login features as a generic workaround.
+
+## 6. Configure a SAML relying party
+
+Use a maintained SAML-compatible test web application that can import IdP metadata and validate tokens. This guide does not assume a particular proprietary application; its administrator must provide the real app's SP metadata or entity ID and ACS URL. Example placeholders are https://app01.lab.example/saml/metadata and https://app01.lab.example/saml/acs — substitute endpoints actually published by the installed app.
+
+### 6.1 Exchange metadata
+
+1. App owner generates/configures SP metadata: correct entity ID, ACS, protocol/binding and optional public signing/encryption cert.
+2. On ADFS01 open AD FS Management → Relying Party Trusts → Add Relying Party Trust → Claims aware → Start → import approved metadata from HTTPS URL/file, or enter verified details manually.
+3. Give descriptive name Lab-Finance-App. Choose access control policy restricting to dedicated approved lab users/group rather than granting blanket access. Complete wizard.
+4. App imports AD FS federation metadata, validates issuer and signing certificate, configures exact endpoints and expected claim mapping. Use supported library and HTTPS.
+5. Check identifiers, endpoints, token signing algorithm and access policy on both sides. No guessed ACS URLs.
+
+```powershell
+Get-AdfsRelyingPartyTrust -Name 'Lab-Finance-App' |
+ Select-Object Name,Identifier,Enabled,AccessControlPolicyName
+```
+
+### 6.2 Claims issuance policy
+
+Claims provider rules govern accepted claims, issuance transform rules determine claims sent to RP, and access control policies/authorization rules govern who may receive tokens. The app separately enforces resource permissions.
+
+In AD FS Management → Lab-Finance-App → Edit Claim Issuance Policy → Add Rule → Send LDAP Attributes as Claims → select Active Directory → map User-Principal-Name to agreed UPN claim. If SP requires a NameID, add an approved transformation from a stable agreed subject claim using required NameID format. Add only attributes the app requires. Using an email address as permanent identifier may be unsafe when addresses change; agree on durable identifiers.
+
+Example claim fields in a sanitized conceptual output:
+
+| Claim | Value (example only) |
+|---|---|
+| Issuer | Federation service identifier |
+| Audience | Exact Finance application entity ID |
+| NameID | Agreed stable subject |
+| UPN | priya@lab.example |
+| Department | Finance (only if needed) |
+| Authentication context | Method evidence when defined and validated |
+
+Inspect configuration:
+
+```powershell
+(Get-AdfsRelyingPartyTrust -Name 'Lab-Finance-App').IssuanceTransformRules
+```
+
+Claim values are not proof of authorization unless validated from trusted issuer and applied according to policy. Avoid issuing all directory groups or sensitive directory attributes. Never authorize an account using unverified user-controlled claim values.
+
+### 6.3 Complete the test
+
+From CL01 navigate to the test app, allow redirect to fs, sign in as approved test Priya, observe successful application session and actual authorized action. Test unauthorized lab account; application or federation should deny according to intended policy. Test one benign failed sign-in without locking account. Compare logs from app, AD FS and authenticating DC. Confirm logout/session behavior; app session and federation SSO session may have different lifetimes.
+
+A 1200 token success on AD FS does not prove app accepted or used the token.
+
+## 7. Configure an OIDC/OAuth application group
+
+Use an actual lab app plus maintained OIDC client library supporting AD FS. Do not reuse the SAML ACS as OAuth redirect URI.
+
+1. AD FS Management → Application Groups → Add Application Group → select template matching app (native/server app, web API, appropriate combination).
+2. Register client ID and exact HTTPS redirect URI delivered by app. Choose public/confidential client according to architecture. For confidential clients store credentials securely and rotate; never put them into frontend JavaScript.
+3. If protecting a separate API, register its identifier and configure permitted client/scopes/claims and access control. Use least privilege.
+4. On app configure authority/discovery, client ID, exact redirect, requested scopes, PKCE and supported client authentication. Use metadata and JWKS endpoint from validated discovery information.
+5. Run authorization-code flow and confirm signed-in user and API authorization separately.
+
+Discovery endpoint commonly:
+https://fs.lab.example/adfs/.well-known/openid-configuration
+
+Inspect from a trusted management host:
+
+```powershell
+Invoke-RestMethod 'https://fs.lab.example/adfs/.well-known/openid-configuration' |
+ Select-Object issuer,authorization_endpoint,token_endpoint,jwks_uri
+Get-AdfsApplicationGroup
+```
+
+Validate issuer, audiences and signing keys against discovery; never log ID/access/refresh tokens or client secrets. Use exact registered redirect URI. In API, enforce claims/scopes intended for that API, not an arbitrary token received from a client.
+
+## 8. Authentication policies, MFA and session control
+
+AD FS can use Windows Integrated Authentication (WIA), forms-based authentication, certificates and supported additional providers depending on configuration. Intranet/extranet settings can differ. The app's access control rules and identity provider authentication policy are different controls.
+
+```powershell
+Get-AdfsGlobalAuthenticationPolicy
+Get-AdfsProperties | Select-Object SsoLifetime,AuditLevel
+Get-AdfsRelyingPartyTrust -Name 'Lab-Finance-App' |
+ Select-Object Name,AccessControlPolicyName
+```
+
+In AD FS Management → Authentication Policies/Authentication Methods inspect primary and additional methods, and ensure configured MFA provider and enrollment/availability before assigning a policy requiring it. Pilot on the separate RP. Don't change all global authentication methods simply to fix a test app. Extranet lockout and modern smart lockout behavior depend on version/configuration; audit and pilot before deployment. Session expiration, SSO cookies, token expiration and app authorization are separate.
+
+## 9. Web Application Proxy and scale-out
+
+### 9.1 Perimeter design
+
+WAP publishes supported endpoints in a perimeter network with restricted paths to internal federation servers. External DNS resolves the public federation name to WAP/load balancer; WAP itself resolves federation name to the internal federation endpoint. Internal DNS resolves internal clients to internal farm. Avoid routing WAP back to its own public VIP.
+
+Install an appropriate TLS certificate and trust chain on WAP. Configure clock/DNS/network connectivity. Use a separate perimeter host, not a DC or CA.
+
+```powershell
+Install-WindowsFeature Web-Application-Proxy -IncludeManagementTools
+$thumb = Read-Host 'Verified WAP federation TLS certificate thumbprint'
+$cred = Get-Credential
+Install-WebApplicationProxy -FederationServiceName 'fs.lab.example' `
+ -CertificateThumbprint $thumb -FederationServiceTrustCredential $cred
+```
+
+If role name or syntax differs, check Get-WindowsFeature and local cmdlet help. Use authorized trust-registration credentials; no broad firewall relaxation. Verify Remote Access Management → Web Application Proxy and event logs. Publish only dedicated test app using approved AD FS preauthentication or pass-through as appropriate. Pass-through is not equivalent to AD FS preauthentication and does not automatically secure an app.
+
+### 9.2 Additional nodes
+
+For ADFS02: verify compatible OS/farm behavior level, domain, name/DNS, certificate/private key deployment through approved secret management, appropriate gMSA group permissions and network. Install role, add federation server to existing farm using Add-AdfsFarmNode or server wizard (WID primary server or documented SQL configuration). Inspect farm state and configuration synchronization on nodes. Do not create a second conflicting farm using same service name.
+
+Deploy load balancer HTTPS health checks per AD FS guidance; preserve client/proxy assumptions and TLS. Test traffic per-node through approved monitoring, and planned node removal in lab. WID vs SQL have differing scale/feature requirements; do not assume arbitrary SQL high availability establishes functional federation without certificate/DNS/DC dependencies.
+
+## 10. Logs: how federation operations produce evidence
+
+| Stage | Evidence source |
+|---|---|
+| Browser connection | DNS/TLS output, reverse proxy/access logs if configured |
+| WAP forwarding | WebApplicationProxy operational/admin logs |
+| AD FS request processing | AD FS/Admin, optional diagnostic tracing |
+| Fresh credential validation and token issuance | AD FS auditing provider in Windows Security log |
+| AD identity validation | Security events on applicable DCs |
+| App token acceptance and authorization | Application logs |
+
+One event tells one boundary's outcome. Successful Windows/Kerberos sign-in, token issuance and application access are different outcomes. A reused SSO cookie may permit token issuance without a fresh credential check.
+
+### 10.1 Enable auditing
+
+Inspect configurations on federation nodes:
+
+```powershell
+Get-AdfsProperties | Select-Object AuditLevel
+auditpol /get /subcategory:"Application Generated"
+Get-WinEvent -ListLog '*AD FS*'
+Get-WinEvent -ListLog '*WebApplicationProxy*'
+```
+
+In Local Security Policy / effective GPO → Local Policies → User Rights Assignment → Generate security audits, verify AD FS service account has the documented right without removing other necessary principals. In scoped GPO for AD FS servers: Advanced Audit Policy Configuration → Audit Policies → Object Access → Audit Application Generated, configure success/failure. Verify on every node. In disposable lab only, after capturing prior effective values:
+
+```powershell
+auditpol /set /subcategory:"Application Generated" /success:enable /failure:enable
+Set-AdfsProperties -AuditLevel Basic
+```
+
+Use effective domain policy rather than conflicting local changes in managed production. Basic and Verbose differ in volume; diagnostic traces can include sensitive claim/request data and should be bounded in time and scope and protected. Restore previous authorized logging state after testing; do not reduce production audit coverage.
+
+### 10.2 AD FS event IDs (Windows Server 2016+ documented basic audit model)
+
+| ID | Meaning |
+|---|---|
+| 1200 | Application token success |
+| 1201 | Application token issuance failure |
+| 1202 | Fresh credential validation success |
+| 1203 | Fresh credential validation failure |
+| 1204 / 1205 | Password change request success/failure |
+| 1206 / 1207 | Sign-out success/failure |
+
+These events are in Security under the AD FS auditing provider when prerequisites are met. AD FS/Admin event 364 is useful for applicable passive federation request errors, and further IDs vary by scenario/version. Do not substitute event 1200 for 1202 or infer credential validation every time a token is issued.
+
+### 10.3 Generate and correlate a sequence
+
+Perform the authorized RP test from Chapter 6, including a failed login attempt with lab-only account without approaching lockout. Note UTC time, RP, user, client, server node and Activity ID/correlation where shown.
+
+```powershell
+Get-WinEvent -FilterHashtable @{
+ LogName='Security'; Id=1200,1201,1202,1203
+ StartTime=(Get-Date).AddMinutes(-30)
+} | Select-Object TimeCreated,ProviderName,Id,MachineName,Message
+
+Get-WinEvent -LogName 'AD FS/Admin' -MaxEvents 20
+```
+
+Discover actual channel names with Get-WinEvent -ListLog if the name differs. Inspect raw XML of selected record using ToXml(). Capture sanitized field names/values; avoid dumping complete claims, tokens or passwords.
+
+### 10.4 Forward to a SIEM
+
+Configure WEF subscription or supported Windows agent to read the AD FS Security auditing events and AD FS/Admin channel (plus WAP channels on actual proxy hosts). Collect Security DC auth evidence separately. Bindplane/Splunk/Google SecOps require appropriate source and parser mapping; verify product version and effective source configuration. Preserve originating computer, original channel, provider, event ID/version, UTC time, activity ID, user, RP identifier, status and available client IP. Proxy-added source headers may be present; treat trust and actual source IP semantics carefully.
+
+| Detection scenario | Required evidence/caveat |
+|---|---|
+| Repeated fresh validation failures, same source | 1203 with scoped time, account count, source reliability; distinguish guessing vs many users |
+| Failure followed by success | 1203 → 1202; sequence is not definitive compromise |
+| Token issuance errors | 1201 and Admin details; may indicate claim policy/certificate/app failure |
+| New RP or sensitive policy change | Admin change evidence / change history plus authorized baseline, not just sign-in logs |
+| Unexpected signing certificate rollover | Certificate inventory, metadata and RP acceptance; scheduled rotation may be legitimate |
+| Authentication outages | Node health, arrival and synthetic test, not just no activity |
+
+Measure source event time and ingestion time separately. Trace one real benign lab authentication end to end; a parser test without original data does not prove collection.
+
+## 11. Certificate rollover, backups and recovery
+
+### 11.1 Lifecycle
+
+```powershell
+Get-AdfsCertificate | Select-Object CertificateType,IsPrimary,Thumbprint,Certificate
+Get-AdfsSslCertificate
+Get-AdfsProperties | Select-Object AutoCertificateRollover
+```
+
+For TLS renewal, acquire verified replacement cert across required nodes, check service name, private key and chain, use documented Set-AdfsSslCertificate/WAP TLS procedures appropriate to farm/version and validate endpoint. For token-signing rollover, review AutoCertificateRollover, partner metadata refresh, overlap and which certificate is primary. Do not remove previous key before RPs have accepted new signing key and dependent tokens have expired according to plan. Never distribute private signing key to relying parties.
+
+### 11.2 Backup and availability
+
+Protect farm configuration, service identity, DKM and AD data, certificates/private keys, custom authentication providers, RP trust settings and load balancer/DNS/proxy configuration. For supported WID/SQL combinations use Microsoft Rapid Restore tool or documented SQL backups as appropriate. WID backup is run from primary where required; restore requires supported version and account constraints. Store encrypted backups with separate access controls. Verify restore in isolated environment and re-establish partner metadata as required. A second node is not a backup.
+
+## 12. Troubleshooting sequence
+
+| Symptom | First checks |
+|---|---|
+| Cannot reach fs URL | DNS split horizon, 443, LB/WAP health, valid TLS certificate |
+| Metadata available but sign-in fails | AD DC locator/time, service account, SPN, primary methods, auth logs |
+| User repeatedly prompted | WIA eligibility, hostname/SPN, browser trusted settings, app redirects |
+| Auth succeeds but token denied | RP identifier, access policy, claim rules, MFA status |
+| Token issued but app rejects | Issuer, audience, ACS/redirect, signing key, signature algorithm, time, app library |
+| External only failure | WAP registration, TLS trust, internal resolution from WAP, publishing and extranet policy |
+| One node differs | Farm config synchronization, cert/private key, time, node health |
+| OAuth callback failure | Registered redirect, client ID, PKCE, state/nonce validation |
+| Missing 1203 | Fresh validation actually occurred? effective audit rights, Application Generated, audit level, correct node |
+| SIEM absent | source Security event, actual source access, query filters, forwarding -> parser |
+
+Read-only first. Record Activity ID and UTC time. Compare same request across layers. Do not reset farm, overwrite configuration, disable MFA, turn off signature validation, or allow all claims to solve a problem.
+
+## 13. Operations inventory and capstone
+
+For existing AD FS deployments, inventory relying party and application owners, endpoints, protocols, claim rules, MFA, certificate dependencies, source identity and UPN. Review application change impact, maintenance windows and rollback before any change.
+
+**Lab completion:** valid TLS, stable federation metadata, SP-initiated SAML app login and denied account, separate OIDC app test if supported, verified Security audit events and SIEM arrival, optional WAP/second node, protected backup and rollback. Remove lab RP/app group and lab DNS/GPO changes only after confirming dependencies; retire lab nodes in the approved order.
+
+## Official documentation
+
+- [AD FS overview and migration recommendation](https://learn.microsoft.com/en-us/windows-server/identity/active-directory-federation-services)
+- [Install-AdfsFarm](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm)
+- [Delegated farm administration](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/deployment/Install-AD-FS-Delegated-Admin)
+- [WID farm design](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/design/federation-server-farm-using-wid)
+- [SAML interoperability](https://learn.microsoft.com/windows-server/identity/ad-fs/operations/improved-interoperability-with-saml-2.0)
+- [AD FS OAuth/OIDC application scenarios](https://learn.microsoft.com/windows-server/identity/ad-fs/overview/ad-fs-openid-connect-oauth-flows-scenarios)
+- [Authentication policies](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-authentication-policies)
+- [Install Web Application Proxy](https://learn.microsoft.com/en-us/powershell/module/webapplicationproxy/install-webapplicationproxy)
+- [Auditing enhancements](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/auditing-enhancements-to-ad-fs-in-windows-server)
+- [AD FS events and troubleshooting](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging)
+- [SSO troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/troubleshoot-ad-fs-sso-issue)
+- [Rapid Restore](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/ad-fs-rapid-restore-tool)
+
+**Validation boundary:** application metadata and endpoint placeholders must be replaced with actual information supplied by a compatible test app. No AD FS/WAP installation, certificate deployment, account provisioning, token issuance, portal configuration or SIEM test was performed.
+
+---
+
+# Repository lab walkthrough and supplemental operational checks
+
+The following established exercises are retained for the shared handbook topology. They are an alternate practical route or follow-up verification, not a second installation. If the preceding book already configured the role or lab objects, skip creation and repeat only read-only verification or explicitly planned isolated changes. Use the main book's current deployment steps, naming, and safety requirements.
 
 ## 1. AD FS Fundamentals
 
-### 1.1 AD FS Setup
-
-Install the AD FS role:
-
-```powershell
-# Install the AD FS role
-Add-WindowsFeature FS-AD-FS -IncludeManagementTools
-
-# Create the AD FS farm
-$fs = New-AdfsFarm -FederalizerName 'fs.lab.example' -AllowUnencryptedSupport $true
-
-# Add a relying party trust
-$trust = New-AdfsRelyingPartyTrust -Name 'Test Application' -Identifier 'https://sp.example.com/federation/metadata/xml'
-
-# Configure claim rules
-$claimRule = 'c:[Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/windowsaccountname"] => issue(type = "http://schemas.microsoft.com/claims/identity", value = c.Value)'
-Add-AdfsClaimRule -Name 'Windows Account Name' -ClaimRule $claimRule
-```
-
-### 1.2 Federation
-
-```powershell
-# Verify the federation endpoints
-Test-AdfsEndpoint -Group 'http://schemas.microsoft.com/Federation/2009/02/'
-
-# Check federation metadata
-Get-AdfsEndpoint -Name 'fs.lab.example' | Select-Object URL, Target, Protocol
-
-# Configure multi-factor authentication
-Set-AdfsGlobalAuthentication -SignInPageDefinitionFile 'C:\Adfs\Mfa.html'
-```
+Use the main book's first five chapters for fundamentals and the supported farm installation procedure. The earlier preliminary command snippets are superseded by those instructions.
 
 ## 2. Trace Federation from Application Sign-In
 
@@ -67,7 +487,7 @@ Use a dedicated domain member ADFS01 and a supported AD FS version. Confirm DNS,
 |---|---|
 | Name | Create DNS A record `fs.lab.example` → 10.10.10.40. Keep the service name distinct from ADFS01's own computer name. |
 | TLS | Obtain a machine certificate for the service FQDN [complete DNS name], with server authentication purpose, private key and client trust. Check SAN and chain from CL01. |
-| Service identity | Use a supported gMSA authorized for the farm computers. Prepare KDS as in [Accounts](../../accounts/docs/ad-fs-complete.md). Check local service rights and key access. |
+| Service identity | Use a supported gMSA authorized for the farm computers. Prepare KDS as in [Accounts](../../accounts/docs/accounts-complete.md). Check local service rights and key access. |
 | SPN | The farm setup normally registers the federation HOST service identity. Review warnings and check `setspn.exe -Q HOST/fs.lab.example`. Investigate duplicate ownership before any change. |
 | Relying application | Obtain the real test application's identifier, metadata or exact endpoints, supported signing requirements and accepted claims. A DNS record alone cannot create an application. |
 
@@ -214,7 +634,7 @@ Internal integrated authentication can reuse Windows sign-in. Forms, certificate
 | Configuration store | WID [Windows Internal Database] farm has a primary write node. A SQL-backed farm depends on SQL availability. Verify propagation on all members |
 | Availability | Drain one test member only after checking alternate capacity. Verify a full application transaction, local audit evidence and monitoring on each member |
 
-For suspicious federation changes compare an approved before/after configuration, change ticket, operator, certificate access, proxy activity and application acceptance. A cloud session with no corresponding local issuance can result from token reuse, another issuer, clock differences or lost logs. Investigate suspected forged federation tokens through multiple independent sources. Record gaps explicitly. Test recovery in a [separate environment](../../recovery/docs/recovery-complete.md).
+For suspicious federation changes compare an approved before/after configuration, change ticket, operator, certificate access, proxy activity and application acceptance. An application session with no corresponding AD FS issuance can result from token reuse, another issuer, clock differences or lost logs. Investigate suspected forged federation tokens through multiple independent sources. Record gaps explicitly. Test recovery in a [separate environment](../../recovery/docs/recovery-complete.md).
 
 ## 4. Certificate Changes and Detection Design
 
@@ -245,13 +665,12 @@ Compare AD FS audit events, the service node and the relying application's accep
 | Token issued but application denies access | Access control policy or missing claim | Check the RP trust access policy and claim issuance rules |
 | Certificate rollover breaks sign-in | Partner has not refreshed metadata, or old key removed too early | Check partner refresh interval, keep secondary key during overlap |
 | No 1203 for a known sign-in | Audit level, node, or path mismatch | Confirm AuditLevel, check the node that served the request, verify the actual path |
-| Cloud session with no local issuance | Token reuse, another issuer, clock difference, or lost logs | Compare Activity ID, check multiple sources, record gaps |
+| Application session with no AD FS issuance | Token reuse, another issuer, clock difference, or lost logs | Compare Activity ID, check multiple sources, record gaps |
 
 ## References
 
 - Continue with [Audit settings by role](../../logging/docs/logging.md#75-audit-settings-by-role).
 - [Troubleshoot Active Directory Federation Services with events and logging](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-logging) · Microsoft
-- [Set up AD FS federation - Microsoft Entra External ID](https://learn.microsoft.com/en-us/entra/external-id/direct-federation-adfs) · Microsoft
 - [Manage TLS/SSL Certificates in AD FS and WAP in Windows Server 2016](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/manage-ssl-certificates-ad-fs-wap) · Microsoft
 - [Obtain and configure token signing and token decryption certificates for AD FS](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/configure-ts-td-certs-ad-fs) · Microsoft
 - [Install-AdfsFarm (ADFS)](https://learn.microsoft.com/en-us/powershell/module/adfs/install-adfsfarm?view=windowsserver2025-ps) · Microsoft

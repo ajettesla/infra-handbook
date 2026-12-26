@@ -4,47 +4,70 @@
 
 This chapter provides a complete guide to Windows authentication, from naming the credential verifier and tracing one user from desktop sign-in to a remote service, to understanding logon types, Kerberos, NTLM and LDAP. Learn how credentials are checked at each stage and identify where authentication failures occur.
 
-## 1. Sign-in Paths
+## 1. Sign-in Paths — from a credential to an access token
 
-### 1.1 Name the Credential Verifier
+Authentication answers **who are you?** Authorization answers **what may you do?** Auditing answers **which operation was recorded?** The three can succeed or fail independently. A correct password does not grant administrator permissions; a successful sign-in on CL01 is not proof of access to FS01.
 
-| Verifier | Protocol | Typical use |
+### 1.1 Components and boundaries
+
+| Component | Purpose | Where |
 |---|---|---|
-| **Credential Manager** | Windows Vault, Credential Manager API | Stored passwords, certificates |
-| **Kerberos** | Ticket-based sign-in, port 88 | Domain sign-in, service principal names |
-| **NTLM** | Challenge-response, port 137/445 | Fallback when Kerberos fails, legacy systems |
-| **CredSSP** | Delegated sign-in, port 443 | Remote desktop, remote assistance |
-| **Certificate-based** | TLS, port 443 | Smart card, certificate authentication |
+| Winlogon and LogonUI | Coordinate interactive sign-in, lock/unlock and the credential UI | Client or server desktop |
+| Credential provider | Collects credential input (password, smart card or supported method); not the account authority | Signing-in system |
+| LSA hosted by LSASS | Coordinates authentication packages, logon sessions, policy and token creation | Each Windows host |
+| SAM | Authority for local accounts on a member/workstation | Local system |
+| AD DS and KDC | Domain identity and Kerberos ticket authority; DCs also handle applicable NTLM validation via Netlogon | Domain controllers |
+| Security Support Provider Interface (SSPI) | Interface applications use to establish a security context (Negotiate, Kerberos, NTLM, Schannel and others) | Client and service application |
+| Credential Manager | Storage/retrieval for saved credentials; not a universal verifier | User/computer credential store |
+| Resource server | Validates authentication context, establishes a token, enforces policy and resource ACLs | FS01, APP01 etc. |
 
-### 1.2 Trace One User from Desktop Sign-in to a Remote Service
+```text
+Interactive:
+  user -> LogonUI / Credential Provider -> Winlogon -> LSA / package
+                -> local SAM OR domain KDC/DC OR permitted cached logon
+                -> logon session -> primary token -> user processes
 
-```powershell
-# Check the sign-in event
-$filter = @{LogName='Security'; Id=4624; StartTime=(Get-Date).AddHours(-1)}
-$events = @(Get-WinEvent -FilterHashtable $filter -MaxEvents 1)
-
-# Extract sign-in details
-$event = $events[0] | ForEach-Object { ConvertFrom-AuditXml -Document $_.ToXml() }
-Write-Host "User: $($event.Actor)"
-Write-Host "Logon Type: $($event.LogonType)"
-Write-Host "Session ID: $($event.Session)"
-
-# Check the service the user accessed
-# For a file share:
-net use Z: \\FS01.lab.example\Reports /persistent:no
-
-# For a web service:
-Invoke-WebRequest -Uri 'https://web.example.com' -UseBasicParsing
+Network:
+  user process -> SSPI / Negotiate -> Kerberos or NTLM -> destination
+                -> server security context -> server token / impersonation
+                -> share, filesystem or application authorization -> result
 ```
 
-### 1.3 Identify Where Credentials Were Checked
+A logon session is a security context on a particular host (LUID [locally unique identifier]). A process's primary token contains the user SID, group SIDs, privileges and integrity information. A thread may impersonate a remote caller; the server does not simply borrow the client's local Windows token. Resource access is evaluated on the system that owns the resource. Cached domain sign-in can permit access to a previously used workstation when a DC is unavailable, but does not mean new domain network ticket issuance will work.
 
-| Check point | What is verified | Event ID |
+### 1.2 Choose the protocol by task, not by port alone
+
+| Task | Protocol and path | Typical transport |
 |---|---|---|
-| **Local sign-in** | Credential validity, account status | 4624 |
-| **Domain controller** | Kerberos ticket validity, clock sync | 4768, 4769 |
-| **File server** | Share and NTFS permissions | 4663, 5156 |
-| **Remote service** | Token validity, delegation | 4624 (remote), 4625 (failed remote) |
+| Local interactive sign-in | LSA uses local account authority, no DC required | Local interfaces |
+| Kerberos | Client ↔ DC KDC for tickets, client ↔ target service for ticket presentation | 88 TCP/UDP to KDC; target's own application port |
+| NTLM | Client ↔ resource server challenge/response; domain authority via Netlogon as applicable | SMB/HTTP/RPC or other carrier, not a single dedicated NTLM port |
+| SMB share | Kerberos or NTLM security context; server applies share and NTFS access | TCP 445 |
+| LDAP | Directory queries and modifications; SASL [authentication framework] with Kerberos/Negotiate or simple bind protected by TLS | TCP 389, 636; GC 3268/3269 |
+| RDP | TLS and Network Level Authentication (NLA) using CredSSP on supported configurations; interactive session after authentication | TCP/UDP 3389 by default |
+| HTTPS with certificate | TLS validates service name and trust; optional client cert, app sign-in may be separate | TCP 443 normally |
+| Windows domain smart-card logon | Kerberos PKINIT [public-key initial authentication] with certificate/key and domain mapping | KDC 88; certificate trust/revocation paths as configured |
+| SSH | OpenSSH server and its supported password/public-key methods; resulting Windows account and token as applicable | TCP 22 by default |
+| AD FS web application | Federation service authenticates and issues configured signed tokens; RP validates claims and then authorizes | HTTPS 443 normally |
+
+Kerberos and NTLM are providers/protocols, not account stores. LDAP is a directory protocol; DNS locates infrastructure; TLS protects a communication channel and verifies certificates; AD FS issues application tokens. See [AD DS](../../active-directory/docs/active-directory-complete.md), [AD CS](../../certificates/docs/certificates-complete.md) and [AD FS](../../ad-fs/docs/ad-fs-complete.md).
+
+### 1.3 Follow a real sign-in path in the disposable lab
+
+Run as ordinary Priya on CL01 after domain join and configuring the Reports share in the AD/accounts labs. Keep the same session and record UTC time. Do not clear existing tickets or connections on a production host.
+
+```powershell
+whoami.exe /all
+$env:LOGONSERVER
+klist.exe
+nltest.exe /dsgetdc:lab.example
+Resolve-DnsName fs01.lab.example
+Test-NetConnection fs01.lab.example -Port 445
+Get-ChildItem '\\FS01.lab.example\Reports'
+klist.exe
+```
+
+At the resource server check Security 4624/4625 (session authentication), 5140/5145 (share access with appropriate auditing), and 4663 (audited file access, requiring SACL). At a DC check 4768/4769 for Kerberos requests or 4776 for NTLM credential validation when relevant. A cached ticket or existing SMB session can result in no fresh DC ticket event. 5156 means a Windows Filtering Platform connection was permitted, not file access. Review actual audit settings and record host, UTC time, account, logon ID and target.
 
 ## 2. Logon Types
 
@@ -55,7 +78,7 @@ Invoke-WebRequest -Uri 'https://web.example.com' -UseBasicParsing
 | **0** | System context | System account at startup on supported paths |
 | **2** | Interactive | Local desktop sign-in |
 | **3** | Network | Access to shared folder, printer |
-| **4** | Batch | Scheduled tasks, services |
+| **4** | Batch | Scheduled tasks using batch logon |
 | **5** | Service | Service Control Manager starts a service identity |
 | **7** | Unlock | Existing workstation unlocked |
 | **8** | NetworkCleartext | Credentials supplied in clear form to an authentication package. TLS may still protect network transport. |
@@ -67,29 +90,48 @@ Invoke-WebRequest -Uri 'https://web.example.com' -UseBasicParsing
 
 ### 2.2 Read XML and Follow a Session
 
+Run elevated on the destination host, after confirming audit policy. This selects **successful logons for the lab user on that host**, then looks for process events with the same local logon ID. It does not confuse the Subject (reporting/requesting identity) with the New Logon (target identity). The same ID on another host does not identify this session.
+
 ```powershell
-# Load the helper function
-. .\02-windows\powershell\scripts\ConvertFrom-AuditXml.ps1
-
-# Parse a 4624 event
-$filter = @{LogName='Security'; Id=4624; StartTime=(Get-Date).AddHours(-1)}
-$event = @(Get-WinEvent -FilterHashtable $filter -MaxEvents 1) | ForEach-Object { ConvertFrom-AuditXml -Document $_.ToXml() }
-
-# Extract actor (who signed in), target (who was accessed), and session
-$actor = $event.Actor
-$target = $event.Target
-$session = $event.Session
-
-Write-Host "Actor (sign-in): $actor"
-Write-Host "Target (accessed): $target"
-Write-Host "Session ID: $session"
-
-# Follow the session to a subsequent event (e.g., 4688 for process creation)
-$filter2 = @{LogName='Security'; StartTime=$event.TimeCreated; Id=4688}
-$process = @(Get-WinEvent -FilterHashtable $filter2 -MaxEvents 1) | ForEach-Object { ConvertFrom-AuditXml -Document $_.ToXml() }
-
-Write-Host "Subsequent process: $($process.SubjectUserName)"
+function Get-EventFields($Event) {
+    $fields = @{}
+    ([xml]$Event.ToXml()).Event.EventData.Data | ForEach-Object {
+        $fields[[string]$_.Name] = [string]$_.'#text'
+    }
+    $fields
+}
+$start = (Get-Date).AddHours(-1)
+$logon = Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624;StartTime=$start} |
+    Where-Object { (Get-EventFields $_).TargetUserName -eq 'priya' } |
+    Select-Object -First 1
+if ($logon) {
+    $d = Get-EventFields $logon
+    $d | Format-Table -AutoSize
+    $id = $d.TargetLogonId
+    Get-WinEvent -FilterHashtable @{LogName='Security';Id=4688;StartTime=$logon.TimeCreated} |
+        Where-Object {
+            $p = Get-EventFields $_
+            ($p.SubjectLogonId -eq $id) -or ($p.TargetLogonId -eq $id)
+        } | Select-Object TimeCreated,Id,MachineName,RecordId
+} else { 'No matching logon in this time window; check the host, time, account and audit policy.' }
 ```
+
+Process creation auditing must be enabled to see 4688. A network-only SMB session need not create a new process as Priya. Review event version and named XML fields; don't infer causation from a nearby timestamp. For a network logon, look for sharing events with a corresponding SubjectLogonId if generated.
+
+### 2.3 NTLM and the machine secure channel
+
+NTLM uses a challenge sent by the server and a response derived from the client's credential; the password itself is not transmitted as plaintext by that exchange. With a local identity, validation occurs against the accepting machine's authority. With a domain identity, the accepting member can use Netlogon and its secure relationship with a DC to ask the domain authority to validate. No TGT or service ticket is issued by NTLM. Negotiate can select a supported protocol depending on identity, target name, application and policy; don't infer the result from a TCP port or from the word Negotiate alone. Inspect the authentication package and associated DC evidence.
+
+A domain computer account has its own machine password and secure channel; this is separate from the human user's password. A failed machine trust after a snapshot or long offline period may disrupt domain operations even when Priya's password is correct.
+
+```powershell
+# On domain member CL01 or FS01 only; read-only checks, not repair.
+Test-ComputerSecureChannel -Verbose
+nltest.exe /sc_query:lab.example
+w32tm.exe /query /status
+```
+
+Use the [AD DS troubleshooting sequence](../../active-directory/docs/active-directory-complete.md) for DNS, replication and trust; diagnose before any reset. Do not weaken NTLM, LDAP signing, certificate validation or Kerberos settings to obtain a successful lab result.
 
 ## 3. Trace Kerberos Without Assuming a Fresh Exchange
 
@@ -145,7 +187,7 @@ For suspected password guessing, test a trial threshold of ten distinct failed r
 
 For suspected NTLM relay or credential reuse compare account, device, target, session protection, expected protocol and source process. NTLM use alone cannot identify the method. For suspected Kerberos abuse compare unusual service diversity, changes in ticket encryption, pre-authentication settings, ticket use and account history. A cache, renewal, referral or another DC can explain missing requests. Treat labels such as Kerberoasting, AS-REP roasting, Golden Ticket, Silver Ticket and Pass-the-Ticket as investigation hypotheses [possible explanations requiring evidence]. Avoid identifying a specific technique from a single 4769 or a missing 4768.
 
-For suspected Golden SAML examine token-signing certificate custody, trusted issuer, changes to claim rules, privileged access and the application's validation record. Compare cloud sign-ins and expected AD FS issuance across all handling nodes. A monitoring gap or an existing session is a plausible alternative. Review configuration and proxy history privately before attributing forgery.
+For suspected Golden SAML examine token-signing certificate custody, trusted issuer, changes to claim rules, privileged access and the application's validation record. Compare on-premises application's sign-ins and expected AD FS issuance across all handling nodes. A monitoring gap or an existing session is a plausible alternative. Review configuration and proxy history privately before attributing forgery.
 
 For a change to publication, signing or MFA policy, compare the actor and exact setting in the management audit with the authorized plan. Confirm policy propagation, an affected transaction and the observed result. Keep the detection inactive when essential join fields are absent.
 
@@ -230,7 +272,12 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 
 ## References
 
-- Continue with [WMI, WinRM, RDP and SSH](../../remote-management/docs/11-remote-management.md).
+- [Windows authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)
+- [Credentials processes in Windows authentication](https://learn.microsoft.com/windows-server/security/windows-authentication/credentials-processes-in-windows-authentication)
+- [4624 logon events](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
+
+
+- Continue with [WMI, WinRM, RDP and SSH](../../remote-management/docs/remote-management.md).
 - [Authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture) · Microsoft
 - [4624 fields and types](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) · Microsoft
 - [NTLM messages](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-ntlm) · Microsoft
@@ -249,7 +296,7 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 - [Event ID 1644 when LDAP queries are run - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/ldap-queries-run-slowly) · Microsoft
 - [4625(F) An account failed to log on. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) · Microsoft
 - [AD and LDS diagnostic event logging - Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-ad-and-lds-event-logging) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md]
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 ---
 

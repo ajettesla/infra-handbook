@@ -4,6 +4,57 @@
 
 This chapter provides a complete guide to Windows internals, from boot through process life cycle to performance monitoring. Follow one realistic problem from power-on to a running service, understanding every stage along the way.
 
+## 0. The operating system beneath services and authentication
+
+An operating system manages CPU execution, memory, devices, files, users, security and communication. Windows separates privileged kernel code from ordinary user-mode programs. Even an elevated administrator application remains a user-mode process; it requests kernel operations through documented interfaces.
+
+```text
+User mode:   application / PowerShell / service / LSASS
+                 | Win32 APIs, RPC or other user-mode interfaces
+                 v
+             system library -> system call (when kernel work is needed)
+                 v
+Kernel mode: scheduler | memory manager | object manager | security reference monitor | I/O
+                 v
+             file system, device drivers, network stack, storage hardware
+```
+
+| Component | Responsibility |
+|---|---|
+| Kernel and scheduler | Schedule threads for CPU time, coordinate execution and interrupts |
+| Memory manager | Virtual addresses, physical pages, mapping, paging and committed memory |
+| Object manager | Represents OS objects (processes, files, events) and manages handles |
+| Security reference monitor | Enforces relevant access checks in kernel; LSA manages user-mode security and login policy |
+| I/O manager and drivers | Route read/write operations to file systems, devices and network drivers |
+| Service Control Manager | User-mode service registration, control and status; not a kernel scheduler |
+| LSASS | Hosts local security authority functions; not a directory database on every workstation |
+
+A **process** is a running program with its own address space, handles and primary access token. A **thread** is an execution path inside a process; it may temporarily use an impersonation token [identity used on behalf of another caller]. A **handle** is a reference to an OS object with specified access rights. A PID identifies the running instance, not the executable forever.
+
+When PowerShell reads a file, an API requests a file handle using the current effective security context. Windows checks requested rights against the file's security descriptor, then routes approved I/O through the file system and storage stack. A network share adds SMB and a remote server access check. The program does not write directly to disk hardware.
+
+### Memory and CPU interpretation
+
+- Working set: memory pages currently resident in RAM for the process; shared pages can appear in more than one process's working set.
+- Private bytes: committed private virtual memory, not necessarily currently resident in RAM.
+- Commit: memory commitments supported by RAM or paging files; compare system commit charge with commit limit.
+- Page fault: memory page lookup requiring resolution; many are resolved without disk access. Hard faults require retrieval from storage, which may be a mapped file or pagefile.
+- CPU usage: time spent executing threads over a sampling interval. A thread waiting for I/O may be slow with little CPU usage.
+
+```powershell
+Get-Process -Id $PID | Select-Object Id,ProcessName,Handles,CPU,WorkingSet64,PrivateMemorySize64
+(Get-Process -Id $PID).Threads | Select-Object -First 5 Id,ThreadState
+Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory
+Get-CimInstance Win32_Service | Where-Object ProcessId -eq $PID
+Get-Counter '\Memory\Committed Bytes','\Memory\Commit Limit','\Processor(_Total)\% Processor Time' -SampleInterval 2 -MaxSamples 3
+```
+
+Performance counter paths are localized on non-English installations; browse available sets with `Get-Counter -ListSet *`. CPU in Get-Process is accumulated processor seconds, not the same measure as sampled percentage. The last CIM service query can legitimately return nothing: the PowerShell process is not necessarily a registered service.
+
+### From operation to log
+
+An operation is not automatically an event. A provider [component publishing diagnostic data] emits an event when its instrumentation and settings permit it. ETW (Event Tracing for Windows) provides event infrastructure; event logs store selected provider events in configured channels. Security auditing also requires relevant policy and sometimes an object's SACL. See [Windows logging](../../logging/docs/logging.md). Correlate PID plus host, process start time and event time; PIDs can be reused.
+
 ## 1. From Power-On to the First Desktop
 
 ### Goal
@@ -72,7 +123,7 @@ Get-Process -Id $PID | Select-Object Id,Handles,WorkingSet64,PrivateMemorySize64
 [Environment]::Is64BitProcess
 ```
 
-Find your own shell. Compare its start time to the supposed parent's. A newer parent with the same number indicates reuse. Use Security 4688 or Sysmon 1 for historical relationships. Check path, signature and account together. Missing path access or a familiar name cannot establish trust. WOW64 [the compatibility layer for 32-bit programs on 64-bit Windows] affects file and [Registry views](../../registry/docs/01-registry.md).
+Find your own shell. Compare its start time to the supposed parent's. A newer parent with the same number indicates reuse. Use Security 4688 or Sysmon 1 for historical relationships. Check path, signature and account together. Missing path access or a familiar name cannot establish trust. WOW64 [the compatibility layer for 32-bit programs on 64-bit Windows] affects file and [Registry views](../../registry/docs/registry-complete.md).
 
 ### Reconstruct a Restart
 
@@ -154,6 +205,11 @@ Compare Reliability Monitor (`perfmon /rel` where installed), System and Applica
 
 ## References
 
+- [User mode and kernel mode](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode)
+- [Virtual address spaces](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/virtual-address-spaces)
+- [Windows authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)
+
+
 - [Processes and threads](https://learn.microsoft.com/en-us/windows/desktop/ProcThread/about-processes-and-threads) · Microsoft
 - [Object handles](https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/object-handles) · Microsoft
 - [Boot protection](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
@@ -165,7 +221,7 @@ Compare Reliability Monitor (`perfmon /rel` where installed), System and Applica
 - [Secure the Windows boot process](https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process) · Microsoft
 - [Introduction to the page file - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/introduction-page-file) · Microsoft
 - [Event ID 41 The system has rebooted without cleanly shutting down first - Windows Client](https://learn.microsoft.com/en-us/windows/client-management/troubleshoot-event-id-41-restart) · Microsoft
-- [Windows course map](../../overview/docs/01-course-map.md] · [Windows logging book](../../logging/docs/logging.md]
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)
 
 ---
 

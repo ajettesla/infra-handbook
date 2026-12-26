@@ -1,6 +1,6 @@
 # Users, groups and permissions
 
-[Tokens and rights](06-tokens-and-rights.md)
+[Tokens and rights](#identify-the-user-whose-permission-was-checked)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -13,6 +13,70 @@ Create local identities and design group-based access for a file server and a ma
 - One workstation or member server for local users, with AD required only for the later exercises.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
 
+## 0. What an identity actually is
+
+An account is a record identifying a person, computer or workload. A credential is proof of that identity (password, key or certificate). A security principal is an entity represented by a SID that can be assigned rights. A process is a running program; its token is the OS representation of the identity and permissions it can exercise. They are not interchangeable.
+
+```text
+Local sign-in       CL01 SAM ───┐
+Domain sign-in      DC / AD DS ──┼─> local LSA logon session -> access token
+Service startup     SCM + LSA ───┘                            |
+                                                         process/thread
+                                                              |
+                                      resource ACL + user rights + integrity
+                                                              |
+                                                       allowed or denied
+```
+
+| Where to look | What is stored or managed | Native view |
+|---|---|---|
+| Local SAM (Security Accounts Manager) | Local users and groups, account information and protected password verifier | `Get-LocalUser`, `Get-LocalGroup`, lusrmgr.msc on a member |
+| Active Directory database (NTDS.dit on DCs) | Domain objects, SIDs, group links and protected credential material | ADUC, ActiveDirectory PowerShell module, `Get-ADUser` |
+| LSA (Local Security Authority) policy | Logon rights, security policy and logon sessions | secpol.msc, effective GPO, Security events |
+| Local profiles | User settings and files, not account authority | `Get-CimInstance Win32_UserProfile` |
+| Credential Manager | Credentials stored for later use by authorized applications | Control Panel > Credential Manager; `cmdkey.exe /list` lists targets, not passwords |
+| SCM (Service Control Manager) | Service registration and configured start identity | services.msc, `sc.exe qc`, CIM |
+| Resource security descriptor | Owner, DACL [access rules], SACL [audit rules] | `Get-Acl`, `icacls.exe` |
+
+Do not directly copy or open protected account databases, credential files or LSA secrets. Use supported administration interfaces. A DC has no normal member-computer SAM user administration; its special DSRM recovery credential is distinct. A workgroup member trusts its own local database, while a domain member maintains its own local accounts **and** a domain machine trust. Identical names and passwords across hosts are not identical SIDs.
+
+### Identity lifecycle
+
+1. **Provision:** determine owning authority (local or domain), account purpose, unique name, initial credential and approved groups.
+2. **Authenticate:** authority checks identity and account state; logon policy is evaluated.
+3. **Authorize:** resource owner grants the minimum rights through groups, not by sharing an administrator account.
+4. **Review:** check enabled status, last logon evidence, password expiry, owner, group scope, service dependencies and logon rights.
+5. **Disable, then retire:** review service dependencies, file ownership, delegated roles and retention. Deleting and recreating an account does not restore its SID. Disable first when appropriate.
+
+```powershell
+# On a member, read only. Use 64-bit Windows PowerShell.
+Get-LocalUser | Select-Object Name,SID,Enabled,PasswordExpires,LastLogon
+Get-LocalGroup | Select-Object Name,SID
+Get-LocalGroupMember -SID 'S-1-5-32-544'
+whoami.exe /user
+whoami.exe /groups
+whoami.exe /priv
+
+# On AD management host; existing lab.
+Get-ADUser priya -Properties Enabled,LockedOut,PasswordExpired,PasswordLastSet,UserPrincipalName,MemberOf
+Get-ADPrincipalGroupMembership priya | Select-Object Name,GroupScope,SID
+Get-ADComputer FS01 -Properties DNSHostName,Enabled,PasswordLastSet
+```
+
+The account database and current token are different snapshots. Group changes may need a fresh logon, new Kerberos tickets or a recreated server session before they affect access. LastLogon is not a complete logon history; consult DC and destination evidence.
+
+### Three independent decisions for services
+
+| Decision | Controlled by |
+|---|---|
+| Who may start, stop or reconfigure the service? | SCM service object's security descriptor |
+| Who may log on as a service? | Effective local/domain user-right policy (including deny rights) for the applicable account |
+| What may the running service read, write or access remotely? | Process or thread token, service SID if present, filesystem/registry/share/application permissions, network identity |
+
+A service SID (`NT SERVICE\W32Time` for example) is a per-service identity used in access control when configured, not simply the account named in StartName. A virtual account can itself be the configured identity, whereas a service SID may be added to a token belonging to another account. Read both separately in [Services](../../services/docs/services-complete.md).
+
+An administrator group membership does not automatically make every process elevated. User Account Control (UAC) can start ordinary desktop programs with filtered tokens; an approved elevated process can have the higher-privilege token. A high-privilege token is still user-mode code, not kernel mode. Compare `whoami /all` in normal and approved elevated consoles. Do not disable UAC or change policy for the demonstration.
+
 ## Steps
 
 At sign-in `.\Priya` selects the local machine. `LAB\Priya` selects the LAB domain. `priya@lab.example` is a UPN [user principal name, a directory sign-in name]. Matching passwords or display names cannot make two identities the same. Permissions store a SID [security identifier]. Recreating a deleted Priya produces a different SID and can leave unresolved numbers on old files.
@@ -23,8 +87,6 @@ At sign-in `.\Priya` selects the local machine. `LAB\Priya` selects the LAB doma
 |---|---|
 | Local user | SAM [local account database] of one workstation or member server. No centralized password synchronization by default. A DC does not offer normal member-style local user management. |
 | Domain user | AD DS object replicated among DCs. Sign-in to members depends on account and host policy. |
-| Microsoft account | Personal online identity that can sign in to a client. |
-| Microsoft Entra user | Identity in a cloud tenant [organization's cloud directory]. May be cloud-only or synchronized from AD. Device registration, Entra join and traditional domain join are separate states. |
 | Computer | Domain member such as `LAB\FS01$` maintains a machine password and secure channel with the domain. A trailing dollar also occurs on managed accounts. |
 | Built-in Administrator | Relative ID 500 in the local or domain SID. Renaming leaves the identity intact. Members of Administrators are separate accounts. |
 | Guest, DefaultAccount, WDAGUtilityAccount | Guest has relative ID 501. The latter identities exist for OS-managed functions on applicable installations. Leave system-managed defaults alone. The Default profile folder is a template. |
@@ -93,7 +155,7 @@ Security groups participate in access checks. Distribution groups mainly address
 | Universal | Users, global groups and other universal groups in the forest | Combine roles across domains. Membership is shared through global catalogs. |
 | Domain local | Suitable accounts or global/universal groups from trusted domains, plus same-domain domain locals | Grant access in the group's domain |
 
-Use **AGDLP** [Accounts → Global → Domain Local → Permissions]. Add Priya to `GG_ReportReaders`, nest that in `DL_FS01_Reports_Read`, grant the latter read on share and folder. For multiple domains insert a universal group between global and domain local groups. Review direct and nested membership. The [AD lab](../../active-directory/docs/09-active-directory.md) creates these groups.
+Use **AGDLP** [Accounts → Global → Domain Local → Permissions]. Add Priya to `GG_ReportReaders`, nest that in `DL_FS01_Reports_Read`, grant the latter read on share and folder. For multiple domains insert a universal group between global and domain local groups. Review direct and nested membership. The [AD lab](../../active-directory/docs/active-directory-complete.md) creates these groups.
 
 Local Administrators manage one member. Domain Admins have domain-wide power. Enterprise Admins and Schema Admins in the forest root have specialized forest authority. Backup Operators can access sensitive material through backup rights. Event Log Readers is narrower but can expose secrets. Remote Desktop Users membership also needs an effective logon right and network path. Protected administrative objects can have permissions reset by the directory's AdminSDHolder protection process. Test limited administration against an ordinary account.
 
@@ -126,6 +188,12 @@ Compare the ordinary user's group SIDs with effective access and verify the expe
 
 ## References
 
+- [Windows authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture)
+- [LocalService account](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account)
+- [Access tokens](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens)
+- [Service security and access rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)
+
+
 - Continue with [Storage, file systems and SMB](../../storage/docs/storage-complete.md).
 - [Local accounts](https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts) · Microsoft
 - [Active Directory Security Groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups?src=ME_User_Academy) · Microsoft
@@ -149,7 +217,7 @@ Identify a local user, domain user and service by SID and show group membership.
 ## Prerequisites
 
 - One workstation or member server with local users, and AD required only for the later exercises.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permissions](05-accounts-and-permissions.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permissions](#users-groups-and-permissions).
 - [First Windows event](../../logging/docs/logging.md#21-find-your-first-windows-event) and [audit policy](../../logging/docs/logging.md#31-decide-which-actions-to-audit).
 
 ## Steps
@@ -167,7 +235,7 @@ Priya signs in to CL01, starts an elevated console and accesses Reports on FS01.
 | DN and canonical name | `CN=Priya,OU=People,DC=lab,DC=example` and `lab.example/People/Priya` describe location | A move changes location. Join by stable identifier |
 | Logon ID and logon GUID | A logon ID is local to a machine and boot period. A populated logon GUID can connect supported authentication events | Do not join zero GUIDs, display names or unrelated computers' logon IDs |
 
-A local user belongs to the local SAM [account database]. A domain account is managed through AD. A personal Microsoft account and a work or school Entra account have different authorities. Check `whoami /user` and `dsregcmd.exe /status` in the user's session. A locally cached profile is a directory of preferences and files. Deleting a profile is different from deleting the account. A roaming profile copies selected state between machines and can introduce sign-in delays or conflicts.
+A local user belongs to the local SAM [account database]. A domain account is managed through AD. Check `whoami /user` in the user's session. A locally cached profile is a directory of preferences and files. Deleting a profile is different from deleting the account. A roaming profile copies selected state between machines and can introduce sign-in delays or conflicts.
 
 ### 2. Follow a token
 
@@ -239,7 +307,7 @@ Record the differences in user SID, group attributes and privileges. A filtered 
 
 ### 6. Close the account lifecycle
 
-Use [local users and managed identities](05-accounts-and-permissions.md) and [the DC group exercise](../../logging/docs/logging.md#62-ad-accounts-computers-and-groups). For AD check:
+Use [local users and managed identities](#users-groups-and-permissions) and [the DC group exercise](../../logging/docs/logging.md#62-ad-accounts-computers-and-groups). For AD check:
 
 ```powershell
 # Domain user properties
@@ -302,5 +370,5 @@ Protected administrative objects can have permissions reset by the directory's A
 - [Mandatory integrity control](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control) · Microsoft
 - [Security identifiers](https://learn.microsoft.com/en-us/windows/win32/secauthz/security-identifiers) · Microsoft
 - [Protected accounts](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory) · Microsoft
-- Continue with [Storage, file systems and SMB](../storage/docs/storage-complete.md).
-- [Windows course map](../../overview/docs/01-course-map.md) · [Windows logging book](../../logging/docs/logging.md)
+- Continue with [Storage, file systems and SMB](../../storage/docs/storage-complete.md).
+- [Windows course map](../../overview/docs/overview-complete.md#windows-course-map) · [Windows logging book](../../logging/docs/logging.md)

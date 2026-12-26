@@ -14,6 +14,54 @@ Resolve a running service to its account, start type, process and state history.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Execution contexts](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) for the difference between a shell identity and a service identity.
 
+## 0. What a daemon means on Windows
+
+A daemon [background program providing a function] on Linux corresponds approximately to a Windows service, though not every background process is registered as one. A service is a managed unit with a name, configuration, state and control interface. A scheduled task runs in response to its own trigger; a startup application belongs to a user session; a driver may be registered for SCM management but executes in kernel mode or a supported driver host. Services usually run even with nobody signed in.
+
+```text
+Boot
+  -> services.exe (Service Control Manager)
+       -> service database / configured startup and dependencies
+       -> LSA obtains appropriate service logon/token
+       -> service executable OR shared svchost host
+       -> service dispatcher -> ServiceMain -> reported state
+       -> application work (DNS, SMB, time, IIS etc.)
+       -> resource access uses its token and protocol
+  -> System SCM events + application/provider logs (separate evidence)
+```
+
+Applications and management tools call the SCM API rather than launching a service executable like a desktop program. A Win32 service connects to SCM through its dispatcher, registers a service control handler and reports states such as START_PENDING, RUNNING and STOPPED. A program that does not implement a service interface may fail when registered as a service. A shared `svchost.exe` instance can host several services, each with a separate registration and potentially a separate service SID. A process ID is temporary and can change on restart.
+
+### Where configuration, execution and evidence meet
+
+| Layer | Where | Question |
+|---|---|---|
+| Registration | HKLM\SYSTEM\CurrentControlSet\Services\<name> (read-only inspection), SCM API | Which executable, identity and startup behavior? |
+| Process | CIM, Task Manager, Process Explorer | Which live process and command line? |
+| Identity | StartName, token, logon policy | What is allowed locally and remotely? |
+| Dependency | SCM dependency graph; DNS, network, database may be implicit application dependencies | What must be ready? |
+| Activity | Application endpoint, operational log, workload-specific command | Is it actually doing its job? |
+| History | System SCM events and workload logs | Why did startup or work fail? |
+
+Use supported service management tools to change settings rather than editing registry entries manually. A service running as SYSTEM may use the computer account on a domain network; a service running as NetworkService may also do so; LocalService generally offers anonymous credentials for outbound access. A gMSA uses its own domain principal and managed password. A configured account, service SID and process privileges are different layers. See [Accounts](../../accounts/docs/accounts-complete.md) for identity selection.
+
+### Read only: inspect the startup contract
+
+```powershell
+sc.exe qc W32Time
+sc.exe queryex W32Time
+sc.exe qtriggerinfo W32Time
+sc.exe qsidtype W32Time
+sc.exe sdshow W32Time
+Get-CimInstance Win32_Service -Filter "Name='W32Time'" |
+    Select-Object Name,ServiceType,StartMode,State,StartName,PathName,ProcessId
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time' |
+    Select-Object ImagePath,Start,Type,ObjectName
+Get-ScheduledTask | Select-Object -First 10 TaskName,TaskPath,State
+```
+
+`sdshow` returns the permissions on the service object, not on its executable or data folder. `qsidtype` reports its service SID setting, not the complete token. Compare with the [authentication guide](../../authentication/docs/authentication-complete.md) for logon type 5 and successful or failed service-account authentication. Do not alter built-in services during this read-only exercise.
+
 ## 1. Identify the Service
 
 ### 1.1 Separate the Program from Its Registration
@@ -355,6 +403,11 @@ Use a separate, vendor-supported lab application with a documented health check.
 | Service runs but cannot reach a share | Computer account or gMSA lacks permission | Check the remote ACL for `DOMAIN\MachineName$` or the gMSA name |
 
 ## References
+
+- [Service Control Manager](https://learn.microsoft.com/en-us/windows/win32/services/service-control-manager)
+- [Service entry point](https://learn.microsoft.com/en-us/windows/win32/services/service-entry-point)
+- [Service security and access rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights)
+
 
 - [Service user accounts](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts) · Microsoft
 - [Configuring a service to run under a user account](https://learn.microsoft.com/en-us/windows/win32/services/configuring-a-service-to-run-under-a-user-account) · Microsoft

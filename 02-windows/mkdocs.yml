@@ -10,25 +10,26 @@ nav:
 - Scheduled tasks:
   - Task Scheduler book: scheduled-tasks/docs/scheduled-tasks-complete.md
 - Local administration:
+  - Accounts, groups, tokens and rights: accounts/docs/accounts-complete.md
   - Storage, file systems and SMB: storage/docs/storage-complete.md
   - Registry, services and scheduled tasks: registry/docs/registry-complete.md
 - Networking and identity:
   - Windows networking book: networking/docs/networking.md
+  - Active Directory Domain Services: active-directory/docs/active-directory-complete.md
   - Authentication: authentication/docs/authentication-complete.md
-  - WMI, WinRM, RDP and SSH: remote-management/docs/remote-management.md
+  - Active Directory Certificate Services: certificates/docs/certificates-complete.md
   - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
+  - WMI, WinRM, RDP and SSH: remote-management/docs/remote-management.md
 - Windows logging book: logging/docs/logging.md
 - Detection and investigation:
   - Detection catalogue: detections/docs/detections-complete.md
   - Windows evidence and investigation playbook: forensics/docs/forensics-complete.md
 - Operations and practice:
-  - Hybrid identity: hybrid-identity/docs/hybrid-identity-complete.md
   - Investigation workbook: labs/docs/labs-complete.md
 - Complete references:
-  - Accounts: accounts/docs/accounts-complete.md
-  - Active Directory: active-directory/docs/active-directory-complete.md
-  - Certificates: certificates/docs/certificates-complete.md
   - Collection: collection/docs/collection-complete.md
   - Recovery: recovery/docs/recovery-complete.md
   - Server roles: server-roles/docs/server-roles-complete.md
   - Security: security/docs/security-complete.md
+
+- Optional follow-up (cloud, outside on-premises course): hybrid-identity/docs/hybrid-identity-complete.md
