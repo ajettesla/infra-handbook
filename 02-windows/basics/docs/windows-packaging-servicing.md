@@ -4,7 +4,7 @@
 
 [Main lesson](01-server-basics.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](windows-deployment.md) · [02 Windows internals →](../../internals/docs/internals-complete.md)
 
-For hands-on command practice, see [03.02.1 terminal package management](../../powershell/docs/terminal-administration.md#8-manage-software-and-powershell-packages).
+For hands-on command practice, see [Chapter 03 — terminal package management](../../powershell/docs/powershell-complete.md#111-manage-software-and-powershell-packages).
 
 **Implementation project** · Windows Server 2022/2025 and supported Windows client (MSIX feature availability varies) · approved signed lab packages only · expanded depth review 28 December 2026 · live test pending
 
@@ -477,7 +477,7 @@ if ($signature.Status -ne 'Valid') { throw 'Package signature not valid' }
 $signature.SignerCertificate | Select-Object Subject, Thumbprint
 ```
 
-Valid signature does not establish organizational approval: compare publisher/key and trusted source. The earlier installation uses one invocation and waits for exit; verify actual app. `Start-Process -Wait -PassThru` returns a process with ExitCode; direct native invocation uses `$LASTEXITCODE` immediately after it. Avoid blind retries or reinstalling a correct product. Use [PowerShell command reference](../../powershell/docs/command-reference.md) and [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) to control execution identity and record outcomes.
+Valid signature does not establish organizational approval: compare publisher/key and trusted source. The earlier installation uses one invocation and waits for exit; verify actual app. `Start-Process -Wait -PassThru` returns a process with ExitCode; direct native invocation uses `$LASTEXITCODE` immediately after it. Avoid blind retries or reinstalling a correct product. Use [PowerShell command reference](../../powershell/docs/powershell-complete.md#111-find-every-command-available-to-your-windows-installation) and [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) to control execution identity and record outcomes.
 
 ## 6. MSIX architecture and scope
 

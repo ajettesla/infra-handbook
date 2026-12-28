@@ -1,12 +1,12 @@
 # PowerShell runspaces, concurrency, jobs and application hosting
 
-**Chapter 03 · Further study 03.05 — PowerShell**
+**Chapter 03 · Further study 03.03 — PowerShell**
 
 [Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](jea.md)
 
 **Implementation project** · Windows PowerShell 5.1 or PowerShell 7 (marked alternatives) · no privileged operations · expanded writing pass · live test pending
 
-Read [language and engine](language-and-engine.md). This project explains what a PowerShell command runs inside and how to process multiple independent work items without launching a full PowerShell process for every item.
+Read [language and engine](powershell-complete.md#13-powershell-execution-architecture-terminal-host-engine-and-os). This project explains what a PowerShell command runs inside and how to process multiple independent work items without launching a full PowerShell process for every item.
 
 ## 1. The execution model
 

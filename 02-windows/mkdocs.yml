@@ -12,10 +12,7 @@ nav:
   - Boot and performance: internals/docs/internals-complete.md
   - Drivers, kernel diagnostics and memory: internals/docs/kernel-drivers-memory.md
 - 03 PowerShell:
-  - First command to report: powershell/docs/powershell-complete.md
-  - Language and engine architecture: powershell/docs/language-and-engine.md
-  - Command reference and automation: powershell/docs/command-reference.md
-  - Terminal administration for Linux users: powershell/docs/terminal-administration.md
+  - Complete PowerShell and terminal administration: powershell/docs/powershell-complete.md
   - Desired State Configuration (DSC): powershell/docs/dsc.md
   - Just Enough Administration (JEA): powershell/docs/jea.md
   - Runspaces and concurrency: powershell/docs/runspaces.md

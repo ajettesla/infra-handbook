@@ -162,7 +162,7 @@ Get-Service Spooler,Wuauserv -ErrorAction SilentlyContinue
 
 ## 8. Role-by-role operations checklist
 
-For every workload: determine owner/required edition, account/token, ports and firewall source, configuration location and supported GUI/CLI, data location, audit and role log, rotation/capacity, dependencies, backup and recovery unit, expected test and negative test, monitoring and rollback. Make read-only reports via [PowerShell](../../powershell/docs/command-reference.md) and [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md); verify on authorized lab role.
+For every workload: determine owner/required edition, account/token, ports and firewall source, configuration location and supported GUI/CLI, data location, audit and role log, rotation/capacity, dependencies, backup and recovery unit, expected test and negative test, monitoring and rollback. Make read-only reports via [PowerShell](../../powershell/docs/powershell-complete.md#111-find-every-command-available-to-your-windows-installation) and [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md); verify on authorized lab role.
 
 References: [IIS configuration](https://learn.microsoft.com/iis/configuration/), [NPS](https://learn.microsoft.com/windows-server/networking/technologies/nps/nps-top), [Hyper-V](https://learn.microsoft.com/windows-server/virtualization/hyper-v/hyper-v-overview), [Failover clustering](https://learn.microsoft.com/windows-server/failover-clustering/failover-clustering-overview), [WSUS](https://learn.microsoft.com/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus), [Windows deployment](https://learn.microsoft.com/windows/deployment/).
 

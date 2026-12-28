@@ -20,12 +20,14 @@ book_headings = {}
 pages = {}
 sources = {}
 categories = []
+reading_guides = {}
 
 
 def on_config(config):
     """Read category nav from disk on every build, including live reloads."""
     book_headings.clear()
     categories.clear()
+    reading_guides.clear()
     pages.clear()
     sources.clear()
     aliases = json.loads(LEGACY.read_text(encoding="utf-8"))
@@ -67,6 +69,17 @@ def on_config(config):
                 raise PluginError(f"Unexpected document path {path}")
             register(path)
         category = yaml.safe_load(filename.read_text(encoding="utf-8"))
+        if folder.name == "02-windows":
+            # Numbered GitHub reading guides are indexes, not duplicate site
+            # lessons. Resolve their links to the canonical main lesson.
+            for section in category["nav"]:
+                (chapter, lessons), = section.items()
+                first = next(iter(lessons[0].values()))
+                number = chapter.split(" ", 1)[0]
+                topic = first.split("/", 1)[0]
+                guide = f"{folder.name}/{number}-{topic}/README.md"
+                if (ROOT / guide).is_file():
+                    reading_guides[guide] = f"{folder.name}/{first}"
         nav.append({label: expand(folder.name, category["nav"])})
     missing = aliases.keys() - pages.keys()
     if missing:
@@ -89,6 +102,7 @@ def on_page_markdown(markdown, *, page, config, files):
 
     def resolve(match):
         physical = paths.normpath(paths.join(paths.dirname(source), match[1]))
+        physical = reading_guides.get(physical, physical)
         if physical not in pages:
             raise PluginError(f"{source}: missing local guide {match[1]}")
         return "](" + paths.relpath(pages[physical], paths.dirname(route) or ".")
@@ -140,7 +154,14 @@ def write_redirects(config, book, urls, title):
     if not sections and (Path(config.site_dir) / Path(book).with_suffix(".html")).exists():
         return  # Incremental rebuild with no change to this book.
     category = book.split("/", 1)[0]
-    for old, target in aliases.items():
+    for old, redirect in aliases.items():
+        # A consolidated source book can absorb several formerly independent
+        # pages. Their old fragment names need an explicit page-wide map.
+        target = redirect["target"] if isinstance(redirect, dict) else redirect
+        custom_anchors = redirect.get("anchors", {}) if isinstance(redirect, dict) else {}
+        valid_ids = set(sections) | {anchor for children in sections.values() for anchor in children.values()}
+        if set(custom_anchors.values()) - valid_ids:
+            raise PluginError(f"Invalid section fragment(s) for {title} redirect {old}")
         short_url = (book, old) in {
             ("02-windows/networking/index.md", "windows/network"),
             ("02-windows/powershell/index.md", "windows/powershell"),
@@ -153,7 +174,7 @@ def write_redirects(config, book, urls, title):
         relative = paths.relpath(paths.dirname(book), old) + "/#"
         url = relative + target
         # Map the previous local fragment to the heading within this section only.
-        headings = json.dumps(sections[target]).replace("<", r"\u003c")
+        headings = json.dumps({**sections[target], **custom_anchors}).replace("<", r"\u003c")
         output = Path(config.site_dir) / old / "index.html"
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(f"""<!doctype html>

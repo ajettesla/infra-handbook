@@ -4,7 +4,7 @@
 
 [Main lesson](01-server-basics.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](windows-packaging-servicing.md)
 
-For hands-on command practice, see [03.02.1 DiskPart and Storage module command practice](../../powershell/docs/terminal-administration.md#4-disks-partitions-volumes-and-space).
+For hands-on command practice, see [Chapter 03 — DiskPart and Storage module command practice](../../powershell/docs/powershell-complete.md#81-disks-partitions-volumes-and-space).
 
 **Implementation project** · Windows Server 2022/2025 and supported Windows client where noted · new disposable UEFI VMs · expanded depth review 28 December 2026 · live test pending
 

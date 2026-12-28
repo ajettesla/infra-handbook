@@ -5,7 +5,7 @@ param([switch]$IncludeDsc)
 $ErrorActionPreference = 'Stop'
 $docs = Join-Path $PSScriptRoot '..\docs'
 $files = @(Get-ChildItem -LiteralPath $docs -File -Filter '*.md')
-$expected = 'powershell-complete.md','language-and-engine.md','command-reference.md','terminal-administration.md','dsc.md','jea.md','runspaces.md'
+$expected = 'powershell-complete.md','dsc.md','jea.md','runspaces.md'
 if (@(Compare-Object ($files.Name | Sort-Object) ($expected | Sort-Object)).Count) { throw 'Unexpected PowerShell references' }
 $book = (Get-Content -LiteralPath (Join-Path $docs 'powershell-complete.md') -Raw -Encoding UTF8).Replace([string][char]13,'')
 # DSC Configuration blocks use installed 5.1 resources during parsing.

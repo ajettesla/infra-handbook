@@ -4,7 +4,7 @@
 
 [Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](sysinternals.md)
 
-For hands-on command practice, see [03.02.1 terminal packet-capture workflow](../../powershell/docs/terminal-administration.md#65-packet-capture-and-packet-analysis).
+For hands-on command practice, see [Chapter 03 — terminal packet-capture workflow](../../powershell/docs/powershell-complete.md#915-packet-capture-and-packet-analysis).
 
 > Draft; authorized local and isolated domain lab only. Live test pending. See [networking architecture](../../networking/docs/networking.md) first.
 

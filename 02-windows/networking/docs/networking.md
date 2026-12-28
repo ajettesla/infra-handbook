@@ -4,7 +4,7 @@
 
 [← 08 Storage, file systems and SMB](../../storage/docs/storage-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [10 Active Directory and Group Policy →](../../active-directory/docs/active-directory-complete.md)
 
-For hands-on command practice, see [03.02.1 terminal socket, IP, routing and capture commands](../../powershell/docs/terminal-administration.md#6-network-management-from-the-terminal).
+For hands-on command practice, see [Chapter 03 — terminal socket, IP, routing and capture commands](../../powershell/docs/powershell-complete.md#91-network-management-from-the-terminal).
 
 Priya opens `\\FS01.lab.example\Reports\sample.txt`. Yesterday it worked. Today Windows says it cannot find the path. Another user sees “Access is denied.”
 

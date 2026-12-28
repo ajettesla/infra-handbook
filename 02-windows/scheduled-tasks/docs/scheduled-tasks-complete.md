@@ -12,7 +12,7 @@ This chapter provides a complete guide to Windows Task Scheduler, from reading a
 
 ## Study in two passes
 
-This hands-on book is the first exercise. Then read [Task Scheduler architecture, triggers, XML and automation](task-scheduler-reference.md) for all trigger families, process launch, the COM API, task XML, task identities, command reference, event-driven jobs and management of recurring tasks. See [PowerShell language and engine](../../powershell/docs/language-and-engine.md) for scripts and [log lifecycle automation](../../logging/docs/log-lifecycle.md) for a recurring administrative workload.
+This hands-on book is the first exercise. Then read [Task Scheduler architecture, triggers, XML and automation](task-scheduler-reference.md) for all trigger families, process launch, the COM API, task XML, task identities, command reference, event-driven jobs and management of recurring tasks. See [PowerShell language and engine](../../powershell/docs/powershell-complete.md#13-powershell-execution-architecture-terminal-host-engine-and-os) for scripts and [log lifecycle automation](../../logging/docs/log-lifecycle.md) for a recurring administrative workload.
 
 ## Goal
 
@@ -23,7 +23,7 @@ Trace a task from registration to output. Explain which identity ran the task, w
 - One Windows member server or workstation with Task Scheduler access.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Registry, services and scheduled tasks](../../registry/docs/registry-complete.md) for the initial task registration.
-- [Execution contexts](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) for the difference between an interactive shell and a task principal.
+- [Execution contexts](../../powershell/docs/powershell-complete.md#121-compare-execution-contexts) for the difference between an interactive shell and a task principal.
 
 ## 1. Read a Task
 

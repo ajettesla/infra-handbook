@@ -4,7 +4,7 @@
 
 [← 15 Windows Server roles](../../server-roles/docs/server-roles-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [17 Windows logging and auditing →](../../logging/docs/logging.md)
 
-For hands-on command practice, see [03.02.1 terminal process and service workflows](../../powershell/docs/terminal-administration.md#5-processes-services-and-background-work).
+For hands-on command practice, see [Chapter 03 — terminal process and service workflows](../../powershell/docs/powershell-complete.md#71-processes-services-and-background-work).
 
 **Further study:** [Network connections and packet diagnostics](network-diagnostics.md) · [Sysinternals and ETW traces](sysinternals.md) · [Netsh from first principles](netsh.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
 

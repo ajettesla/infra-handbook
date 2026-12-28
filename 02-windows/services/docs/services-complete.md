@@ -4,7 +4,7 @@
 
 [← 04 Accounts and permissions](../../accounts/docs/accounts-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [06 Task Scheduler →](../../scheduled-tasks/docs/scheduled-tasks-complete.md)
 
-For hands-on command practice, see [03.02.1 terminal process, service and job commands](../../powershell/docs/terminal-administration.md#5-processes-services-and-background-work).
+For hands-on command practice, see [Chapter 03 — terminal process, service and job commands](../../powershell/docs/powershell-complete.md#71-processes-services-and-background-work).
 
 > **Status:** draft · **Applies to:** Windows 11 and Windows Server 2022
 
@@ -18,7 +18,7 @@ Resolve a running service to its account, start type, process and state history.
 
 - One Windows member server or workstation with an elevated console.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
-- [Execution contexts](../../powershell/docs/powershell-complete.md#71-compare-execution-contexts) for the difference between a shell identity and a service identity.
+- [Execution contexts](../../powershell/docs/powershell-complete.md#121-compare-execution-contexts) for the difference between a shell identity and a service identity.
 
 ## 0. What a daemon means on Windows
 

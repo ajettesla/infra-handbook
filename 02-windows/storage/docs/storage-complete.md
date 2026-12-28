@@ -4,7 +4,7 @@
 
 [← 07 Registry](../../registry/docs/registry-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [09 Networking →](../../networking/docs/networking.md)
 
-For hands-on command practice, see [03.02.1 terminal disk, partition and volume commands](../../powershell/docs/terminal-administration.md#4-disks-partitions-volumes-and-space).
+For hands-on command practice, see [Chapter 03 — terminal disk, partition and volume commands](../../powershell/docs/powershell-complete.md#81-disks-partitions-volumes-and-space).
 
 **Further study:** [iSCSI and data deduplication](iscsi-dedup.md) · [VSS and DFS Replication](vss-dfsr.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
 

@@ -850,7 +850,7 @@ Get-Service | Group-Object Status
 # Get-WindowsFeature | Where-Object Installed
 ```
 
-Use Server Manager Local Server to compare host name, domain/workgroup, remote management, IP, time, activation and update setting. Review tool availability in [native Windows tools](../../tools/docs/system-and-performance.md). On a desktop open Task Manager, Resource Monitor, Event Viewer, services.msc and taskschd.msc; locate one running process, one current service, one task definition and an actual event. Explain why each object differs. On Core use the cmdlets and approved remote console. Then learn the [PowerShell language](../../powershell/docs/language-and-engine.md) and [command reference](../../powershell/docs/command-reference.md).
+Use Server Manager Local Server to compare host name, domain/workgroup, remote management, IP, time, activation and update setting. Review tool availability in [native Windows tools](../../tools/docs/system-and-performance.md). On a desktop open Task Manager, Resource Monitor, Event Viewer, services.msc and taskschd.msc; locate one running process, one current service, one task definition and an actual event. Explain why each object differs. On Core use the cmdlets and approved remote console. Then learn the [PowerShell language](../../powershell/docs/powershell-complete.md#13-powershell-execution-architecture-terminal-host-engine-and-os) and [command reference](../../powershell/docs/powershell-complete.md#111-find-every-command-available-to-your-windows-installation).
 
 ## Next implementation projects
 

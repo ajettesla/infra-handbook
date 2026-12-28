@@ -531,7 +531,7 @@ Get-NetTCPConnection -State Listen |
     Select-Object LocalAddress, LocalPort, OwningProcess
 ```
 
-Text labels may be translated or changed by a Windows build. A zero exit code does not prove your intended configuration is effective. Read back the change, perform a functional test, and check the corresponding event provider if relevant. A native command does not automatically throw a PowerShell terminating error on nonzero exit under all engines/settings. The [PowerShell engine](../../powershell/docs/language-and-engine.md) explains native invocation and the [command reference](../../powershell/docs/command-reference.md#6-native-utilities-that-powershell-calls) maps the native families.
+Text labels may be translated or changed by a Windows build. A zero exit code does not prove your intended configuration is effective. Read back the change, perform a functional test, and check the corresponding event provider if relevant. A native command does not automatically throw a PowerShell terminating error on nonzero exit under all engines/settings. The [PowerShell engine](../../powershell/docs/powershell-complete.md#13-powershell-execution-architecture-terminal-host-engine-and-os) explains native invocation and the [command reference](../../powershell/docs/powershell-complete.md#112-native-utilities-that-powershell-calls) maps the native families.
 
 ## 9. Diagnose one broken Wi-Fi request in order
 

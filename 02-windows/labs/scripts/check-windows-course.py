@@ -95,7 +95,7 @@ def check_course():
 
 def check_books():
     for path, counts in [
-        ("powershell/docs/powershell-complete.md", [5, 6, 4, 3, 6, 5, 5, 5, 3, 2]),
+        ("powershell/docs/powershell-complete.md", [12, 11, 7, 9, 9, 1, 2, 2, 2, 6, 1, 7, 6, 4, 5, 4]),
     ]:
         source = read(path)
         parts = re.split(r"^## Part (\d+) .+$", source, flags=re.M)
@@ -116,8 +116,6 @@ def check_books():
             require(sections == list(map(str, range(1, count+1))), f"{path} part {part}")
         require(source.count("```") % 2 == 0, path)
     for path in [
-        "powershell/docs/language-and-engine.md", "powershell/docs/command-reference.md",
-        "powershell/docs/terminal-administration.md",
         "scheduled-tasks/docs/task-scheduler-reference.md", "logging/docs/log-lifecycle.md",
         "tools/docs/system-and-performance.md", "tools/docs/network-diagnostics.md",
         "tools/docs/sysinternals.md", "server-roles/docs/roles-operations.md",
@@ -140,6 +138,9 @@ def check_books():
     ]:
         source = read(path)
         require(source.startswith("# ") and source.count("```") % 2 == 0, path)
+    require({p.name for p in (ROOT / "powershell/docs").glob("*.md")} ==
+            {"powershell-complete.md", "dsc.md", "jea.md", "runspaces.md"},
+            "PowerShell must have one core book and three advanced projects")
     print("PASS Windows core books and supplemental reference coverage")
 
 
