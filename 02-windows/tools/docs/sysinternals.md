@@ -2,7 +2,7 @@
 
 **Chapter 16 · Further study 16.02 — Diagnostic tools**
 
-[Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](network-diagnostics.md)
+[Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](network-diagnostics.md) · [Next further study →](netsh.md)
 
 > Draft; optional Microsoft Sysinternals and Windows Performance Toolkit; install only from approved sources. Capture and dump data can be sensitive. Live testing pending.
 

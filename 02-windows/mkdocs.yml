@@ -3,6 +3,7 @@ nav:
 - 00 Start here and course map:
   - Course map and reading order: overview/docs/overview-complete.md
   - Reverse-order coverage review: overview/docs/windows-coverage-review.md
+  - Depth review and implementation queue: overview/docs/windows-depth-review.md
 - 01 Installation and Windows basics:
   - Server editions and first lab: basics/docs/01-server-basics.md
   - OS installation, imaging, Sysprep and deployment: basics/docs/windows-deployment.md
@@ -56,6 +57,7 @@ nav:
   - System tools, Resource Monitor and PerfMon: tools/docs/system-and-performance.md
   - Network connections and packet diagnostics: tools/docs/network-diagnostics.md
   - Sysinternals and ETW traces: tools/docs/sysinternals.md
+  - Netsh from first principles: tools/docs/netsh.md
 - 17 Windows logging and auditing:
   - Windows logging book: logging/docs/logging.md
   - Log lifecycle, rotation and automation: logging/docs/log-lifecycle.md

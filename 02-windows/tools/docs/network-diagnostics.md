@@ -6,6 +6,8 @@
 
 > Draft; authorized local and isolated domain lab only. Live test pending. See [networking architecture](../../networking/docs/networking.md) first.
 
+For the complete network-shell command hierarchy, parameters, Wi-Fi profiles, firewall configuration and tracing, read [Netsh from first principles](netsh.md).
+
 ## 1. Choose the observable layer
 
 | Question | Native GUI | Native CLI / PowerShell |

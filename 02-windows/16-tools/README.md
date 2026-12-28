@@ -8,6 +8,7 @@
 
 - [16.01 Network connections and packet diagnostics](../tools/docs/network-diagnostics.md)
 - [16.02 Sysinternals and ETW traces](../tools/docs/sysinternals.md)
+- [16.03 Netsh from first principles](../tools/docs/netsh.md)
 
 ## Source folder
 

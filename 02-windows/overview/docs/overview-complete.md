@@ -4,7 +4,7 @@
 
 [Course map](overview-complete.md#reading-order) · [01 Installation and Windows basics →](../../basics/docs/01-server-basics.md)
 
-**Further study:** [Reverse-order coverage review](windows-coverage-review.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+**Further study:** [Reverse-order coverage review](windows-coverage-review.md) · [Depth review and implementation queue](windows-depth-review.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
 
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -52,7 +52,7 @@ The existing 67-module lab worksheet below keeps its **original module IDs**; th
 
 | Folder | Main lesson | What to learn | Further study |
 |---|---|---|---|
-| `00-overview` | [00 Start here and course map](overview-complete.md) | How to read this handbook and use the shared lab. | [00.01 Reverse-order coverage review](windows-coverage-review.md) |
+| `00-overview` | [00 Start here and course map](overview-complete.md) | How to read this handbook and use the shared lab. | [00.01 Reverse-order coverage review](windows-coverage-review.md) · [00.02 Depth review and implementation queue](windows-depth-review.md) |
 | `01-basics` | [01 Installation and Windows basics](../../basics/docs/01-server-basics.md) | Prepare the VM, install Windows and learn the operating environment. | [01.01 OS installation, imaging, Sysprep and deployment](../../basics/docs/windows-deployment.md) · [01.02 Servicing, MSI and MSIX](../../basics/docs/windows-packaging-servicing.md) |
 | `02-internals` | [02 Windows internals](../../internals/docs/internals-complete.md) | Boot, processes, kernel, memory, handles and I/O. | [02.01 Drivers, kernel diagnostics and memory](../../internals/docs/kernel-drivers-memory.md) |
 | `03-powershell` | [03 PowerShell](../../powershell/docs/powershell-complete.md) | Learn the shell, objects, pipelines, scripting and automation. | [03.01 Language and engine architecture](../../powershell/docs/language-and-engine.md) · [03.02 Command reference and automation](../../powershell/docs/command-reference.md) · [03.03 Desired State Configuration (DSC)](../../powershell/docs/dsc.md) · [03.04 Just Enough Administration (JEA)](../../powershell/docs/jea.md) · [03.05 Runspaces and concurrency](../../powershell/docs/runspaces.md) |
@@ -68,7 +68,7 @@ The existing 67-module lab worksheet below keeps its **original module IDs**; th
 | `13-ad-fs` | [13 Active Directory Federation Services](../../ad-fs/docs/ad-fs-complete.md) | Follow on-premises federation, claims, trust and application sign-in. | — |
 | `14-remote-management` | [14 Remote management](../../remote-management/docs/remote-management.md) | Use WMI, WinRM, RDP and SSH with scoped permissions. | — |
 | `15-server-roles` | [15 Windows Server roles](../../server-roles/docs/server-roles-complete.md) | Operate IIS, NPS, file services and other on-premises roles. | [15.01 Role operations](../../server-roles/docs/roles-operations.md) · [15.02 IIS application pools and authentication](../../server-roles/docs/iis-implementation.md) · [15.03 Hyper-V virtual machine implementation](../../server-roles/docs/hyper-v.md) · [15.04 Failover Clustering and quorum](../../server-roles/docs/failover-clustering.md) |
-| `16-tools` | [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Use Task Manager, Resource Monitor, PerfMon, network tools and Sysinternals. | [16.01 Network connections and packet diagnostics](../../tools/docs/network-diagnostics.md) · [16.02 Sysinternals and ETW traces](../../tools/docs/sysinternals.md) |
+| `16-tools` | [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Use Task Manager, Resource Monitor, PerfMon, network tools and Sysinternals. | [16.01 Network connections and packet diagnostics](../../tools/docs/network-diagnostics.md) · [16.02 Sysinternals and ETW traces](../../tools/docs/sysinternals.md) · [16.03 Netsh from first principles](../../tools/docs/netsh.md) |
 | `17-logging` | [17 Windows logging and auditing](../../logging/docs/logging.md) | Understand event generation, channels, retention, audit policy and evidence. | [17.01 Log lifecycle, rotation and automation](../../logging/docs/log-lifecycle.md) |
 | `18-collection` | [18 Log collection](../../collection/docs/collection-complete.md) | Forward, collect and verify events, including Sysmon and SIEM delivery. | — |
 | `19-security` | [19 Host and domain protection](../../security/docs/security-complete.md) | Apply and verify endpoint, policy, account and service controls. | — |

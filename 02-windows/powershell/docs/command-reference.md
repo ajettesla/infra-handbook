@@ -159,10 +159,12 @@ Desired State Configuration (DSC) has version-specific engines and resources: Wi
 
 ## 6. Native utilities that PowerShell calls
 
+Start with the detailed [netsh network shell lesson](../../tools/docs/netsh.md), which demonstrates native command grammar, configuration, exit codes and the structured PowerShell equivalents. Other native utilities are queued in the [depth review](../../overview/docs/windows-depth-review.md).
+
 | Task | Executable | PowerShell equivalent or complement |
 |---|---|---|
 | Identity / policy | whoami, gpresult, auditpol, secedit | Get-Acl, Get-GPOReport, Get-ADUser |
-| Connectivity | ping, tracert, pathping, ipconfig, route, arp, netstat, nslookup | Test-NetConnection, Get-NetRoute, Resolve-DnsName |
+| Connectivity | ping, tracert, pathping, ipconfig, route, arp, netstat, nslookup, netsh | Test-NetConnection, Get-NetRoute, Resolve-DnsName |
 | System / processes | systeminfo, tasklist, driverquery, msinfo32, perfmon, resmon | Get-ComputerInfo, Get-Process, Get-Counter |
 | Filesystem | icacls, fsutil, robocopy, diskpart, chkdsk | Get-Acl, Storage, Copy-Item |
 | Event logs | wevtutil, eventcreate, wecutil | Get-WinEvent, event provider APIs |

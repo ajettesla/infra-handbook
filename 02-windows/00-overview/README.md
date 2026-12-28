@@ -7,6 +7,7 @@
 ## Further study
 
 - [00.01 Reverse-order coverage review](../overview/docs/windows-coverage-review.md)
+- [00.02 Depth review and implementation queue](../overview/docs/windows-depth-review.md)
 
 ## Source folder
 

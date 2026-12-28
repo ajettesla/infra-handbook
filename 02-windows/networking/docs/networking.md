@@ -382,6 +382,8 @@ A **static address** is entered by an administrator. DHCP supplies an automatic 
 
 ### 3.2 Record settings you may need to restore
 
+For the context syntax, active/persistent stores and native alternatives to these PowerShell steps, see [netsh — IP addresses, routing and TCP](../../tools/docs/netsh.md#3-ip-addresses-routing-and-the-tcp-stack).
+
 Use the console of the guest you are about to change. An address change can end your remote session. Choose a private folder for records that may contain names or hardware identifiers.
 
 ```powershell
@@ -1330,6 +1332,8 @@ If a member reports Public unexpectedly, repeat the SRV query, `nltest.exe /dsge
 
 ### 7.2 Read the entire rule
 
+The [netsh advanced firewall lesson](../../tools/docs/netsh.md#5-windows-firewall-profiles-policy-rules-and-evidence) explains native rule parameters, policy stores, a scoped block lab and corresponding log settings.
+
 Run `wf.msc` to open Windows Defender Firewall with Advanced Security. Inspect **Inbound Rules**, **Outbound Rules**, **Connection Security Rules** and **Monitoring**. A rule can be enabled in one store yet absent from the effective policy.
 
 Check one existing service without changing it. The first command finds effective inbound TCP rules explicitly selecting local port 445. A broader rule can also apply.
@@ -1543,6 +1547,8 @@ Wired Ethernet and domain authentication cover the common case, but Wi-Fi, web t
 
 ### 8.1 Diagnose Wi-Fi before changing IP settings
 
+Read [netsh Wi-Fi architecture and profile lifecycle](../../tools/docs/netsh.md#4-wi-fi-from-the-radio-to-the-saved-profile) for SSID/BSSID, WLAN AutoConfig, profile details, authorized inspection of a single lab profile key, import/export and connection settings.
+
 A wireless network has an **SSID** [name the user selects]. A **BSSID** identifies a specific access point's wireless network instance. **Association** connects the radio to an access point. A separate authentication exchange may then decide whether the user or device is admitted.
 
 On a Windows 11 Wi-Fi client, inspect the current connection. Some wireless information requires permission to access location information. Follow local policy. The server VMs in the main lab do not need wireless hardware.
@@ -1613,6 +1619,8 @@ Look for 6272 granted, 6273 denied or 6274 discarded. Match the RADIUS client, a
 Restore the earlier audit state. For example, if both were previously disabled, run `auditpol.exe /set /subcategory:"Network Policy Server" /success:disable /failure:disable`. Restore the prior access profile before removing any temporary NPS policy or test client. See [NPS accounting](../../logging/docs/logging.md#612-nps-radius-and-vpn-accounting) for session files.
 
 ### 8.3 Compare a browser with a background service
+
+See [netsh WinHTTP, HTTP.sys and Winsock](../../tools/docs/netsh.md#6-proxy-httpsys-and-winsock-three-different-layers) for the three distinct configuration layers.
 
 A **proxy** accepts an application request and makes another request on its behalf. Windows programs can use different proxy settings. A signed-in user's browser can work while a service running as LocalSystem fails.
 
@@ -2011,6 +2019,8 @@ An older SMB session can place 4624 and 5140 before your test window. Expand the
 Restore only the subcategories you changed to their saved success and failure values. Remove any test SACL using its exact lab entry. Never clear the Security log as cleanup.
 
 ### 9.5 Capture a single DNS exchange
+
+For an alternative ETW session, including scenario discovery, bounded file size and safe cleanup, see [netsh trace](../../tools/docs/netsh.md#7-netsh-trace-evidence-not-a-configuration-command).
 
 **Packet Monitor** (`pktmon.exe`) is a Windows tool for observing traffic. Captures can contain private data. Use a separate administrator console on the disposable CL01. This exercise uses a temporary **port 53** filter. Both UDP and TCP can match.
 

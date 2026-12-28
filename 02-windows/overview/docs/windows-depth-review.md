@@ -1,0 +1,105 @@
+# Windows handbook — depth review and implementation queue
+
+**Chapter 00 · Further study 00.02 — Start here and course map**
+
+[Main lesson](overview-complete.md) · [Course map](overview-complete.md#reading-order) · [← Previous review](windows-coverage-review.md)
+
+> 28 December 2026 · on-premises Windows only. The previous review covered breadth and missing projects; this review addresses the depth within each subject. The inventory uses the existing lesson content, headings and command examples across the numbered chapters, with targeted examination of networking, native tools and PowerShell. It is a working backlog, not a claim of a complete line-by-line technical revalidation. Existing material is not discarded. No Windows live labs were run for this revision.
+
+## 1. Why listing commands is not enough
+
+A command name is only the entrance to a subject. For example, saying that `netsh wlan show interfaces` shows wireless information leaves unanswered: What is netsh? What is its context? Which Windows service and API handle that command? What do a profile, SSID and BSSID mean? Which parameters are supported? Where are settings stored? How do we change just one setting, verify the result, reverse it, and find related evidence?
+
+A long chapter with many short command tables is useful as a reference, but it does not replace a learning sequence. Expand one subsystem or utility at a time and link it to the surrounding architecture, avoiding unnecessary duplication. Keep original source folders and numbered reading guides stable.
+
+```mermaid
+flowchart TD
+    A["Select one existing subsection"] --> B["Inventory its concepts and commands"]
+    B --> C["Explain mechanism, component owners and data"]
+    C --> D["Discover and teach parameters and output"]
+    D --> E["Read baseline, run isolated lab, verify"]
+    E --> F["Explain logging, failures and rollback"]
+    F --> G["Link prerequisites and further reading"]
+    G --> H["Validate docs, then run live lab"]
+    H --> I["Choose next subsection"]
+```
+
+## 2. Required lesson depth
+
+Every new or expanded subsection follows this acceptance checklist. Not every entry requires a separate heading, but the answers must be present when applicable.
+
+| Requirement | What the reader should be able to explain or demonstrate |
+|---|---|
+| Definition and purpose | What problem does the component solve? What is it not? |
+| Architecture | Which executable, process, service, driver, API or protocol owns the operation? Draw the actual flow. |
+| Data and configuration | What are the objects, fields, properties, files, registry/API stores, policy layers, runtime values, persistence and permissions? |
+| Command language | How do verb, object, parameter, parameter set, position, types, switches, options and local help work? |
+| Options | Teach principal options by practical categories: list/filter/detail, create/change/delete, format/output, scope, validation and errors. Discover installed additional options rather than inventing unsupported ones. |
+| Output interpretation | Include representative outputs with field explanations; label sample outputs as illustrative unless measured. Explain what proves the expected state and what does not. |
+| Configuration | Show exact destination (file/path/store), syntax, permission and supported GUI/API/command methods; show initial state and resulting state. |
+| Automation | Prefer structured objects and reliable checks; explain exit codes, error handling, idempotence [safe repeatability] and rollback. |
+| Lab | Prerequisites, isolated setup, action, expected observations, verification, negative case, cleanup and restoration. |
+| Security and visibility | What permissions are involved? Where do relevant records originate? Which logging or audit settings are prerequisites? What cannot be concluded from an event? |
+| Troubleshooting | Work from observed symptoms, identify the first failing layer, and test rather than applying broad resets. |
+| Navigation | Link directly to the preceding concept and related deeper lesson, and add the lesson to the numbered folder and course map. |
+| Verification | Official references, supported build/edition, link/diagram checks, and honest live-test status. |
+
+A complete command study is bounded by actual installed versions and modules. It cannot mean a timeless list of every command ever shipped on Windows. The goal is detailed coverage of the core command families, a way to discover every command and option on the reader's own machine, and role-specific lessons that teach additional commands in context.
+
+## 3. Chapter-by-chapter depth backlog
+
+The items below are specific **next expansion targets**. Some appear already in the existing lessons, but their breadth does not establish parameter-level or lab-verified depth. Read the linked existing lesson before expanding it; factor shared concepts into their owning chapter and link to them. Status **Queued** means deeper review and writing are pending, not necessarily that the subject is absent.
+
+| Chapter and starting point | Expand next — one subsection at a time | Link to related material | Status |
+|---|---|---|---|
+| [00 Course map](overview-complete.md) | Define lesson completion, prerequisites, and evidence record; use numbered lessons plus independent lab worksheet. | [23 Workbook](../../labs/docs/labs-complete.md) | Depth method written |
+| [01 Installation](../../basics/docs/01-server-basics.md) | UEFI/GPT partition creation, answer-file passes, WinPE, DISM image mount/apply/capture with parameters, MSI transforms and verbose installer logs, servicing stack/component store recovery. | [Deployment](../../basics/docs/windows-deployment.md) · [Packaging](../../basics/docs/windows-packaging-servicing.md) · [08 Storage](../../storage/docs/storage-complete.md) | Queued |
+| [02 Internals](../../internals/docs/internals-complete.md) | Follow process creation, thread scheduling, system calls, handle tables, object manager, virtual-to-physical address translation, paging faults, memory pools, IRPs, driver stacks and crash-dump debugging; explain counters and structures. | [Drivers and kernel](../../internals/docs/kernel-drivers-memory.md) · [16 Tools](../../tools/docs/system-and-performance.md) | Queued |
+| [03 PowerShell](../../powershell/docs/powershell-complete.md) | Start with command discovery/help, command precedence, parameter sets and binding, types and providers; next pipeline commands individually; then collections, functions, modules, error streams, APIs, remoting, scheduled automation, DSC/JEA/runspaces. | [Engine](../../powershell/docs/language-and-engine.md) · [Command reference](../../powershell/docs/command-reference.md) | Next priority |
+| [04 Accounts](../../accounts/docs/accounts-complete.md) | Compare SAM accounts, service identities, domain accounts, groups, SID history, token privileges/integrity and access checks. Teach `whoami /all` fields, local account cmdlets, `icacls` inheritance and effective permissions step by step. | [02 Internals](../../internals/docs/internals-complete.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Queued |
+| [05 Services](../../services/docs/services-complete.md) | Service Control Manager RPC, service process vs shared svchost, entry points, start modes, delayed start/triggers, dependencies, recovery actions, service SID and managed accounts; compare `sc.exe qc/query/qfailure/qtriggerinfo` and CIM/PowerShell, preserve original settings. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [17 Logging](../../logging/docs/logging.md) | Queued |
+| [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) | XML schema, principal/logon type, triggers/calendar/repetition/conditions, actions/arguments/working dir, instance policy, retry/missed tasks, exit vs scheduler result, event trace and history; all main `schtasks` and ScheduledTasks cmdlet parameters. | [Task reference](../../scheduled-tasks/docs/task-scheduler-reference.md) · [03 PowerShell](../../powershell/docs/powershell-complete.md) | Queued |
+| [07 Registry](../../registry/docs/registry-complete.md) | Hive load/unload, transaction logs and last-write metadata, API/view/redirection, value types and encoding, ACLs, `reg query/add/export/import/compare`, PowerShell Registry provider and safe persistence investigation. | [02 Internals](../../internals/docs/internals-complete.md) · [05 Services](../../services/docs/services-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
+| [08 Storage](../../storage/docs/storage-complete.md) | Disk sectors, partition tables, volume manager, NTFS MFT and allocation, USN journal, ACL and share access, `diskpart`, `fsutil`, `chkdsk` modes, Storage module, SMB dialect/signing/encryption, multipath/iSCSI, VSS writers; distinguish destructive commands. | [iSCSI/dedup](../../storage/docs/iscsi-dedup.md) · [VSS/DFSR](../../storage/docs/vss-dfsr.md) · [22 Recovery](../../recovery/docs/recovery-complete.md) | Queued |
+| [09 Networking](../../networking/docs/networking.md) | Address/route and neighbor diagnostics, TCP states and retransmission, IPv6, DHCP and DNS client/server configuration and options, Wi-Fi profile lifecycle, NAT/VPN/NPS, firewall and capture; separate command deep dives from protocol story. | [Netsh](../../tools/docs/netsh.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) · [15 Roles](../../server-roles/docs/roles-operations.md) | Netsh written; others queued |
+| [10 AD DS / GPO](../../active-directory/docs/active-directory-complete.md) | LDAP naming and filters, schema/classes/attributes, partitions, DC locator, Global Catalog, replication metadata/topology, FSMO, trusts, OU delegation, GPO client-side extensions and precedence; `repadmin`, `dcdiag`, `nltest` and AD/GPO cmdlets with options and outputs. AD LDS and RMS retain separate labs. | [Group Policy](../../active-directory/docs/group-policy.md) · [Advanced GPO](../../active-directory/docs/group-policy-advanced.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Queued |
+| [11 Authentication](../../authentication/docs/authentication-complete.md) | Follow local sign-in first (Winlogon/LSASS/SAM), interactive and network logon, cached domain sign-in, Kerberos AS/TGS/AP exchange, ticket cache, PAC, SPN, delegation, NTLM challenge-response and restriction, LDAP bind vs SASL, defensive pass-the-hash/Kerberoasting evidence and mitigations without credential extraction. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 AD](../../active-directory/docs/active-directory-complete.md) · [17 Logging](../../logging/docs/logging.md) | Queued |
+| [12 AD CS](../../certificates/docs/certificates-complete.md) | Certificate fields and ASN.1 concepts, CSR, CA database, standalone vs enterprise CAs, templates and issuance policy, permissions, revocation/CRL/AIA/OCSP, cert stores, `certutil`/`certreq` inspection/request flows, renewal and protected keys. | [11 Authentication](../../authentication/docs/authentication-complete.md) · [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Queued |
+| [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Federation service and farm config, WID/SQL, endpoints, relying parties and claims provider trusts, SAML/WS-Fed/OIDC on-premises flows, claims rules, signing/decrypting/service certificates, metadata, token validation and auditing; PowerShell and safe rollover. | [12 Certificates](../../certificates/docs/certificates-complete.md) · [15 IIS](../../server-roles/docs/iis-implementation.md) | Queued |
+| [14 Remote management](../../remote-management/docs/remote-management.md) | WMI architecture, namespace/classes/providers/repository, WQL and CIM sessions, DCOM vs WS-Man, WinRM listeners/auth/TLS and endpoints, RDP NLA/security/connection lifecycle, SSH config, remote evidence; defensive investigation of unexpected WMI subscriptions. | [03 PowerShell](../../powershell/docs/powershell-complete.md) · [04 Accounts](../../accounts/docs/accounts-complete.md) · [09 Networking](../../networking/docs/networking.md) | Queued |
+| [15 Server roles](../../server-roles/docs/server-roles-complete.md) | Server Manager role and feature dependencies, DNS/DHCP/NPS/RRAS services, IIS HTTP.sys/request queues/app pool identities/configuration, Hyper-V switches/disks/VM lifecycle, clustering quorum/witness/resources/failover; command families by owner. | [Roles operations](../../server-roles/docs/roles-operations.md) · [IIS](../../server-roles/docs/iis-implementation.md) · [Hyper-V](../../server-roles/docs/hyper-v.md) · [Clustering](../../server-roles/docs/failover-clustering.md) | Queued |
+| [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Teach each built-in utility individually, not as a catalog: netsh contexts, Resource Monitor tabs and TCP views, Task Manager, PerfMon counter types/instances/data collector sets (logman), Procmon filters, Process Explorer handles, Autoruns categories, pktmon and ETW. | [Netsh](../../tools/docs/netsh.md) · [Sysinternals](../../tools/docs/sysinternals.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) | Netsh written; others queued |
+| [17 Logging](../../logging/docs/logging.md) | Trace provider registration/manifests to channel/Event Log service/EVTX and ETW separately, event schema XML/rendered message, bookmarks, `wevtutil` and Get-WinEvent queries/XPath, auditpol and SACLs, retention/archive settings, missing-event troubleshooting with reproducible labs. | [Log lifecycle](../../logging/docs/log-lifecycle.md) · [18 Collection](../../collection/docs/collection-complete.md) | Queued |
+| [18 Collection](../../collection/docs/collection-complete.md) | WEF subscriptions source/collector initiation, WinRM and authentication/permissions, XML filters and delivery modes, bookmarks, collector sizing, buffering/rotation, restart/offline behavior, Sysmon configuration/event generation, structured pipeline vs transport and timestamps, SIEM arrival validation. | [17 Logging](../../logging/docs/logging.md) · [09 Networking](../../networking/docs/networking.md) | Queued |
+| [19 Security](../../security/docs/security-complete.md) | Policy stores and effective controls, firewall/WFP, Defender Antivirus and ASR, AppLocker/WDAC, Credential Guard/LSA protection, BitLocker key/recovery, LAPS, secure administrative access and policy verification; demonstrate authorized benign test evidence, avoid protective-control weakening. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 GPO](../../active-directory/docs/group-policy.md) · [12 PKI](../../certificates/docs/certificates-complete.md) | Queued |
+| [20 Detections](../../detections/docs/detections-complete.md) | Event provenance and preconditions by technique, field-level XML interpretation, correlation keys, parent/child process and network context, false positives, baseline and detection tests, rules independent of SIEM vendor, missing telemetry and rule validation. | [17 Logging](../../logging/docs/logging.md) · [18 Collection](../../collection/docs/collection-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
+| [21 Forensics](../../forensics/docs/forensics-complete.md) | Evidence preservation, EVTX and registry artifacts, Prefetch/Amcache/Shimcache limitations, USN/MFT, scheduled tasks/services, WMI, timestamps and process/identity/network correlation; distinguish artifact from proof and live response from offline acquisition. | [02 Internals](../../internals/docs/internals-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [08 Storage](../../storage/docs/storage-complete.md) | Queued |
+| [22 Recovery](../../recovery/docs/recovery-complete.md) | Backup types and retention, VSS and application consistency, Windows Server Backup/wbadmin options, file/volume/system state/bare-metal restoration, AD authoritative vs nonauthoritative restore and forest recovery, protected recovery credentials, measured RTO/RPO. | [Backup and forest recovery](../../recovery/docs/backup-bare-metal-forest.md) · [08 VSS](../../storage/docs/vss-dfsr.md) · [10 AD](../../active-directory/docs/active-directory-complete.md) | Queued |
+| [23 Integrated labs](../../labs/docs/labs-complete.md) | Make each worksheet result repeatable using exact build, topology, baseline, commands, expected vs actual output, rollback test and evidence location; connect end-to-end DNS, identity, file, service, logs, collection and detection. | [Course map](overview-complete.md#reading-order) | Queued |
+| [99 Optional hybrid identity](../../hybrid-identity/docs/hybrid-identity-complete.md) | Existing optional content outside the on-premises course; no cloud expansion. | — | Out of scope |
+
+## 4. Next implementation: PowerShell, one lesson at a time
+
+The existing [main book](../../powershell/docs/powershell-complete.md), [language and engine](../../powershell/docs/language-and-engine.md), and [command reference](../../powershell/docs/command-reference.md) are substantial foundations. The command reference already identifies many families; it is still a catalog, not detailed teaching of each command's parameter sets and outputs. Do not rewrite those foundations into a second disconnected book. Add dedicated subsections/lessons and direct links.
+
+| Proposed sequence | Subsection to develop | Concrete completion criterion |
+|---|---|---|
+| 1 | Command discovery and help | Explain host vs engine, command types, precedence, module autoload, command syntax, `Get-Command -All/-Module/-Verb/-Noun/-CommandType`, `Get-Help -Full/-Detailed/-Examples/-Parameter`, parameter sets and binding, version-specific help and approved offline help. |
+| 2 | Objects and the pipeline | Explain .NET types, properties, methods, `Get-Member`, enumeration, pipeline binding by value/property name, output/error streams; follow one object through a pipeline with expected intermediate objects. |
+| 3 | Select, filter, sort and aggregate | Teach `Where-Object`, `Select-Object`, `Sort-Object`, `Group-Object`, `Measure-Object`, `ForEach-Object` individually, their major parameter sets and examples, duplicates, calculated properties and errors. |
+| 4 | Providers and files | Explain drives/providers, paths, wildcard vs literal, hidden items, recursive depth, filtering, `Get-ChildItem` and item/content writers, ACLs, encodings and safe test directory; compare filesystem and registry providers. |
+| 5 | Language | Variables, scope, operators, arrays, dictionaries, script blocks, control flow, functions, advanced parameters, validation, splatting, error handling, debugging and tests. |
+| 6 | Modules and command families | Module discovery/import/versioning; core management, CIM, NetTCPIP, NetAdapter, firewall, storage, services, tasks, registry, Event Log, AD/GPO, DNS/DHCP with role-specific deep links. |
+| 7 | Automation and remote execution | Native calls/exit codes, remoting and sessions, jobs, runspaces, throttling, logging, secure identity, script testing and scheduled tasks. |
+| 8 | Advanced constrained administration | Build on current DSC/JEA/runspaces docs with version-specific projects, endpoint security, controlled state changes and recovery. |
+
+For the first subsection, use one small command and walk through its installed help and parameter sets. Only after the explanation and isolated experiment are verified should the next command family be marked complete. This procedure gives the reader the ability to learn commands beyond a memorized list. It also distinguishes Windows PowerShell 5.1 from PowerShell 7, avoiding false promises about compatibility.
+
+## 5. Current progress
+
+- **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
+- **03 — PowerShell command discovery and parameter sets:** queued as the next in-depth subsection.
+- The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
+- All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
+
+[Course map](overview-complete.md#reading-order) · [Start the implemented lesson](../../tools/docs/netsh.md)
