@@ -95,7 +95,7 @@ def check_course():
 
 def check_books():
     for path, counts in [
-        ("powershell/docs/powershell-complete.md", [3, 4, 3, 2, 5, 5, 4, 4, 3, 2]),
+        ("powershell/docs/powershell-complete.md", [5, 6, 4, 3, 6, 5, 5, 5, 3, 2]),
     ]:
         source = read(path)
         parts = re.split(r"^## Part (\d+) .+$", source, flags=re.M)

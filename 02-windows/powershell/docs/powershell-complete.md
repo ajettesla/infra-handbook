@@ -6,7 +6,7 @@
 
 **Further study:** [Language and engine architecture](language-and-engine.md) · [Command reference and automation](command-reference.md) · [Desired State Configuration (DSC)](dsc.md) · [Just Enough Administration (JEA)](jea.md) · [Runspaces and concurrency](runspaces.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
 
-> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
+> **Status:** expanded writing pass; live Windows validation pending · **Applies to:** Windows Server 2022 and Windows 11
 
 **PowerShell** is a way to give the computer instructions. You can type one command, inspect the answer and save several instructions in a **script** [a text file of commands]. This book builds a report that can say "I couldn't check" without turning that answer into zero.
 
@@ -14,9 +14,10 @@ Start with one Windows 11 or Windows Server 2022 computer. Use a normal account.
 
 ## Full PowerShell learning path
 
-- This book: beginner-to-report exercises.
+- This book: beginner-to-report exercises. Continue in the [numbered reading guide](../../03-powershell/README.md).
 - [Language, engine and architecture](language-and-engine.md): parsing, runtime, pipeline, type system, scope, functions, modules, errors, parallelism, security and script development.
-- [Command reference and Windows automation cookbook](command-reference.md): discover every command on your installed machine, learn command families and use task-oriented examples.
+- [Command reference and Windows automation cookbook](command-reference.md): inventory locally discoverable commands, learn the principal command options and use task-oriented examples.
+- [03.03 DSC](dsc.md), [03.04 JEA](jea.md), [03.05 runspaces](runspaces.md): separate implementation projects after the relevant account, service and remoting prerequisites.
 - [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) and [log lifecycle](../../logging/docs/log-lifecycle.md): reliable recurring operations.
 
 No static list can contain every cmdlet from every Windows build, optional role and third-party module. The command inventory exercise produces the actual complete locally discoverable catalog with module and syntax; do not install unrelated modules simply to match a list. Windows PowerShell 5.1 is the base lab engine; version-specific PowerShell 7 features are clearly marked.
@@ -112,6 +113,56 @@ If local help is incomplete, consult the matching version on Microsoft Learn. If
 
 [Engine differences](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell) · [How names resolve](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_precedence?view=powershell-5.1)
 
+### 1.4 Read the grammar of a command
+
+A command name is not the whole instruction. The engine finds its definition, determines the valid parameter set, checks the arguments, converts types if required, and invokes the command. A parameter set is one allowed combination; not every combination of switches is legal.
+
+```powershell
+Get-Command Get-Process -Syntax
+Get-Help Get-Process -Full
+Get-Help Get-Process -Parameter Id
+Get-Help Get-Process -Examples
+Get-Process -Id $PID
+Get-Process -Name powershell -ErrorAction SilentlyContinue
+```
+
+The last name is appropriate to Windows PowerShell; PowerShell 7 uses pwsh. Use the PID example to identify your own shell. A command can have positional parameters, but in shared scripts prefer explicit names. In syntax help square brackets usually mean optional elements, uppercase type names tell you the expected type, and [] after a type means an array. A switch such as `-NoProfile` is usually true when present, false when omitted. `-Switch:$false` passes a false value to switches that accept it; a native utility has its own rules.
+
+| Input form | Example | Meaning |
+|---|---|---|
+| Named | `Get-Process -Id $PID` | Bind the value to Id |
+| Positional | `Get-Process powershell` | Bind by position when allowed |
+| Array value | `Get-Service -Name EventLog,W32Time` | Multiple names in one parameter |
+| Common parameter | `Get-Item -LiteralPath $PSHOME -ErrorAction Stop` | How this advanced command responds to errors |
+| Splatting | `Get-Item @options` | Pass previously constructed hashtable of named parameters |
+| Pipeline | `$PID \| Get-Process` | Only valid when the applicable command accepts that input; inspect help before assuming |
+
+The pipeline example illustrates a question to investigate, not a guaranteed binding. Use explicit `Get-Process -Id $PID` when you need that exact behavior. Try finding commands for `Get-Process` and `Get-ChildItem` with [detailed command discovery](language-and-engine.md#21-discovery-as-an-inventory-not-a-guess) and [command options](command-reference.md#11-discovery-help-and-command-metadata).
+
+### 1.5 Start an engine, not just a terminal
+
+```mermaid
+flowchart TD
+    T["Terminal / management UI / Task Scheduler"] --> P["PowerShell executable and process"]
+    P --> R["Runspace with session state"]
+    R --> A["Parse input into command and arguments"]
+    A --> B["Discover command and bind inputs"]
+    B --> C["Invoke code, provider, API or executable"]
+    C --> O["Return success objects and other streams"]
+    O --> V["Host formats objects for display"]
+```
+
+`powershell.exe -NoProfile` opens a Windows PowerShell engine without ordinary profile scripts. `-NonInteractive` disallows interactive prompts; `-File` runs a reviewed .ps1 file with arguments; `-Command` accepts command text and is subject to the caller's quoting rules. Use `-File` for saved automation with full paths, not concatenated command text. `-NoExit` keeps the engine open after startup commands and is not suitable for a task intended to terminate. `-Version` is not a general way to install or choose any desired release; use the correct installed executable. Read `powershell.exe -?` and `pwsh -?` separately. Do not add execution-policy bypass switches to make unreviewed code work.
+
+```powershell
+Get-Command powershell.exe -CommandType Application
+Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue
+Get-Command Get-ChildItem -All | Select-Object Name,CommandType,Source
+(Get-Process -Id $PID).Path
+```
+
+A terminal tab can change the shell process without changing the OS. A shell process and a Windows service are distinct; use [Chapter 02](../../internals/docs/internals-complete.md) to understand the OS underneath this execution flow. If the examples fail because commands were altered by a profile, compare a fresh no-profile shell before changing anything.
+
 ---
 
 ## Part 2 · Objects
@@ -201,6 +252,63 @@ Expect `10, 2, 9` as text and `2, 9, 10` as numbers. A text column imported from
 
 [Objects](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_objects?view=powershell-5.1) · [Pipelines](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines?view=powershell-5.1)
 
+### 2.5 Track a record at every step
+
+Build a predictable data set rather than depending on whatever processes happen to be running:
+
+```powershell
+$inputRows = @(
+    [pscustomobject]@{Host='CL01'; Count=4; Status='OK'}
+    [pscustomobject]@{Host='DC01'; Count=12; Status='OK'}
+    [pscustomobject]@{Host='FS01'; Count=$null; Status='Unknown'}
+    [pscustomobject]@{Host='CA01'; Count=0; Status='OK'}
+)
+$known = @($inputRows | Where-Object { $_.Status -eq 'OK' })
+$ordered = @($known | Sort-Object Count -Descending)
+$selected = @($ordered | Select-Object -First 2 Host,Count)
+$inputRows.Count; $known.Count; $ordered.Count; $selected.Count
+$selected
+$known | Measure-Object -Property Count -Sum -Average -Minimum -Maximum
+```
+
+Expected counts: 4, 3, 3, 2. Selected hosts: DC01 then CL01. For known rows, sum 16 and average 16/3. CA01 is a valid zero, FS01 is unknown. Do not turn FS01 into a zero just to compute a number. Explain which source a measure came from and why the denominator is three.
+
+```mermaid
+flowchart LR
+    A["4 input records"] --> B["Where-Object: 3 known"]
+    B --> C["Sort-Object: 3 ordered"]
+    C --> D["Select-Object: 2 records"]
+    B --> E["Measure-Object: 3 known values"]
+    A --> F["Preserve original 4, including Unknown"]
+```
+
+### 2.6 The basic ways to work with objects
+
+| Command | Expected transformation |
+|---|---|
+| Get-Member | Describe object members, not a list of every value |
+| Where-Object | Keep input items matching a condition |
+| ForEach-Object | Run an operation per input item; output may have different shape/count |
+| Sort-Object | Order items by properties or expressions |
+| Select-Object | Project selected properties or select part of the input |
+| Group-Object | Group items by a key and count members |
+| Measure-Object | Compute a summary from input or properties |
+| Compare-Object | Compare two sets of input values or chosen properties |
+| Tee-Object | Retain a copy in a variable or file and pass data onward |
+
+For an individual command, ask: What type enters it? Which parameters accept pipeline input? Does it stream results or need the whole input? What type comes out? What happens for zero, one and many inputs?
+
+```powershell
+$known | Get-Member
+$known | ForEach-Object { $_.Host.ToLowerInvariant() }
+$known | Group-Object Status
+$known | Tee-Object -Variable savedRows | Select-Object Host
+$savedRows | Select-Object Host,Count
+Compare-Object -ReferenceObject @('CL01','DC01') -DifferenceObject @('CL01','FS01')
+```
+
+The last command reports DC01 only in reference (<=) and FS01 only in difference (=>). It does not tell you why the list changed. Study the [parameter-level pipeline guide](command-reference.md#21-object-discovery-and-transformation) before moving from these simple examples to large log collections.
+
 ---
 
 ## Part 3 · Decisions
@@ -281,6 +389,26 @@ A function normally has its own **scope** [area where a variable is defined]. It
 
 [Quoting](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_quoting_rules?view=powershell-5.1) · [Arrays](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_arrays?view=powershell-5.1) · [Hashtables](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_hash_tables?view=powershell-5.1) · [Functions](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions?view=powershell-5.1)
 
+### 3.4 Understand conversions, comparison and Boolean decisions
+
+```powershell
+[bool]$null
+[bool]0
+[bool]'false'
+'10' + '2'
+[int]'10' + 2
+@('DC01','FS01') -eq 'FS01'
+'FS01' -in @('DC01','FS01')
+$parsed = 0
+[int]::TryParse('123',[ref]$parsed)
+$parsed
+[int]::TryParse('Unknown',[ref]$parsed)
+```
+
+Expected: false, false, true, text 102, integer 12, matching string FS01, true, true, 123, false. Nonempty text is truthy even if it says "false". Array comparisons can return matching members rather than a Boolean. `-contains` and `-in` produce Boolean membership results. `TryParse` allows a failed conversion to remain a known failure; do not use its output as a valid reading when it returns false.
+
+For conditions choose explicit tests. `if ($free)` does not distinguish zero from missing data. Use `if ($null -eq $free)` for missing, then evaluate numeric ranges. Inspect conversion rules and collections in [the language and engine](language-and-engine.md#3-variables-types-and-collections).
+
 ---
 
 ## Part 4 · Paths and files
@@ -340,6 +468,21 @@ The new file has a random identifier. `-NoClobber` protects an existing file. `[
 `-Depth` controls how many levels JSON keeps. Always read a nested field back. UTF-8 [a way to store characters as bytes] differs slightly across engines. With `-Encoding UTF8`, Windows PowerShell 5.1 adds a leading byte marker. PowerShell 7 normally omits it. Try a name containing an accented character in the consuming program.
 
 [Providers](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_providers) · [Text encoding](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding) · [CSV import](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/import-csv) · [JSON conversion](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json)
+
+### 4.3 Explore providers without confusing keys, values and files
+
+Windows PowerShell's FileSystem provider exposes directories/files. Registry provider exposes keys as items and values as item properties. Certificate provider exposes certificate stores. Environment provider exposes this process's environment variables. Not every provider implements every item command.
+
+```powershell
+Get-PSProvider | Select-Object Name,Capabilities,Drives
+Get-PSDrive | Select-Object Name,Provider,Root
+Get-Item -LiteralPath $env:TEMP
+Get-ChildItem -LiteralPath $env:TEMP -Force | Select-Object -First 5 Name,Mode,Length
+Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name CurrentBuild
+Get-Item Env:COMPUTERNAME
+```
+
+`-Force` can include hidden items, but does not bypass OS permissions. Read-only discovery can expose private names; use local output. A provider-qualified path such as `FileSystem::C:\Windows` identifies a store independently of current drive. `Get-ChildItem -Filter` uses the provider's filtering capabilities (where supported); `Where-Object` filters results after they arrive. Recursive enumeration of an entire disk is not a beginner lab. Use the [file/provider command lab](command-reference.md#24-files-directories-and-provider-paths) for safe bounded changes.
 
 ---
 
@@ -479,6 +622,25 @@ Expect 7. Only the child Command Prompt exits. Save the code immediately because
 Keep success objects separate from errors, warnings, detailed progress and debugging information. Merging all streams [different kinds of output] into one file can corrupt a table.
 
 [Parameter validation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_advanced_parameters) · [Error handling](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally) · [Preview changes](https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-shouldprocess) · [Output streams](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_output_streams) · [Module manifests](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_module_manifests)
+
+### 5.6 Make callable units predictable
+
+A regular function can accidentally emit extra success output because every unassigned expression can enter the success stream. `return` writes its operand and exits that scope; it does not hide earlier outputs. In a report function suppress intermediate output with `$null = ...` or `[void](...)` when appropriate; use `Write-Verbose` for diagnostic messages.
+
+```powershell
+function Get-LabCalculation {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][ValidateRange(0,100)][int]$Percent)
+    Write-Verbose 'Computing synthetic result'
+    [pscustomobject]@{Input=$Percent; Fraction=$Percent / 100.0}
+}
+$value = Get-LabCalculation -Percent 25 -Verbose
+$value.GetType().FullName
+$value.Fraction
+Get-Command Get-LabCalculation -Syntax
+```
+
+Expected one object, numeric 0.25. Try `Get-LabCalculation -Percent 101` separately and verify a binding error occurs before calculation. The [advanced function lesson](language-and-engine.md#62-advanced-function-contracts) explains alternative parameter sets, mandatory inputs, scope, validation and pipeline callbacks.
 
 ---
 
@@ -708,6 +870,25 @@ Complete [one timed run and its cleanup](../../scheduled-tasks/docs/scheduled-ta
 
 `-NonInteractive` prevents prompts. It does not grant an unattended sign-in. Test a real signed-out run separately on a private lab system. Verify the account recorded inside the report before relying on it.
 
+### 7.5 Write the automation contract before scheduling
+
+For a recurring SIEM ingestion-health check, define the contract instead of assuming a successful exit means every source is healthy. Inputs: approved host list, read-only query, time window, output directory and unique run identifier. Per-host data: host, UTC timestamp, account/source, result, count or unknown, error category. Script-wide failure: cannot write/verify report, invalid configuration or missing required results. The scheduler sees a process exit code; the collector or caller must also validate the timestamp, row coverage and content.
+
+```mermaid
+flowchart TD
+    A["Scheduler starts engine and script"] --> B["Validate input and output directory"]
+    B --> C["Read each target with bounded time"]
+    C --> D["Emit known or unknown result per target"]
+    D --> E["Write unique report and read back"]
+    E --> F{"Coverage, schema and freshness valid?"}
+    F -->|Yes| G["Return documented success or partial status"]
+    F -->|No| H["Report failure, return nonzero"]
+    G --> I["Collector verifies freshness independently"]
+    H --> I
+```
+
+An explicit partial-result status is a design decision: for a health-monitoring report it can be useful to successfully produce a report with some Unknown rows, while a change deployment may need to fail on any unavailable host. Document the choice. Do not overwrite the last good report with empty data or retry a non-repeatable operation automatically. For a full scheduled task definition, triggers, principals, return codes and history, see [Chapter 06](../../scheduled-tasks/docs/task-scheduler-reference.md). For routing the results into logging, see [Chapter 17](../../logging/docs/logging.md) and [Chapter 18](../../collection/docs/collection-complete.md).
+
 ---
 
 ## Part 8 · Remote work
@@ -809,6 +990,23 @@ The **second hop** is the connection from the first server to another resource. 
 Where possible, return the report to the authorized caller. Let that caller save it to the approved destination. Avoid wildcard trust settings, passwords in scripts or broad delegation [permission to act for another identity].
 
 [Sessions](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pssessions) · [Remote jobs](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_jobs) · [Remote output](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_output) · [Second hop](https://learn.microsoft.com/en-us/powershell/scripting/learn/remoting/ps-remoting-second-hop)
+
+### 8.5 Compare the execution boundaries
+
+```mermaid
+flowchart LR
+    A["Local client PowerShell"] --> B["Local pipeline"]
+    A --> C["Start-Job: child process"]
+    A --> D["WinRM / PowerShell Remoting"]
+    A --> E["CIM session"]
+    D --> F["Remote endpoint and runspace"]
+    E --> G["Remote CIM provider"]
+    C --> S["Serialized results"]
+    F --> S
+    G --> H["Management instance data"]
+```
+
+Local Windows PowerShell may communicate with a Windows service or driver through APIs even though the calling script stays local. Remoting moves execution to a remote endpoint and serializes results. CIM uses management classes and providers rather than treating the remote host as an unrestricted scripted shell. A process job starts a separate local host; a runspace or thread job stays within a process. See [the runspace project](runspaces.md), [remote management](../../remote-management/docs/remote-management.md) and [JEA](jea.md) for restricted endpoints. If remote results are missing, identify which layer failed rather than opening firewall ports at random.
 
 ---
 

@@ -55,8 +55,8 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [00 Course map](overview-complete.md) | Define lesson completion, prerequisites, and evidence record; use numbered lessons plus independent lab worksheet. | [23 Workbook](../../labs/docs/labs-complete.md) | Depth method written |
 | [01 Installation](../../basics/docs/01-server-basics.md) | UEFI/GPT partition creation, answer-file passes, WinPE, DISM image mount/apply/capture with parameters, MSI transforms and verbose installer logs, servicing stack/component store recovery. | [Deployment](../../basics/docs/windows-deployment.md) · [Packaging](../../basics/docs/windows-packaging-servicing.md) · [08 Storage](../../storage/docs/storage-complete.md) | Expanded first pass, live test pending |
 | [02 Internals](../../internals/docs/internals-complete.md) | Follow process creation, thread scheduling, system calls, handle tables, object manager, virtual-to-physical address translation, paging faults, memory pools, IRPs, driver stacks and crash-dump debugging; explain counters and structures. | [Drivers and kernel](../../internals/docs/kernel-drivers-memory.md) · [16 Tools](../../tools/docs/system-and-performance.md) | Expanded first pass, live test pending |
-| [03 PowerShell](../../powershell/docs/powershell-complete.md) | Start with command discovery/help, command precedence, parameter sets and binding, types and providers; next pipeline commands individually; then collections, functions, modules, error streams, APIs, remoting, scheduled automation, DSC/JEA/runspaces. | [Engine](../../powershell/docs/language-and-engine.md) · [Command reference](../../powershell/docs/command-reference.md) | Next in reading order |
-| [04 Accounts](../../accounts/docs/accounts-complete.md) | Compare SAM accounts, service identities, domain accounts, groups, SID history, token privileges/integrity and access checks. Teach `whoami /all` fields, local account cmdlets, `icacls` inheritance and effective permissions step by step. | [02 Internals](../../internals/docs/internals-complete.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Queued |
+| [03 PowerShell](../../powershell/docs/powershell-complete.md) | Start with command discovery/help, command precedence, parameter sets and binding, types and providers; next pipeline commands individually; then collections, functions, modules, error streams, APIs, remoting, scheduled automation, DSC/JEA/runspaces. | [Engine](../../powershell/docs/language-and-engine.md) · [Command reference](../../powershell/docs/command-reference.md) | Expanded first pass, live test pending |
+| [04 Accounts](../../accounts/docs/accounts-complete.md) | Compare SAM accounts, service identities, domain accounts, groups, SID history, token privileges/integrity and access checks. Teach `whoami /all` fields, local account cmdlets, `icacls` inheritance and effective permissions step by step. | [02 Internals](../../internals/docs/internals-complete.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Next in reading order |
 | [05 Services](../../services/docs/services-complete.md) | Service Control Manager RPC, service process vs shared svchost, entry points, start modes, delayed start/triggers, dependencies, recovery actions, service SID and managed accounts; compare `sc.exe qc/query/qfailure/qtriggerinfo` and CIM/PowerShell, preserve original settings. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [17 Logging](../../logging/docs/logging.md) | Queued |
 | [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) | XML schema, principal/logon type, triggers/calendar/repetition/conditions, actions/arguments/working dir, instance policy, retry/missed tasks, exit vs scheduler result, event trace and history; all main `schtasks` and ScheduledTasks cmdlet parameters. | [Task reference](../../scheduled-tasks/docs/task-scheduler-reference.md) · [03 PowerShell](../../powershell/docs/powershell-complete.md) | Queued |
 | [07 Registry](../../registry/docs/registry-complete.md) | Hive load/unload, transaction logs and last-write metadata, API/view/redirection, value types and encoding, ACLs, `reg query/add/export/import/compare`, PowerShell Registry provider and safe persistence investigation. | [02 Internals](../../internals/docs/internals-complete.md) · [05 Services](../../services/docs/services-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
@@ -78,9 +78,9 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [23 Integrated labs](../../labs/docs/labs-complete.md) | Make each worksheet result repeatable using exact build, topology, baseline, commands, expected vs actual output, rollback test and evidence location; connect end-to-end DNS, identity, file, service, logs, collection and detection. | [Course map](overview-complete.md#reading-order) | Queued |
 | [99 Optional hybrid identity](../../hybrid-identity/docs/hybrid-identity-complete.md) | Existing optional content outside the on-premises course; no cloud expansion. | — | Out of scope |
 
-## 4. PowerShell expansion plan — next in reading order
+## 4. PowerShell expansion plan — writing pass completed
 
-The existing [main book](../../powershell/docs/powershell-complete.md), [language and engine](../../powershell/docs/language-and-engine.md), and [command reference](../../powershell/docs/command-reference.md) are substantial foundations. The command reference already identifies many families; it is still a catalog, not detailed teaching of each command's parameter sets and outputs. Do not rewrite those foundations into a second disconnected book. Add dedicated subsections/lessons and direct links.
+The existing [main book](../../powershell/docs/powershell-complete.md), [language and engine](../../powershell/docs/language-and-engine.md), and [command reference](../../powershell/docs/command-reference.md) are substantial foundations. The original command reference identified many families but did not teach the principal parameters and outputs individually. The writing pass below uses this expansion sequence within the existing files, without creating a second disconnected book. Live examples remain to be validated and role-specific implementation continues in the owning chapters.
 
 | Proposed sequence | Subsection to develop | Concrete completion criterion |
 |---|---|---|
@@ -93,7 +93,7 @@ The existing [main book](../../powershell/docs/powershell-complete.md), [languag
 | 7 | Automation and remote execution | Native calls/exit codes, remoting and sessions, jobs, runspaces, throttling, logging, secure identity, script testing and scheduled tasks. |
 | 8 | Advanced constrained administration | Build on current DSC/JEA/runspaces docs with version-specific projects, endpoint security, controlled state changes and recovery. |
 
-For the first subsection, use one small command and walk through its installed help and parameter sets. Only after the explanation and isolated experiment are verified should the next command family be marked complete. This procedure gives the reader the ability to learn commands beyond a memorized list. It also distinguishes Windows PowerShell 5.1 from PowerShell 7, avoiding false promises about compatibility.
+The first subsection uses small commands and walks through installed help and parameter sets; the isolated experiments specify expected outcomes. Mark no lab as live-verified until it has been run. This procedure gives the reader the ability to learn commands beyond a memorized list. It also distinguishes Windows PowerShell 5.1 from PowerShell 7, avoiding false promises about compatibility.
 
 ## 5. Chapter 01 depth review, completed writing pass
 
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapter 02 has now received its first writing-depth pass (below); 03 PowerShell is next from its first subsection. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 02 and 03 have received their writing-depth passes (below); 04 Accounts is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -120,12 +120,30 @@ Both existing lessons were expanded at the point where the reader encounters the
 
 Both lessons link directly to the numbered guide, related topics and Chapter 03. The live VM tests remain pending: actual boot evidence, handle-sharing result, process output, counter capture, PnP inventory, reserve/commit experiment, WPR trace, and approved-dump analysis. No production configuration or security policy is changed in these diagnostic labs. Further driver development and Windows API programming are separate advanced disciplines, not a claim of every internal Windows implementation detail.
 
-## 7. Current progress
+## 7. Chapter 03 depth review, completed writing pass
+
+All six existing PowerShell documents have been expanded. The main beginner story remains intact. Shared command mechanics and options are taught in 03.01/03.02, while role-specific configuration remains in the corresponding Windows chapter.
+
+| Lesson | Earlier gap | Added in this revision |
+|---|---|---|
+| [03 Main book](../../powershell/docs/powershell-complete.md) | Commands and objects introduced but little context for discovery, options and typed report boundaries | Help/grammar, engine startup, predictable synthetic pipeline, type conversion, provider paths, function contracts, scheduling and remoting architecture |
+| [03.01 Language/engine](../../powershell/docs/language-and-engine.md) | Binding, parsing, scoping and data boundaries were abbreviated | Host/process/runspace/AST, command precedence, binding order/metadata, parameter sets and common parameters, quoting, collections and operators, streaming and ETS, scope/closures, advanced functions, manifest lab, error records/streams, provider/CIM/serialization, jobs and debugging |
+| [03.02 Command reference](../../powershell/docs/command-reference.md) | Tables listed utility names without detailed options or concrete transformations | Individual Get-Member, Where, ForEach, Sort, Select, Group, Measure, Compare, Tee; output/formatting, dates/text/variables, item/content/provider commands, file and registry labs, CSV/JSON/CLIXML/XML/archive round-trip, module/script operations, CIM/services/tasks/storage/network and role links |
+| [03.03 DSC](../../powershell/docs/dsc.md) | Resource state and version distinctions only introductory | Resource schema/cmdlet options, compilation/node identity/dependency graph, LCM timing and modes, status and drift evidence, direct resource read/test, modern schema and CLI inspection |
+| [03.04 JEA](../../powershell/docs/jea.md) | Endpoint roles and transcript ownership lacked detail | Four authorization boundaries, role files/options, actual identity/permissions, protected transcript directory and SYSTEM writer, positive/negative test matrix, secure deployment and rollback |
+| [03.05 Runspaces](../../powershell/docs/runspaces.md) | Pool example without extensive parameter and lifecycle explanation | Execution boundaries, AddCommand/AddParameter API, async lifecycle and queues, result verification by path, job parameters, concurrency measurements and hosting |
+
+The local command-inventory script now supports optional declared syntax and metadata status. The book test script recognizes all six lesson files and includes command-inventory and synthetic pipeline checks; classic DSC parser coverage requires explicit opt-in in its supported 5.1 environment. Neither PowerShell nor a Windows VM is available in the static editing environment, so the parser/runtime tests remain pending. No claim is made that every historical cmdlet and optional module is covered; role-specific families are expanded in their owning chapters, while the inventory discovers commands on the actual installed host. No cloud content was added.
+
+**Next in order:** [04 Accounts and permissions](../../accounts/docs/accounts-complete.md).
+
+## 8. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
 - **01 — Installation and Windows basics:** first depth expansion written across all three existing lessons; live Windows tests pending.
 - **02 — Windows internals:** first depth expansion written across both existing lessons, including navigation and experiments; live Windows tests pending.
-- **03 — PowerShell:** next in reading order; start with discovery, command types, parameter sets, binding and help, then the object pipeline.
+- **03 — PowerShell:** expanded across all six lessons; live Windows validation pending.
+- **04 — Accounts and permissions:** next in reading order; local/domain/service identities, tokens, SIDs, groups, privileges, permissions and effective access.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 
