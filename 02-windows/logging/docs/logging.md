@@ -4,6 +4,8 @@
 
 [← 16 Diagnostic tools](../../tools/docs/system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [18 Log collection →](../../collection/docs/collection-complete.md)
 
+For hands-on command practice, see [03.02.1 terminal Event Log and text-log workflows](../../powershell/docs/terminal-administration.md#7-logs-from-the-terminal).
+
 **Further study:** [Log lifecycle, rotation and automation](log-lifecycle.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
 
 You click **Print**. Nothing comes out. At 10:15 Windows says a printing service started. Did your document print?

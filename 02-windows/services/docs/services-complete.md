@@ -4,6 +4,8 @@
 
 [← 04 Accounts and permissions](../../accounts/docs/accounts-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [06 Task Scheduler →](../../scheduled-tasks/docs/scheduled-tasks-complete.md)
 
+For hands-on command practice, see [03.02.1 terminal process, service and job commands](../../powershell/docs/terminal-administration.md#5-processes-services-and-background-work).
+
 > **Status:** draft · **Applies to:** Windows 11 and Windows Server 2022
 
 This chapter provides a complete guide to Windows services, from identifying a service and understanding its startup behavior to checking its work, reconstructing its history and recovering from failures. Follow one service from registration through startup to verified operation.

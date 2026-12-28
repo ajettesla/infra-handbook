@@ -4,6 +4,8 @@
 
 [Main lesson](01-server-basics.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](windows-deployment.md) · [02 Windows internals →](../../internals/docs/internals-complete.md)
 
+For hands-on command practice, see [03.02.1 terminal package management](../../powershell/docs/terminal-administration.md#8-manage-software-and-powershell-packages).
+
 **Implementation project** · Windows Server 2022/2025 and supported Windows client (MSIX feature availability varies) · approved signed lab packages only · expanded depth review 28 December 2026 · live test pending
 
 Read [deployment and Sysprep](windows-deployment.md). An OS update, optional feature, application installer and provisioned app package are different objects with different lifecycle owners. Do not use one command to uninstall all types.

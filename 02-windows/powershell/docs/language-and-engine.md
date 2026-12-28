@@ -500,6 +500,179 @@ Get-Date && Write-Output 'Command succeeded'
 
 Use the edition/version contract at the start of a script. Compatibility depends on both language syntax and modules/OS APIs; a 5.1 parser will reject 7-only syntax before a runtime version check can run.
 
+### 4.4 Regular expressions from first principles
+
+A **regular expression** (regex) describes the text shape to find, validate or extract. A wildcard is a much simpler name pattern; what the asterisk means is different between the two languages. A literal search needs no pattern language.
+
+| Need | Choose | Example |
+|---|---|---|
+| Exact value | `-eq` / `-ceq` | `$name -eq 'FS01'` |
+| Filename-style wildcard | `-like` / `-clike` | `$name -like 'FS*'` |
+| Substring treated literally | `Select-String -SimpleMatch` or string method | `$line.Contains('error[1]')` |
+| Text pattern | `-match` / `-cmatch`, Select-String | `$name -match '^FS[0-9]{2}$'` |
+| Modify matching text | `-replace` / `-creplace` | `$line -replace '\s+',' '` |
+| Split at a pattern | `-split` | `$line -split '\s+'` |
+
+PowerShell comparison operators and Select-String use case-insensitive regex matching by default; `-cmatch`, `-creplace`, `-csplit` and `Select-String -CaseSensitive` select case-sensitive behavior. .NET's raw Regex class uses case-sensitive matching by default unless options or inline flags change that. Windows `findstr.exe /r` implements a smaller regex language; a pattern from .NET regex cannot always be pasted into it. Regex grammars also differ across GNU grep BRE/ERE/PCRE and the SIEM's engine.
+
+#### Pattern building blocks
+
+| Construct | Meaning | Example |
+|---|---|---|
+| `.` (dot) | Any character except newline by default | `a.c` matches abc |
+| `\.` | Literal dot | `file\.log` |
+| `[abc]` / `[a-z]` | One member of a character set or range | `[A-Z][0-9]` |
+| `[^abc]` | One character outside the listed set | `[^,]+` |
+| `\d` / `\D` | Digit / non-digit; .NET includes Unicode digits by default | `[0-9]+` for strictly ASCII digits |
+| `\s` / `\S` | Whitespace / non-whitespace | `\s+` |
+| `\w` / `\W` | Word / non-word character; .NET Unicode-aware | `\w+` |
+| `\b` | Word boundary (outside a character class) | `\bERROR\b` |
+| `^` / `$` | Start / end-of-input or line under multiline options | `^Host=` |
+| `\A` / `\z` | Absolute beginning / absolute end of string | `\A[0-9]+\z` |
+| `?` | Previous atom zero or one time | `colou?r` |
+| `*` | Previous atom zero or more times | `a*` |
+| `+` | Previous atom one or more times | `[0-9]+` |
+| `{2}` / `{2,4}` / `{2,}` | Exact, bounded or minimum repetitions | `[0-9]{4}` |
+| `(abc)` / `(?:abc)` | Capturing / non-capturing group | `(ERROR)` |
+| `(?<name>...)` | Named capture [part saved under a name] | `(?<host>[A-Z]+[0-9]+)` |
+| `a\|b` | Alternation [match either branch] (write ordinary pipe inside regex) | `(?:INFO\|WARN\|ERROR)` |
+| `+?` / `*?` | Lazy quantifier: try the shortest acceptable match | `".*?"` |
+| `(?=...)` / `(?!...)` | Positive / negative lookahead, without consuming input | `[0-9]+(?=ms\b)` |
+| `(?<=...)` / `(?<!...)` | Positive / negative lookbehind, within supported .NET syntax | `(?<=src=)[^ ]+` |
+| `\k<name>` | Match the contents already captured under that name | `(?<key>\w+)=\k<key>` |
+| `(?i)` / `(?m)` / `(?s)` | Ignore case / line anchors / dot includes newline | `(?m)^ERROR` |
+
+Use literal single-quoted PowerShell strings for patterns unless deliberate variable interpolation is needed. The backslash belongs to regex escaping, not normal PowerShell string escaping. To search a literal user-supplied phrase as part of a regex, use `[regex]::Escape($phrase)`, not string concatenation of an untrusted pattern.
+
+```powershell
+'FS01' -like 'FS*'
+'FS01' -match '\AFS[0-9]{2}\z'
+'FS123' -match '\AFS[0-9]{2}\z'
+'WARN' -cmatch 'warn'
+'ERROR[1]' -match [regex]::Escape('ERROR[1]')
+'host=FS01    status=OK' -replace '\s+',' '
+'host=FS01 status=OK' -split '\s+'
+'host=FS01' -replace '^host=(.+)$','machine=$1'
+```
+
+Expected: True, True, False, False, True, normalized whitespace, two tokens, and machine=FS01. The literal replacement `'$1'` uses regex replacement capture syntax; double quotes would let PowerShell expand its variable first. Do not use regex replacement to alter primary evidence files. Transform a copy or output a derived record.
+
+#### Read a pattern left to right
+
+Synthetic event: `2026-12-28T10:15:00Z level=ERROR user=priya src=192.0.2.10 status=FAIL`.
+
+```text
+\A(?<time>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z) level=(?<level>INFO|WARN|ERROR) user=(?<user>[A-Za-z0-9_.-]+) src=(?<ip>(?:[0-9]{1,3}\.){3}[0-9]{1,3}) status=(?<status>SUCCESS|FAIL)\z
+```
+
+1. Absolute beginning, a named timestamp field (shape only), then a literal space.
+2. Literal level=, followed by one of three allowed values.
+3. Literal user=, then one or more allowed username characters.
+4. Literal src=, then an IPv4-shaped value: three groups of digits plus dot, followed by final digits. The inner group is non-capturing; the outer named group stores the address.
+5. Literal status= and an allowed status. The absolute end anchor rejects trailing unexpected data.
+
+```mermaid
+flowchart LR
+    A["Input event line"] --> B{"Pattern and anchors match?"}
+    B -->|No| R["Unparsed record with original line"]
+    B -->|Yes| C["Named captures time, level, user, ip, status"]
+    C --> V{"Field validation succeeds?"}
+    V -->|No| X["Invalid value record"]
+    V -->|Yes| O["Typed output object"]
+    O --> F["Where-Object / Group-Object / Export-Csv"]
+```
+
+Shape matching is not complete semantic validation. The timestamp shape accepts 99:99:99; the address shape accepts 999.0.0.1. Validate numeric address octets, dates, record type and length separately. For real Windows Event Logs, prefer named XML fields and Get-WinEvent filters rather than rendering a record and attempting to regex every message. See [Windows event records](powershell-complete.md#part-6-windows-records).
+
+#### Extract fields, verify positives and negatives
+
+```powershell
+$lines = @(
+    '2026-12-28T10:15:00Z level=ERROR user=priya src=192.0.2.10 status=FAIL'
+    '2026-12-28T10:15:10Z level=INFO user=priya src=192.0.2.10 status=SUCCESS'
+    '2026-12-28T10:16:00Z level=WARN user=mina src=999.0.2.10 status=FAIL'
+    'unrecognized record'
+)
+$pattern = '\A(?<time>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z) level=(?<level>INFO|WARN|ERROR) user=(?<user>[A-Za-z0-9_.-]+) src=(?<ip>(?:[0-9]{1,3}\.){3}[0-9]{1,3}) status=(?<status>SUCCESS|FAIL)\z'
+# Use a finite timeout and reject oversized synthetic input.
+$rx = [regex]::new($pattern,[System.Text.RegularExpressions.RegexOptions]::CultureInvariant,
+    [TimeSpan]::FromMilliseconds(250))
+$output = foreach ($line in $lines) {
+    $result = 'Parsed'
+    $time = $null
+    $ip = $null
+    $user = $null
+    $level = $null
+    $status = $null
+    if ($line.Length -gt 4096) {
+        $result = 'TooLong'
+    } else {
+        try {
+            $m = $rx.Match($line)
+            if (-not $m.Success) { $result = 'Unparsed' }
+            else {
+                $ip = $m.Groups['ip'].Value
+                $time = [datetimeoffset]::ParseExact($m.Groups['time'].Value,
+                    "yyyy-MM-dd'T'HH:mm:ss'Z'",[cultureinfo]::InvariantCulture,
+                    [Globalization.DateTimeStyles]::AssumeUniversal)
+                $user = $m.Groups['user'].Value
+                $level = $m.Groups['level'].Value
+                $status = $m.Groups['status'].Value
+                if (@($ip.Split('.') | Where-Object { [int]$_ -gt 255 }).Count -gt 0) {
+                    $result = 'InvalidIP'
+                }
+            }
+        } catch [System.Text.RegularExpressions.RegexMatchTimeoutException] {
+            $result = 'RegexTimeout'
+        } catch [System.FormatException] {
+            $result = 'InvalidDate'
+        }
+    }
+    [pscustomobject]@{
+        Result=$result; Time=$time; Level=$level; User=$user
+        SourceIP=$ip; Status=$status; Raw=$line
+    }
+}
+$output | Select-Object Result,Time,User,SourceIP,Status
+$parsed = @($output | Where-Object Result -eq 'Parsed')
+$parsed | Where-Object Status -eq 'FAIL' | Group-Object SourceIP
+if ($output.Count -ne 4 -or $parsed.Count -ne 2 -or
+    @($output | Where-Object Result -eq 'InvalidIP').Count -ne 1 -or
+    @($output | Where-Object Result -eq 'Unparsed').Count -ne 1) {
+    throw 'Unexpected parser result'
+}
+```
+
+Expected: two parsed records, one invalid IPv4-shaped record, one unrecognized record; one valid failed event from the test documentation IP 192.0.2.10. Raw evidence remains attached to every output row. Keep actual sensitive log data in authorized storage; this sample is artificial. For external inputs, define limits, permitted schema, date/time culture, numeric ranges, and how to report unknown or timed-out records.
+
+#### Boolean tests, capture objects and multiple matches
+
+```powershell
+$line = 'src=192.0.2.10 dst=198.51.100.20'
+if ($line -match 'src=(?<address>[0-9.]+)') {
+    $Matches['address']
+}
+# Array comparisons select matching elements, not one capture for each element.
+@('one=1','two=2','other') -match '[0-9]+'
+# Return Match objects for every occurrence; capture groups are per match.
+$rx = [regex]::new('(?<field>src|dst)=(?<address>[0-9.]+)',
+    [System.Text.RegularExpressions.RegexOptions]::None,[TimeSpan]::FromMilliseconds(250))
+$rx.Matches($line) | ForEach-Object {
+    [pscustomobject]@{
+        Field=$_.Groups['field'].Value
+        Address=$_.Groups['address'].Value
+        Index=$_.Index
+        Length=$_.Length
+    }
+}
+```
+
+A successful scalar `-match` updates the automatic `$Matches` hashtable; a failed match can leave an older capture. Never read it after an unconfirmed match. `Regex.Match` / `Regex.Matches` keeps each result separate and supports explicit timeouts. In `Select-String -AllMatches`, each MatchInfo still represents a matching line, with a collection of matches inside. If a pattern is not finding something, first inspect raw text/encoding, identify whitespace and casing, test literal search, then gradually add anchors, character classes and groups. Test a positive example, negative example, boundary case, missing optional field and malformed value. Avoid unbounded nested repetition and matching large untrusted strings with unchecked patterns.
+
+Read the [text search command lab](command-reference.md#27-grep-style-search-filtering-and-extraction) for the differences between filtering matching lines, capturing substrings, counting, recursive file search and processing command output.
+
+Official references: [PowerShell regular expressions](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_regular_expressions?view=powershell-5.1) · [.NET regex language reference](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference) · [Select-String](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-string?view=powershell-5.1).
+
 ## 5. Object pipeline and extended type system
 
 **Keep objects until the display or serialization boundary.**

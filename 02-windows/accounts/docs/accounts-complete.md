@@ -4,6 +4,8 @@
 
 [← 03 PowerShell](../../powershell/docs/powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [05 Windows services →](../../services/docs/services-complete.md)
 
+For hands-on command practice, see [03.02.1 terminal permissions and local-account commands](../../powershell/docs/terminal-administration.md#3-permissions-ownership-and-accounts).
+
 [Tokens and rights](#identify-the-user-whose-permission-was-checked)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11

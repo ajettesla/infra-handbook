@@ -2,7 +2,7 @@
 
 **Chapter 03 · Further study 03.03 — PowerShell**
 
-[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](command-reference.md) · [Next further study →](jea.md)
+[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](terminal-administration.md) · [Next further study →](jea.md)
 
 **Implementation project** · dedicated Windows Server 2022/2025 member VM · Windows PowerShell 5.1 DSC 1.1 + orientation to modern DSC · live validation pending
 

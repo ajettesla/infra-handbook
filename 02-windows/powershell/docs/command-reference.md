@@ -2,9 +2,9 @@
 
 **Chapter 03 · Further study 03.02 — PowerShell**
 
-[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](language-and-engine.md) · [Next further study →](dsc.md)
+[Main lesson](powershell-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](language-and-engine.md) · [Next further study →](terminal-administration.md)
 
-> Expanded writing pass; live tests pending; Windows PowerShell 5.1 base, Windows Server 2022 and Windows 11. Optional roles, RSAT, editions, module versions and PowerShell 7 affect availability. Read [engine and language](language-and-engine.md) before running unfamiliar commands.
+> Expanded writing pass; live tests pending; Windows PowerShell 5.1 base, Windows Server 2022 and Windows 11. Optional roles, RSAT, editions, module versions and PowerShell 7 affect availability. Read [engine and language](language-and-engine.md) before running unfamiliar commands. For the Linux-to-Windows practical workflow, use [terminal administration](terminal-administration.md) after the [grep and output filtering exercises](#27-grep-style-search-filtering-and-extraction).
 
 ## 1. Find every command available to your Windows installation
 
@@ -619,6 +619,131 @@ Trace-Command -Name ParameterBinding -Expression {
 ```
 
 Use [manifest and module lab](language-and-engine.md#63-package-a-module-with-a-manifest) and [debugging](language-and-engine.md#101-debugging-with-a-known-input). Module repositories/versions and PowerShellGet vs PSResourceGet differ by engine. Do not download or install modules arbitrarily on a managed machine. Execution policy settings, App Control, language mode, trust and authorization are distinct; never weaken them to run unverified scripts. See [security](../../security/docs/security-complete.md).
+
+### 2.7 Grep-style search, filtering and extraction
+
+Linux combines text tools like grep, awk, sed, cut, sort and uniq; Windows PowerShell has a text path (Select-String, regex/string methods) and an object path (Where-Object, Select-Object, Group-Object). Use the object path when a command exposes structured properties. For native text or application files use Select-String. The [regex lesson](language-and-engine.md#44-regular-expressions-from-first-principles) teaches pattern grammar and named captures.
+
+| Linux example | Windows PowerShell equivalent or approach |
+|---|---|
+| `grep 'ERROR' app.log` | `Select-String -Path .\app.log -SimpleMatch 'ERROR'` |
+| `grep -i 'error'` | Default case-insensitive matching; use -CaseSensitive for exact case |
+| `grep -v` | `Select-String -NotMatch` |
+| `grep -n` | MatchInfo.LineNumber |
+| `grep -l` | `Select-String -List`, then select Path |
+| `grep -c` | Count matching lines per input file, e.g. group by Path; distinguish no matches from unreadable file |
+| `grep -o` | `Select-String -AllMatches` then enumerate Matches.Value |
+| `grep -A/-B/-C` | `Select-String -Context before,after` |
+| `grep -E` | `Select-String -Pattern '<.NET regex>'`; grammar differs |
+| `grep -r` | `Get-ChildItem -File -Recurse -Filter '*.log'` piped to Select-String |
+| `head / tail` | `Get-Content -TotalCount 10 / -Tail 10` |
+| `tail -f` | `Get-Content -Tail 10 -Wait` on a text file; Ctrl+C to stop |
+| `cut / awk` | `-split`, `Select-Object`, `ForEach-Object` and named regex captures |
+| `sed s/.../.../g` | `-replace` in memory; explicitly write a separate output if authorized |
+| `sort / uniq -c` | `Sort-Object` and `Group-Object -NoElement` |
+| `wc -l` | `Get-Content` piped to `Measure-Object` (line records), or count with Measure-Object -Line for strings |
+| `find /path -name '*.log'` | `Get-ChildItem -LiteralPath ... -Recurse -File -Filter '*.log'` |
+| `which / type` | `Get-Command -All`, `where.exe` for native executable paths |
+
+Aliases such as `ls`, `cat`, `sort` and `where` in Windows PowerShell resolve to PowerShell commands, not GNU implementations. Check with `Get-Command -All` and use the full name in shared scripts. Native Windows `find.exe` is a text search command, not the Linux filename search utility.
+
+#### Select-String parameter-level exercises
+
+| Option | Meaning / caveat |
+|---|---|
+| `-LiteralPath` / `-Path` | Exact file path versus wildcard path; choose exact paths for user inputs |
+| `-Pattern <String[]>` | One or more patterns; regex by default |
+| `-SimpleMatch` | Treat each pattern as literal text; don't expect regex captures |
+| `-CaseSensitive` | Match case exactly |
+| `-NotMatch` | Return lines not matching patterns |
+| `-AllMatches` | Collect all regex matches per matching line, not additional MatchInfo per match |
+| `-List` | First matching line per file |
+| `-Quiet` | Return Boolean indicating match, not MatchInfo records |
+| `-Context 2,1` | Include two preceding and one following line in Context |
+| `-Encoding` | Select appropriate input encoding, exact names differ across PowerShell releases |
+| `-InputObject` | Search explicitly passed input; pipe individual strings when wanting per-line results |
+
+Use a new private lab directory. This sample writes only synthetic text and cleans up only that directory.
+
+```powershell
+$root = Join-Path $env:TEMP ('HBSearch-'+[guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $root -ErrorAction Stop
+try {
+    $fileA = Join-Path $root 'app.log'
+    $fileB = Join-Path $root 'service.log'
+    Set-Content -LiteralPath $fileA -Encoding UTF8 -Value @(
+        'INFO app started',
+        'ERROR code=1053 user=priya',
+        'WARN retry',
+        'ERROR code=500 code=503 user=mina',
+        'INFO stopped'
+    ) -ErrorAction Stop
+    Set-Content -LiteralPath $fileB -Encoding UTF8 -Value @('INFO healthy','error code=42') -ErrorAction Stop
+    # Literal grep, line number, context, inverse.
+    Select-String -LiteralPath $fileA -SimpleMatch 'ERROR'
+    Select-String -LiteralPath $fileA -SimpleMatch 'ERROR' -Context 1,1
+    Select-String -LiteralPath $fileA -SimpleMatch 'ERROR' -NotMatch
+    # Read exact MatchInfo fields instead of parsing formatted console text.
+    $matchesByLine = @(Select-String -LiteralPath $fileA -Pattern 'code=(?<code>[0-9]+)' -AllMatches)
+    $matchesByLine | Select-Object Path,LineNumber,Line
+    $matchesByLine | ForEach-Object {
+        $line = $_
+        foreach ($m in $line.Matches) {
+            [pscustomobject]@{
+                File=$line.Filename; Line=$line.LineNumber
+                Code=[int]$m.Groups['code'].Value
+            }
+        }
+    }
+    # Recursive file search; FileInfo pipeline inputs are read as files by Select-String.
+    $hits = @(Get-ChildItem -LiteralPath $root -File -Recurse -Filter '*.log' |
+        Select-String -Pattern '\bERROR\b' -ErrorAction Stop)
+    $hits | Group-Object Path -NoElement | Select-Object Name,Count
+    $hits | Select-Object Path,LineNumber,Line
+    $found = Select-String -LiteralPath $fileA -SimpleMatch 'code=1053' -Quiet
+    if (-not $found -or $matchesByLine.Count -ne 2 -or
+        @($matchesByLine | ForEach-Object { $_.Matches }).Count -ne 3 -or
+        $hits.Count -ne 3) { throw 'Unexpected search result' }
+    # Head / tail of a text file.
+    Get-Content -LiteralPath $fileA -TotalCount 2
+    Get-Content -LiteralPath $fileA -Tail 2
+} finally {
+    Remove-Item -LiteralPath $root -Recurse -ErrorAction Stop
+}
+```
+
+Expected: app.log has 2 error lines but 3 code occurrences; service.log has one lower-case error line. Two file groups, three matching lines overall. Add `-CaseSensitive` to the recursive search and only matching uppercase ERROR in app.log remains. No-match is different from a path/access/read failure; use ErrorAction Stop for an operation that must succeed and retain unknown status on exceptions. A grouping of hits omits files with zero matches unless you explicitly retain the input-file list and generate a zero per successfully read file. Count matching lines and occurrences separately. For a long-running text log follow use [the terminal logging workflow](terminal-administration.md#7-logs-from-the-terminal).
+
+#### Native output versus PowerShell objects
+
+```powershell
+# Native rows are strings; use text search and inspect the original line.
+$native = @(& "$env:SystemRoot\System32\netstat.exe" -ano)
+$code = $LASTEXITCODE
+if ($code -ne 0) { throw "netstat failed: $code" }
+$native | Select-String -SimpleMatch 'LISTENING'
+# Structured socket objects are better for exact endpoint and PID filters:
+Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq 443 |
+    Select-Object LocalAddress,LocalPort,State,OwningProcess
+```
+
+Native text may be localized. A string match for 443 can match 1443 or a PID; use actual LocalPort with structured objects to avoid partial matches. When only text is available, choose documented output (CSV/XML if supported), parse with an explicit schema, verify expected rows and report parse failures. Run `tasklist.exe /fo csv /nh` only when using an explicit known column schema; prefer Get-Process or CIM. Avoid parsing aligned human-readable columns.
+
+#### Text pipeline transformations (grep, cut, sort, uniq)
+
+```powershell
+$lines = @('host=CL01 status=OK','host=FS01 status=FAIL',
+    'host=CL01 status=FAIL','host=FS01 status=FAIL')
+$failHosts = $lines | Where-Object { $_ -match '\bstatus=FAIL\z' } | ForEach-Object {
+    if ($_ -match '\Ahost=(?<host>[A-Z0-9]+) ') { $Matches['host'] }
+}
+$failHosts | Sort-Object
+$failHosts | Group-Object -NoElement | Sort-Object Count -Descending |
+    Select-Object Name,Count
+$lines | ForEach-Object { ($_ -split '\s+')[0] -replace '\Ahost=','' }
+```
+
+Expected: CL01 one failure, FS01 two failures. Keep native records as text only as long as required. Parse fields into objects before aggregating; don't convert numeric counters to strings before sorting. In security analysis, preserve raw events, report unknown input and distinguish literal indicators from regular expression detection logic.
 
 ## 3. Windows command families — system and local administration
 

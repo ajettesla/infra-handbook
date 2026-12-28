@@ -4,7 +4,7 @@
 
 [← 02 Windows internals](../../internals/docs/internals-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [04 Accounts and permissions →](../../accounts/docs/accounts-complete.md)
 
-**Further study:** [Language and engine architecture](language-and-engine.md) · [Command reference and automation](command-reference.md) · [Desired State Configuration (DSC)](dsc.md) · [Just Enough Administration (JEA)](jea.md) · [Runspaces and concurrency](runspaces.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+**Further study:** [Language and engine architecture](language-and-engine.md) · [Command reference and automation](command-reference.md) · [Terminal administration for Linux users](terminal-administration.md) · [Desired State Configuration (DSC)](dsc.md) · [Just Enough Administration (JEA)](jea.md) · [Runspaces and concurrency](runspaces.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
 
 > **Status:** expanded writing pass; live Windows validation pending · **Applies to:** Windows Server 2022 and Windows 11
 
@@ -17,6 +17,7 @@ Start with one Windows 11 or Windows Server 2022 computer. Use a normal account.
 - This book: beginner-to-report exercises. Continue in the [numbered reading guide](../../03-powershell/README.md).
 - [Language, engine and architecture](language-and-engine.md): parsing, runtime, pipeline, type system, scope, functions, modules, errors, parallelism, security and script development.
 - [Command reference and Windows automation cookbook](command-reference.md): inventory locally discoverable commands, learn the principal command options and use task-oriented examples.
+- [03.02.1 Terminal administration](terminal-administration.md): learn routine Windows CLI operations, including Linux equivalents for permissions, processes, services, storage, network configuration, packet capture, log following and packages, before using specialized tools.
 - [03.03 DSC](dsc.md), [03.04 JEA](jea.md), [03.05 runspaces](runspaces.md): separate implementation projects after the relevant account, service and remoting prerequisites.
 - [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md) and [log lifecycle](../../logging/docs/log-lifecycle.md): reliable recurring operations.
 

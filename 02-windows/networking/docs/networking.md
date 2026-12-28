@@ -4,6 +4,8 @@
 
 [← 08 Storage, file systems and SMB](../../storage/docs/storage-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [10 Active Directory and Group Policy →](../../active-directory/docs/active-directory-complete.md)
 
+For hands-on command practice, see [03.02.1 terminal socket, IP, routing and capture commands](../../powershell/docs/terminal-administration.md#6-network-management-from-the-terminal).
+
 Priya opens `\\FS01.lab.example\Reports\sample.txt`. Yesterday it worked. Today Windows says it cannot find the path. Another user sees “Access is denied.”
 
 Do they have the same problem? Before you change a password or a firewall rule, find out how far each request travelled.

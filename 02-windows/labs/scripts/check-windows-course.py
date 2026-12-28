@@ -117,6 +117,7 @@ def check_books():
         require(source.count("```") % 2 == 0, path)
     for path in [
         "powershell/docs/language-and-engine.md", "powershell/docs/command-reference.md",
+        "powershell/docs/terminal-administration.md",
         "scheduled-tasks/docs/task-scheduler-reference.md", "logging/docs/log-lifecycle.md",
         "tools/docs/system-and-performance.md", "tools/docs/network-diagnostics.md",
         "tools/docs/sysinternals.md", "server-roles/docs/roles-operations.md",

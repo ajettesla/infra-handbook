@@ -4,6 +4,8 @@
 
 [Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](sysinternals.md)
 
+For hands-on command practice, see [03.02.1 terminal packet-capture workflow](../../powershell/docs/terminal-administration.md#65-packet-capture-and-packet-analysis).
+
 > Draft; authorized local and isolated domain lab only. Live test pending. See [networking architecture](../../networking/docs/networking.md) first.
 
 For the complete network-shell command hierarchy, parameters, Wi-Fi profiles, firewall configuration and tracing, read [Netsh from first principles](netsh.md).
