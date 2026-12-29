@@ -8,6 +8,8 @@
 
 > **Status:** draft · **Applies to:** Windows 11 and Windows Server 2022
 
+A scheduled task is not a continuously managed SCM service. Compare the [service lifecycle](../../services/docs/services-complete.md#1-service-architecture) and [service identity boundary](../../services/docs/services-complete.md#5-service-identities-and-security) before reading the task principal and run history.
+
 This chapter provides a complete guide to Windows Task Scheduler, from reading a task definition to verifying one run, troubleshooting and restoring the lab. Follow one local report from its definition to the two rows it must produce, understanding every stage along the way.
 
 ## Study in two passes

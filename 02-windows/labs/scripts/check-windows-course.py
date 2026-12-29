@@ -106,7 +106,7 @@ def check_books():
         require(source.count("```") % 2 == 0 and "```powershell" in source, path)
     for path, chapters, counts in [
         ("accounts/docs/accounts-complete.md", list(range(1, 13)), {1:5, 2:6, 3:5, 4:3, 5:4, 6:7, 7:6, 8:4, 9:5, 10:4, 11:5, 12:4}),
-        ("services/docs/services-complete.md", list(range(1, 12)), {1:2, 2:3, 3:2, 4:2, 10:3}),
+        ("services/docs/services-complete.md", list(range(1, 13)), {1:5, 2:5, 3:4, 4:4, 5:5, 6:3, 7:5, 8:4, 9:5, 10:4, 11:3, 12:3}),
         ("scheduled-tasks/docs/scheduled-tasks-complete.md", list(range(1, 7)), {1:2, 2:2, 3:2, 4:2, 5:3, 6:3}),
     ]:
         source = read(path)

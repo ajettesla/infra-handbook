@@ -196,7 +196,7 @@ For a real change export the narrow key using Registry Editor → Export → Sel
 
 ## 5. Services
 
-Read the saved service key with `Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time'`. Compare the program path with the running process. Use supported service controls for changes. Follow [Windows services](../../services/docs/services-complete.md) to check startup, account rights, time accuracy and event history.
+Read the saved service key with `Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time'`. Compare the program path with the running process. Use supported service controls for changes. Follow [Windows services configuration](../../services/docs/services-complete.md#33-where-configuration-lives) to check startup, account rights, time accuracy and event history.
 
 ## 6. Task Scheduler Exercise
 

@@ -62,7 +62,7 @@ The word kernel is used in two ways: the privileged operating-system side in gen
 | PnP and power managers | Device lifecycle, power and system transition coordination | Device Manager, PnPUtil, powercfg |
 | Kernel and HAL | Thread dispatch, low-level exceptions, interrupts and hardware abstraction | CPU and DPC/ISR traces, approved kernel dumps |
 
-A Windows service is not a synonym for any executive manager. Services.exe is the Service Control Manager (SCM), in user mode. It manages service configurations, starts and communicates with service processes, and participates in driver-service management. LSASS is a user-mode security authority process; its existence does not mean every access check is made by LSASS. The kernel performs applicable access checks using already established security context. See [05 Services](../../services/docs/services-complete.md) and [04 Accounts](../../accounts/docs/accounts-complete.md).
+A Windows service is not a synonym for any executive manager. Services.exe is the Service Control Manager (SCM), in user mode. It manages service configurations, starts and communicates with service processes, and participates in driver-service management. LSASS is a user-mode security authority process; its existence does not mean every access check is made by LSASS. The kernel performs applicable access checks using already established security context. See [05 Services architecture](../../services/docs/services-complete.md#1-service-architecture) and [04 Accounts](../../accounts/docs/accounts-complete.md).
 
 ### 0.2 What really happens during a system call?
 

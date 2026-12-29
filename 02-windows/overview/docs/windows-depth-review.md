@@ -57,7 +57,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [02 Internals](../../internals/docs/internals-complete.md) | Follow process creation, thread scheduling, system calls, handle tables, object manager, virtual-to-physical address translation, paging faults, memory pools, IRPs, driver stacks and crash-dump debugging; explain counters and structures. | [Drivers and kernel](../../internals/docs/kernel-drivers-memory.md) · [16 Tools](../../tools/docs/system-and-performance.md) | Expanded first pass, live test pending |
 | [03 PowerShell](../../powershell/docs/powershell-complete.md) | Start with command discovery/help, command precedence, parameter sets and binding, types and providers; next pipeline commands individually; then collections, functions, modules, error streams, APIs, remoting, scheduled automation, DSC/JEA/runspaces. | [Engine](../../powershell/docs/powershell-complete.md#13-powershell-execution-architecture-terminal-host-engine-and-os) · [Command reference](../../powershell/docs/powershell-complete.md#111-find-every-command-available-to-your-windows-installation) · [Terminal administration](../../powershell/docs/powershell-complete.md#14-linux-to-windows-command-map) | Expanded first pass, live test pending |
 | [04 Accounts](../../accounts/docs/accounts-complete.md) | Compare SAM accounts, service identities, domain accounts, groups, SID history, token privileges/integrity and access checks. Teach `whoami /all` fields, local account cmdlets, `icacls` inheritance and effective permissions step by step. | [02 Internals](../../internals/docs/internals-complete.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Expanded writing pass; live lab pending |
-| [05 Services](../../services/docs/services-complete.md) | Service Control Manager RPC, service process vs shared svchost, entry points, start modes, delayed start/triggers, dependencies, recovery actions, service SID and managed accounts; compare `sc.exe qc/query/qfailure/qtriggerinfo` and CIM/PowerShell, preserve original settings. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [17 Logging](../../logging/docs/logging.md) | Queued |
+| [05 Services](../../services/docs/services-complete.md) | Service Control Manager RPC, service process vs shared svchost, entry points, start modes, delayed start/triggers, dependencies, recovery actions, service SID and managed accounts; compare `sc.exe qc/query/qfailure/qtriggerinfo` and CIM/PowerShell, preserve original settings. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [17 Logging](../../logging/docs/logging.md) | Expanded writing pass; live lab pending |
 | [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) | XML schema, principal/logon type, triggers/calendar/repetition/conditions, actions/arguments/working dir, instance policy, retry/missed tasks, exit vs scheduler result, event trace and history; all main `schtasks` and ScheduledTasks cmdlet parameters. | [Task reference](../../scheduled-tasks/docs/task-scheduler-reference.md) · [03 PowerShell](../../powershell/docs/powershell-complete.md) | Queued |
 | [07 Registry](../../registry/docs/registry-complete.md) | Hive load/unload, transaction logs and last-write metadata, API/view/redirection, value types and encoding, ACLs, `reg query/add/export/import/compare`, PowerShell Registry provider and safe persistence investigation. | [02 Internals](../../internals/docs/internals-complete.md) · [05 Services](../../services/docs/services-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
 | [08 Storage](../../storage/docs/storage-complete.md) | Disk sectors, partition tables, volume manager, NTFS MFT and allocation, USN journal, ACL and share access, `diskpart`, `fsutil`, `chkdsk` modes, Storage module, SMB dialect/signing/encryption, multipath/iSCSI, VSS writers; distinguish destructive commands. | [iSCSI/dedup](../../storage/docs/iscsi-dedup.md) · [VSS/DFSR](../../storage/docs/vss-dfsr.md) · [22 Recovery](../../recovery/docs/recovery-complete.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 02–04 have received their writing-depth passes (below); 05 Services is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 02–05 have received their writing-depth passes (below); 06 Task Scheduler is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -155,14 +155,33 @@ All changes are in [Chapter 04](../../accounts/docs/accounts-complete.md); its [
 
 **Next in order:** [05 Windows services](../../services/docs/services-complete.md).
 
-## 9. Current progress
+## 9. Chapter 05 depth review, completed writing pass
+
+The repeated sections on identity, dependency and recovery were reorganized into twelve parts in [one main service book](../../services/docs/services-complete.md).
+
+| Earlier gap | Added |
+|---|---|
+| Background work and architecture | SCM database, RPC and Win32 function families, ServiceMain/dispatcher/control handler, status and session 0 |
+| Command discovery and configuration | Get-Service, CIM/WQL fields, native sc.exe options, query pagination, startup masks/flags, registry representation |
+| Process and resource boundaries | Own/shared host, Svchost DLLs, per-user and driver services, PID/token/socket mapping; service-object SDDL versus resource ACLs |
+| Implementation | Complete C# ServiceBase synthetic workload, protected binary and separate data ACL, LocalService plus service SID, bounded start/stop and independent heartbeat probe |
+| Lifecycle | Controlled start-type restore, dependency direction and syntax, trigger metadata lab, recovery/flag semantics and optional single bounded restart test |
+| Evidence | SCM and Security audit prerequisites, custom Application source, text log rotation test, XML field filtering, collection boundary |
+| Operations | Inventory, health automation, remote protocols, package lifecycle, troubleshooting first failure and exact scoped cleanup |
+
+The [numbered service guide](../../05-services/README.md) links specific parts. Real OS services are inspection-only; mutation demonstrations use the new disposable service. Compilation, live native/PowerShell commands and the optional recovery/audit experiments remain to be validated on Windows. No cloud topic was added.
+
+**Next in order:** [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md).
+
+## 10. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
 - **01 — Installation and Windows basics:** first depth expansion written across all three existing lessons; live Windows tests pending.
 - **02 — Windows internals:** first depth expansion written across both existing lessons, including navigation and experiments; live Windows tests pending.
 - **03 — PowerShell:** consolidated core book plus three advanced projects; live Windows validation pending.
 - **04 — Accounts and permissions:** integrated local-first book expanded; live Windows validation pending.
-- **05 — Services:** next in reading order; SCM, process identity, configuration, recovery, triggers and evidence.
+- **05 — Services:** integrated implementation book expanded; live Windows validation pending.
+- **06 — Task Scheduler:** next in reading order; task definition, triggers, principals, actions, run instances, monitoring and automation.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

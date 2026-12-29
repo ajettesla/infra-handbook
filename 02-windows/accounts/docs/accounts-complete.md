@@ -1224,7 +1224,7 @@ flowchart TD
 | Conventional domain service user | Defined domain identity and local/resource permissions | Named domain identity |
 | sMSA / gMSA / dMSA | Managed workload identity on approved hosts | Managed domain identity, subject to resource permissions |
 
-Running as SYSTEM does not mean the service uses the interactive administrator's network identity. If FS01's computer account is granted broad remote access, multiple services using that machine identity may benefit. Prefer a narrow managed workload identity where separate accountability and the application support it. Service startup is covered in [Chapter 05](../../services/docs/services-complete.md).
+Running as SYSTEM does not mean the service uses the interactive administrator's network identity. If FS01's computer account is granted broad remote access, multiple services using that machine identity may benefit. Prefer a narrow managed workload identity where separate accountability and the application support it. Service startup and identity are covered in [Chapter 05 — service identities and security](../../services/docs/services-complete.md#5-service-identities-and-security).
 
 ### 8.2 Inspect service object versus configured account versus runtime
 
