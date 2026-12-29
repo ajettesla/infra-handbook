@@ -6,7 +6,7 @@
 
 **Implementation project** · Windows Server 2022/2025 · disposable storage and initiator VMs · live test pending
 
-Read [storage fundamentals](storage-complete.md). SMB presents files; iSCSI presents block devices. Data deduplication changes how eligible file data is stored, not how the client opens it.
+Read [storage fundamentals](storage-complete.md) and [08.03 disk and storage architecture](disks-volumes-and-spaces.md). SMB presents files; iSCSI presents block devices. Data deduplication changes how eligible file data is stored, not how the client opens it.
 
 ## 1. End-to-end storage architecture
 
@@ -119,6 +119,21 @@ Get-FileHash (Join-Path $root 'proof.txt')
 
 If actual size differs slightly from the expected exact value, inspect it and adjust only after explicit identity verification; do not remove safety checks. Disk Management GUI provides equivalent manual online/initialize/new simple volume actions. No destructive operation is appropriate on a pre-existing LUN.
 
+### 4.1 Understand each iSCSI command and persisted object
+
+| Command | Important parameters/meaning |
+|---|---|
+| New-IscsiTargetPortal | -TargetPortalAddress, -TargetPortalPortNumber, optional -InitiatorPortalAddress; registers a discovery entry, not block ownership |
+| Get-IscsiTargetPortal / Get-IscsiTarget | Discovery configuration and known IQNs; IsConnected indicates current connection state |
+| Connect-IscsiTarget | -NodeAddress (target IQN), -TargetPortalAddress / -InitiatorPortalAddress where appropriate, -IsPersistent, -IsMultipathEnabled on a validated MPIO system |
+| Get-IscsiSession / Get-IscsiConnection | Session and associated transport connections; inspect exact target, addresses and IDs |
+| New-IscsiVirtualDisk | -Path, -SizeBytes, supported -UseFixed options; file-backed logical block device, capacity allocation separate from initiator formatting |
+| New-IscsiServerTarget | -TargetName, -InitiatorIds; restrict access to explicitly approved initiators |
+| Add-IscsiVirtualDiskTargetMapping | -TargetName, -Path; maps LUN to a target (not an SMB share) |
+| Disconnect-IscsiTarget / Remove-IscsiTargetPortal | Exact target IQN or portal; disconnect affects mounted I/O, and removing portal is separate from disconnect |
+
+Discover the installed parameter sets with Get-Command Connect-IscsiTarget -Syntax and Get-Help New-IscsiVirtualDisk -Full. CHAP options (-AuthenticationType, credential fields) exist in applicable cmdlets, but do not pass plaintext secrets in a script or command history. Use an approved credential/configuration process. An IQN allowlist is identification, not encryption. Authentication, target mapping, filesystem ownership and transport availability are separate. On a session, use Get-IscsiSession | Format-List * and Get-IscsiConnection | Format-List *; identify the precise target session's devices with supported Get-Disk iSCSI-session association where available, inspect local help, and compare actual disk identifiers. Verify a mapped LUN has only the intended writer.
+
 ## 5. Multipathing (production design, not enabled by one session)
 
 MPIO combines multiple physical paths to one block device; it is distinct from NIC teaming and multiple independent disks. Plan two isolated fabrics, redundant adapters, target ports, vendor-supported device-specific module (DSM), and supported load-balance policy. Install Multipath-IO only on a dedicated host; restart if requested, use MPIO control panel and vendor documentation to claim supported iSCSI devices. Never add duplicate sessions blindly to a writable disk.
@@ -218,6 +233,31 @@ Get-ChildItem $folder -File | Get-FileHash | Group-Object Hash
 ```
 
 GUI: Server Manager > File and Storage Services > Volumes > right-click lab volume > Configure Data Deduplication. Usage type, minimum file age, excluded folders/extensions and background/scheduled jobs are volume policy. Do not modify global schedules on shared servers without reviewing other volumes. Schedule optimization during capacity windows; track CPU, memory, disk latency and saved storage.
+
+### 8.1 Job options, performance and observability
+
+| Operation | Principal settings/observations |
+|---|---|
+| Enable-DedupVolume | -Volume, -UsageType (supported Default, HyperV, Backup usage profiles); check role/version/workload support |
+| Set-DedupVolume | -Volume, -MinimumFileAgeDays, -ExcludeFolder, -ExcludeFileType (inspect syntax), settings affect eligible files |
+| Get-DedupStatus | Logical optimized data, savings, counts, last job status; inspect installed property values |
+| Get-DedupSchedule | Schedule policy, not queued/running work; changes may affect all enabled volumes |
+| Start-DedupJob | -Volume, -Type Optimization/GarbageCollection/Scrubbing/Unoptimization, resource limits/scheduling options per installed module |
+| Get-DedupJob / Stop-DedupJob | Active/queued job information; stop only exact lab jobs after review; not an unoptimization operation |
+
+```powershell
+Get-Command -Module Deduplication | Sort-Object Name
+Get-Help Set-DedupVolume -Full
+Get-Help Start-DedupJob -Full
+Get-DedupStatus -Volume F: | Format-List *
+Get-DedupJob
+Get-WinEvent -ListLog '*Dedup*' | Select-Object LogName,IsEnabled,RecordCount
+Get-WinEvent -ListLog '*Dedup*' | Where-Object IsEnabled | ForEach-Object {
+    Get-WinEvent -LogName $_.LogName -MaxEvents 10 -ErrorAction SilentlyContinue
+} | Select-Object TimeCreated,ProviderName,Id,LevelDisplayName
+```
+
+Compare Get-Volume SizeRemaining change, reported saved space and *logical* sum of files (hash all samples), plus storage latency during job; these values measure different layers. Small samples, delayed garbage collection and existing data can change savings. Job completed isn't evidence of backup restorability. Event IDs depend on installed provider/version: inspect actual message and provider metadata, don't invent a universal event number. [Microsoft dedup job guidance](https://learn.microsoft.com/en-us/windows-server/storage/data-deduplication/run).
 
 ## 9. Restore and troubleshoot dedup
 

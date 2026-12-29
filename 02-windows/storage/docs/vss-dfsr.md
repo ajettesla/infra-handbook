@@ -6,7 +6,7 @@
 
 **Implementation project** · Windows Server 2022/2025 · separate member servers and data volumes · live test pending
 
-Read [storage fundamentals](storage-complete.md) and [backup recovery](../../recovery/docs/backup-bare-metal-forest.md). A shadow copy is a point-in-time view; replication copies changes between servers. Neither is by itself an independent offline backup.
+Read [storage fundamentals](storage-complete.md), [08.04 NTFS and USN](ntfs-and-file-tools.md), [08.05 SMB](smb-file-services.md) and [backup recovery](../../recovery/docs/backup-bare-metal-forest.md). A shadow copy is a point-in-time view; replication copies changes between servers. Neither is by itself an independent offline backup.
 
 ## 1. Volume Shadow Copy Service (VSS)
 
@@ -88,6 +88,27 @@ Expected live file version two, shadow version one, restored separate file versi
 
 Cleanup: enter Diskshadow again, list shadows and match exact shadow ID from the lab; UNEXPOSE X: then DELETE SHADOWS ID {recorded-lab-shadow-guid} using the actual GUID displayed, verify with list shadows all. Do not run delete shadows all, alter a production shadow storage limit, or remove snapshots you did not create. Save proof and remove only F:\LabVss if desired. 
    
+### Understand VSS tools, identifiers and retention
+
+A shadow copy set groups point-in-time copies of one or more volumes. A ShadowID identifies an individual copy; SetID identifies its group. Provider and exposure path are separate values. Shadow storage is a backing area whose usage changes as original data changes. If a shadow store fills, eligible older copies can be removed. A VSS shadow cannot guarantee protection from deletion/loss of its original storage.
+
+| Tool or option | Scope / effect |
+|---|---|
+| vssadmin list writers/providers | Writer health and registered providers |
+| vssadmin list shadows /for=F: | Filter to lab source volume; /shadow={GUID} filters one instance |
+| vssadmin list shadowstorage | Source/diff area and used/allocated/maximum sizes |
+| vssadmin resize shadowstorage | Alters capacity association; can cause loss of snapshots, don't run for lab |
+| vssadmin delete shadows | Client-accessible copy contexts only; do not delete unowned copies |
+| diskshadow list writers detailed / list providers | Discover writer/provider details |
+| diskshadow set context persistent / volatile | Shadow lifetime: persistent survives requester exit, volatile lifetime limited |
+| diskshadow set metadata | Requester metadata CAB for applicable backup workflow; not file backup |
+| diskshadow add volume / create | Select source volume then create shadow set |
+| diskshadow expose / unexpose | Mount/unmount an existing persistent shadow copy |
+| diskshadow list shadows id {GUID} | Inspect one copy; do not confuse with set ID |
+| diskshadow delete shadows id {GUID} | Removes only specified owned shadow; verify exact ID |
+
+Never use set context nowriters as a workaround to make an application-consistent backup appear successful. If a writer is absent or failed, check application support, state and requester-specific logs. Also inspect Application/VSS and System/volsnap events by provider and time; the exact event ID isn't an auditpol setting. Test restore to alternate directory and compare hash, ACL, owner, streams and supported app recovery. See [vssadmin](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vssadmin).
+
 ## 2. DFS Namespaces versus DFS Replication
 
 A DFS namespace gives clients a stable logical SMB path and referrals to folder targets; it does not copy files. DFS Replication (DFSR) copies changes between supported member servers using a configured replication group. Domain-based namespaces and DFSR use AD DS configuration; DFSR consumes AD configuration but is not the AD database replication engine. SYSVOL uses special DFSR management; never use the application-folder steps below for SYSVOL.
@@ -188,6 +209,42 @@ Set staging quota and schedule with DFS Management > Replication > group > Membe
 | Deleted data appears gone everywhere | Expected replicated deletion; restore from independent backup |
 | Client sees wrong copy | Namespace referral, site mapping, cache and actual share ACLs |
 | Database pause after disk loss | Follow supported DFSR recovery procedure; no manual database deletion |
+
+### 6.1 DFS management commands and evidence flow
+
+```mermaid
+flowchart LR
+    A["AD DS: configuration"] --> B["DFSR service periodically polls"]
+    C["Local USN changes"] --> D["DFSR database and staging"]
+    B --> D
+    D --> E["RPC replication to partner"]
+    E --> F["Partner database and file application"]
+    D --> G["DFS Replication event log / backlog"]
+    F --> G
+    H["DFS client referral cache"] --> I["SMB target access"]
+```
+
+| Cmdlet/tool | What it tells or changes |
+|---|---|
+| Get-DfsReplicationGroup -GroupName | AD configuration object, not current data status |
+| Get-DfsrMember / Get-DfsrConnection / Get-DfsrMembership | Members, directional topology, path and settings |
+| Set-DfsrMembership | Content path, primary initial member, staging quota etc.; inspect parameter sets and modify only approved test group |
+| Update-DfsrConfigurationFromAD | Request configuration polling on chosen member; doesn't force AD itself to replicate |
+| Get-DfsrState -ComputerName | Current inbound/outbound processing; can be empty when idle |
+| Get-DfsrBacklog | Match group/folder/source/destination; -Verbose provides count; run both directions |
+| Get-DfsnRoot / Get-DfsnFolder / Get-DfsnFolderTarget | Namespace and referral targets, distinct from data replication |
+| dfsutil /pktinfo | Client-side referral cache if tool installed; not proof of target sync |
+
+```powershell
+Get-Command -Module DFSR,DFSN -ErrorAction SilentlyContinue | Sort-Object Name
+Get-DfsrMembership -GroupName LabProjectsRG | Format-List *
+Get-DfsrConnection -GroupName LabProjectsRG | Format-List *
+Get-DfsrBacklog -GroupName LabProjectsRG -FolderName Projects -SourceComputerName FILE02 -DestinationComputerName FILE01 -Verbose
+Get-WinEvent -FilterHashtable @{LogName='DFS Replication';StartTime=(Get-Date).AddHours(-4)} -MaxEvents 50 -ErrorAction SilentlyContinue |
+    Select-Object TimeCreated,ProviderName,Id,LevelDisplayName,Message
+```
+
+Compare configuration, partner state, actual marker hash and both directional backlog counts before concluding replication is healthy. Use the DFS Replication event log message for initial sync, staging, database and partner issues. SYSVOL-specific event meaning and recovery differ; consult the exact group context. A replicated deletion propagates and ransomware damage can replicate, so keep separately retained protected backups. Never edit DFSR private database/log files manually.
 
 ## 7. Rollback and recovery
 

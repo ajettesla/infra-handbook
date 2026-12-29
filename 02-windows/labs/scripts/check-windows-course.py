@@ -131,6 +131,9 @@ def check_books():
         "active-directory/docs/ad-rms.md",
         "storage/docs/iscsi-dedup.md",
         "storage/docs/vss-dfsr.md",
+        "storage/docs/disks-volumes-and-spaces.md",
+        "storage/docs/ntfs-and-file-tools.md",
+        "storage/docs/smb-file-services.md",
         "powershell/docs/dsc.md",
         "powershell/docs/jea.md",
         "powershell/docs/runspaces.md",
@@ -146,6 +149,16 @@ def check_books():
     require({p.name for p in (ROOT / "powershell/docs").glob("*.md")} ==
             {"powershell-complete.md", "dsc.md", "jea.md", "runspaces.md"},
             "PowerShell must have one core book and three advanced projects")
+    require({p.name for p in (ROOT / "storage/docs").glob("*.md")} ==
+            {"storage-complete.md", "iscsi-dedup.md", "vss-dfsr.md", "disks-volumes-and-spaces.md",
+             "ntfs-and-file-tools.md", "smb-file-services.md"},
+            "Expected main storage book and five companion lessons")
+    health = read("storage/scripts/Get-StorageHealthSnapshot.ps1")
+    require(all(item in health for item in ("QueryFailed", "MaxEvents", "Get-WinEvent", "Get-Partition", "Get-Volume")),
+            "Storage snapshot needs bounded queries and explicit failure state")
+    require(not re.search(r"^\s*(?:Set|Remove|New|Initialize|Clear|Format|Resize|Repair|Stop)-"
+                          r"(?:Disk|Partition|Volume|PhysicalDisk|StoragePool|VirtualDisk|StorageJob)\b",
+                          health, re.M), "Storage health snapshot must not mutate storage")
     for path in (ROOT / "scheduled-tasks/docs").glob("*.md"):
         for index, block in enumerate(re.findall(r"^```xml[ \t]*\n(.*?)^```[ \t]*$", path.read_text(encoding="utf-8"), re.M | re.S), 1):
             # Well-formedness only; target Task Scheduler schema and registration require Windows.

@@ -6,9 +6,11 @@
 
 For hands-on command practice, see [Chapter 03 — terminal disk, partition and volume commands](../../powershell/docs/powershell-complete.md#81-disks-partitions-volumes-and-space).
 
-**Further study:** [iSCSI and data deduplication](iscsi-dedup.md) · [VSS and DFS Replication](vss-dfsr.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+**First pass — detailed companion lessons:** [08.03 Disks, partitions, volumes and Storage Spaces](disks-volumes-and-spaces.md) · [08.04 NTFS internals and file tools](ntfs-and-file-tools.md) · [08.05 SMB permissions, auditing and FSRM](smb-file-services.md).
 
-> **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
+**Second pass — advanced projects:** [08.01 iSCSI and data deduplication](iscsi-dedup.md) · [08.02 VSS and DFS Replication](vss-dfsr.md). Lesson IDs are stable; prerequisites determine reading order. Domain exercises require Chapters 09–11. See the course map.
+
+> **Status:** expanded learning chapter · Live Windows tests pending · **Applies to:** Windows Server 2022/2025 and Windows 11
 
 This chapter provides a complete guide to Windows storage, from mapping Linux LVM concepts to Windows disks and pools to publishing read-only shares. Learn how to manage volumes, file systems and SMB shares, understand NTFS internals and troubleshoot common storage problems.
 
@@ -21,7 +23,14 @@ Map Linux LVM concepts to Windows disks and pools, trace a file into blocks on d
 - A disposable data disk for volume practice, and two more blank disks only for the mirror exercise.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permission checks](../../accounts/docs/accounts-complete.md#6-security-descriptors-acls-and-access-checks).
 
-**Reading order:** On the first pass, study sections 1–4, 6 and 7 locally; skip section 5 until you complete [Networking](../../networking/docs/networking.md) and [Active Directory](../../active-directory/docs/active-directory-complete.md). You do not need a domain to learn NTFS or local permissions.
+**Reading order:** On the first pass, study sections 1–4, 6 and 7 locally; skip section 5 until you complete [Networking](../../networking/docs/networking.md), [Active Directory](../../active-directory/docs/active-directory-complete.md) and [Authentication](../../authentication/docs/authentication-complete.md). You do not need a domain to learn NTFS or local permissions.
+
+| When you reach | Study this in depth |
+|---|---|
+| Sections 1–3, storage layers | [08.03](disks-volumes-and-spaces.md): I/O manager, class/port/miniport, disk identity, GPT, DiskPart/Storage cmdlets, partition growth, mount points, pool geometry and diagnostics |
+| Section 4, file system | [08.04](ntfs-and-file-tools.md): MFT/attributes, data runs, links, streams, sparse allocation, fsutil, Robocopy, USN journal and file-system SACL lab |
+| Sections 5 and 7.2, file sharing | [08.05](smb-file-services.md): understand SMB negotiate/session/tree/open, permissions, native/cmdlet administration, independent share vs NTFS denial tests, auditing and FSRM |
+| Section 6, backup and advanced storage | [08.01](iscsi-dedup.md) and [08.02](vss-dfsr.md) after prerequisites; [22 Recovery](../../recovery/docs/recovery-complete.md) for independent restores |
 
 ## 1. Map Linux LVM Concepts to Windows
 
@@ -160,7 +169,7 @@ On CL01 sign out and back in as Priya. Read `\\FS01.lab.example\Reports\sample.t
 
 ### 5.3 SMB Auditing
 
-On FS01 inspect Security 4624 type 3, 5140, 5145 and 4663 according to [Audit Labs](../../logging/docs/logging.md#75-audit-settings-by-role). Record user, share, relative name and underlying local path. SMB signing protects message integrity. Encryption also hides content in transit. Neither substitutes for a DACL. Remove the lab share through Shared Folders → Shares → Stop Sharing after closing test handles. Removing a share leaves the underlying data.
+On FS01 inspect Security 4624 type 3, 5140, 5145 and 4663 according to [17.02 Advanced audit policy](../../logging/docs/audit-policy-reference.md) and the [SMB audit experiment](smb-file-services.md#5-smb-auditing-and-operational-channels). Record user, share, relative name and underlying local path. SMB signing protects message integrity. Encryption also hides content in transit. Neither substitutes for a DACL. Remove the lab share through Shared Folders → Shares → Stop Sharing after closing test handles. Removing a share leaves the underlying data.
 
 ## 6. Restore One File Before Relying on Backups
 
@@ -251,7 +260,7 @@ Compare volume size and the test file hash after growth. Explain which layer con
 
 ## Read-only Inventory
 
-Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows checkout. Match DiskNumber to Disk Management, then check partition number, file system and free bytes. An offline disk, an empty disk and a partition without an accessible volume produce different results. VolumeQueryFailed needs investigation before drawing a conclusion about storage. This report makes no disk changes.
+Run `./02-windows/storage/scripts/Get-StorageInventory.ps1` from a Windows checkout. Match DiskNumber to Disk Management, then check partition number, file system and free bytes. An offline disk, an empty disk and a partition without an accessible volume produce different results. VolumeQueryFailed needs investigation before drawing a conclusion about storage. This report makes no disk changes. For a separate structured hardware/pool/volume and recent System-event snapshot, use [Get-StorageHealthSnapshot.ps1](../scripts/Get-StorageHealthSnapshot.ps1) as described in [08.03](disks-volumes-and-spaces.md#72-collect-a-repeatable-read-only-snapshot).
 
 ## References
 
