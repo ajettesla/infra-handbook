@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 
 import yaml
 
@@ -107,7 +108,8 @@ def check_books():
     for path, chapters, counts in [
         ("accounts/docs/accounts-complete.md", list(range(1, 13)), {1:5, 2:6, 3:5, 4:3, 5:4, 6:7, 7:6, 8:4, 9:5, 10:4, 11:5, 12:4}),
         ("services/docs/services-complete.md", list(range(1, 13)), {1:5, 2:5, 3:4, 4:4, 5:5, 6:3, 7:5, 8:4, 9:5, 10:4, 11:3, 12:3}),
-        ("scheduled-tasks/docs/scheduled-tasks-complete.md", list(range(1, 7)), {1:2, 2:2, 3:2, 4:2, 5:3, 6:3}),
+        ("scheduled-tasks/docs/scheduled-tasks-complete.md", list(range(1, 13)), {1:5, 2:5, 3:4, 4:4, 5:4, 6:5, 7:4, 8:5, 9:5, 10:4, 11:3, 12:4}),
+        ("scheduled-tasks/docs/task-scheduler-reference.md", list(range(1, 9)), {1:4, 2:2, 3:1, 4:4, 5:2, 6:2, 7:3, 8:3}),
     ]:
         source = read(path)
         prose = re.sub(r"^```[^\n]*\n.*?^```$", "", source, flags=re.M | re.S)
@@ -142,7 +144,15 @@ def check_books():
     require({p.name for p in (ROOT / "powershell/docs").glob("*.md")} ==
             {"powershell-complete.md", "dsc.md", "jea.md", "runspaces.md"},
             "PowerShell must have one core book and three advanced projects")
-    print("PASS Windows core books and supplemental reference coverage")
+    for path in (ROOT / "scheduled-tasks/docs").glob("*.md"):
+        for index, block in enumerate(re.findall(r"^```xml[ \t]*\n(.*?)^```[ \t]*$", path.read_text(encoding="utf-8"), re.M | re.S), 1):
+            # Well-formedness only; target Task Scheduler schema and registration require Windows.
+            body = block.strip()
+            try:
+                ET.fromstring(body if body.startswith("<?xml") else f"<Fragments>{body}</Fragments>")
+            except ET.ParseError as error:
+                raise AssertionError(f"{path} XML block {index}: {error}") from error
+    print("PASS Windows core books, supplemental reference and scheduled-task XML well-formedness")
 
 
 def check_diagram_coverage():

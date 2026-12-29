@@ -26,7 +26,7 @@ Find the command when you know the task but not the tool.
 | persist a network and recover safely | `nmcli`, `networkctl` | [Linux networking N03](../../../01-linux/networking/docs/03-persistence.md) |
 | trace a Windows service from config to events | `Get-Service`, `Get-EventLog` | [Windows services N01](../../../02-windows/services/docs/services-complete.md) |
 | parse Windows events by field name | `Get-WinEvent -FilterHashtable` | [Windows PowerShell N09](../../../02-windows/powershell/docs/powershell-complete.md#105-extract-named-fields-from-xml) |
-| schedule a report and detect stale output | `Get-ScheduledTask`, `Get-ScheduledTaskInfo` | [Windows scheduled tasks N01](../../../02-windows/scheduled-tasks/docs/scheduled-tasks-complete.md#52-read-the-exact-task-path-in-the-logs) |
+| schedule a report and detect stale output | `Get-ScheduledTask`, `Get-ScheduledTaskInfo` | [Windows scheduled tasks N01](../../../02-windows/scheduled-tasks/docs/scheduled-tasks-complete.md#94-query-and-decode-exact-lab-records) |
 | trace a file request from client to server | `tracert`, `tracepath` | [Networking book N04](../../../03-networking/overview/docs/00-index.md#part-4-build) |
 | investigate nine sign-ins offline | `python3 12-databases/labs/scripts/event-lab.py shell` | [Sign-in lab](../../../12-databases/labs/docs/01-event-lab.md) |
 

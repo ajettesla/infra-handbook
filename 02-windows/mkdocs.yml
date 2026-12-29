@@ -21,8 +21,8 @@ nav:
 - 05 Windows services:
   - Windows services book: services/docs/services-complete.md
 - 06 Task Scheduler:
-  - Task Scheduler first lab: scheduled-tasks/docs/scheduled-tasks-complete.md
-  - Architecture, triggers, XML and automation: scheduled-tasks/docs/task-scheduler-reference.md
+  - Task Scheduler architecture and administration: scheduled-tasks/docs/scheduled-tasks-complete.md
+  - XML, COM and event-driven implementation: scheduled-tasks/docs/task-scheduler-reference.md
 - 07 Registry:
   - Registry, services and scheduled tasks: registry/docs/registry-complete.md
 - 08 Storage, file systems and SMB:

@@ -58,7 +58,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [03 PowerShell](../../powershell/docs/powershell-complete.md) | Start with command discovery/help, command precedence, parameter sets and binding, types and providers; next pipeline commands individually; then collections, functions, modules, error streams, APIs, remoting, scheduled automation, DSC/JEA/runspaces. | [Engine](../../powershell/docs/powershell-complete.md#13-powershell-execution-architecture-terminal-host-engine-and-os) · [Command reference](../../powershell/docs/powershell-complete.md#111-find-every-command-available-to-your-windows-installation) · [Terminal administration](../../powershell/docs/powershell-complete.md#14-linux-to-windows-command-map) | Expanded first pass, live test pending |
 | [04 Accounts](../../accounts/docs/accounts-complete.md) | Compare SAM accounts, service identities, domain accounts, groups, SID history, token privileges/integrity and access checks. Teach `whoami /all` fields, local account cmdlets, `icacls` inheritance and effective permissions step by step. | [02 Internals](../../internals/docs/internals-complete.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Expanded writing pass; live lab pending |
 | [05 Services](../../services/docs/services-complete.md) | Service Control Manager RPC, service process vs shared svchost, entry points, start modes, delayed start/triggers, dependencies, recovery actions, service SID and managed accounts; compare `sc.exe qc/query/qfailure/qtriggerinfo` and CIM/PowerShell, preserve original settings. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [17 Logging](../../logging/docs/logging.md) | Expanded writing pass; live lab pending |
-| [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) | XML schema, principal/logon type, triggers/calendar/repetition/conditions, actions/arguments/working dir, instance policy, retry/missed tasks, exit vs scheduler result, event trace and history; all main `schtasks` and ScheduledTasks cmdlet parameters. | [Task reference](../../scheduled-tasks/docs/task-scheduler-reference.md) · [03 PowerShell](../../powershell/docs/powershell-complete.md) | Queued |
+| [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) | XML schema, principal/logon type, triggers/calendar/repetition/conditions, actions/arguments/working dir, instance policy, retry/missed tasks, exit vs scheduler result, event trace and history; all main `schtasks` and ScheduledTasks cmdlet parameters. | [Task reference](../../scheduled-tasks/docs/task-scheduler-reference.md) · [03 PowerShell](../../powershell/docs/powershell-complete.md) | Expanded first pass, live test pending |
 | [07 Registry](../../registry/docs/registry-complete.md) | Hive load/unload, transaction logs and last-write metadata, API/view/redirection, value types and encoding, ACLs, `reg query/add/export/import/compare`, PowerShell Registry provider and safe persistence investigation. | [02 Internals](../../internals/docs/internals-complete.md) · [05 Services](../../services/docs/services-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
 | [08 Storage](../../storage/docs/storage-complete.md) | Disk sectors, partition tables, volume manager, NTFS MFT and allocation, USN journal, ACL and share access, `diskpart`, `fsutil`, `chkdsk` modes, Storage module, SMB dialect/signing/encryption, multipath/iSCSI, VSS writers; distinguish destructive commands. | [iSCSI/dedup](../../storage/docs/iscsi-dedup.md) · [VSS/DFSR](../../storage/docs/vss-dfsr.md) · [22 Recovery](../../recovery/docs/recovery-complete.md) | Queued |
 | [09 Networking](../../networking/docs/networking.md) | Address/route and neighbor diagnostics, TCP states and retransmission, IPv6, DHCP and DNS client/server configuration and options, Wi-Fi profile lifecycle, NAT/VPN/NPS, firewall and capture; separate command deep dives from protocol story. | [Netsh](../../tools/docs/netsh.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) · [15 Roles](../../server-roles/docs/roles-operations.md) | Netsh written; others queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 02–05 have received their writing-depth passes (below); 06 Task Scheduler is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 02–06 have received their writing-depth passes (below); 07 Registry is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -173,7 +173,24 @@ The [numbered service guide](../../05-services/README.md) links specific parts. 
 
 **Next in order:** [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md).
 
-## 10. Current progress
+## 10. Chapter 06 depth review, completed writing pass
+
+The [core book](../../scheduled-tasks/docs/scheduled-tasks-complete.md) has twelve parts; the existing [06.01 implementation guide](../../scheduled-tasks/docs/task-scheduler-reference.md) is now a separate XML, COM and event-triggered project instead of a repeated introduction.
+
+| Earlier gap | Added |
+|---|---|
+| Architecture | Schedule service, API boundary, definition, occurrence, instance and process; registered task files and TaskCache inspection |
+| Command line | ScheduledTasks cmdlet parameters, CIM objects, native schtasks.exe operations and options, folder-aware COM queries |
+| Configuration | Trigger families, time and repetition, identity/logon types, ACLs, actions, working directories, concurrency, retry and power conditions |
+| Timed implementation | Standalone report and stale-file rejection, unique limited task, independent timed/manual output checks, exact state restoration and cleanup |
+| Event-driven implementation | XML examples, COM constants and methods, validation-only registration, narrow event subscription, positive and negative records, separate output proof |
+| Evidence and operations | Operational and Security channel mapping, instance correlation, last result codes, inventory, troubleshooting and scoped rollback |
+
+The [numbered reading guide](../../06-scheduled-tasks/README.md) joins the main book and advanced project. Live Windows validation remains pending; examples and diagrams are documentation, not claimed lab results.
+
+**Next in order:** [07 Registry](../../registry/docs/registry-complete.md).
+
+## 11. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
 - **01 — Installation and Windows basics:** first depth expansion written across all three existing lessons; live Windows tests pending.
@@ -181,7 +198,8 @@ The [numbered service guide](../../05-services/README.md) links specific parts. 
 - **03 — PowerShell:** consolidated core book plus three advanced projects; live Windows validation pending.
 - **04 — Accounts and permissions:** integrated local-first book expanded; live Windows validation pending.
 - **05 — Services:** integrated implementation book expanded; live Windows validation pending.
-- **06 — Task Scheduler:** next in reading order; task definition, triggers, principals, actions, run instances, monitoring and automation.
+- **06 — Task Scheduler:** core and XML/COM implementation project expanded; live Windows validation pending.
+- **07 — Registry:** next in reading order; hives, keys, values, views, transactions and access, terminal configuration, persistence, monitoring and safe rollback.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 
