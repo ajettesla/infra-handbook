@@ -60,6 +60,7 @@ nav:
 - 17 Windows logging and auditing:
   - Windows logging book: logging/docs/logging.md
   - Log lifecycle, rotation and automation: logging/docs/log-lifecycle.md
+  - Advanced audit policy categories and event IDs: logging/docs/audit-policy-reference.md
 - 18 Log collection:
   - Collection: collection/docs/collection-complete.md
 - 19 Host and domain protection:

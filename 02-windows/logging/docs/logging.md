@@ -6,7 +6,7 @@
 
 For hands-on command practice, see [Chapter 03 — terminal Event Log and text-log workflows](../../powershell/docs/powershell-complete.md#101-logs-from-the-terminal).
 
-**Further study:** [Log lifecycle, rotation and automation](log-lifecycle.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+**Further study:** [17.01 Log lifecycle, rotation and automation](log-lifecycle.md) · [17.02 Advanced audit policy reference](audit-policy-reference.md) — every category and subcategory, event mappings, host and conditions. See the course map for prerequisites; complete the main path first if these labs require later chapters.
 
 You click **Print**. Nothing comes out. At 10:15 Windows says a printing service started. Did your document print?
 
@@ -867,6 +867,8 @@ Read 3.1 and save settings in 3.2. **Choose either 3.3 or 3.4** according to who
 - [3.9 Use an analytic or debug trace briefly](#39-use-an-analytic-or-debug-trace-briefly)
 
 ### 3.1 Decide which actions to audit
+
+For the complete category-by-category lookup, including all 60 entries from the supplied `auditpol /list /subcategory:*` inventory and the separate CSV map, see [17.02 Advanced audit policy reference](audit-policy-reference.md).
 
 An audit records a selected action or decision. Windows can accept a request without recording every step.
 

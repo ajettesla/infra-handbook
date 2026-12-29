@@ -23,7 +23,7 @@ The 67-module lab worksheet keeps its own original exercise IDs. See the [comple
 | [14-remote-management](14-remote-management/README.md) | [14 Remote management](remote-management/docs/remote-management.md) |
 | [15-server-roles](15-server-roles/README.md) | [15 Windows Server roles](server-roles/docs/server-roles-complete.md) |
 | [16-tools](16-tools/README.md) | [16 Diagnostic tools](tools/docs/system-and-performance.md) |
-| [17-logging](17-logging/README.md) | [17 Windows logging and auditing](logging/docs/logging.md) |
+| [17-logging](17-logging/README.md) | [17 Windows logging and auditing](logging/docs/logging.md) · [17.02 Audit policy reference](logging/docs/audit-policy-reference.md) |
 | [18-collection](18-collection/README.md) | [18 Log collection](collection/docs/collection-complete.md) |
 | [19-security](19-security/README.md) | [19 Host and domain protection](security/docs/security-complete.md) |
 | [20-detections](20-detections/README.md) | [20 Detection engineering](detections/docs/detections-complete.md) |

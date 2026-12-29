@@ -19,10 +19,45 @@ def require(passed, message):
 
 def check():
     nav = yaml.safe_load((ROOT.parent / 'mkdocs.yml').read_text(encoding='utf-8'))['nav']
-    require(set(DOCS.glob('*.md')) == {BOOK, DOCS / 'log-lifecycle.md'}, 'Unexpected logging reference set')
+    require(set(DOCS.glob('*.md')) == {BOOK, DOCS / 'log-lifecycle.md', DOCS / 'audit-policy-reference.md'}, 'Unexpected logging reference set')
     logging_nav = next(item['17 Windows logging and auditing'] for item in nav if '17 Windows logging and auditing' in item)
     require({'Windows logging book': 'logging/docs/logging.md'} in logging_nav, 'Book missing from menu')
     require({'Log lifecycle, rotation and automation': 'logging/docs/log-lifecycle.md'} in logging_nav, 'Lifecycle missing from menu')
+    require({'Advanced audit policy categories and event IDs': 'logging/docs/audit-policy-reference.md'} in logging_nav,
+            'Audit policy reference missing from menu')
+    catalogue = (DOCS / 'audit-policy-reference.md').read_text(encoding='utf-8')
+    with (ROOT / 'config/audit-policy-event-map.csv').open(encoding='utf-8', newline='') as stream:
+        audit_rows = list(csv.DictReader(stream))
+    counts = {'System': 5, 'Logon/Logoff': 12, 'Object Access': 14, 'Privilege Use': 3,
+              'Detailed Tracking': 6, 'Policy Change': 6, 'Account Management': 6,
+              'DS Access': 4, 'Account Logon': 4}
+    require({r['Category'] for r in audit_rows} == set(counts), 'Audit categories mismatch')
+    for category, count in counts.items():
+        require(len({r['Subcategory'] for r in audit_rows if r['Category'] == category}) == count,
+                f'Audit subcategory count mismatch: {category}')
+    audit_keys = [(r['Category'], r['Subcategory'], r['Provider'], r['EventID']) for r in audit_rows]
+    require(len(set(audit_keys)) == len(audit_keys), 'Duplicate audit mapping')
+    blanks = {r['Subcategory']: r['Status'] for r in audit_rows if not r['EventID']}
+    require(blanks == {'Access Rights': 'unverified', 'Other Account Logon Events': 'reserved'},
+            'Unmapped policies must remain explicit')
+    # Compare each catalogue table with its machine-readable counterpart, including provider.
+    heading = None
+    mapped = set()
+    for line in catalogue.splitlines():
+        match = re.match(r'^### \d+\.\d+ (.+)$', line)
+        if match:
+            heading = match.group(1)
+        match = re.match(r'^\| (\d{4})( \(AD FS Auditing\))? \| ([^|]+?) \| ([^|]+?) \| (.+) \|$', line)
+        if match:
+            event_id, adfs, keyword, status, meaning = match.groups()
+            mapped.add((heading, 'AD FS Auditing' if adfs else 'Microsoft-Windows-Security-Auditing',
+                        event_id, keyword, status.lower().replace(' ', '-'), meaning))
+    require(mapped == {(r['Subcategory'], r['Provider'], r['EventID'], r['AuditKeyword'],
+                        r['Status'], r['Meaning']) for r in audit_rows if r['EventID']},
+            'Audit Markdown/CSV event mapping mismatch')
+    require(len(re.findall(r'^### (?:[2-9]|10)\.\d+ ', catalogue, re.M)) == sum(counts.values()),
+            'Missing audit subcategory heading')
+    print(f'PASS {sum(counts.values())} audit subcategories, {len(audit_rows)} catalogue rows')
     text = BOOK.read_text(encoding='utf-8')
     require(text.count('```') % 2 == 0, 'Unclosed example')
     for block in re.findall(r'^```xml\n(.*?)^```', text, re.S | re.M):
