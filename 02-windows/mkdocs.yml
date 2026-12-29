@@ -24,7 +24,8 @@ nav:
   - Task Scheduler architecture and administration: scheduled-tasks/docs/scheduled-tasks-complete.md
   - XML, COM and event-driven implementation: scheduled-tasks/docs/task-scheduler-reference.md
 - 07 Registry:
-  - Registry, services and scheduled tasks: registry/docs/registry-complete.md
+  - Registry architecture and administration: registry/docs/registry-complete.md
+  - Native APIs, explicit views and binary hive recovery: registry/docs/registry-implementation.md
 - 08 Storage, file systems and SMB:
   - Storage, file systems and SMB: storage/docs/storage-complete.md
   - iSCSI and data deduplication: storage/docs/iscsi-dedup.md

@@ -110,6 +110,8 @@ def check_books():
         ("services/docs/services-complete.md", list(range(1, 13)), {1:5, 2:5, 3:4, 4:4, 5:5, 6:3, 7:5, 8:4, 9:5, 10:4, 11:3, 12:3}),
         ("scheduled-tasks/docs/scheduled-tasks-complete.md", list(range(1, 13)), {1:5, 2:5, 3:4, 4:4, 5:4, 6:5, 7:4, 8:5, 9:5, 10:4, 11:3, 12:4}),
         ("scheduled-tasks/docs/task-scheduler-reference.md", list(range(1, 9)), {1:4, 2:2, 3:1, 4:4, 5:2, 6:2, 7:3, 8:3}),
+        ("registry/docs/registry-complete.md", list(range(1, 13)), {1:5, 2:5, 3:4, 4:6, 5:5, 6:4, 7:4, 8:5, 9:4, 10:3, 11:4, 12:4}),
+        ("registry/docs/registry-implementation.md", list(range(1, 6)), {1:4, 2:4, 3:5, 4:3, 5:2}),
     ]:
         source = read(path)
         prose = re.sub(r"^```[^\n]*\n.*?^```$", "", source, flags=re.M | re.S)
