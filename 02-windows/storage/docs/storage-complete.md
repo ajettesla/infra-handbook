@@ -19,7 +19,7 @@ Map Linux LVM concepts to Windows disks and pools, trace a file into blocks on d
 ## Prerequisites
 
 - A disposable data disk for volume practice, and two more blank disks only for the mirror exercise.
-- [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permissions](../../accounts/docs/accounts-complete.md).
+- [Windows lab overview](../../overview/docs/overview-complete.md) and [Users, groups and permission checks](../../accounts/docs/accounts-complete.md#6-security-descriptors-acls-and-access-checks).
 
 **Reading order:** On the first pass, study sections 1–4, 6 and 7 locally; skip section 5 until you complete [Networking](../../networking/docs/networking.md) and [Active Directory](../../active-directory/docs/active-directory-complete.md). You do not need a domain to learn NTFS or local permissions.
 

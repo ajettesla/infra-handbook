@@ -52,7 +52,7 @@ Applications and management tools call the SCM API rather than launching a servi
 | Activity | Application endpoint, operational log, workload-specific command | Is it actually doing its job? |
 | History | System SCM events and workload logs | Why did startup or work fail? |
 
-Use supported service management tools to change settings rather than editing registry entries manually. A service running as SYSTEM may use the computer account on a domain network; a service running as NetworkService may also do so; LocalService generally offers anonymous credentials for outbound access. A gMSA uses its own domain principal and managed password. A configured account, service SID and process privileges are different layers. See [Accounts](../../accounts/docs/accounts-complete.md) for identity selection.
+Use supported service management tools to change settings rather than editing registry entries manually. A service running as SYSTEM may use the computer account on a domain network; a service running as NetworkService may also do so; LocalService generally offers anonymous credentials for outbound access. A gMSA uses its own domain principal and managed password. A configured account, service SID and process privileges are different layers. See [Accounts: service identities](../../accounts/docs/accounts-complete.md#8-service-and-scheduled-task-identities) for identity selection.
 
 ### Read only: inspect the startup contract
 

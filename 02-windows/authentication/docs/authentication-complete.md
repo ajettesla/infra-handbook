@@ -29,7 +29,7 @@ Before joining a domain, sign in with your existing local test account (for exam
 | Winlogon and LogonUI | Coordinate interactive sign-in, lock/unlock and the credential UI | Client or server desktop |
 | Credential provider | Collects credential input (password, smart card or supported method); not the account authority | Signing-in system |
 | LSA hosted by LSASS | Coordinates authentication packages, logon sessions, policy and token creation | Each Windows host |
-| SAM | Authority for local accounts on a member/workstation | Local system |
+| SAM | Authority for local accounts on a member/workstation; see [identity stores](../../accounts/docs/accounts-complete.md#12-where-identities-and-policy-live) | Local system |
 | AD DS and KDC | Domain identity and Kerberos ticket authority; DCs also handle applicable NTLM validation via Netlogon | Domain controllers |
 | Security Support Provider Interface (SSPI) | Interface applications use to establish a security context (Negotiate, Kerberos, NTLM, Schannel and others) | Client and service application |
 | Credential Manager | Storage/retrieval for saved credentials; not a universal verifier | User/computer credential store |
@@ -80,7 +80,7 @@ Kerberos and NTLM are providers/protocols, not account stores. LDAP is a directo
 
 ### 1.3 Follow a real sign-in path in the disposable lab
 
-Run as ordinary Priya on CL01 after domain join and configuring the Reports share in the AD/accounts labs. Keep the same session and record UTC time. Do not clear existing tickets or connections on a production host.
+Run as ordinary Priya on CL01 after domain join and configuring the Reports share in the [AD lab](../../active-directory/docs/active-directory-complete.md) and reviewing [domain authorization](../../accounts/docs/accounts-complete.md#9-domain-accounts-and-group-design). Keep the same session and record UTC time. Do not clear existing tickets or connections on a production host.
 
 ```powershell
 whoami.exe /all
