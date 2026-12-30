@@ -233,7 +233,7 @@ Check the NTLM Operational channel on each participating host and Security 4776 
 
 ### 4.2 Focused Identity Checks
 
-Use the [11.06 investigation workflow](authentication-evidence.md) to distinguish repeated failures for one account from failures across many users, compare source and destination records, and confirm the authentication package. For federation-specific issuance and application validation, see [13 AD FS](../../ad-fs/docs/ad-fs-complete.md). Never infer a specific attack from an authentication event alone.
+Use the [11.06 investigation workflow](authentication-evidence.md) to distinguish repeated failures for one account from failures across many users, compare source and destination records, and confirm the authentication package. For federation-specific issuance and application validation, see [13.01 federation fundamentals](../../ad-fs/docs/federation-fundamentals.md) and [13.07 audit evidence](../../ad-fs/docs/federation-audit-security.md). Never infer a specific attack from an authentication event alone.
 
 ## 5. LDAP Security and Diagnostic Logs
 

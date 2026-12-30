@@ -199,7 +199,7 @@ NDES uses a registration authority service and enrollment policy to authenticate
 
 ## 8. AD FS, Authenticode and other uses
 
-AD FS service TLS certificate authenticates HTTPS; token signing cert verifies issued tokens; token decrypting cert is used for protected received token material where applicable. They have separate rollover paths. Continue to [13 AD FS](../../ad-fs/docs/ad-fs-complete.md). Authenticode: use Get-AuthenticodeSignature on an approved file to inspect signer and status; a valid signature does not establish that a program is safe. Code-signing keys require separate tightly controlled policies. IPsec, VPN, S/MIME, RDS and WSUS may have specialized certificate rules; use their product-specific supported workflow.
+AD FS service TLS certificate authenticates HTTPS; token signing cert verifies issued tokens; token decrypting cert is used for protected received token material where applicable. They have separate rollover paths. Continue to [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) and [13.08 certificate rollover](../../ad-fs/docs/federation-operations-recovery.md). Authenticode: use Get-AuthenticodeSignature on an approved file to inspect signer and status; a valid signature does not establish that a program is safe. Code-signing keys require separate tightly controlled policies. IPsec, VPN, S/MIME, RDS and WSUS may have specialized certificate rules; use their product-specific supported workflow.
 
 **Checkpoint:** for every service show which machine stores the private key, how it selects the cert, what peer validates and how the later application log proves use. None of the checks alone demonstrates all four.
 

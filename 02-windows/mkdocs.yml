@@ -69,7 +69,15 @@ nav:
   - 12.07 Audit and security: certificates/docs/certificate-audit-security.md
   - 12.08 Operations and recovery: certificates/docs/pki-operations-recovery.md
 - 13 Active Directory Federation Services:
-  - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
+  - 13.00 Federation foundation and lab map: ad-fs/docs/ad-fs-complete.md
+  - 13.01 Federation fundamentals: ad-fs/docs/federation-fundamentals.md
+  - 13.02 Farm architecture and deployment: ad-fs/docs/farm-architecture-deployment.md
+  - 13.03 SAML and WS-Federation trusts: ad-fs/docs/saml-wsfed-trusts.md
+  - 13.04 OAuth/OIDC and application groups: ad-fs/docs/oauth-oidc-appgroups.md
+  - 13.05 Claims and authentication policy: ad-fs/docs/claims-authentication-policy.md
+  - 13.06 WAP and farm availability: ad-fs/docs/wap-scale-network.md
+  - 13.07 Federation auditing and security: ad-fs/docs/federation-audit-security.md
+  - 13.08 Operations and recovery: ad-fs/docs/federation-operations-recovery.md
 - 14 Remote management:
   - WMI, WinRM, RDP and SSH: remote-management/docs/remote-management.md
 - 15 Windows Server roles:

@@ -183,6 +183,19 @@ def check_books():
     require(not re.search(r"^\s*(?:Set|Remove|New|Add|Import|Export|Restore|Restart|Stop|Clear)-"
                           r"(?:Certificate|PfxCertificate|ItemProperty|CARoleService|CATemplate|Service|EventLog)\b",
                           pki_snapshot, re.M), "PKI snapshot must not change system state or export keys")
+    require({p.name for p in (ROOT / "ad-fs/docs").glob("*.md")} ==
+            {"ad-fs-complete.md", "federation-fundamentals.md", "farm-architecture-deployment.md",
+             "saml-wsfed-trusts.md", "oauth-oidc-appgroups.md", "claims-authentication-policy.md",
+             "wap-scale-network.md", "federation-audit-security.md", "federation-operations-recovery.md"},
+            "Expected nine AD FS lessons")
+    adfs_audit = read("ad-fs/docs/federation-audit-security.md")
+    require([int(i) for i in re.findall(r"^\| (\d{4}) \|", adfs_audit, re.M)] == list(range(1200, 1208)),
+            "AD FS basic audit event reference incomplete")
+    adfs_snapshot = read("ad-fs/scripts/Get-AdfsHealthSnapshot.ps1")
+    require(all(x in adfs_snapshot for x in ("MaxRows", "Get-WinEvent", "NoEvents", "QueryFailed",
+                                             "ValidateSet('Federation','Proxy')")), "AD FS snapshot needs bounded results")
+    require(not re.search(r"^\s*(?:Set|Add|Remove|Install|Export|Restart|Stop|Clear)-(?:Adfs|WebApplicationProxy|PfxCertificate|Service|EventLog)",
+                          adfs_snapshot, re.M), "AD FS snapshot must remain read-only")
     auth_evidence = read("authentication/scripts/Get-AuthenticationEvidence.ps1")
     require(all(item in auth_evidence for item in ("Get-WinEvent", "MaxPerId", "NoEvents",
             "QueryFailed", "PossiblyTruncated", "ValidateSet('Local','Resource','Authority')")),
