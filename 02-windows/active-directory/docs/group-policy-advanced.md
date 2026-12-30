@@ -1,6 +1,6 @@
 # Advanced Group Policy implementation projects
 
-**Chapter 10 · Further study 10.02 — Active Directory and Group Policy**
+**Chapter 10 · Further study 10.06 — Active Directory and Group Policy**
 
 [Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](group-policy.md) · [Next further study →](ad-lds.md)
 
@@ -60,15 +60,16 @@ $gpoName = 'Handbook-GP-Filter-' + [guid]::NewGuid().ToString('N')
 $g = New-GPO -Name $gpoName -Comment 'Disposable computer policy filter'
 $key = "HKLM\Software\Policies\Handbook\$gpoName"
 Set-GPRegistryValue -Guid $g.Id -Key $key -ValueName Pilot -Type String -Value 'Applied'
-New-GPLink -Guid $g.Id -Target $ou -LinkEnabled Yes
-# Inspect, then configure filtering in GPMC. Equivalent on this newly created GPO:
+# Configure filtering before linking in GPMC. Equivalent on this newly created GPO:
 # Set-GPPermission -Guid $g.Id -TargetName 'Authenticated Users' -TargetType Group -PermissionLevel GpoRead -Replace
 # Set-GPPermission -Guid $g.Id -TargetName 'GG_PolicyPilot' -TargetType Group -PermissionLevel GpoApply
 Get-GPPermission -Guid $g.Id -All
+# Only after verifying pilot-only Apply rights:
+# New-GPLink -Guid $g.Id -Target $ou -LinkEnabled Yes
 Get-GPInheritance -Target $ou
 ```
 
-Do not refresh CL01 or CL02 while the new link is still broadly applicable; configure filter before testing. Use GPMC to ensure only approved pilot group applies. On both endpoints elevated:
+Configure and verify filter while the GPO is unlinked; then create the link to the isolated OU. Use GPMC to ensure only approved pilot group applies. On both endpoints elevated:
 
 ```powershell
 gpupdate.exe /target:computer
@@ -188,5 +189,56 @@ Create new unique target GPO with no links, import approved backup by actual bac
 | old marker persists | preference behavior/foreground processing | exact value and owner, approved restore |
 
 Remove links first; refresh on relevant host/context; confirm baseline; remove only known lab GPOs, WMI filters, groups and OUs after checking references. Restore original computer/user OU memberships and group memberships, remove only unique marker/mapping after checking they are not still managed. Save pre/post policy reports privately. Read [logging](../../logging/docs/logging.md) for audit 5136, SYSVOL access and GroupPolicy Operational; do not assume one DC event proves client enforcement.
+
+## 9. Practice a real audit policy from GPO to log
+
+This connects the older workstation audit lab to the policy engine. Do not use the Default Domain Policy or Default Domain Controllers Policy. Use a disposable CL01 in PolicyLab and CL02 as negative control with known policy scope. Preserve baseline from both: GPO result, effective advanced audit settings, and Security channel size. Follow [17.02](../../logging/docs/audit-policy-reference.md) for each subcategory's meaning and GUID; all-enabling is not the goal.
+
+1. On management host create a unique GPO in GPMC, leave **unlinked** until reviewed. Edit Computer Configuration → Policies → Windows Settings → Security Settings → Advanced Audit Policy Configuration → Audit Policies → Detailed Tracking → Audit Process Creation. Choose Success for this specific lab. Review the separate setting that forces subcategories to override legacy category settings (Security Options); do not change unrelated policy if it is already configured.
+2. If appropriate for the authorized lab, in Computer Configuration → Policies → Administrative Templates → System → Audit Process Creation inspect Include command line in process creation events. Command lines may contain secrets; default to not collecting them if not needed. No passwords in test commands.
+3. Link only to PolicyLab with pilot filter and computer section enabled. Refresh on CL01; check result as elevated admin. Check CL02 baseline unchanged.
+4. Generate a harmless process creation on CL01, not a credential-bearing command.
+
+```powershell
+gpresult.exe /scope computer /r
+auditpol.exe /get /subcategory:"Process Creation"
+$t = Get-Date
+Start-Process -FilePath "$env:SystemRoot\System32\whoami.exe" -Wait
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4688;StartTime=$t} -MaxEvents 30 |
+    Select TimeCreated,Id,RecordId
+```
+
+Proof chain: GPO linked → replicated GPC/GPT → client scope → actual auditpol → actual process event. Compare event generation independently with SIEM delivery. A configured Success setting in GPMC is not proof the endpoint has it. Cleanup by removing exact lab link, refreshing, verifying auditpol and restoring baseline via approved policy. Some security settings persist; do not blindly overwrite other settings with an old entire audit backup.
+
+## 10. PowerShell configuration families and inspection
+
+| Command | Target and effect |
+|---|---|
+| `New-GPO -Name ... -Comment ...` | New unlinked object |
+| `New-GPLink -Guid ... -Target ... -LinkEnabled Yes` | Link existing GPO at precise container |
+| `Set-GPLink -Guid ... -Target ... -Order ... -Enforced ...` | Modify link, not every link to that GPO |
+| `Remove-GPLink -Guid ... -Target ...` | Remove link, GPO remains |
+| `Set-GPRegistryValue -Guid ... -Key ... -ValueName ... -Type ... -Value ...` | Registry policy setting |
+| `Remove-GPRegistryValue -Guid ... -Key ... -ValueName ...` | Remove specified setting from GPO |
+| `Set-GPPermission -Guid ... -TargetName ... -TargetType ... -PermissionLevel ...` | Change GPO ACL, separate from OU link rights |
+| `Get-GPRegistryValue -Guid ... -Key ...` | Read configured values |
+| `Get-GPPrefRegistryValue / Set-GPPrefRegistryValue` | Registry *preference* entries; different from policy |
+| `Set-GPInheritance -Target ... -IsBlocked ...` | Change block inheritance on container |
+| `Backup-GPO / Restore-GPO / Import-GPO` | Different backup and restoration/import operations |
+
+Use `Get-Help Set-GPPrefRegistryValue -Full` for actual parameter sets and preference context, action, key, type and order. Not every settings family has a high-level GroupPolicy cmdlet: use GPMC or supported extension-specific tooling rather than modifying Registry.pol, preference XML or security templates manually. Inspect reports before and after changes.
+
+Compare one unique setting with its GPO and client-side extension evidence. XML reports and SYSVOL files can contain sensitive scripts/UNC references; do not indiscriminately export full GPOs to public storage.
+
+```powershell
+$gpoId = [guid](Read-Host 'GUID of your lab GPO')
+Get-GPO -Guid $gpoId | Select DisplayName,Id,GpoStatus,ModificationTime
+Get-GPPermission -Guid $gpoId -All |
+    Select Trustee,Permission,Inherited
+Get-GPOReport -Guid $gpoId -ReportType Xml
+```
+
+**Check yourself:** a GPO has GpoApply permission for a user but the computer has no read permission; why can policy retrieval fail? A preference mapped drive remains after unlink; what does this prove about policy removal? Why is a 5136 on gPLink not proof that auditing was enabled on CL01?
+
 
 References: [Group Policy processing](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing), [Preferences](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-preferences), [central store](https://learn.microsoft.com/troubleshoot/windows-client/group-policy/create-and-manage-central-store), [loopback](https://learn.microsoft.com/troubleshoot/windows-server/group-policy/loopback-processing-of-group-policy), [GroupPolicy cmdlets](https://learn.microsoft.com/powershell/module/grouppolicy/).

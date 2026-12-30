@@ -1,8 +1,8 @@
 # Group Policy — architecture, configuration, processing and troubleshooting
 
-**Chapter 10 · Further study 10.01 — Active Directory and Group Policy**
+**Chapter 10 · Further study 10.05 — Active Directory and Group Policy**
 
-[Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](group-policy-advanced.md)
+[← 10.04 Directory evidence](directory-audit-operations.md) · [Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](group-policy-advanced.md)
 
 > Draft; Windows Server 2022/2025 domain, Windows 11 Pro/Enterprise member CL01, lab.example. Live test pending. Start with [AD DS book](active-directory-complete.md).
 
@@ -122,6 +122,138 @@ Get-GPPermission -Name 'Default Domain Policy' -All
 ```
 
 Compare current GPO data and links against baseline, target machine/resultant policy and actual app configuration. A newer timestamp doesn't mean a particular value changed. Automated report under least privilege can inventory all GPO metadata, links and key settings, alert on drift and stale clients; it must not automatically "repair" policies without human review.
+
+## 7. GPO directory and file structures in depth
+
+A GPO is uniquely identified by its GUID, not DisplayName. It has a directory object (GPC), a filesystem template (GPT) and links stored on separate directory objects (OU, site or domain).
+
+| Store/field | Meaning |
+|---|---|
+| CN={GUID},CN=Policies,CN=System,DC=lab,DC=example | groupPolicyContainer object |
+| displayName | Friendly GPO name; not its unique identity |
+| gPCFileSysPath | UNC path to GPT under SYSVOL |
+| versionNumber | AD version counter including user and computer components |
+| flags | 0 enabled; 1 user disabled; 2 computer disabled; 3 both disabled |
+| gPCMachineExtensionNames / gPCUserExtensionNames | GUID lists of needed client-side extensions |
+| gPCWQLFilter | WMI filter reference, if configured |
+| gPLink / gPOptions | Link/order/options and inheritance on a site/domain/OU |
+| GPT.ini | GPT version, not a settings database |
+| Machine / User | Separate settings by target scope |
+| Machine\Registry.pol / User\Registry.pol | Binary registry policy instructions |
+| Machine\Microsoft\Windows NT\SecEdit\GptTmpl.inf | Security template where configured |
+| Machine or User\Preferences | XML files used by specific preference extensions |
+| Scripts directories | Startup/shutdown/logon/logoff resources where configured |
+
+The 32-bit combined version has user version in the high 16 bits, computer version in the low 16 bits. Versions are counters, not universal timestamps. An admin edit can travel through AD and DFSR at different speeds. Never repair by copying random Registry.pol files or editing version numbers. Use supported GPMC/GroupPolicy operations.
+
+### 7.1 Read both versions on specific DCs
+
+Use an exact existing lab GPO (created in section 4), not a default GPO when making changes. This read-only test assumes two healthy DCs and permission to read both copies.
+
+```powershell
+$g = Get-GPO -Name (Read-Host 'Exact lab GPO name')
+$domain = Get-ADDomain
+$id = '{' + $g.Id.ToString() + '}'
+$dn = "CN=$id,CN=Policies,CN=System,$($domain.DistinguishedName)"
+foreach ($dc in 'DC01.lab.example','DC02.lab.example') {
+    $obj = Get-ADObject -Identity $dn -Server $dc -Properties versionNumber,gPCFileSysPath,flags,gPCMachineExtensionNames,gPCUserExtensionNames
+    $gpt = "\\$dc\SYSVOL\$($domain.DNSRoot)\Policies\$id\GPT.ini"
+    $line = Get-Content -LiteralPath $gpt | Where-Object { $_ -match '^Version=' } | Select-Object -First 1
+    if ($line -notmatch '^Version=(\d+)$') { Write-Warning "Version unavailable on $dc"; continue }
+    $adVersion = [int64]$obj.versionNumber -band 4294967295L
+    $fileVersion = [int64]$Matches[1] -band 4294967295L
+    [pscustomobject]@{
+        DC = $dc
+        ADUser = $adVersion -shr 16
+        ADComputer = $adVersion -band 65535
+        GPTUser = $fileVersion -shr 16
+        GPTComputer = $fileVersion -band 65535
+        Match = ($adVersion -eq $fileVersion)
+    }
+}
+```
+
+If reading a replica fails, it is not a version mismatch proven by numbers. If versions match, that does not establish the client used this DC nor that CSE applied the intended setting. Compare supported reports, GPC metadata, DFSR health and client ActivityID. Use [10.03](replication-topology.md) for partner diagnostics.
+
+## 8. Client policy engine and local versus domain stores
+
+```mermaid
+sequenceDiagram
+    participant C as Client gpsvc
+    participant D as Chosen DC LDAP
+    participant S as SYSVOL SMB
+    participant X as Client-side extension
+    C->>D: Discover links, GPO metadata and permissions
+    D-->>C: Applicable policy candidates and versions
+    C->>C: Evaluate filters and precedence
+    C->>S: Read GPT.ini and extension files
+    S-->>C: Configuration payloads
+    C->>X: Process applicable user/computer settings
+    X-->>C: Result and status
+    C->>C: Record processing evidence / RSoP
+```
+
+Group Policy service `gpsvc` coordinates processing; client-side extensions (CSEs) implement setting families. Registry CSE handles registry policy instructions, security extension handles security templates, other CSEs handle scripts, folder redirection, software deployment and preferences. Foreground processing occurs at boot/sign-in; background refresh is periodic, but extensions can require foreground processing, network availability, synchronous execution or a new session. Service startup and network location detection can race; not every CSE reapplies unchanged policy. Some security settings and preferences persist after unlink.
+
+| Local state | Purpose |
+|---|---|
+| `%SystemRoot%\System32\GroupPolicy` | Local GPO file location |
+| `%SystemRoot%\System32\GroupPolicyUsers` | Multiple local GPO data where present |
+| `HKLM\Software\Microsoft\Windows\CurrentVersion\Group Policy\History` | Client history (implementation dependent) |
+| `HKLM\Software\Policies` / `HKCU\Software\Policies` | Typical policy-controlled Registry settings, not all policies |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\GPExtensions` | Registered CSE information |
+
+Inspect local state without changing files. Domain and local GPO are separate; an effective registry value doesn't prove which GPO supplied it.
+
+```powershell
+Get-Service gpsvc
+Get-ChildItem -LiteralPath "$env:SystemRoot\System32\GroupPolicy" -Force -ErrorAction SilentlyContinue
+Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\GPExtensions' |
+    Select PSChildName
+```
+
+## 9. Command-line reference and evidence
+
+| Tool/option | Purpose |
+|---|---|
+| `gpupdate /target:computer` | Refresh computer policy |
+| `gpupdate /target:user` | Refresh actual user's policy |
+| `gpupdate /force` | Reapply all applicable settings; not default first troubleshooting step |
+| `gpupdate /wait:60` | Wait up to 60 seconds; return doesn't prove all effects |
+| `gpupdate /logoff` / `/boot` | Allow logoff/restart for requesting extensions; disruptive |
+| `gpupdate /sync` | Next foreground processing synchronous |
+| `gpresult /r` | Summary of result |
+| `gpresult /scope computer /v` | Detailed computer-scope result, elevated as needed |
+| `gpresult /scope user /r` | Actual current user scope |
+| `gpresult /h path` / `/x path` | HTML/XML result (avoid overwriting an existing report) |
+| `rsop.msc` | Supported resultant policy view; not every setting |
+| `Get-GPO -All` | Directory-side GPO metadata |
+| `Get-GPOReport -Guid ... -ReportType Xml` | Configured settings/report, not applied result |
+| `Get-GPResultantSetOfPolicy` | Request actual RSoP report with approved access |
+| `Invoke-GPUpdate` | Remote refresh through supported scheduled tasks; explicit target and permissions |
+
+Collect one refresh in the correct target context rather than flooding a shared machine. On CL01:
+
+```powershell
+$start = Get-Date
+gpupdate.exe /target:computer
+gpresult.exe /scope computer /r
+$events = @(Get-WinEvent -FilterHashtable @{
+    LogName='Microsoft-Windows-GroupPolicy/Operational'
+    StartTime=$start
+} -MaxEvents 200)
+$events | Select TimeCreated,Id,ActivityId,LevelDisplayName
+$activity = $events | Where-Object ActivityId | Select-Object -First 1 -ExpandProperty ActivityId
+if ($activity) {
+    $events | Where-Object ActivityId -eq $activity |
+        Sort-Object TimeCreated | Format-Table TimeCreated,Id,Message -Wrap
+}
+```
+
+ActivityID groups related processing stages; if other refreshes overlap, verify computer/user scope and time before choosing the activity. System event 1129 can indicate failure due to network connectivity; 1058 can indicate inability to read a policy file. Operational events can show applicable/denied GPOs and extension results, but exact events vary with version and processing type. Review original XML/error codes. A GPO on an applied list is not proof its scheduled task, registry value or application setting successfully changed.
+
+**References for deeper mechanics:** [Group Policy protocol configuration](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpod/d360d288-d7d5-49a9-83be-603805da1379) · [Troubleshooting application of Group Policy](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance).
+
 
 References: [Group Policy processing](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing), [GroupPolicy module](https://learn.microsoft.com/powershell/module/grouppolicy/), [Group Policy overview](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview), [gpresult](https://learn.microsoft.com/windows-server/administration/windows-commands/gpresult).
 

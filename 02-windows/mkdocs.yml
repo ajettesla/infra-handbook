@@ -40,11 +40,16 @@ nav:
   - 09.03 DNS and DHCP implementation: networking/docs/dns-dhcp-implementation.md
   - 09.04 Firewall, NAT, NPS and VPN: networking/docs/firewall-vpn-routing.md
 - 10 Active Directory and Group Policy:
-  - Active Directory Domain Services: active-directory/docs/active-directory-complete.md
-  - Group Policy architecture and configuration: active-directory/docs/group-policy.md
-  - Advanced Group Policy implementation: active-directory/docs/group-policy-advanced.md
-  - AD Lightweight Directory Services: active-directory/docs/ad-lds.md
-  - AD Rights Management Services: active-directory/docs/ad-rms.md
+  - 10.00 Active Directory Domain Services: active-directory/docs/active-directory-complete.md
+  - 10.01 Directory engine and LDAP: active-directory/docs/directory-engine-ldap.md
+  - 10.02 Identity lifecycle and delegation: active-directory/docs/identity-lifecycle.md
+  - 10.03 Replication, topology and trusts: active-directory/docs/replication-topology.md
+  - 10.04 Directory audit and operations: active-directory/docs/directory-audit-operations.md
+  - 10.05 Group Policy internals: active-directory/docs/group-policy.md
+  - 10.06 Advanced Group Policy projects: active-directory/docs/group-policy-advanced.md
+  - 10.07 AD Lightweight Directory Services: active-directory/docs/ad-lds.md
+  - 10.08 AD Rights Management Services: active-directory/docs/ad-rms.md
+  - 10.09 Integrated lab checklist: active-directory/docs/ad-lab-checklist.md
 - 11 Windows authentication:
   - Authentication: authentication/docs/authentication-complete.md
 - 12 Active Directory Certificate Services:

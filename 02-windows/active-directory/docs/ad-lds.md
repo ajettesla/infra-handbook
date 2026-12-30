@@ -1,6 +1,6 @@
 # Active Directory Lightweight Directory Services (AD LDS)
 
-**Chapter 10 · Further study 10.03 — Active Directory and Group Policy**
+**Chapter 10 · Further study 10.07 — Active Directory and Group Policy**
 
 [Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](group-policy-advanced.md) · [Next further study →](ad-rms.md)
 
@@ -146,5 +146,64 @@ Inventory each instance: service identity, data/log locations, naming contexts, 
 Rollback the OU using the same authenticated explicit connection (ADSI Edit delete only OU=Projects; leave partition intact). Export it first if evidence is needed. Stop/uninstall the instance through Programs and Features/instance removal wizard only if it is the dedicated lab instance; remove the AD LDS role only if no other instance depends on it. Recheck service and listening ports; preserve logs. A production schema change is not undone by deleting a single object.
 
 **Acceptance:** RootDSE enumerates the expected naming context; LDAP import and search work; negative permission test rejects a write; certificate validation is observed if TLS is deployed; record a restore test separately. None of these results have been executed in a Windows VM for this draft.
+
+## 7. Instance storage, service identity and command-line lifecycle
+
+AD LDS differs from AD DS in service isolation. Each installed instance has configuration, schema and application partition membership, its own service and LDAP/SSL port choices. Multiple instances in the same configuration set share replicated schema/configuration; independent unique instances do not share either. The host Windows account database remains independent. Each instance stores an ESE database (commonly adamntds.dit) and log/checkpoint files in its configured data/log paths. An instance service identity needs access to its own files and TLS private key; it should not own another application's data.
+
+```powershell
+Get-CimInstance Win32_Service -Filter "Name='ADAM_ApplabDirectory'" |
+    Select Name,DisplayName,State,StartName,PathName,ProcessId
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\ADAM_ApplabDirectory\Parameters'
+Get-NetTCPConnection -State Listen -LocalPort 50000,50001 -ErrorAction SilentlyContinue |
+    Select LocalAddress,LocalPort,OwningProcess
+Get-ChildItem "$env:SystemRoot\ADAM" -Filter '*.ldf'
+```
+
+Protect output: service configuration and paths are sensitive. Match ProcessId and OwningProcess; do not guess a PID from an old snapshot. The AD LDS installer `adaminstall.exe` is typically in the ADAM directory after role install; run its built-in help to obtain answer-file options for the actual build. Its answer file describes Unique or Replica installation, instance name, local LDAP/SSL ports, partition DN, paths, service identity and administrator. Store any approved secret separately; never commit a plaintext answer file. Use the wizard's reviewed settings rather than guessing undocumented switches. Independently test a second instance only after ensuring its ports, service name and paths are different.
+
+### 7.1 RootDSE and LDAP protocol test on explicit endpoint
+
+From LDS01 itself (current authorized account). The AD cmdlet `Get-ADUser` normally uses ADWS for AD DS; do not assume an arbitrary LDS LDAP port exposes equivalent ADWS management. Use LDP, ADSI, or supported LDAP libraries as in [10.01](directory-engine-ldap.md). Read RootDSE directly through .NET:
+
+```powershell
+Add-Type -AssemblyName System.DirectoryServices.Protocols
+$id = [System.DirectoryServices.Protocols.LdapDirectoryIdentifier]::new('localhost',50000)
+$c = [System.DirectoryServices.Protocols.LdapConnection]::new($id)
+try {
+    $c.AuthType = [System.DirectoryServices.Protocols.AuthType]::Negotiate
+    $c.SessionOptions.ProtocolVersion = 3
+    $c.SessionOptions.Signing = $true
+    $c.SessionOptions.Sealing = $true
+    $c.Bind()
+    $r = [System.DirectoryServices.Protocols.SearchRequest]::new(
+        '', '(objectClass=*)',[System.DirectoryServices.Protocols.SearchScope]::Base,
+        [string[]]@('namingContexts','schemaNamingContext','configurationNamingContext'))
+    $response = $c.SendRequest($r)
+    foreach ($entry in $response.Entries) {
+        foreach ($attr in $entry.Attributes.AttributeNames) {
+            [pscustomobject]@{Attribute=$attr;Values=@($entry.Attributes[$attr].GetValues([string]))}
+        }
+    }
+} finally { $c.Dispose() }
+```
+
+Expected application naming context DC=applab,DC=example. No domain join or KDC is created by the LDS setup. A new application partition is not an AD DNS domain. For an application identity, distinguish Windows-integrated bind (Windows principal checked through appropriate OS/directory mechanisms) from an LDS-native user object that needs the relevant schema and authentication configuration. LDS-native credentials, roles, password policy, directory ACL and TLS validation must be designed together; never enroll existing domain credentials into an application LDAP store without approval.
+
+## 8. LDS logging and performance
+
+Discover actual instance log names and provider details; AD LDS does not necessarily use the DC's Directory Service channel. Registry category names/levels under the service Diagnostics key correspond to the instance, not NTDS. Scope changes to the exact instance and restore baseline as in [10.04](directory-audit-operations.md).
+
+```powershell
+Get-WinEvent -ListLog '*ADAM*','*ApplabDirectory*' -ErrorAction SilentlyContinue |
+    Select LogName,IsEnabled,RecordCount,MaximumSizeInBytes,LogMode
+$key = 'HKLM:\SYSTEM\CurrentControlSet\Services\ADAM_ApplabDirectory\Diagnostics'
+if (Test-Path -LiteralPath $key) { Get-ItemProperty -LiteralPath $key }
+```
+
+An LDS instance may have event 1644 under applicable diagnostics for expensive/inefficient LDAP queries, independent of AD DS Security auditing. Verify event provider, channel, instance name and role. Audit policy for domain directory changes does not automatically turn every LDS application query into an AD DS 5136. Test specific application operation, role identity, ACL, logs and collector behavior. Keep application-facing authentication logs distinct from Windows sign-in evidence.
+
+**References for deeper study:** [AD and LDS diagnostic logging](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-ad-and-lds-event-logging) · [LDAP application partitions](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/adam/using-application-directory-partitions).
+
 
 References: [AD LDS application directory partitions](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/adam/using-application-directory-partitions) · [MS-ADTS specification](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/) · [LDAP API](https://learn.microsoft.com/en-us/dotnet/api/system.directoryservices.protocols.ldapconnection).

@@ -129,6 +129,11 @@ def check_books():
         "active-directory/docs/group-policy-advanced.md",
         "active-directory/docs/ad-lds.md",
         "active-directory/docs/ad-rms.md",
+        "active-directory/docs/directory-engine-ldap.md",
+        "active-directory/docs/identity-lifecycle.md",
+        "active-directory/docs/replication-topology.md",
+        "active-directory/docs/directory-audit-operations.md",
+        "active-directory/docs/ad-lab-checklist.md",
         "storage/docs/iscsi-dedup.md",
         "storage/docs/vss-dfsr.md",
         "storage/docs/disks-volumes-and-spaces.md",
@@ -153,6 +158,16 @@ def check_books():
             {"storage-complete.md", "iscsi-dedup.md", "vss-dfsr.md", "disks-volumes-and-spaces.md",
              "ntfs-and-file-tools.md", "smb-file-services.md"},
             "Expected main storage book and five companion lessons")
+    require({p.name for p in (ROOT / "active-directory/docs").glob("*.md")} ==
+            {"active-directory-complete.md", "directory-engine-ldap.md", "identity-lifecycle.md",
+             "replication-topology.md", "directory-audit-operations.md", "group-policy.md",
+             "group-policy-advanced.md", "ad-lds.md", "ad-rms.md", "ad-lab-checklist.md"},
+            "Expected ten AD and Group Policy lessons")
+    ad_health = read("active-directory/scripts/Get-DirectoryHealthSnapshot.ps1")
+    require(all(item in ad_health for item in ("Get-ADRootDSE", "Get-ADReplicationPartnerMetadata",
+            "Get-ADReplicationFailure", "Status='Error'")), "AD snapshot needs explicit query status")
+    require(not re.search(r"^\s*(?:Set|Remove|New|Add|Clear|Enable|Disable|Move|Restore|Sync)-AD\w+\b",
+                          ad_health, re.M), "AD snapshot must not mutate directory state")
     health = read("storage/scripts/Get-StorageHealthSnapshot.ps1")
     require(all(item in health for item in ("QueryFailed", "MaxEvents", "Get-WinEvent", "Get-Partition", "Get-Volume")),
             "Storage snapshot needs bounded queries and explicit failure state")

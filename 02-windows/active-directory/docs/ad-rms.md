@@ -1,6 +1,6 @@
 # Active Directory Rights Management Services (AD RMS)
 
-**Chapter 10 · Further study 10.04 — Active Directory and Group Policy**
+**Chapter 10 · Further study 10.08 — Active Directory and Group Policy**
 
 [Main lesson](active-directory-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](ad-lds.md)
 
@@ -132,5 +132,78 @@ The security boundary is not the web page. Every layer must work: DNS -> TLS -> 
 Remove test templates only after retaining any required evidence; archive the plaintext lab original so cleanup cannot leave only unreadable documents. Do not uninstall a live RMS cluster until all protected content and required recovery keys have been dealt with. In this disposable forest, deregister only the lab SCP using supported AD RMS tools, then decommission the dedicated cluster with the console, remove role if no dependencies, and remove only the lab DNS record/certificate binding. Coordinate account/database cleanup separately. Do not delete the cluster-key backup or SQL database as an automatic uninstall step.
 
 **Acceptance:** role available on actual build; trusted HTTPS; root cluster healthy; Alice publishes; authorized Bob can open but not perform prohibited action; denied user cannot open despite read access to file; backup/recovery tested separately. The role and client behavior require a live isolated lab; this chapter is not a report of successful deployment.
+
+## 8. Inside the publishing and consumption protocol
+
+RMS is application-level data protection. A protected document contains encrypted content and licensing information; it does not contain an unrestricted plaintext content key. The service and client use certificates and licenses for authorized access. The document can travel through SMB, mail or other storage independently of the RMS service. The recipient needs both file access and rights to obtain/use a license.
+
+```mermaid
+flowchart LR
+    A["Plaintext author document"] --> B["Compatible RMS client creates content key"]
+    B --> C["Encrypt content, attach publishing license"]
+    C --> D["Protected file in SMB / storage"]
+    D --> E["Recipient app"]
+    E --> F["HTTPS licensing request to RMS"]
+    F --> G{"Approved identity and rights?"}
+    G -->|Yes| H["Use license; trusted client decrypts"]
+    G -->|No| I["Deny license"]
+```
+
+| Certificate/license | Lifecycle difference |
+|---|---|
+| TLS server certificate | Secures HTTPS identity/transport; renew binding safely |
+| Server Licensor Certificate (SLC) | RMS cluster signing/trust identity; long-lived service recovery dependency |
+| RAC | Associates authenticated user with RMS key identity |
+| CLC | Enables applicable publishing workflows |
+| Publishing license | Policy and encrypted key information attached to content |
+| Use license | Recipient-specific authorization and crypto material; may be cached |
+| Rights template | Reusable rules used for publication, not proof of already-revoked cached licenses |
+
+TLS renewal is not the same as replacing cluster signing keys. Protect configuration and key backup together, including cluster password and supported restore procedure. Certificate expiration, rights license validity, and offline use are distinct clock-dependent conditions.
+
+### 8.1 IIS and service endpoint inspection
+
+AD RMS normally uses web-service paths beneath the configured IIS site (commonly `/_wmcs`). Exact endpoints and authentication settings depend on installation. Do not expose a role or change bindings just to make a browser display a success page.
+
+```powershell
+Import-Module WebAdministration
+Get-Website | Select Name,State,PhysicalPath,Bindings
+Get-WebApplication | Select Path,ApplicationPool,PhysicalPath
+Get-WebBinding -Protocol https | Select protocol,bindingInformation,certificateHash,certificateStoreName
+Get-ChildItem IIS:\AppPools | Select Name,state
+Get-WinEvent -ListLog '*RMS*' -ErrorAction SilentlyContinue |
+    Select LogName,IsEnabled,RecordCount
+```
+
+Identify which IIS application serves certification/licensing and its app pool. In IIS Manager select that application → Authentication and inspect configured Windows authentication providers/anonymous setting, then SSL Settings and binding certificate. Do not change auth providers or recycle the pool without planning. For IIS architecture, troubleshooting status codes and app identity see [IIS project](../../server-roles/docs/iis-implementation.md).
+
+To inspect deployment surfaces in PowerShell, `New-PSDrive -PSProvider ADRMSInstall -Name RMSPlan -Root RootCluster` is a supported root-cluster provisioning namespace (on a role install before configuration). Read the installed help and provider namespace, do not call Install-ADRMS without an approved complete plan. Provider property-setting is version-specific; wizard remains lab installation path.
+
+```powershell
+Get-Command -Module ADRMS
+Get-Help Install-ADRMS -Full
+Get-Help Update-ADRMS -Full
+Get-Help Uninstall-ADRMS -Full
+```
+
+Install configures role deployment, Update changes existing deployment as documented, Uninstall removes configuration; none is a status query. On a configured server inventory running services/application pools, database and actual client test instead.
+
+## 9. RMS logs and correlation
+
+| Evidence | Producer/store | What to verify |
+|---|---|---|
+| HTTPS request | IIS W3C logs per configured site | URI, client IP, HTTP/substatus, elapsed time; no license content by default |
+| Authentication | Windows Security where configured | Logon type, account SID and underlying validation |
+| RMS role errors | Actual installed RMS event channels / Application | Certification or licensing failure, workload context |
+| Cluster logging database | RMS logging if configured | Request/operation and service configuration; use approved reports |
+| SQL/WID and system | Database/service logs | Connectivity, database permissions, capacity |
+| Application enforcement | Recipient RMS-aware client | License obtained or denied, actual permitted action |
+
+Use IIS Manager to read actual logging directory and site ID, then select bounded current W3C records using their field header. Default-style path might be `%SystemDrive%\inetpub\logs\LogFiles\W3SVC<siteID>`; verify before assuming. HTTP 200 can contain application-level denial. If evidence is missing, check log volume/retention, clock, client cache and whether the request went to the expected service. Do not treat a license denial as evidence of user compromise independent of identity and context.
+
+**Check yourself:** Bob can copy the protected file but cannot open it — is SMB ACL enforcement working? Why can cached offline license continue after a rights policy edit? Why must the cluster key survive TLS renewal and database restore?
+
+**References for deeper study:** [ADRMS cmdlets](https://learn.microsoft.com/en-us/powershell/module/adrms/) · [Install-ADRMS](https://learn.microsoft.com/en-us/powershell/module/adrms/install-adrms) · [IIS project](../../server-roles/docs/iis-implementation.md).
+
 
 Reference: [Install-ADRMS](https://learn.microsoft.com/en-us/powershell/module/adrms/install-adrms?view=windowsserver2025-ps) · [IIS application pool identities](https://learn.microsoft.com/en-us/iis/manage/configuring-security/application-pool-identities) · [backup project](../../recovery/docs/backup-bare-metal-forest.md).

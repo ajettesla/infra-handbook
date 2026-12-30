@@ -692,7 +692,7 @@ Clients use DNS records to locate domain controllers. A public resolver lacks th
 2. Open **Server Manager → Add Roles and Features**. Install Active Directory Domain Services with management tools. Select **Promote this server to a domain controller**.
 3. Select **Add a new forest**, enter `lab.example` and keep DNS Server and Global Catalog selected. The catalog helps locate directory objects. Set a private recovery password and record it securely.
 4. Review prerequisites. A delegation warning can occur in this isolated new forest because there is no managed parent DNS zone. Investigate other failures before installing.
-5. Complete installation and restart. Sign in using the lab domain administrator. Follow the [first DC instructions](../../active-directory/docs/active-directory-complete.md#2-first-dc-on-a-clean-server-2022-vm) for the matching PowerShell alternative, permissions and recovery.
+5. Complete installation and restart. Sign in using the lab domain administrator. Follow the [first DC instructions](../../active-directory/docs/active-directory-complete.md#7-lab-build-the-first-forest-and-dc) for the matching PowerShell alternative, permissions and recovery.
 
 Use one installation method. Do not create a second forest on an existing domain server. Keep a supported directory backup. For a failed, unused first-forest exercise rebuild the disposable lab from its clean starting image.
 
@@ -1179,7 +1179,7 @@ If retiring the practice member, confirm local login first. Use System Propertie
 
 Windows uses the computer account for some operations before anyone signs in. Priya has a separate user account and group memberships. A background service can use yet another identity.
 
-On DC01 follow [the directory exercise](../../active-directory/docs/active-directory-complete.md#3-organize-computers-and-users) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/storage-complete.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
+On DC01 follow [the directory exercise](../../active-directory/docs/ad-lab-checklist.md#2-organize-objects-and-join-members) to create `priya` and the two groups. On the member FS01 use [the Reports share exercise](../../storage/docs/storage-complete.md#5-publish-reports-after-the-domain-lab) to create the folder and a harmless test file. Verify that FS01 has registered `10.10.10.20` in DNS.
 
 | Object | Role in this request |
 |---|---|
