@@ -17,7 +17,7 @@ The 67-module lab worksheet keeps its own original exercise IDs. See the [comple
 | [08-storage](08-storage/README.md) | [08 Storage, file systems and SMB](storage/docs/storage-complete.md) · [08.03 Disk administration](storage/docs/disks-volumes-and-spaces.md) · [08.04 NTFS](storage/docs/ntfs-and-file-tools.md) · [08.05 SMB services](storage/docs/smb-file-services.md) |
 | [09-networking](09-networking/README.md) | [09 Networking — five linked lessons](networking/docs/networking.md) |
 | [10-active-directory](10-active-directory/README.md) | [10 Active Directory and Group Policy — ten linked lessons](active-directory/docs/active-directory-complete.md) |
-| [11-authentication](11-authentication/README.md) | [11 Windows authentication](authentication/docs/authentication-complete.md) |
+| [11-authentication](11-authentication/README.md) | [11 Windows authentication](authentication/docs/authentication-complete.md) · seven linked lessons |
 | [12-certificates](12-certificates/README.md) | [12 Active Directory Certificate Services](certificates/docs/certificates-complete.md) |
 | [13-ad-fs](13-ad-fs/README.md) | [13 Active Directory Federation Services](ad-fs/docs/ad-fs-complete.md) |
 | [14-remote-management](14-remote-management/README.md) | [14 Remote management](remote-management/docs/remote-management.md) |

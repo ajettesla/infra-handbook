@@ -51,7 +51,13 @@ nav:
   - 10.08 AD Rights Management Services: active-directory/docs/ad-rms.md
   - 10.09 Integrated lab checklist: active-directory/docs/ad-lab-checklist.md
 - 11 Windows authentication:
-  - Authentication: authentication/docs/authentication-complete.md
+  - 11.00 Foundation and the Reports lab: authentication/docs/authentication-complete.md
+  - 11.01 Local sign-in and logon sessions: authentication/docs/local-logon-sessions.md
+  - 11.02 Kerberos and ticket lifecycle: authentication/docs/kerberos-ticket-lifecycle.md
+  - 11.03 NTLM, Negotiate and trust: authentication/docs/ntlm-negotiate.md
+  - 11.04 Service authentication and delegation: authentication/docs/service-authentication-delegation.md
+  - 11.05 Credential protection: authentication/docs/credential-protection.md
+  - 11.06 Authentication auditing and investigation: authentication/docs/authentication-evidence.md
 - 12 Active Directory Certificate Services:
   - Active Directory Certificate Services: certificates/docs/certificates-complete.md
 - 13 Active Directory Federation Services:

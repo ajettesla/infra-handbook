@@ -6,7 +6,20 @@
 
 > **Status:** draft · **Applies to:** Windows Server 2022 and Windows 11
 
-This chapter provides a complete guide to Windows authentication, from naming the credential verifier and tracing one user from desktop sign-in to a remote service, to understanding logon types, Kerberos, NTLM and LDAP. Learn how credentials are checked at each stage and identify where authentication failures occur.
+This foundation lesson provides a guided introduction to Windows authentication, from naming the credential verifier and tracing one user from desktop sign-in to a remote service, to understanding logon types, Kerberos, NTLM and LDAP. Learn how credentials are checked at each stage and identify where authentication failures occur.
+
+## Reading order
+
+Read this lesson (11.00) for the end-to-end story, then study the individual components in order. Each companion lesson has its own architecture, commands, checks and related logging guidance. If audit settings are unfamiliar, use the short [audit policy reference](../../logging/docs/audit-policy-reference.md) as a prerequisite for the experiments; the full logging course follows in chapter 17.
+
+| Lesson | What you will learn |
+|---|---|
+| [11.01 Local sign-in and logon sessions](local-logon-sessions.md) | Winlogon, LSA, SAM, credential providers, tokens, logon types and cached domain logon. |
+| [11.02 Kerberos and ticket lifecycle](kerberos-ticket-lifecycle.md) | AS/TGS/AP, keys, SPNs, ticket cache, policy, errors and klist/setspn. |
+| [11.03 NTLM, Negotiate and trust](ntlm-negotiate.md) | Challenge/response, SSPI negotiation, Netlogon, signing and staged NTLM reduction. |
+| [11.04 Service authentication and delegation](service-authentication-delegation.md) | SMB, LDAP, IIS, RDP, WinRM, SSH, NPS, SPN configuration and double-hop. |
+| [11.05 Credential protection](credential-protection.md) | Saved credentials, DPAPI, smart cards, Windows Hello, LSA protection and Credential Guard. |
+| [11.06 Authentication auditing and investigation](authentication-evidence.md) | Audit policy, event IDs, XML fields, correlation, missing events and defensive investigation. |
 
 ## 1. Sign-in Paths — from a credential to an access token
 
@@ -15,6 +28,8 @@ Authentication answers **who are you?** Authorization answers **what may you do?
 <a id="6-local-sign-in-path"></a>
 
 ### 1.0 Start with local sign-in
+
+The complete component and local-account lab is [11.01](local-logon-sessions.md); credential storage and protection are covered in [11.05](credential-protection.md).
 
 LogonUI loads a credential provider for the selected tile. Winlogon coordinates interactive sign-in. The Local Security Authority in LSASS uses authentication packages and policy to determine an identity and logon session. A local account can be validated against the machine SAM. Domain credentials normally involve a DC. When the DC is unavailable, a permitted cached interactive sign-in can use locally cached verification data. That lets the user reach the desktop but cannot guarantee current access to a network resource.
 
@@ -146,7 +161,7 @@ Process creation auditing must be enabled to see 4688. A network-only SMB sessio
 
 ### 2.3 NTLM and the machine secure channel
 
-NTLM uses a challenge sent by the server and a response derived from the client's credential; the password itself is not transmitted as plaintext by that exchange. With a local identity, validation occurs against the accepting machine's authority. With a domain identity, the accepting member can use Netlogon and its secure relationship with a DC to ask the domain authority to validate. No TGT or service ticket is issued by NTLM. Negotiate can select a supported protocol depending on identity, target name, application and policy; don't infer the result from a TCP port or from the word Negotiate alone. Inspect the authentication package and associated DC evidence.
+For the Windows challenge/response protocol and how Negotiate chooses Kerberos or NTLM, see [11.03 NTLM and Negotiate](ntlm-negotiate.md). The machine account and secure channel are a separate boundary from a user's authentication.
 
 A domain computer account has its own machine password and secure channel; this is separate from the human user's password. A failed machine trust after a snapshot or long offline period may disrupt domain operations even when Priya's password is correct.
 
@@ -160,6 +175,8 @@ w32tm.exe /query /status
 Use the [AD DS troubleshooting sequence](../../active-directory/docs/active-directory-complete.md) for DNS, replication and trust; diagnose before any reset. Do not weaken NTLM, LDAP signing, certificate validation or Kerberos settings to obtain a successful lab result.
 
 ## 3. Trace Kerberos Without Assuming a Fresh Exchange
+
+For the ticket contents, keys, command options and troubleshooting matrix, study [11.02](kerberos-ticket-lifecycle.md); for delegation and the service security context, study [11.04](service-authentication-delegation.md).
 
 ### 3.1 Kerberos Exchange Steps
 
@@ -194,30 +211,33 @@ When APP01 needs to reach a second service on behalf of a user, identify both se
 
 Review account protection, authentication policies, silos and allowed destinations. Use [scoped 5136 auditing](../../logging/docs/logging.md#64-ad-scope-and-replication) on SPN, userAccountControl, msDS-AllowedToDelegateTo and msDS-AllowedToActOnBehalfOfOtherIdentity. Do not grant delegation just to test visibility.
 
+<a id="7-ntlm-in-the-same-environment"></a>
+
 ## 4. Reduce NTLM in Stages
+
+<a id="71-configure-observation-before-restrictions"></a>
 
 ### 4.1 NTLM Audit and Inventory
 
-NTLM uses Negotiate, Challenge and Authenticate messages. A member server can pass domain validation through Netlogon to a DC. A local authority can validate its own accounts. LM and NTLMv1 are legacy methods. NTLMv2 improves the exchange but still merits a dependency review. Signing protects integrity, sealing adds confidentiality where negotiated and Extended Protection can bind authentication to a service or protected channel.
+Use [11.03 NTLM, Negotiate and machine trust](ntlm-negotiate.md) for the three messages, version differences, configuration options and audited migration lab. Start with observation rather than blocking; record business owners, targets and the current policy.
 
-1. Turn on the [three audit options](../../logging/docs/logging.md#67-ntlm-kerberos-and-logon-results) first. Inventory client process, target service, account, destination, validation host and observed protocol version. A 4776 alone cannot establish NTLMv1.
-2. Compare hostname, expected SPN owner, aliases, DNS, time, trusts and service support. Logons using IP addresses or local accounts can follow other paths. Use the application's supported service name.
-3. Record application owner, traffic volume, test cases, service window and any exception expiry. Review LAN Manager authentication level and client/server minimum NTLM session security independently. A global deny can interrupt existing services.
-4. Pilot a supported fix, repeat the same business action, verify a service ticket and destination logon, and compare failure rates and existing exceptions. Return to the previously approved policy on regression.
+In a pilot GPO under Computer Configuration → Policies → Windows Settings → Security Settings → Local Policies → Security Options:
 
-For LDAP, use `ldp.exe` with the approved FQDN, valid TLS trust and an authenticated bind. Compare a base search at RootDSE with a subtree search limited to the lab OU using `(&(objectCategory=person)(objectClass=user))` and only `sAMAccountName` and `objectGUID`. A simple bind needs transport protection. SASL can negotiate signing or sealing. Anonymous discovery may expose limited RootDSE data. StartTLS upgrades an existing LDAP connection. LDAPS starts with TLS. Compare the Global Catalog's partial attributes and [2889, 3039 and 1644](../../logging/docs/logging.md#65-ldap-and-directory-diagnostics) before diagnosing a missing object.
+| Host | Network security: Restrict NTLM option | Lab selection |
+|---|---|---|
+| CL01 | Outgoing NTLM traffic to remote servers | Audit all |
+| FS01 | Audit Incoming NTLM Traffic | Enable auditing for all accounts |
+| DCs | Audit NTLM authentication in this domain | Enable all |
+
+Check the NTLM Operational channel on each participating host and Security 4776 at the validating authority. The 8001–8004 records depend on policy, host role, version and traffic. The full event-to-host map and NTSTATUS reference are in [11.06 Authentication evidence](authentication-evidence.md). Do not enable obsolete protocols or weaken policy to manufacture events.
 
 ### 4.2 Focused Identity Checks
 
-For suspected password guessing, test a trial threshold of ten distinct failed requests in ten minutes for one user and verified client. For spraying compare at least five identities and fifteen failed requests from the same verified client in ten minutes. These are lab thresholds only. Reject empty client addresses, count a request once and confirm whether the proxy address represents multiple users. Separate a later successful credential check (1202) from token issuance (1200) and application acceptance.
-
-For suspected NTLM relay or credential reuse compare account, device, target, session protection, expected protocol and source process. NTLM use alone cannot identify the method. For suspected Kerberos abuse compare unusual service diversity, changes in ticket encryption, pre-authentication settings, ticket use and account history. A cache, renewal, referral or another DC can explain missing requests. Treat labels such as Kerberoasting, AS-REP roasting, Golden Ticket, Silver Ticket and Pass-the-Ticket as investigation hypotheses [possible explanations requiring evidence]. Avoid identifying a specific technique from a single 4769 or a missing 4768.
-
-For suspected Golden SAML examine token-signing certificate custody, trusted issuer, changes to claim rules, privileged access and the application's validation record. Compare on-premises application's sign-ins and expected AD FS issuance across all handling nodes. A monitoring gap or an existing session is a plausible alternative. Review configuration and proxy history privately before attributing forgery.
-
-For a change to publication, signing or MFA policy, compare the actor and exact setting in the management audit with the authorized plan. Confirm policy propagation, an affected transaction and the observed result. Keep the detection inactive when essential join fields are absent.
+Use the [11.06 investigation workflow](authentication-evidence.md) to distinguish repeated failures for one account from failures across many users, compare source and destination records, and confirm the authentication package. For federation-specific issuance and application validation, see [13 AD FS](../../ad-fs/docs/ad-fs-complete.md). Never infer a specific attack from an authentication event alone.
 
 ## 5. LDAP Security and Diagnostic Logs
+
+See [10.01 directory engine and LDAP](../../active-directory/docs/directory-engine-ldap.md) for the search model and [11.04 service authentication](service-authentication-delegation.md) for signed SASL, TLS and service settings.
 
 LDAP [directory query and update protocol] uses a bind to establish identity. The client specifies a base DN, search depth, filter and desired attributes. In `ldp.exe` connect to DC01.lab.example, bind as the current domain user using integrated authentication and search `OU=People,OU=Lab,DC=lab,DC=example` with subtree scope and `(sAMAccountName=priya)`. Request only `displayName`, `sAMAccountName` and `objectGUID`. Compare the returned DN with `Get-ADUser priya`. AD PowerShell commonly uses AD Web Services and is not a direct LDAP packet test.
 
@@ -228,6 +248,8 @@ For a short DC audit, record the existing DWORD `16 LDAP Interface Events` under
 Expensive searches are a different investigation. The `15 Field Engineering` category at level 5 with applicable search thresholds can generate 1644 in Directory Service. This can be very noisy. Use a bounded window on a test DC, preserve the original value and inspect entries visited versus returned, filter and client. A legitimate but poorly indexed query can be expensive. Restore your original diagnostic level. Plan signing and binding enforcement after checking every application owner and testing compatible clients.
 
 ## 6. Authentication abuse and defensive investigation
+
+The broader evidence, attack distinctions and mitigations are in [11.06](authentication-evidence.md). The two examples below connect to the Reports lab.
 
 ### Kerberoasting: weak service account keys
 
@@ -252,49 +274,6 @@ flowchart TD
 ```
 
 Further reading: [Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/), [Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview), [event 4769](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769). See [networking](../../networking/docs/networking.md#64-follow-the-file-request-from-both-ends) for the separate SMB relay boundary.
-
-## 7. NTLM in the Same Environment
-
-**NTLM challenge-response path for domain credentials.**
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant S as Target server
-    participant D as Domain controller
-    C->>S: Negotiate NTLM
-    S-->>C: Challenge
-    C->>S: Authenticate response
-    S->>D: Validate via Netlogon secure channel
-    D-->>S: Validation result and account information
-    S->>S: Construct logon context and check authorization
-    S-->>C: Access result
-```
-
-NTLM [NT LAN Manager] uses a challenge and response. A client and server negotiate features. The server sends a fresh challenge. The client returns a response derived from credential material and the exchange. A local account can be validated locally. For a domain account the receiving machine normally uses its Netlogon secure channel to obtain validation from a DC. Authentication does not require sending a reusable clear password in those messages. This does not provide the same service identity guarantees as Kerberos.
-
-Legacy LM and NTLMv1 have serious protection limitations. Inventory use before tightening policy. NTLMv2 still needs protections such as service signing, channel binding where supported and a plan to remove unnecessary fallback. Access by IP address, an alias with a missing service identity, non-domain devices and older applications are common leads. An IP connection alone does not prove NTLM.
-
-### 7.1 Configure Observation Before Restrictions
-
-In a test GPO under Computer Configuration → Policies → Windows Settings → Security Settings → Local Policies → Security Options use the following **audit choices**, not deny choices.
-
-| Host | Security option under Network security → Restrict NTLM | Lab selection |
-|---|---|---|
-| CL01 | Outgoing NTLM traffic to remote servers | Audit all |
-| FS01 | Audit Incoming NTLM Traffic | Enable auditing for all accounts |
-| DCs | Audit NTLM authentication in this domain | Enable all |
-
-Refresh computer policy and verify `Microsoft-Windows-NTLM/Operational` locally. Examine applicable 8001–8004 records by message, provider and machine. These audit events are conditional on the selected policy, traffic and version. Enable Account Logon → Audit Credential Validation on the validating system and Logon/Logoff → Audit Logon on the receiving system. Separate these from **LAN Manager authentication level**, which controls allowed protocol behavior. Do not re-enable legacy protocols to manufacture events.
-
-On an isolated member with a local test account, one normal local-account network sign-in from a separate session can provide a comparison if existing policy allows it. Use a test share that permits that local identity and a credential prompt. Verify the package from the destination record. If policy blocks the test, retain that outcome. Do not relax the restriction. For an existing application dependency record the owner, target name, package and remediation before piloting enforcement.
-
-- **4776** records validation at the account authority. Source Workstation is a name and may be absent. This event does not reliably give the destination or client IP.
-- **4624 / 4625** record a successful or failed logon on the endpoint accepting the request. Compare LogonType, AuthenticationPackageName, workstation, IP and NTLM package detail where available.
-- **4648** indicates use of explicit credentials. It is not proof of successful remote authentication.
-- **4740** reports lockout. CallerComputerName can point to an intermediary [system forwarding the request]. Inspect jobs and stored credentials before interpreting repeated failures.
-
-For 4625 inspect both Status and SubStatus. Examples include 0xC0000064 unknown user, 0xC000006A wrong password, 0xC0000234 locked out, 0xC0000072 disabled, 0xC000015B requested logon type not granted. A generic status can conceal detail. Kerberos errors have a separate code system. Never reuse a Windows NTSTATUS lookup for a KDC failure code.
 
 ## Authentication tools by decision and failure boundary
 
@@ -334,7 +313,11 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 | NTLM used where Kerberos expected | IP address, alias, or service not supporting Kerberos | Compare hostname, SPN, DNS, and application service name |
 | Delegation fails silently | Account protection, silo, or allowed destination missing | Check userAccountControl, msDS-AllowedToDelegateTo, and 5136 auditing |
 | LDAP bind fails | Transport protection missing or wrong port | Check TLS trust, LDAPS vs StartTLS, and simple bind requirements |
-| Cached credentials used instead of fresh DC check | Domain controller unreachable or cached check eligible | Compare 4624 Type 11 vs Type 3, check DC connectivity and caching policy |
+| Cached credentials used instead of fresh DC check | Domain controller unreachable or cached check eligible | For interactive sign-in, compare 4624 type 11 with type 2; check DC connectivity and caching policy |
+
+## Continue to the implementation lessons
+
+[11.01 Local sign-in →](local-logon-sessions.md) · [Chapter guide](../../11-authentication/README.md)
 
 ## References
 
@@ -344,8 +327,6 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 
 
 - Related lesson: [WMI, WinRM, RDP and SSH](../../remote-management/docs/remote-management.md).
-- [Authentication architecture](https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-authentication-architecture) · Microsoft
-- [4624 fields and types](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) · Microsoft
 - [NTLM messages](https://learn.microsoft.com/en-us/windows/win32/secauthn/microsoft-ntlm) · Microsoft
 - [Kerberos](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview) · Microsoft
 - [Delegation](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview) · Microsoft
@@ -354,7 +335,6 @@ Compare the client ticket cache, the DC's records and the receiving server's ses
 - [4776(S, F) The computer attempted to validate the credentials for an account. - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4776) · Microsoft
 - [LDAP Signing Overview for Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing) · Microsoft
 - [Audit Kerberos Authentication Service - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-kerberos-authentication-service) · Microsoft
-- [Kerberos Constrained Delegation Overview in Windows Server](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview) · Microsoft
 - [Network security Restrict NTLM Audit NTLM authentication in this domain - Windows 10](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/network-security-restrict-ntlm-audit-ntlm-authentication-in-this-domain) · Microsoft
 - [Network security Restrict NTLM Audit incoming NTLM traffic - Windows 10](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-restrict-ntlm-audit-incoming-ntlm-traffic) · Microsoft archive
 - [How Windows Hello for Business authentication works](https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/how-it-works-authentication) · Microsoft

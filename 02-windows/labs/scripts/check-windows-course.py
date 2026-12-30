@@ -163,6 +163,17 @@ def check_books():
              "replication-topology.md", "directory-audit-operations.md", "group-policy.md",
              "group-policy-advanced.md", "ad-lds.md", "ad-rms.md", "ad-lab-checklist.md"},
             "Expected ten AD and Group Policy lessons")
+    require({p.name for p in (ROOT / "authentication/docs").glob("*.md")} ==
+            {"authentication-complete.md", "local-logon-sessions.md", "kerberos-ticket-lifecycle.md",
+             "ntlm-negotiate.md", "service-authentication-delegation.md", "credential-protection.md",
+             "authentication-evidence.md"}, "Expected seven authentication lessons")
+    auth_evidence = read("authentication/scripts/Get-AuthenticationEvidence.ps1")
+    require(all(item in auth_evidence for item in ("Get-WinEvent", "MaxPerId", "NoEvents",
+            "QueryFailed", "PossiblyTruncated", "ValidateSet('Local','Resource','Authority')")),
+            "Authentication evidence needs bounded queries and explicit result states")
+    require(not re.search(r"^\s*(?:Set|Remove|Clear|New|Add|Enable|Disable|Reset|Unlock)-"
+                          r"(?:AD\w+|Local\w+|WinEvent|EventLog|ComputerSecureChannel)\b",
+                          auth_evidence, re.M), "Authentication evidence must not mutate system state")
     ad_health = read("active-directory/scripts/Get-DirectoryHealthSnapshot.ps1")
     require(all(item in ad_health for item in ("Get-ADRootDSE", "Get-ADReplicationPartnerMetadata",
             "Get-ADReplicationFailure", "Status='Error'")), "AD snapshot needs explicit query status")
