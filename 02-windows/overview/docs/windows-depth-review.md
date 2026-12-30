@@ -61,7 +61,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [06 Task Scheduler](../../scheduled-tasks/docs/scheduled-tasks-complete.md) | XML schema, principal/logon type, triggers/calendar/repetition/conditions, actions/arguments/working dir, instance policy, retry/missed tasks, exit vs scheduler result, event trace and history; all main `schtasks` and ScheduledTasks cmdlet parameters. | [Task reference](../../scheduled-tasks/docs/task-scheduler-reference.md) · [03 PowerShell](../../powershell/docs/powershell-complete.md) | Expanded first pass, live test pending |
 | [07 Registry](../../registry/docs/registry-complete.md) | Hive load/unload, transaction logs and last-write metadata, API/view/redirection, value types and encoding, ACLs, `reg query/add/export/import/compare`, PowerShell Registry provider and safe persistence investigation. | [02 Internals](../../internals/docs/internals-complete.md) · [05 Services](../../services/docs/services-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Expanded first pass, live test pending |
 | [08 Storage](../../storage/docs/storage-complete.md) | Disk sectors, partition tables, volume manager, NTFS MFT and allocation, USN journal, ACL and share access, `diskpart`, `fsutil`, `chkdsk` modes, Storage module, SMB dialect/signing/encryption, multipath/iSCSI, VSS writers; distinguish destructive commands. | [Disks and pools](../../storage/docs/disks-volumes-and-spaces.md) · [NTFS](../../storage/docs/ntfs-and-file-tools.md) · [SMB/FSRM](../../storage/docs/smb-file-services.md) · [iSCSI/dedup](../../storage/docs/iscsi-dedup.md) · [VSS/DFSR](../../storage/docs/vss-dfsr.md) | Expanded first pass, live test pending |
-| [09 Networking](../../networking/docs/networking.md) | Address/route and neighbor diagnostics, TCP states and retransmission, IPv6, DHCP and DNS client/server configuration and options, Wi-Fi profile lifecycle, NAT/VPN/NPS, firewall and capture; separate command deep dives from protocol story. | [Netsh](../../tools/docs/netsh.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) · [15 Roles](../../server-roles/docs/roles-operations.md) | Netsh written; others queued |
+| [09 Networking](../../networking/docs/networking.md) | Address/route and neighbor diagnostics, TCP states and retransmission, IPv6, DHCP and DNS client/server configuration and options, Wi-Fi profile lifecycle, NAT/VPN/NPS, firewall and capture; separate command deep dives from protocol story. | [Netsh](../../tools/docs/netsh.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) · [15 Roles](../../server-roles/docs/roles-operations.md) | Four networking companion lessons written; Netsh and diagnostics linked |
 | [10 AD DS / GPO](../../active-directory/docs/active-directory-complete.md) | LDAP naming and filters, schema/classes/attributes, partitions, DC locator, Global Catalog, replication metadata/topology, FSMO, trusts, OU delegation, GPO client-side extensions and precedence; `repadmin`, `dcdiag`, `nltest` and AD/GPO cmdlets with options and outputs. AD LDS and RMS retain separate labs. | [Group Policy](../../active-directory/docs/group-policy.md) · [Advanced GPO](../../active-directory/docs/group-policy-advanced.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Queued |
 | [11 Authentication](../../authentication/docs/authentication-complete.md) | Follow local sign-in first (Winlogon/LSASS/SAM), interactive and network logon, cached domain sign-in, Kerberos AS/TGS/AP exchange, ticket cache, PAC, SPN, delegation, NTLM challenge-response and restriction, LDAP bind vs SASL, defensive pass-the-hash/Kerberoasting evidence and mitigations without credential extraction. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 AD](../../active-directory/docs/active-directory-complete.md) · [17 Logging](../../logging/docs/logging.md) | Queued |
 | [12 AD CS](../../certificates/docs/certificates-complete.md) | Certificate fields and ASN.1 concepts, CSR, CA database, standalone vs enterprise CAs, templates and issuance policy, permissions, revocation/CRL/AIA/OCSP, cert stores, `certutil`/`certreq` inspection/request flows, renewal and protected keys. | [11 Authentication](../../authentication/docs/authentication-complete.md) · [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 02–08 have received their writing-depth passes (below); 09 Networking is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 02–09 have received their writing-depth passes (below); 10 Active Directory and Group Policy is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -221,6 +221,18 @@ The [numbered reading guide](../../07-registry/README.md) links both files in le
 
 Core lessons are read locally before domain-dependent projects. All command examples and scripts remain subject to live Windows validation.
 
+### Networking depth pass
+
+| Gap | Improvement |
+|---|---|
+| Driver/route architecture | [09.01](../../networking/docs/interfaces-routing.md): binding and adapter identity, offloads, route selection/stores, IPv6 and guarded alias |
+| Transport | [09.02](../../networking/docs/transport-capture.md): TCP state/sequence/window, dynamic ports, native socket commands, bounded capture |
+| Name and address services | [09.03](../../networking/docs/dns-dhcp-implementation.md): zone types, resolver and dynamic updates, DNS test zone, DHCP lease/options/relay and log fields |
+| Traffic and identity | [09.04](../../networking/docs/firewall-vpn-routing.md): WFP, effective local/GPO firewall, audit event mappings, NAT/forwarding, NPS and VPN |
+| Automation and navigation | [Numbered read order](../../09-networking/README.md), read-only snapshot and syntax checker across all five lessons |
+
+The original ten-part networking story remains intact. Labs require live Windows validation.
+
 ## 12. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
@@ -232,7 +244,8 @@ Core lessons are read locally before domain-dependent projects. All command exam
 - **06 — Task Scheduler:** core and XML/COM implementation project expanded; live Windows validation pending.
 - **07 — Registry:** main book and native API/hive implementation project expanded; live Windows validation pending.
 - **08 — Storage:** six linked lessons; storage and NTFS/SMB depth pass, expanded role projects and read-only health script; live Windows validation pending.
-- **09 — Networking:** next in reading order; interface management, routing, transport, DNS/DHCP, capture, firewall, VPN and diagnostics.
+- **09 — Networking:** five linked lessons, read-only inventory and evidence; live Windows validation pending.
+- **10 — Active Directory and Group Policy:** next in reading order.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

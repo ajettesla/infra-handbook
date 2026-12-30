@@ -6,8 +6,11 @@ param()
 $ErrorActionPreference = 'Stop'
 $docs = Join-Path $PSScriptRoot '..\docs'
 $files = @(Get-ChildItem -LiteralPath $docs -Filter '*.md' -File)
-if ($files.Count -ne 1 -or $files[0].Name -ne 'networking.md') { throw 'Expected one Windows network book.' }
-$text = Get-Content -LiteralPath $files[0].FullName -Raw -Encoding UTF8
+$expected = @('networking.md','interfaces-routing.md','transport-capture.md','dns-dhcp-implementation.md','firewall-vpn-routing.md')
+if (Compare-Object ($expected | Sort-Object) ($files.Name | Sort-Object)) { throw 'Unexpected networking lesson set.' }
+$text = Get-Content -LiteralPath (Join-Path $docs 'networking.md') -Raw -Encoding UTF8
+$allText = ($files | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 }) -join [Environment]::NewLine
+
 $chapters = [regex]::Matches($text, '(?m)^## Part (\d+) ')
 if ($chapters.Count -ne 10) { throw 'Expected ten parts.' }
 for ($i = 1; $i -le $chapters.Count; $i++) {
@@ -18,7 +21,7 @@ for ($i = 1; $i -le $chapters.Count; $i++) {
         if ([int]$sections[$j-1].Groups[1].Value -ne $j) { throw "Check section $i.$j" }
     }
 }
-$blocks = [regex]::Matches($text, '(?ms)^```powershell\r?\n(.*?)^```')
+$blocks = [regex]::Matches($allText, '(?ms)^```powershell\r?\n(.*?)^```')
 if ($blocks.Count -eq 0) { throw 'No PowerShell examples found' }
 $commands = @{}
 $parametersChecked = 0

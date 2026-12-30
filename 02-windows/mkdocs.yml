@@ -34,7 +34,11 @@ nav:
   - iSCSI and data deduplication: storage/docs/iscsi-dedup.md
   - VSS and DFS Replication: storage/docs/vss-dfsr.md
 - 09 Networking:
-  - Windows networking book: networking/docs/networking.md
+  - 09.00 Windows networking book: networking/docs/networking.md
+  - 09.01 Interfaces, routing and IPv6: networking/docs/interfaces-routing.md
+  - 09.02 Transport and capture: networking/docs/transport-capture.md
+  - 09.03 DNS and DHCP implementation: networking/docs/dns-dhcp-implementation.md
+  - 09.04 Firewall, NAT, NPS and VPN: networking/docs/firewall-vpn-routing.md
 - 10 Active Directory and Group Policy:
   - Active Directory Domain Services: active-directory/docs/active-directory-complete.md
   - Group Policy architecture and configuration: active-directory/docs/group-policy.md

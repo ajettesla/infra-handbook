@@ -15,7 +15,7 @@ The 67-module lab worksheet keeps its own original exercise IDs. See the [comple
 | [06-scheduled-tasks](06-scheduled-tasks/README.md) | [06 Task Scheduler](scheduled-tasks/docs/scheduled-tasks-complete.md) |
 | [07-registry](07-registry/README.md) | [07 Registry](registry/docs/registry-complete.md) |
 | [08-storage](08-storage/README.md) | [08 Storage, file systems and SMB](storage/docs/storage-complete.md) · [08.03 Disk administration](storage/docs/disks-volumes-and-spaces.md) · [08.04 NTFS](storage/docs/ntfs-and-file-tools.md) · [08.05 SMB services](storage/docs/smb-file-services.md) |
-| [09-networking](09-networking/README.md) | [09 Networking](networking/docs/networking.md) |
+| [09-networking](09-networking/README.md) | [09 Networking — five linked lessons](networking/docs/networking.md) |
 | [10-active-directory](10-active-directory/README.md) | [10 Active Directory and Group Policy](active-directory/docs/active-directory-complete.md) |
 | [11-authentication](11-authentication/README.md) | [11 Windows authentication](authentication/docs/authentication-complete.md) |
 | [12-certificates](12-certificates/README.md) | [12 Active Directory Certificate Services](certificates/docs/certificates-complete.md) |

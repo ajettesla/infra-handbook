@@ -18,6 +18,19 @@ A **network** connects devices so their programs can exchange information. Windo
 
 For a tool-by-tool workflow and a reproducible local connection observed using Resource Monitor, netstat, PowerShell and TCPView, read [Windows network diagnostic tools](../../tools/docs/network-diagnostics.md). The networking book explains the underlying protocol and configuration; the tools reference shows how to observe the running system.
 
+## Deeper implementation lessons
+
+Read the connection story once, then practise the companion lessons in numbered order. They explain the structures behind the commands without replacing the working lab.
+
+| Lesson | Extends |
+|---|---|
+| [09.01 Interfaces, routing and IPv6](interfaces-routing.md) | Parts 2–3: driver bindings, routing stores, source selection, ARP/ND, guarded address lab and counters |
+| [09.02 Transport and capture](transport-capture.md) | Parts 1 and 9: TCP states, port ranges, retransmissions, UDP, packet evidence |
+| [09.03 DNS and DHCP implementation](dns-dhcp-implementation.md) | Parts 4–5 and 9: authoritative zones, DNS updates, DHCP options, relay and audit |
+| [09.04 Firewall, NAT, NPS and VPN](firewall-vpn-routing.md) | Parts 7–9: WFP rules, policy stores, forwarding, network authentication and evidence |
+
+Use the [numbered chapter guide](../../09-networking/README.md) for all lesson links and the read-only inventory script.
+
 ## Contents
 
 | Part | Question | Practice |
@@ -364,6 +377,8 @@ Run `ncpa.cpl` for Network Connections. Double-click the matching adapter to ins
 
 ## Part 3 Addresses and paths
 
+For driver bindings, IPv6 Neighbor Discovery and routing-store commands, also read [09.01](interfaces-routing.md).
+
 Two computers on the same switch still need to know each other's addresses and how to reach them. This part explains how Windows assigns and uses IPv4 addresses, routes packets between networks, and delivers packets to the next hop. Part 4 explains name resolution.
 
 ### 3.1 Decide who lives on the local network
@@ -639,6 +654,8 @@ For an optional isolated exercise, use two fresh guests on the same private swit
 
 ## Part 4 Names and directory services
 
+For client/server DNS query handling, zone types, secure updates and a separate zone lab, see [09.03](dns-dhcp-implementation.md).
+
 IP addresses work for machines, but people and programs use names. This part explains how Windows resolves names to addresses through DNS, how domain controllers are located, and how the directory service fits into network access.
 
 ### 4.1 Understand the two jobs called DNS
@@ -851,6 +868,8 @@ DNSSEC checks signed DNS data. DNS over HTTPS protects the connection to a resol
 [Contents](#contents)
 
 ## Part 5 Automatic settings
+
+For DHCP relay, option precedence, policy, lease states and server/client correlation, continue [09.03](dns-dhcp-implementation.md).
 
 Static addresses work for servers, but workstations need simpler setup. This part explains how DHCP lends addresses and settings automatically, and how clients renew or lose their leases.
 
@@ -1304,6 +1323,8 @@ Dynamic server ports and temporary client source ports can have the same numeric
 [Contents](#contents)
 
 ## Part 7 Traffic controls
+
+For WFP layers, rule stores, forwarding and a scoped rule test, read [09.04](firewall-vpn-routing.md).
 
 Identity and addressing are not enough. Windows Firewall and other policy layers can allow or block traffic. This part explains how to find which rule applied and how to test a narrow rule.
 
@@ -1807,6 +1828,8 @@ The result is average incoming megabits per second for **all traffic on the adap
 [Contents](#contents)
 
 ## Part 9 Network evidence
+
+For capture and socket evidence, read [09.02](transport-capture.md); for individual security audit subcategories, use [17.02](../../logging/docs/audit-policy-reference.md).
 
 **Inspect the connection at successive boundaries.**
 
