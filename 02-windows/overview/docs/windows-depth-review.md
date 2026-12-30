@@ -64,7 +64,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [09 Networking](../../networking/docs/networking.md) | Address/route and neighbor diagnostics, TCP states and retransmission, IPv6, DHCP and DNS client/server configuration and options, Wi-Fi profile lifecycle, NAT/VPN/NPS, firewall and capture; separate command deep dives from protocol story. | [Netsh](../../tools/docs/netsh.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) · [15 Roles](../../server-roles/docs/roles-operations.md) | Four networking companion lessons written; Netsh and diagnostics linked |
 | [10 AD DS / GPO](../../active-directory/docs/active-directory-complete.md) | LDAP naming and filters, schema/classes/attributes, partitions, DC locator, Global Catalog, replication metadata/topology, FSMO, trusts, OU delegation, GPO client-side extensions and precedence; `repadmin`, `dcdiag`, `nltest` and AD/GPO cmdlets with options and outputs. AD LDS and RMS retain separate labs. | [Group Policy](../../active-directory/docs/group-policy.md) · [Advanced GPO](../../active-directory/docs/group-policy-advanced.md) · [11 Authentication](../../authentication/docs/authentication-complete.md) | Expanded ten linked lessons; live validation pending |
 | [11 Authentication](../../authentication/docs/authentication-complete.md) | Follow local sign-in first (Winlogon/LSASS/SAM), interactive and network logon, cached domain sign-in, Kerberos AS/TGS/AP exchange, ticket cache, PAC, SPN, delegation, NTLM challenge-response and restriction, LDAP bind vs SASL, defensive pass-the-hash/Kerberoasting evidence and mitigations without credential extraction. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 AD](../../active-directory/docs/active-directory-complete.md) · [17 Logging](../../logging/docs/logging.md) | Seven linked lessons expanded; live validation pending |
-| [12 AD CS](../../certificates/docs/certificates-complete.md) | Certificate fields and ASN.1 concepts, CSR, CA database, standalone vs enterprise CAs, templates and issuance policy, permissions, revocation/CRL/AIA/OCSP, cert stores, `certutil`/`certreq` inspection/request flows, renewal and protected keys. | [11 Authentication](../../authentication/docs/authentication-complete.md) · [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Queued |
+| [12 AD CS](../../certificates/docs/certificates-complete.md) | Certificate fields and ASN.1 concepts, CSR, CA database, standalone vs enterprise CAs, templates and issuance policy, permissions, revocation/CRL/AIA/OCSP, cert stores, `certutil`/`certreq` inspection/request flows, renewal and protected keys. | [11 Authentication](../../authentication/docs/authentication-complete.md) · [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Nine linked lessons; live validation pending |
 | [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Federation service and farm config, WID/SQL, endpoints, relying parties and claims provider trusts, SAML/WS-Fed/OIDC on-premises flows, claims rules, signing/decrypting/service certificates, metadata, token validation and auditing; PowerShell and safe rollover. | [12 Certificates](../../certificates/docs/certificates-complete.md) · [15 IIS](../../server-roles/docs/iis-implementation.md) | Queued |
 | [14 Remote management](../../remote-management/docs/remote-management.md) | WMI architecture, namespace/classes/providers/repository, WQL and CIM sessions, DCOM vs WS-Man, WinRM listeners/auth/TLS and endpoints, RDP NLA/security/connection lifecycle, SSH config, remote evidence; defensive investigation of unexpected WMI subscriptions. | [03 PowerShell](../../powershell/docs/powershell-complete.md) · [04 Accounts](../../accounts/docs/accounts-complete.md) · [09 Networking](../../networking/docs/networking.md) | Queued |
 | [15 Server roles](../../server-roles/docs/server-roles-complete.md) | Server Manager role and feature dependencies, DNS/DHCP/NPS/RRAS services, IIS HTTP.sys/request queues/app pool identities/configuration, Hyper-V switches/disks/VM lifecycle, clustering quorum/witness/resources/failover; command families by owner. | [Roles operations](../../server-roles/docs/roles-operations.md) · [IIS](../../server-roles/docs/iis-implementation.md) · [Hyper-V](../../server-roles/docs/hyper-v.md) · [Clustering](../../server-roles/docs/failover-clustering.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 02–11 have received their writing-depth passes (below); 12 AD Certificate Services is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 02–12 have received their writing-depth passes (below); 13 AD FS is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -260,6 +260,21 @@ The original main sections 1–25 are retained. Older repeated walkthroughs are 
 
 The [numbered guide](../../11-authentication/README.md) links the six companion lessons and the read-only evidence script. Repeated NTLM explanations have been consolidated into the guide and dedicated NTLM lesson. Live Windows validation remains pending.
 
+### Active Directory Certificate Services depth pass
+
+| Gap | Improvement |
+|---|---|
+| Cryptography, X.509 and stores | [12.01](../../certificates/docs/crypto-trust-stores.md): Hash/signature/key exchange/TLS, ASN.1, OIDs, file formats, CNG/CSP/KSP and certificate stores. |
+| CA architecture and deployment | [12.02](../../certificates/docs/ca-architecture-deployment.md): CertSvc, database, CAPolicy.inf, standalone and enterprise CAs, one-tier and offline-root two-tier implementation. |
+| Templates and enrollment | [12.03](../../certificates/docs/templates-enrollment.md): Template tabs and AD attributes, permissions, INF request, approval, autoenrollment and renewal. |
+| Publication and revocation | [12.04](../../certificates/docs/publication-revocation.md): AIA/CDP, CRLs, HTTP distribution, delta/OCSP, client validation and URL transitions. |
+| Certificate-consuming services | [12.05](../../certificates/docs/certificate-service-bindings.md): IIS, LDAPS, RDP, WinRM, smart cards, NPS/EAP-TLS, AD FS, CEP/CES, NDES and Web Enrollment. |
+| Terminal command reference | [12.06](../../certificates/docs/certificate-command-reference.md): certutil, certreq, PKI provider and cmdlets, CA database, registry and administration commands. |
+| Audit and security | [12.07](../../certificates/docs/certificate-audit-security.md): All 33 CA event IDs 4868–4900, two audit layers, mask, SACLs, SIEM joins and configuration risks. |
+| Operations and recovery | [12.08](../../certificates/docs/pki-operations-recovery.md): Renewal, inventory, backup, migration, recovery, key archival, decommission and capstone. |
+
+The original foundation retains the lab topology while repeated appendices are consolidated into eight implementation lessons. The [numbered guide](../../12-certificates/README.md) and read-only expiry/audit metadata script link the chapter to authentication, AD, services, logging and recovery. Live Windows validation remains pending.
+
 ## 12. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
@@ -274,7 +289,8 @@ The [numbered guide](../../11-authentication/README.md) links the six companion 
 - **09 — Networking:** five linked lessons, read-only inventory and evidence; live Windows validation pending.
 - **10 — Active Directory and Group Policy:** ten linked lessons; expanded internals, administration, replication, evidence, GPO and application roles; live Windows validation pending.
 - **11 — Windows authentication:** seven linked lessons and bounded local event evidence script; live Windows validation pending.
-- **12 — AD Certificate Services:** next in reading order.
+- **12 — AD Certificate Services:** nine linked lessons; template and audit references, CA and application labs, read-only snapshot; live Windows validation pending.
+- **13 — AD FS:** next in reading order.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

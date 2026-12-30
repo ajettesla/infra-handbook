@@ -167,6 +167,22 @@ def check_books():
             {"authentication-complete.md", "local-logon-sessions.md", "kerberos-ticket-lifecycle.md",
              "ntlm-negotiate.md", "service-authentication-delegation.md", "credential-protection.md",
              "authentication-evidence.md"}, "Expected seven authentication lessons")
+    require({p.name for p in (ROOT / "certificates/docs").glob("*.md")} ==
+            {"certificates-complete.md", "crypto-trust-stores.md", "ca-architecture-deployment.md",
+             "templates-enrollment.md", "publication-revocation.md", "certificate-service-bindings.md",
+             "certificate-command-reference.md", "certificate-audit-security.md", "pki-operations-recovery.md"},
+            "Expected nine AD CS lessons")
+    pki_audit = read("certificates/docs/certificate-audit-security.md")
+    require([int(i) for i in re.findall(r"^\| (\d{4}) \|", pki_audit, re.M)] == list(range(4868, 4901)),
+            "Expected complete ordered CA event reference")
+    require("EDITF_AUDITCERTTEMPLATELOAD" in pki_audit and "CA\\AuditFilter 127" in pki_audit,
+            "CA audit needs OS, filter and template-load controls")
+    pki_snapshot = read("certificates/scripts/Get-PkiHealthSnapshot.ps1")
+    require(all(item in pki_snapshot for item in ("MaxRows", "QueryFailed", "PossiblyTruncated",
+            "Get-WinEvent", "NoEvents", "NoItems", "4868..4900")), "PKI snapshot needs bounded evidence")
+    require(not re.search(r"^\s*(?:Set|Remove|New|Add|Import|Export|Restore|Restart|Stop|Clear)-"
+                          r"(?:Certificate|PfxCertificate|ItemProperty|CARoleService|CATemplate|Service|EventLog)\b",
+                          pki_snapshot, re.M), "PKI snapshot must not change system state or export keys")
     auth_evidence = read("authentication/scripts/Get-AuthenticationEvidence.ps1")
     require(all(item in auth_evidence for item in ("Get-WinEvent", "MaxPerId", "NoEvents",
             "QueryFailed", "PossiblyTruncated", "ValidateSet('Local','Resource','Authority')")),

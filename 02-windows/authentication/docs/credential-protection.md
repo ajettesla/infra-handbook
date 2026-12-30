@@ -114,7 +114,7 @@ Get-WinEvent -ListLog '*SmartCard*','*CAPI2*' -ErrorAction SilentlyContinue |
     Select LogName,IsEnabled,RecordCount
 ```
 
-Run as actual account when inspecting user store. certmgr.msc (current user), certlm.msc (local machine) help inspect public certificates without exporting private keys. `certutil -scinfo` can inspect attached cards but may prompt/require middleware; do not enter PIN into script or share output. [12 AD CS](../../certificates/docs/certificates-complete.md) teaches enrollment and certificate fields. For a configured isolated smart card lab only, sign in with authorized test card and verify Kerberos TGT, 4768 certificate/pre-auth fields when present, actual access and sign-out. Avoid enabling "require smart card" on the only admin account.
+Run as actual account when inspecting user store. certmgr.msc (current user), certlm.msc (local machine) help inspect public certificates without exporting private keys. `certutil -scinfo` can inspect attached cards but may prompt/require middleware; do not enter PIN into script or share output. [12.01 certificate fields and stores](../../certificates/docs/crypto-trust-stores.md), [12.03 enrollment](../../certificates/docs/templates-enrollment.md) and [12.05 smart card mapping](../../certificates/docs/certificate-service-bindings.md#5-smart-cards-pkinit-and-ad-identity-mapping) explain the PKI stages. For a configured isolated smart card lab only, sign in with authorized test card and verify Kerberos TGT, 4768 certificate/pre-auth fields when present, actual access and sign-out. Avoid enabling "require smart card" on the only admin account.
 
 ## 5. Windows Hello for Business (on-premises)
 

@@ -59,7 +59,15 @@ nav:
   - 11.05 Credential protection: authentication/docs/credential-protection.md
   - 11.06 Authentication auditing and investigation: authentication/docs/authentication-evidence.md
 - 12 Active Directory Certificate Services:
-  - Active Directory Certificate Services: certificates/docs/certificates-complete.md
+  - 12.00 PKI foundation and lab map: certificates/docs/certificates-complete.md
+  - 12.01 Cryptography, X.509 and stores: certificates/docs/crypto-trust-stores.md
+  - 12.02 CA architecture and deployment: certificates/docs/ca-architecture-deployment.md
+  - 12.03 Templates and enrollment: certificates/docs/templates-enrollment.md
+  - 12.04 Publication and revocation: certificates/docs/publication-revocation.md
+  - 12.05 Certificate-consuming services: certificates/docs/certificate-service-bindings.md
+  - 12.06 Terminal command reference: certificates/docs/certificate-command-reference.md
+  - 12.07 Audit and security: certificates/docs/certificate-audit-security.md
+  - 12.08 Operations and recovery: certificates/docs/pki-operations-recovery.md
 - 13 Active Directory Federation Services:
   - AD FS and application sign-in: ad-fs/docs/ad-fs-complete.md
 - 14 Remote management:
