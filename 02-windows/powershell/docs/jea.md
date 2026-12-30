@@ -90,7 +90,7 @@ If WinRM is not configured, Enable-PSRemoting -Force only on this approved lab m
 | Separate unauthorized test user | Negative test; cannot connect |
 | SYSTEM / admin evidence owner | Protect transcript/config and audit, not shared operator write access |
 
-Map each row to actual AD identities from [Chapter 04](../../accounts/docs/accounts-complete.md) and [Chapter 10](../../active-directory/docs/active-directory-complete.md) before continuing. Check current WinRM and host profile/listeners using [Chapter 14](../../remote-management/docs/remote-management.md). A role group can be valid but inaccessible due to endpoint ACL; a user can belong to more than one allowed group, which may broaden the union of visible commands. Do not grant membership in broad local groups simply to bypass negative tests.
+Map each row to actual AD identities from [Chapter 04](../../accounts/docs/accounts-complete.md) and [Chapter 10](../../active-directory/docs/active-directory-complete.md) before continuing. Check current WinRM and host profile/listeners using [14.03 WinRM](../../remote-management/docs/winrm-wsman.md) and apply the named endpoint in [14.07 delegated automation](../../remote-management/docs/delegated-automation.md). A role group can be valid but inaccessible due to endpoint ACL; a user can belong to more than one allowed group, which may broaden the union of visible commands. Do not grant membership in broad local groups simply to bypass negative tests.
 
 ```powershell
 Get-PSSessionConfiguration | Select-Object Name,Permission

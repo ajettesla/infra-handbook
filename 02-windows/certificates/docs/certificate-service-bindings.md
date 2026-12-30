@@ -203,6 +203,8 @@ AD FS service TLS certificate authenticates HTTPS; token signing cert verifies i
 
 **Checkpoint:** for every service show which machine stores the private key, how it selects the cert, what peer validates and how the later application log proves use. None of the checks alone demonstrates all four.
 
+For complete listener configuration and authorization after issuing certificates, see [14.03 WinRM HTTPS](../../remote-management/docs/winrm-wsman.md) and [14.05 RDP TLS](../../remote-management/docs/rdp-rds.md).
+
 ## References
 
 - [IIS SSL setup](https://learn.microsoft.com/en-us/iis/manage/configuring-security/how-to-set-up-ssl-on-iis)

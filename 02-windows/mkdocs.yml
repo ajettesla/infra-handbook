@@ -79,7 +79,15 @@ nav:
   - 13.07 Federation auditing and security: ad-fs/docs/federation-audit-security.md
   - 13.08 Operations and recovery: ad-fs/docs/federation-operations-recovery.md
 - 14 Remote management:
-  - WMI, WinRM, RDP and SSH: remote-management/docs/remote-management.md
+  - 14.00 Remote management foundation: remote-management/docs/remote-management.md
+  - 14.01 RPC, DCOM, SMB and MMC: remote-management/docs/rpc-dcom-smb.md
+  - 14.02 WMI, CIM and WQL: remote-management/docs/wmi-cim-wql.md
+  - 14.03 WinRM and WS-Management: remote-management/docs/winrm-wsman.md
+  - 14.04 PowerShell remoting: remote-management/docs/powershell-remoting.md
+  - 14.05 RDP and RDS: remote-management/docs/rdp-rds.md
+  - 14.06 Windows OpenSSH: remote-management/docs/windows-openssh.md
+  - 14.07 Delegated automation: remote-management/docs/delegated-automation.md
+  - 14.08 Remote management auditing: remote-management/docs/remote-management-audit.md
 - 15 Windows Server roles:
   - Role overview: server-roles/docs/server-roles-complete.md
   - Role operations: server-roles/docs/roles-operations.md

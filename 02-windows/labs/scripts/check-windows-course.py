@@ -196,6 +196,21 @@ def check_books():
                                              "ValidateSet('Federation','Proxy')")), "AD FS snapshot needs bounded results")
     require(not re.search(r"^\s*(?:Set|Add|Remove|Install|Export|Restart|Stop|Clear)-(?:Adfs|WebApplicationProxy|PfxCertificate|Service|EventLog)",
                           adfs_snapshot, re.M), "AD FS snapshot must remain read-only")
+    require({p.name for p in (ROOT / "remote-management/docs").glob("*.md")} ==
+            {"remote-management.md", "rpc-dcom-smb.md", "wmi-cim-wql.md", "winrm-wsman.md",
+             "powershell-remoting.md", "rdp-rds.md", "windows-openssh.md",
+             "delegated-automation.md", "remote-management-audit.md"},
+            "Expected nine remote management lessons")
+    remote_audit = read("remote-management/docs/remote-management-audit.md")
+    require(all(x in remote_audit for x in ("4624", "4825", "5145", "5157", "5858", "1149",
+                                            "4104", "OpenSSH/Operational")), "Remote audit map incomplete")
+    remote_snapshot = read("remote-management/scripts/Get-RemoteManagementSnapshot.ps1")
+    require(all(x in remote_snapshot for x in ("MaxRows", "NoEvents", "QueryFailed",
+                                              "PossiblyTruncated", "ChannelDisabled", "IncludeWfp")),
+            "Remote management snapshot must distinguish bounded query states")
+    require(not re.search(r"^\s*(?:Set|Add|Remove|Install|Export|Restart|Stop|Clear|Enable|Disable)-"
+                          r"(?:NetFirewall|ItemProperty|Service|EventLog|PSRemoting|PSSession|WindowsCapability)",
+                          remote_snapshot, re.M), "Remote management snapshot must remain read-only")
     auth_evidence = read("authentication/scripts/Get-AuthenticationEvidence.ps1")
     require(all(item in auth_evidence for item in ("Get-WinEvent", "MaxPerId", "NoEvents",
             "QueryFailed", "PossiblyTruncated", "ValidateSet('Local','Resource','Authority')")),
