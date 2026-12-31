@@ -229,3 +229,5 @@ If RC4 is expected due to compatibility, record dependency/remediation; it is no
 **References:** [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) · [4625](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) · [4648](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4648) · [4768](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4768) · [4769](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4769) · [4776](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4776) · [Advanced audit policy](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration)
 
 [← 11.05 Credential protection](credential-protection.md) · [12 AD CS →](../../certificates/docs/certificates-complete.md)
+
+For provider XML, actor/target fields, logon types and status interpretation, see [17.07 Event fields and correlation](../../logging/docs/event-field-correlation.md).

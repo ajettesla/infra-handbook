@@ -69,7 +69,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [14 Remote management](../../remote-management/docs/remote-management.md) | WMI architecture, namespace/classes/providers/repository, WQL and CIM sessions, DCOM vs WS-Man, WinRM listeners/auth/TLS and endpoints, RDP NLA/security/connection lifecycle, SSH config, remote evidence; defensive investigation of unexpected WMI subscriptions. | [03 PowerShell](../../powershell/docs/powershell-complete.md) · [04 Accounts](../../accounts/docs/accounts-complete.md) · [09 Networking](../../networking/docs/networking.md) | Nine linked lessons; live validation pending |
 | [15 Server roles](../../server-roles/docs/server-roles-complete.md) | Server Manager role and feature dependencies, DNS/DHCP/NPS/RRAS services, IIS HTTP.sys/request queues/app pool identities/configuration, Hyper-V switches/disks/VM lifecycle, clustering quorum/witness/resources/failover; command families by owner. | [Roles operations](../../server-roles/docs/roles-operations.md) · [IIS](../../server-roles/docs/iis-implementation.md) · [Hyper-V](../../server-roles/docs/hyper-v.md) · [Clustering](../../server-roles/docs/failover-clustering.md) · [Numbered role projects](../../15-server-roles/README.md) | Thirteen linked lessons; live validation pending |
 | [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Teach each built-in utility individually, not as a catalog: netsh contexts, Resource Monitor tabs and TCP views, Task Manager, PerfMon counter types/instances/data collector sets (logman), Procmon filters, Process Explorer handles, Autoruns categories, pktmon and ETW. | [Netsh](../../tools/docs/netsh.md) · [Sysinternals](../../tools/docs/sysinternals.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) | Fourteen linked lessons; live validation pending |
-| [17 Logging](../../logging/docs/logging.md) | Trace provider registration/manifests to channel/Event Log service/EVTX and ETW separately, event schema XML/rendered message, bookmarks, `wevtutil` and Get-WinEvent queries/XPath, auditpol and SACLs, retention/archive settings, missing-event troubleshooting with reproducible labs. | [Log lifecycle](../../logging/docs/log-lifecycle.md) · [Audit policy reference](../../logging/docs/audit-policy-reference.md) · [18 Collection](../../collection/docs/collection-complete.md) | Audit taxonomy mapped; broader depth pass queued; live test pending |
+| [17 Logging](../../logging/docs/logging.md) | Trace provider registration/manifests to channel/Event Log service/EVTX and ETW separately, event schema XML/rendered message, bookmarks, `wevtutil` and Get-WinEvent queries/XPath, auditpol and SACLs, retention/archive settings, missing-event troubleshooting with reproducible labs. | [Log lifecycle](../../logging/docs/log-lifecycle.md) · [Audit policy reference](../../logging/docs/audit-policy-reference.md) · [18 Collection](../../collection/docs/collection-complete.md) | Eleven linked lessons; depth pass written; live validation pending |
 | [18 Collection](../../collection/docs/collection-complete.md) | WEF subscriptions source/collector initiation, WinRM and authentication/permissions, XML filters and delivery modes, bookmarks, collector sizing, buffering/rotation, restart/offline behavior, Sysmon configuration/event generation, structured pipeline vs transport and timestamps, SIEM arrival validation. | [17 Logging](../../logging/docs/logging.md) · [09 Networking](../../networking/docs/networking.md) | Queued |
 | [19 Security](../../security/docs/security-complete.md) | Policy stores and effective controls, firewall/WFP, Defender Antivirus and ASR, AppLocker/WDAC, Credential Guard/LSA protection, BitLocker key/recovery, LAPS, secure administrative access and policy verification; demonstrate authorized benign test evidence, avoid protective-control weakening. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 GPO](../../active-directory/docs/group-policy.md) · [12 PKI](../../certificates/docs/certificates-complete.md) | Queued |
 | [20 Detections](../../detections/docs/detections-complete.md) | Event provenance and preconditions by technique, field-level XML interpretation, correlation keys, parent/child process and network context, false positives, baseline and detection tests, rules independent of SIEM vendor, missing telemetry and rule validation. | [17 Logging](../../logging/docs/logging.md) · [18 Collection](../../collection/docs/collection-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 01–16 have received their writing-depth passes (below); 17 Windows logging and auditing is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 01–17 have received their writing-depth passes (below); 18 Log collection is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -345,6 +345,23 @@ The main role book was consolidated; eight new focused lessons, three expanded i
 
 The [numbered guide](../../16-tools/README.md) includes ten focused new lessons linked to the earlier four. The read-only snapshot, packet and performance examples are bounded; crash dumps require explicit authorization. All live Windows tests remain pending.
 
+## Chapter 17: logging and auditing depth expansion
+
+The existing eight-part book, 60-subcategory / 425-row audit reference and lifecycle guide remain the core. Read the [numbered Chapter 17 guide](../../17-logging/README.md) in sequence.
+
+| Lesson | Added depth |
+|---|---|
+| [17.03 Event Log architecture: providers, ETW, channels and EVTX](../../logging/docs/event-log-architecture.md) | Producer APIs, provider metadata, channel types, EVTX and ETL boundaries, private test source. |
+| [17.04 Event Viewer, wevtutil, PowerShell and XPath](../../logging/docs/event-query-tools.md) | Native command families, structured XML, named field queries, subscriptions and bookmarks. |
+| [17.05 Effective audit policy, GPO, per-user settings and rollback](../../logging/docs/audit-policy-implementation.md) | Effective and authored policy, S/F conditions, GPO precedence, scoped test and exact restoration. |
+| [17.06 Object access auditing, SACLs, access masks and handles](../../logging/docs/object-access-auditing.md) | DACL versus SACL, access masks and rights, NTFS and Registry tests, AD and SMB evidence. |
+| [17.07 Event fields, logon types, status codes and correlation](../../logging/docs/event-field-correlation.md) | Actor versus target, record identity, logon types, NTSTATUS, process and account joins. |
+| [17.08 All 60 audit subcategories: practical generation and observation](../../logging/docs/audit-generation-labs.md) | Every listed subcategory has a safe exercise or conditional observation with host and selected IDs; the full catalogue remains authoritative. |
+| [17.09 Channel retention, rollover, exports and capacity planning](../../logging/docs/channel-retention-lab.md) | Bounded private-channel overwrite experiment, export hashes, capacity and backlog estimates. |
+| [17.10 Missing-event investigation and read-only automation](../../logging/docs/logging-investigation.md) | Source-to-parser diagnosis, precise status and bounded metadata/audit-policy snapshot script. |
+
+All Windows examples remain draft/live-validation pending. The static checks protect navigation and existing catalogue coverage; they do not establish that every event is generated on every Windows build.
+
 ## 12. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
@@ -364,7 +381,8 @@ The [numbered guide](../../16-tools/README.md) includes ten focused new lessons 
 - **14 — Remote management:** nine linked lessons; RPC, WMI/CIM, WinRM, sessions, RDP, SSH, JEA, audit and local snapshot; live Windows validation pending.
 - **15 — Windows Server roles:** thirteen linked lessons, implementation and role audit snapshot; live Windows validation pending.
 - **16 — Diagnostic tools:** fourteen linked lessons; native CLI, resource and network evidence, ETW, Sysinternals, debugger and local snapshot; live validation pending.
-- **17 — Windows logging and auditing:** next in reading order; preserve the existing audit catalogue and deepen remaining areas.
+- **17 — Windows logging and auditing:** eleven linked lessons; architecture, queries, policy, SACL, field analysis, full audit exercise map, retention and missing-event snapshot; live validation pending.
+- **18 — Log collection:** next in reading order.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

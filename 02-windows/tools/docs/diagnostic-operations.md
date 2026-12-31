@@ -92,3 +92,5 @@ Generate a harmless approved marker (e.g. lab process launch, expected file read
 | EVTX | persisted channel, provider/ID/record ID, overwrite/collection state |
 
 For any approved output hash with Get-FileHash -Algorithm SHA256, record exact source host and UTC times, protect access and preserve original. Hash proves integrity relative to known digest, not authenticity alone. Stop only your diagnostic sessions, remove only lab-created configuration, restore previous settings and verify normal operation. Never silently modify production to "fix" a measurement. The acceptance test is one reproducible symptom, at least two corroborating sources, explicit limitations, and verified rollback. Move to [Chapter 17](../../logging/docs/logging.md) for persistent auditing.
+
+For source-channel diagnosis, see [17.10 Missing-event investigation](../../logging/docs/logging-investigation.md).

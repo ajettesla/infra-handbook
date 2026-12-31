@@ -2,7 +2,7 @@
 
 **Chapter 17 · Further study 17.01 — Windows logging and auditing**
 
-[Main lesson](logging.md) · [Course map](../../overview/docs/overview-complete.md#reading-order)
+[Main lesson](logging.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next → 17.02 Audit policy](audit-policy-reference.md) · [17.09 Channel retention lab](channel-retention-lab.md)
 
 > Draft; Windows Server 2022/2025 and Windows 11; use a disposable VM, approved restricted storage and console access. Live lab test pending. This extends [Part 4 of the logging book](logging.md#41-size-a-channel-and-choose-how-it-fills).
 

@@ -1,6 +1,6 @@
 # 17.02 Windows advanced audit policy — category, subcategory and event reference
 
-[← 17 Windows logging book](logging.md) · [17.01 Log lifecycle](log-lifecycle.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [18 Collect the records →](../../collection/docs/collection-complete.md)
+[← 17 Windows logging book](logging.md) · [17.01 Log lifecycle](log-lifecycle.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next → 17.03 Event Log architecture](event-log-architecture.md) · [17.08 Practical audit exercises](audit-generation-labs.md) · [18 Collect the records →](../../collection/docs/collection-complete.md)
 
 **Scope:** Windows 11 and Windows Server 2022/2025, on-premises. English names follow the learner's supplied `auditpol /list /subcategory:*` output. Source-checked reference; live validation pending on each supported build and role. Includes legacy event definitions so that an investigator can distinguish them from reproducible modern events.
 

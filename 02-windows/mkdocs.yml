@@ -121,6 +121,14 @@ nav:
   - Windows logging book: logging/docs/logging.md
   - Log lifecycle, rotation and automation: logging/docs/log-lifecycle.md
   - Advanced audit policy categories and event IDs: logging/docs/audit-policy-reference.md
+  - "17.03 Event Log architecture: providers, ETW, channels and EVTX": logging/docs/event-log-architecture.md
+  - "17.04 Event Viewer, wevtutil, PowerShell and XPath": logging/docs/event-query-tools.md
+  - "17.05 Effective audit policy, GPO, per-user settings and rollback": logging/docs/audit-policy-implementation.md
+  - "17.06 Object access auditing, SACLs, access masks and handles": logging/docs/object-access-auditing.md
+  - "17.07 Event fields, logon types, status codes and correlation": logging/docs/event-field-correlation.md
+  - "17.08 All 60 audit subcategories: practical generation and observation": logging/docs/audit-generation-labs.md
+  - "17.09 Channel retention, rollover, exports and capacity planning": logging/docs/channel-retention-lab.md
+  - "17.10 Missing-event investigation and read-only automation": logging/docs/logging-investigation.md
 - 18 Log collection:
   - Collection: collection/docs/collection-complete.md
 - 19 Host and domain protection:

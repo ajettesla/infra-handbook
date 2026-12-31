@@ -19,7 +19,13 @@ def require(passed, message):
 
 def check():
     nav = yaml.safe_load((ROOT.parent / 'mkdocs.yml').read_text(encoding='utf-8'))['nav']
-    require(set(DOCS.glob('*.md')) == {BOOK, DOCS / 'log-lifecycle.md', DOCS / 'audit-policy-reference.md'}, 'Unexpected logging reference set')
+    extra = {'event-log-architecture.md', 'event-query-tools.md',
+             'audit-policy-implementation.md', 'object-access-auditing.md',
+             'event-field-correlation.md', 'audit-generation-labs.md',
+             'channel-retention-lab.md', 'logging-investigation.md'}
+    require({p.name for p in DOCS.glob('*.md')} ==
+            {BOOK.name, 'log-lifecycle.md', 'audit-policy-reference.md'} | extra,
+            'Unexpected logging reference set')
     logging_nav = next(item['17 Windows logging and auditing'] for item in nav if '17 Windows logging and auditing' in item)
     require({'Windows logging book': 'logging/docs/logging.md'} in logging_nav, 'Book missing from menu')
     require({'Log lifecycle, rotation and automation': 'logging/docs/log-lifecycle.md'} in logging_nav, 'Lifecycle missing from menu')
@@ -55,6 +61,29 @@ def check():
     require(mapped == {(r['Subcategory'], r['Provider'], r['EventID'], r['AuditKeyword'],
                         r['Status'], r['Meaning']) for r in audit_rows if r['EventID']},
             'Audit Markdown/CSV event mapping mismatch')
+    matrix = (DOCS / 'audit-generation-labs.md').read_text(encoding='utf-8')
+    exercise_rows = dict(re.findall(r'^\| ([^|]+?) \| ([0-9, ]+|—) \| [^|]+ \| [^|]+ \|$', matrix, re.M))
+    require(set(exercise_rows) == {r['Subcategory'] for r in audit_rows},
+            'Every audit subcategory must have an exercise or observation')
+    for subcategory, event_ids in exercise_rows.items():
+        allowed = {r['EventID'] for r in audit_rows if r['Subcategory'] == subcategory}
+        selected = {i.strip() for i in event_ids.split(',')} if event_ids != '—' else {''}
+        require(selected <= allowed, f'Exercise uses unmapped ID: {subcategory}')
+    for path in DOCS.glob('*.md'):
+        if path == BOOK:
+            continue
+        lesson = path.read_text(encoding='utf-8')
+        require(lesson.count(chr(96)*3) % 2 == 0, f'Unclosed example: {path.name}')
+        for block in re.findall(r'^```xml\n(.*?)^```', lesson, re.S | re.M):
+            ElementTree.fromstring(block)
+    snapshot = (ROOT / 'scripts/Get-LoggingEvidenceSnapshot.ps1').read_text(encoding='utf-8')
+    require(all(x in snapshot for x in ('MaxRows', 'NoEvents', 'QueryFailed', 'Truncated',
+            'ChannelDisabled', 'NotPresent', 'Get-WinEvent', 'IncludeAuditPolicy')),
+            'Snapshot needs bounded samples and explicit statuses')
+    require(not re.search(r'^\s*(?:Set|Add|Remove|Install|Restart|Stop|Clear|Enable|Disable|Export)-'
+                          r'(?:WinEvent|EventLog|Item|Service|ItemProperty)|^\s*auditpol\.exe\s+/(?:set|clear|restore|remove)',
+                          snapshot, re.M | re.I), 'Snapshot must remain read-only')
+    print('PASS eleven logging lessons, 60 exercises and read-only snapshot guards')
     require(len(re.findall(r'^### (?:[2-9]|10)\.\d+ ', catalogue, re.M)) == sum(counts.values()),
             'Missing audit subcategory heading')
     print(f'PASS {sum(counts.values())} audit subcategories, {len(audit_rows)} catalogue rows')

@@ -8,6 +8,8 @@ For hands-on command practice, see [Chapter 03 — terminal Event Log and text-l
 
 **Further study:** [17.01 Log lifecycle, rotation and automation](log-lifecycle.md) · [17.02 Advanced audit policy reference](audit-policy-reference.md) — every category and subcategory, event mappings, host and conditions. See the course map for prerequisites; complete the main path first if these labs require later chapters.
 
+**Implementation lessons:** [17.03 Architecture](event-log-architecture.md) · [17.04 Native queries](event-query-tools.md) · [17.05 Effective audit policy](audit-policy-implementation.md) · [17.06 Object access](object-access-auditing.md) · [17.07 Event fields and correlation](event-field-correlation.md) · [17.08 All audit subcategory exercises](audit-generation-labs.md) · [17.09 Retention lab](channel-retention-lab.md) · [17.10 Missing-event investigation](logging-investigation.md).
+
 You click **Print**. Nothing comes out. At 10:15 Windows says a printing service started. Did your document print?
 
 A **log** [a history of recorded activity] can answer part of that question. **Logging** means choosing which details to record and keeping them for later.
@@ -203,7 +205,7 @@ sequenceDiagram
 
 **Turn on:** Nothing new. This uses existing, already-enabled channels.
 
-**Test:** Generate one known System event using `eventcreate.exe`, then read it back with PowerShell.
+**Test:** Generate one known Application event using `eventcreate.exe`, then read it back with PowerShell.
 
 **Find:**
 
@@ -211,23 +213,24 @@ sequenceDiagram
 # Generate a known Application event
 $marker = "LAB-EVENT-" + [guid]::NewGuid().ToString("N")
 eventcreate /L APPLICATION /T INFORMATION /ID 901 /D "$marker"
+if ($LASTEXITCODE -ne 0) { throw "eventcreate failed" }
 
 # Read it back from the local channel
 Get-WinEvent -FilterHashtable @{
     LogName = 'Application'
     Id      = 901
     StartTime = (Get-Date).AddMinutes(-5)
-} | Where-Object { $_.Message -contains $marker } |
+} | Where-Object { $_.ToXml().Contains($marker) } |
     Select-Object TimeCreated, ProviderName, Id, RecordId, MachineName, Message
 ```
 
-**What you should see:** A single record with your marker text, timestamp, provider name `Application`, Event ID `901`, and a Record ID unique to this computer's Application log history.
+**What you should see:** A single record with your marker text, timestamp, the reported ProviderName, Event ID `901`, and a Record ID for that retained Application channel record. Inspect the actual provider; do not assume it is named Application.
 
 **Proves:** Windows recorded an application event, and you can read it back by provider, event ID, and message content.
 
 **Does not prove:** Security audit policy works, all providers are enabled, or forwarding to a collector works.
 
-**Undo:** No configuration change was made. The test record will age out of the Application log according to retention settings. Do not clear the Application log to remove the test record.
+**Undo:** No audit policy or channel setting was changed; eventcreate may register its source if not already registered. The synthetic record will age out according to the log retention settings. Do not clear the Application log to remove the test record.
 
 ---
 

@@ -239,3 +239,5 @@ Replication is not disaster recovery. For object recovery distinguish reanimatio
 **References:** [5136 event](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) · [4662 event](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4662) · [AD/LDS logging](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-ad-and-lds-event-logging) · [LDAP signing](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-signing) · [Channel binding](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/ldap-channel-binding)
 
 [← 10.03 Replication and topology](replication-topology.md) · [10.05 Group Policy →](group-policy.md)
+
+For the complete audit policy catalogue and scoped SACL implementation, see [17.02 Audit policy reference](../../logging/docs/audit-policy-reference.md) and [17.06 Object access auditing](../../logging/docs/object-access-auditing.md).
