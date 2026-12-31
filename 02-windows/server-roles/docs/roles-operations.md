@@ -1,175 +1,144 @@
-# Windows Server roles — application, infrastructure and availability operations
+# Role operations: discover, install, configure, verify and remove
 
 **Chapter 15 · Further study 15.01 — Windows Server roles**
 
 [Main lesson](server-roles-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [Next further study →](iis-implementation.md)
 
-> Draft; Windows Server 2022/2025 on isolated VMs. These are separate role labs, not instructions to install every role together. Live Windows lab pending. Existing domain lab lab.example, DC01, FS01, CA01, ADFS01, APP01. Use additional role VMs and distinct addresses when required. Read [server roles overview](server-roles-complete.md).
+> Draft · Server 2022/2025 member VM · elevated Windows PowerShell 5.1 · console access. Check installed versions, permissions and build-specific help before changes.
 
 ## 1. Server Manager, role dependencies and remote tools
 
-Windows Server has roles (workloads), role services (subcomponents) and features (supporting capabilities). Server Manager and Install-WindowsFeature manage Server capabilities; Windows client optional features and RSAT use separate DISM/Capability mechanisms. Install only required role, review dependencies and reboot state. Avoid co-hosting sensitive roles with unrelated workloads.
+Role metadata lists dependencies and installation state. Windows component servicing installs the payload [actual binaries and related files] and registers services and providers. Configuration (site, policy, certificate, database) is a separate operation. Installing RSAT gives a management client, not necessarily the managed role or authority to change it.
 
-```powershell
-Get-WindowsFeature | Where-Object Installed
-Get-WindowsFeature Web-Server,NPAS,ADLDS,Hyper-V,Failover-Clustering,Print-Services,UpdateServices,WDS,ADRMS
-Get-Help Install-WindowsFeature -Full
+```mermaid
+flowchart LR
+    A["Server Manager / Install-WindowsFeature"] --> B["Role metadata and dependency plan"]
+    B --> C["Component-Based Servicing"]
+    C --> D["Feature payload and service registration"]
+    D --> E["Role-specific management"]
+    E --> F["Listener, policy, data"]
+    F --> G["Client request and evidence"]
 ```
 
-Feature availability varies by build/edition; check current role docs and Server Core compatibility. Server Manager > Add Roles and Features > Role-based installation > correct local/remote server > required role services > confirmation. PowerShell equivalent Install-WindowsFeature -Name exact-feature -IncludeManagementTools only on designated lab VM; check result Success/RestartNeeded and role-specific configuration. Installation does not start all workloads or secure them. To undo, remove only the lab role after data/backup/dependency review and confirm no needed service exists.
+```powershell
+Import-Module ServerManager
+Get-WindowsFeature | Select-Object DisplayName,Name,InstallState,FeatureType
+Get-WindowsFeature | Where-Object Installed
+Get-WindowsFeature | Where-Object {$_.InstallState -eq 'Removed'}
+Get-WindowsFeature Web-Server,NPAS,RemoteAccess,Print-Services,UpdateServices,WDS,Hyper-V,Failover-Clustering,NLB
+Get-Help Install-WindowsFeature -Full
+Get-Command -Module ServerManager
+```
+
+Name is the stable command identifier, DisplayName is the human-readable label, InstallState distinguishes installed, available and removed payload. Inspect children and dependencies with the GUI confirmation page; Get-WindowsFeature output is a tree, not a service inventory. Server Core supports many roles but not every graphical tool or application. Check edition and role documentation.
+
+| Mechanism | Intended scope |
+|---|---|
+| Get/Install/Uninstall-WindowsFeature | Server roles, role services and features |
+| Get/Enable/Disable-WindowsOptionalFeature; DISM | Current/offline OS component capabilities |
+| Get/Add/Remove-WindowsCapability | Features on Demand such as supported client RSAT packages |
+| Get-Service, sc.exe | Service registration and current service state |
+| Get-Module, Get-Command | PowerShell tooling available in the session |
+
+```powershell
+Get-WindowsOptionalFeature -Online | Select-Object FeatureName,State
+DISM.exe /Online /Get-Features /Format:Table
+Get-WindowsCapability -Online | Where-Object Name -like 'Rsat*'
+Get-Service | Sort-Object Status,Name
+```
+
+For local administration start Server Manager → Manage → Add Roles and Features → Role-based or feature-based installation → select correct server → choose role and explicitly required role services → review confirmation/dependencies. The RDS deployment workflow is different (15.10). For remote selection use a trusted managed server, verified WinRM access and delegated authority. Do not expose administration to the internet.
+
+### 1.1 Controlled role installation
+
+Example on an otherwise unused APP01; choose a unique lab VM with no site dependencies. Capture installed feature names and services first. The real command is conditional on your approved changes.
+
+```powershell
+$before = @(Get-WindowsFeature | Where-Object Installed | Select-Object -ExpandProperty Name)
+Get-WindowsFeature -Name Web-Server,Web-Static-Content,Web-Http-Logging
+Install-WindowsFeature -Name Web-Server,Web-Static-Content,Web-Http-Logging -IncludeManagementTools -WhatIf
+# If approved on the designated VM:
+$result = Install-WindowsFeature -Name Web-Server,Web-Static-Content,Web-Http-Logging -IncludeManagementTools
+$result | Format-List Success,RestartNeeded,ExitCode,FeatureResult
+$after = @(Get-WindowsFeature | Where-Object Installed | Select-Object -ExpandProperty Name)
+Compare-Object $before $after
+Get-Service WAS,W3SVC
+```
+
+WhatIf previews actions, not a full dependency, license or compatibility test. If RestartNeeded indicates a reboot, schedule it with console access; do not use -Restart casually. If source files are missing, match the exact Windows Server release/build, language and edition. Inspect a mounted installation image before using its index:
+
+```powershell
+Get-WindowsImage -ImagePath D:\sources\install.wim
+# Example only: replace index 4 with the actual matching image.
+# Install-WindowsFeature -Name Web-Server -Source 'WIM:D:\sources\install.wim:4'
+```
+
+If an installation fails inspect the result and servicing logs before retrying. Avoid downloading random DLLs or manually modifying WinSxS. See [packaging and servicing](../../basics/docs/windows-packaging-servicing.md).
+
+### 1.2 Configuration, backup and removal
+
+Before uninstalling, identify application data, certificates/private keys, bindings, firewall rules, service accounts, role-dependent features and remote users. Use the role-specific backup tool, validate recovery, take the workload offline and remove only intended components. A general VM checkpoint is not a supported backup for every role.
+
+```powershell
+Uninstall-WindowsFeature -Name Web-Server -WhatIf
+# Execute without -WhatIf only after the dedicated lab site is removed
+# and the server has no other IIS dependencies.
+```
+
+Removing a role may remove dependent functionality; -Remove additionally discards feature payload. Do not use -Remove in normal rollback. Record the exact feature selection before and after. The install command does not automatically restore role configuration.
 
 ## 2. IIS — web request, application process and authentication
 
-**Web request, process identity and separate evidence.**
-
-```mermaid
-flowchart TD
-    A["HTTP client"] --> B["DNS, TCP and TLS"]
-    B --> C["HTTP.sys listener and site binding"]
-    C --> Q["Request queue for application pool"]
-    W["WAS manages worker lifetime"] -.-> P["w3wp process"]
-    Q --> P
-    P --> T["Authentication module and security context"]
-    T --> R["Application, file or database authorization"]
-    R --> H["HTTP response"]
-    P --> L["W3C and provider/application logs"]
-```
-
-IIS uses Windows Process Activation Service (WAS) and World Wide Web Publishing Service (W3SVC). Sites map host name/IP/port/protocol bindings to applications and virtual directories; app pool provides process isolation and identity. Configuration hierarchy includes server applicationHost.config under %windir%\System32\inetsrv\config and web.config in eligible content/config directories. Delegation determines which settings can be overridden. An app pool virtual identity IIS AppPool\PoolName can be ACLed locally; network identity often computer account for application pool identity. Windows authentication uses Negotiate/Kerberos/NTLM as configured, Anonymous may use IUSR or app pool identity depending on setting, Basic sends credentials protected only with TLS and approved policy, certificate and app-level auth are separate. Do not enable all auth providers.
+[15.02 IIS](iis-implementation.md) explains HTTP.sys, application pools, configuration, requests, logs and authentication.
 
 ### Dedicated static-site lab
 
-On APP01 (member server, no existing site conflict), Server Manager > Add Roles > Web Server (IIS) > selected static content, HTTP logging, management tools. In PowerShell, inspect feature before optionally installing Web-Server -IncludeManagementTools. Use IIS Manager > Application Pools > Add Application Pool with unique name, no managed code for static content; Sites > Add Website unique site name and new private content folder, non-conflicting TCP port (e.g. 8081), bind loopback for local test. Create simple index.html without sensitive content; grant read to intended app pool identity, maintain admin/system access. No external firewall opening required for loopback. Review authentication (Anonymous for this isolated static sample only), start site, open localhost using binding. Then check access log, worker process and HTTP response. Remove only created site/pool/content and no default sites. For remote domain example follow approved TLS certificate and scoped firewall plan; don't use HTTP basic auth.
-
-```powershell
-Import-Module WebAdministration
-Get-Website | Select Name,State,PhysicalPath,Bindings
-Get-WebAppPoolState -Name 'DefaultAppPool' # if present
-Get-WebBinding
-Get-Service W3SVC,WAS
-Get-Process w3wp -ErrorAction SilentlyContinue
-& "$env:windir\System32\inetsrv\appcmd.exe" list wp
-```
-
-Inspect selected site > Logging: W3C format, fields, rollover time/size and actual directory. W3C sc-status, sc-substatus, sc-win32-status and time-taken answer different layers. HTTP.sys errors may appear in HTTPERR logs, before IIS application handling; Failed Request Tracing (FREB) requires installed role service/config and can contain sensitive data. Test expected 200, known nonexistent path 404, and separate allowed Windows auth experiment on designated app. 401 is authentication challenge/failure, 403 access denied by policy, 500 server/application failure; inspect substatus rather than assuming exact cause. Do not overwrite another site's binding or certificate. See [AD FS](../../ad-fs/docs/ad-fs-complete.md) for federation and [log lifecycle](../../logging/docs/log-lifecycle.md) for W3C rotation.
+Use the isolated site exercise in [15.02 IIS](iis-implementation.md#3-create-isolated-site-and-application-pool) rather than creating duplicate bindings.
 
 ## 3. NPS / RADIUS — network access decisions
 
-**Network access decision through a RADIUS policy server.**
-
-```mermaid
-sequenceDiagram
-    participant C as Network supplicant
-    participant N as Network access device
-    participant P as NPS RADIUS server
-    participant D as AD DS or configured identity source
-    C->>N: Request network authentication
-    N->>P: RADIUS Access-Request
-    P->>D: Validate identity and group as applicable
-    D-->>P: Result
-    P->>P: Evaluate connection and network policy
-    alt Authorized
-        P-->>N: Access-Accept with applicable attributes
-        N-->>C: Permit configured network access
-    else Not authorized
-        P-->>N: Access-Reject
-        N-->>C: Deny access
-    end
-    N->>P: Accounting records if configured
-```
-
-802.1X client/supplicant connects to authenticator (switch, access point or VPN server). Authenticator sends RADIUS Access-Request to NPS acting as authentication/authorization/accounting server. NPS checks configured RADIUS client/shared secret, connection request policy, network policy (order, conditions, constraints, auth methods), AD group/user state and possibly certificates/EAP. Access-Accept/Reject/Challenge is returned to the authenticator, which enforces access; accounting records describe usage separately. Common ports UDP 1812 auth and 1813 accounting, old 1645/1646 only if agreed. Do not expose RADIUS broadly or send real shared secrets in command lines.
-
 ### Lab preparation
 
-Use separate NPS member and compatible authorized lab authenticator (not a production switch/AP). Install NPAS only there and open nps.msc. Register NPS in AD only as required and with approval, add the lab RADIUS client using exact source IP and distinct strong protected shared secret, configure connection request policy and narrowly scoped network policy for lab group. Use supported secure EAP methods, validate CA and server name; do not lower TLS or EAP validation for a quick test. Keep separate accept and denied lab identities. Enable accounting according to documented policy; check actual file path/format and Security Audit Network Policy Server (6272 grant, 6273 deny where configured). Test via the authenticator, not TCP port check alone.
-
-```powershell
-Get-WindowsFeature NPAS
-Get-Service IAS -ErrorAction SilentlyContinue
-Get-Command -Module NPS -ErrorAction SilentlyContinue
-Get-WinEvent -FilterHashtable @{LogName='Security';Id=6272,6273;StartTime=(Get-Date).AddHours(-1)} -MaxEvents 10 |
-    Select TimeCreated,Id,MachineName
-```
-
-Inspect reason code, matching policy, identity, client and TLS/EAP layer. No response may mean shared secret/client mismatch, transport or NPS unavailable; a reject means network server received a decision. Export NPS configuration through supported tooling only in protected storage; some export options include shared secrets. Remove only lab policy/client, restore audit/accounting settings if changed; test production policy remains untouched.
+Reserve a dedicated NPS member and authorized network access device, with AD group and trusted certificates. [15.05 NPS](nps-radius.md) teaches packet and policy flow; [15.06 RRAS](rras-vpn.md) teaches tunnel routing.
 
 ## 4. AD LDS, AD RMS and other directory/application roles
 
-AD LDS (Lightweight Directory Services) provides a separate LDAP application directory instance without creating a traditional domain, DC, KDC, domain join or GPO. Each instance has its own database, naming contexts, ports, service identity and configuration. It can use AD-integrated Windows security or configured application identities/binds; protect simple bind with TLS as applicable. It is not a DNS/Kerberos replacement.
-
-**AD LDS lab:** separate APP test server, install ADLDS role (review role availability), use Active Directory Lightweight Directory Services Setup Wizard → unique instance → nonconflicting LDAP/SSL ports (example 50000/50001, confirm unused) → create test application partition such as DC=applab,DC=example → protected service and data paths → approved administrator. Verify service instance and port. Use ldp.exe Connect exact host/port, Bind securely, read RootDSE namingContexts, browse application partition. For TLS enroll correct cert before testing; do not submit passwords over unprotected network. ADSI Edit must connect to explicit instance and DN, not default AD DS. Tear down only isolated instance via supported uninstall after backup/dependency review.
-
-AD RMS (Rights Management Services) is an on-premises information protection role for supported clients and documents. It uses certification/licensing services, trust and policies, certificates and database; content permissions such as read/edit/print depend on participating applications and identities. It is not NTFS ACL, transport TLS or BitLocker. Check version/role availability, supported client and database prerequisites before design; don't deploy without dedicated RMS dependency and recovery plan. For design-only lab diagram protected document author → license/certification service → recipient application → access policy and log; document what happens when service unavailable and protect server keys. Read [AD RMS documentation](https://learn.microsoft.com/windows-server/identity/ad-rms/active-directory-rights-management-services-overview).
+Use [AD LDS](../../active-directory/docs/ad-lds.md) and [AD RMS](../../active-directory/docs/ad-rms.md). Keep separate from DC and CA unless supported and specifically required.
 
 ## 5. Hyper-V — virtualization architecture
 
-Hyper-V hypervisor isolates partitions. Parent/root partition hosts management and physical drivers; child VMs use virtual devices via VMBus and synthetic drivers. VMMS manages lifecycle; vmwp.exe represents running VM worker processes. Generation 2 uses UEFI; generation 1 legacy BIOS. VHDX stores virtual disk blocks; production checkpoints are workload-aware where supported but not backup. Switch external connects physical network, internal connects host/VMs, private connects VMs only. VM networking, host firewall and guest firewall are independent.
-
 ### Disposable VM lab on compatible dedicated host
 
-Confirm hardware/firmware requirements, virtualization support, host capacity, nested virtualization limitations, console access and backup. Current lab uses KVM, so Hyper-V can be design-only unless nested virtualization is explicitly available. Choose separate isolated host; role installation and reboot require approval. Hyper-V Manager → Virtual Switch Manager → Private switch, create Generation 2 VM with new VHDX, approved ISO and adequate memory, network only isolated switch. Boot, check VMMS, guest OS and VM state. No external switch on sole management NIC without console and network design. Remove only own VM and separately approved VHDX files after test.
-
-```powershell
-Get-WindowsFeature Hyper-V
-Get-Command -Module Hyper-V -ErrorAction SilentlyContinue
-# On an existing Hyper-V host:
-# Get-VMHost
-# Get-VM | Select Name,State,Generation,CPUUsage,MemoryAssigned
-# Get-VMSwitch | Select Name,SwitchType
-# Get-VMNetworkAdapter -VMName 'approved-lab-vm'
-# Get-VMSnapshot -VMName 'approved-lab-vm'
-```
-
-Compare guest and host CPU and memory. Resource contention can be external to guest. Use Hyper-V event channels and actual VM behavior, not one PID. Protect backup/checkpoint chain and never manually delete active AVHDX differencing disk.
+[15.03 Hyper-V](hyper-v.md) covers host prerequisites, virtual switches, VHDX, checkpoint, replication and migration.
 
 ## 6. Failover Clustering — high availability
 
-A cluster coordinates nodes, resource groups, dependencies, storage and network to keep a supported workload available. Quorum [voting system used to decide cluster membership] prevents split-brain. A witness assists votes; witness choice depends on architecture. Cluster shared volume, storage replication, Live Migration and backup each have independent requirements. A successful role move is not proof of application consistency or disaster recovery.
-
-Design isolated two-node compatible Server edition lab, dedicated addressing and supported storage/workload, AD/DNS configuration where required, quorum/witness, patch/driver compatibility. Install Failover-Clustering management tools on designated nodes only, use Validate Configuration in Failover Cluster Manager; validation can be disruptive, especially storage tests on live systems, so never select all tests on production without plan. Review reports before Create Cluster; add only supported clustered workload and test controlled move from one node to another. Use exact group and preserve client connections/availability measurements. Do not force quorum, evict nodes or change witness as ordinary practice.
-
-```powershell
-Get-WindowsFeature Failover-Clustering
-# On existing authorized lab cluster:
-# Get-Cluster
-# Get-ClusterNode
-# Get-ClusterGroup
-# Get-ClusterResource
-# Get-ClusterQuorum
-# Get-ClusterNetwork
-```
-
-Compare Cluster service, FailoverClustering Operational/System, role-specific logs, resource dependency graph and current owner. Capture cluster log only into restricted approved directory. Cluster redundancy isn't a backup; see [recovery](../../recovery/docs/recovery-complete.md).
+[15.04 Clustering](failover-clustering.md) covers cluster validation, quorum, storage, witness and controlled failover. [15.11 NLB](network-load-balancing.md) is a different architecture.
 
 ## 7. Print, update and deployment infrastructure
 
-**Print:** Print Spooler receives jobs, queues them, talks to port/driver and printer. Print Management lists drivers, ports, queues and jobs. Keep Spooler disabled where not required (policy owner decision). In dedicated isolated printer lab, install approved driver and queue to controlled device or supported virtual printer; verify test page, user/queue rights, status and PrintService Operational logging where enabled. Remove exact test queue, never print sensitive data for a test.
-
-**WSUS:** server syncs update metadata/content from approved source, clients use configured update policy, scan/applicability and report status, administrators approve per group. It has database/content/IIS dependencies and cleanup/capacity management; check Microsoft support status and compatibility before deploying. Install appropriate WSUS role services on dedicated test VM only, configure agreed content path/source and product/classification scope, pilot client group via GPO, inspect scan/report and approved update status. Avoid broadly approving updates or resetting client databases. For new designs review current support lifecycle. WSUS is not the same as Windows Update client service.
-
-**WDS:** PXE offers network boot to eligible clients; DHCP/PXE, TFTP and image deployment infrastructure differ. Review current supported deployment workflows and version limits; isolate DHCP/PXE scope, prevent accidental production imaging and require approval for boot images. WDS installation does not make all Windows setup images supported. Design-only if not enough VMs; prove authorized test VM network boots intended boot image, not destructive installation on a real endpoint. Use supported modern deployment tooling where required.
-
-```powershell
-Get-WindowsFeature Print-Services,UpdateServices,WDS
-Get-Command -Module PrintManagement,UpdateServices -ErrorAction SilentlyContinue
-Get-Service Spooler,Wuauserv -ErrorAction SilentlyContinue
-# On print server:
-# Get-Printer
-# Get-PrinterPort
-# Get-PrinterDriver
-```
+[Print Services](print-services.md), [WSUS](wsus-update-management.md), [WDS](wds-pxe-deployment.md) and [RDS](rds-deployment.md) have their own topology and identity requirements. Install only what is needed.
 
 ## 8. Role-by-role operations checklist
 
-For every workload: determine owner/required edition, account/token, ports and firewall source, configuration location and supported GUI/CLI, data location, audit and role log, rotation/capacity, dependencies, backup and recovery unit, expected test and negative test, monitoring and rollback. Make read-only reports via [PowerShell](../../powershell/docs/powershell-complete.md#111-find-every-command-available-to-your-windows-installation) and [Task Scheduler](../../scheduled-tasks/docs/task-scheduler-reference.md); verify on authorized lab role.
+| Layer | Inspect |
+|---|---|
+| OS servicing | Get-WindowsFeature, CBS.log, DISM.log |
+| Management | Get-Command -Module role-module; exact help; Server Manager |
+| Runtime | Get-Service; Get-CimInstance Win32_Service; Get-Process |
+| Network | Get-NetTCPConnection, Get-NetUDPEndpoint, DNS, firewall and client probe |
+| Access | role policy, authentication, permissions and certificate validation |
+| Evidence | provider/channel, text log, expected event/fields, retention, collector |
 
-References: [IIS configuration](https://learn.microsoft.com/iis/configuration/), [NPS](https://learn.microsoft.com/windows-server/networking/technologies/nps/nps-top), [Hyper-V](https://learn.microsoft.com/windows-server/virtualization/hyper-v/hyper-v-overview), [Failover clustering](https://learn.microsoft.com/windows-server/failover-clustering/failover-clustering-overview), [WSUS](https://learn.microsoft.com/windows-server/administration/windows-server-update-services/get-started/windows-server-update-services-wsus), [Windows deployment](https://learn.microsoft.com/windows/deployment/).
+```powershell
+Get-WinEvent -ListLog '*ServerManager*' -ErrorAction SilentlyContinue |
+    Select-Object LogName,IsEnabled,RecordCount
+Get-Content "$env:windir\Logs\CBS\CBS.log" -Tail 30
+Get-Content "$env:windir\Logs\DISM\dism.log" -Tail 30
+```
+
+Do not mistake a successful feature install for successful workload operation. Record UTC time, role-specific client tests, expected failures and rollback. See [15.12 role audit operations](role-audit-operations.md).
 
 ## Dedicated implementation projects
 
-- [IIS](iis-implementation.md): HTTP.sys, worker process, separate application pool, lifecycle, authentication, logs.
-- [Hyper-V](hyper-v.md): host architecture, private switch, VM installation, checkpoints and migration design.
-- [Failover Clustering](failover-clustering.md): validated nodes, quorum, shared disk, client-facing role and controlled move.
-- [AD LDS](../../active-directory/docs/ad-lds.md) and [AD RMS](../../active-directory/docs/ad-rms.md): directory and rights management on premises.
-- [Storage and DFSR](../../storage/docs/vss-dfsr.md).
+All are listed in the [numbered chapter index](../../15-server-roles/README.md). References: [Install-WindowsFeature](https://learn.microsoft.com/en-us/powershell/module/servermanager/install-windowsfeature) · [Server Manager](https://learn.microsoft.com/en-us/windows-server/administration/server-manager/server-manager).

@@ -173,6 +173,35 @@ If checkpoint fails, inspect guest integration/VSS logs and host VMMS; do not si
 
 Live migration moves running workload execution between compatible hosts; storage migration moves VM files; both require validated networking, permissions and compatible CPU/configuration version. Plan authentication (Kerberos constrained delegation with approved SPNs or appropriate supported local authentication; version-dependent), bandwidth and storage access. Never enable unconstrained delegation or blanket CredSSP to fix migration. Hyper-V Replica asynchronously replicates VM disks to a separate host/site, with chosen interval, recovery points, authenticated transport and tested planned/test failover. Replication isn't simultaneous active-active; prevent duplicate guest network identity during test failover. Failover clustering adds node/member ownership, quorum and coordinated resources; read [failover clustering](failover-clustering.md). High availability reduces some outages, not all data loss.
 
+### 6.1 Inspect storage chains and resource metering
+
+```powershell
+Get-VMHardDiskDrive -VMName $vm | ForEach-Object {Get-VHD -Path $_.Path} |
+  Select-Object Path,VhdType,Size,FileSize,ParentPath
+Get-VMIntegrationService -VMName $vm
+Get-VM -Name $vm | Select-Object Name,ResourceMeteringEnabled
+# If approved for the lab only:
+Enable-VMResourceMetering -VMName $vm
+Measure-VM -VMName $vm
+```
+
+Fixed VHDX allocates capacity up front, dynamic grows as blocks are written, differencing depends on a parent. Inspect the chain recursively via ParentPath until base disk. Do not move, rename or delete individual files under a VM. Metering accumulates CPU/memory/network/disk metrics; compare its measurement period. Reset-VMResourceMetering clears counters; only reset when starting an agreed test, and Disable-VMResourceMetering if previously disabled.
+
+### 6.2 Move, export and replica
+
+Inventory capability on both hosts before migration. Hyper-V Manager → Hyper-V Settings → Live Migrations, allow only approved migration network and authentication. Server 2025 Credential Guard can affect CredSSP; use supported Kerberos configuration with narrowly delegated permissions rather than weakening protection. Verify switch/network names, CPU compatibility, storage capacity, VM version and rights. In approved lab use Move wizard; choose VM and storage move according to topology. Same-host storage move example after capacity and path review:
+```powershell
+Get-VMHost | Select-Object VirtualMachineMigrationEnabled,VirtualMachineMigrationAuthenticationType,VirtualMachineMigrationPerformanceOption
+Get-Help Move-VM -Full
+Get-Help Move-VMStorage -Full
+# Move-VMStorage -VMName $vm -DestinationStoragePath 'D:\HB-Migrated'
+# Export-VM -Name $vm -Path 'E:\HB-Exports'
+Get-VMReplication -VMName $vm -ErrorAction SilentlyContinue
+Get-Help Enable-VMReplication -Full
+```
+
+Export is a copy, not automatically a backup schedule. Verify separate target, capacity and restore plan. Import-VM -Copy -GenerateNewId creates a different VM identity but not a new guest computer identity; keep imported duplicate disconnected from production, especially domain members/DCs. Replica lab: configure Hyper-V Settings → Replication Configuration on designated secondary, allow only source, HTTPS certificate authentication where appropriate and trusted certificates; select VM → Enable Replication → target, disks, interval, recovery points. Inspect Get-VMReplication and Measure-VMReplication. Use Test Failover on isolated network, check marker and shut down/remove test guest with replica controls. Do not perform unplanned failover or reverse replication without explicit recovery owner. Monitor actual RPO [potential data loss interval] and RTO [time to restore availability]; replication interval alone isn't measured RPO.
+
 ## 7. Diagnose host vs guest
 
 ```powershell

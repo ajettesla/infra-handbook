@@ -96,6 +96,43 @@ Get-WebAppPoolState -Name $pool
 
 Expected 200 and marker, then worker PID for this pool, subject to idle timeout. Check binding, anonymous identity and file ACL independently. If site already running, Start-Website harmless on lab. Check appcmd list site and Get-WebBinding. Do not grant Everyone Full Control to solve 401.3 or default document errors.
 
+
+### 3.1 Application versus virtual directory
+
+Under the existing lab website, create a second application with its own runtime and pool, then a virtual directory under the root application. These are distinct IIS configuration objects; a virtual directory is just path mapping and shares the parent application's runtime and pool.
+
+```powershell
+$appPool = 'HB-ChildPool'
+$appRoot = 'C:\LabIIS\Child'
+$docsRoot = 'C:\LabIIS\Docs'
+# Check that these names and paths do not exist first, then create only lab objects.
+New-WebAppPool -Name $appPool
+Set-ItemProperty "IIS:\AppPools\$appPool" -Name managedRuntimeVersion -Value ''
+New-Item -ItemType Directory -Path $appRoot,$docsRoot | Out-Null
+'Child app' | Set-Content "$appRoot\index.html"
+'Mapped docs' | Set-Content "$docsRoot\index.html"
+icacls $appRoot /grant "IIS AppPool\${appPool}:(OI)(CI)(RX)"
+icacls $docsRoot /grant "IIS AppPool\${pool}:(OI)(CI)(RX)"
+New-WebApplication -Site $site -Name child -PhysicalPath $appRoot -ApplicationPool $appPool
+New-WebVirtualDirectory -Site $site -Name docs -PhysicalPath $docsRoot
+Get-WebApplication -Site $site
+Get-WebVirtualDirectory -Site $site
+& $appcmd list app
+& $appcmd list vdir
+Invoke-WebRequest 'http://127.0.0.1:8081/child/index.html' -UseBasicParsing
+Invoke-WebRequest 'http://127.0.0.1:8081/docs/index.html' -UseBasicParsing
+```
+
+A module participates in pipeline events (e.g. authentication, compression); a handler produces the resource response (static file, CGI, ASP.NET). Read effective config, not just defaults. In IIS Manager → Feature Delegation inspect what site-level web.config may override. A locked setting can produce configuration error 500.19; do not globally unlock sensitive sections. ASP.NET Core uses ASP.NET Core Module (ANCM) in supported hosting bundle; in-process runs application within worker and out-of-process proxies to an application process. Check runtime compatibility, environment, binding and app logs rather than assuming every .NET deployment is identical.
+
+```powershell
+& $appcmd list config "$site/" /section:system.webServer/handlers
+& $appcmd list config "$site/" /section:system.webServer/modules
+Get-WebConfigurationProperty -PSPath 'IIS:\' -Location $site -Filter 'system.webServer/security/requestFiltering/requestLimits' -Name maxAllowedContentLength
+```
+
+Use IIS Manager Request Filtering to inspect allowed verbs, extensions and limits. Apply a narrowly scoped lab change only with documented app requirements, then test expected denial and restore. Do not disable restrictions globally. Remove the child application and virtual directory with IIS Manager or Remove-WebApplication -Site $site -Name child / Remove-WebVirtualDirectory -Site $site -Name docs before deleting the dedicated child pool/content.
+
 ## 4. Pool lifecycle, recycling and isolation
 
 **Application pool and worker state are distinct.**
@@ -147,6 +184,25 @@ Compare worker PID before and after new request; old worker may briefly coexist.
 Binding is protocol + IP + port + optional hostname. Host header selects site; TLS SNI selects certificate/binding for hostname before HTTP request. DNS resolution alone doesn't create binding. TLS requires private key accessible to HTTP service, matching SAN (subject alternative name), trust chain and valid dates. Use proper CA-issued lab certificate, trusted client, approved unique DNS and bindings. Do not use untrusted cert bypass flags; a mismatch should fail.
 
 For optional domain scenario, use a separate site/pool and approved lab hostname iis-auth.lab.example resolving to APP01. IIS Manager > site Bindings > Add HTTPS, select actual server IP, 443 if unused or approved non-conflicting port, hostname, SNI if required, certificate matching hostname. Verify Get-WebBinding and netsh http show sslcert. Firewall scoped to test client network and exact app port; never open management ports indiscriminately. Verify from separate domain client Invoke-WebRequest https://iis-auth.lab.example/ using actual chosen port. Certificate issue? Inspect Cert:\LocalMachine\My, binding thumbprint and client trust; do not disable certificate validation.
+
+### 5.1 PowerShell HTTPS binding
+
+On the separate approved TLS site, verify no conflicting binding exists, then create the intended SNI hostname binding and attach the exact CA-issued certificate (substitute real thumbprint and site):
+
+```powershell
+$tlsSite = 'HB-AuthSite'
+$dnsName = 'iis-auth.lab.example'
+$thumb = 'REPLACE_WITH_VALIDATED_THUMBPRINT'
+$cert = Get-Item "Cert:\LocalMachine\My\$thumb" -ErrorAction Stop
+$cert | Select-Object Subject,DnsNameList,NotAfter,HasPrivateKey,Thumbprint
+# Proceed only if key, hostname, EKU and chain are valid and binding unused.
+New-WebBinding -Name $tlsSite -Protocol https -IPAddress '*' -Port 443 -HostHeader $dnsName -SslFlags 1
+$binding = Get-WebBinding -Name $tlsSite -Protocol https -Port 443 -HostHeader $dnsName
+$binding.AddSslCertificate($thumb,'My')
+netsh.exe http show sslcert
+```
+
+The example uses wildcard IP with SNI and exact hostname; verify prior bindings and use an approved specific IP if required. Test trust from actual domain client. Remove only newly created binding with matching details when finished; do not remove a shared certificate.
 
 ## 6. Authentication modes and authorization
 
@@ -228,6 +284,16 @@ W3C per-site logs typically under C:\inetpub\logs\LogFiles\W3SVC<site-id>; verif
 | 500 | App logs, detailed substatus/FREB (do not expose errors to remote clients) |
 | 503 | Pool stopped, rapid-fail, queue/service state |
 | Slow requests | W3C time-taken, worker CPU/memory, app/db dependencies and tracing |
+
+### 7.1 Inspect a queued or slow request
+
+```powershell
+& $appcmd list requests "/apppool.name:$pool"
+Get-Counter -ListSet '*Web Service*','*W3SVC*','*Process*' | Select-Object CounterSetName
+Get-WebConfigurationProperty -PSPath 'IIS:\' -Location $site -Filter 'system.applicationHost/sites/siteDefaults/logFile' -Name period
+```
+
+AppCmd requests are transient and may reveal URLs: inspect only approved lab traffic. Use site Logging UI to confirm effective log directory, selected fields and rollover, since site-specific settings can override defaults. Observe 200 marker, 404 missing file, and 503 only while the isolated pool is intentionally stopped; restart and prove 200. Failed Request Tracing can show which module set a failure. Measure request latency and worker CPU separately; check HTTP.sys queue, app pool, database/DNS/SMB downstream before changing recycle thresholds.
 
 ## 8. Undo and acceptance
 

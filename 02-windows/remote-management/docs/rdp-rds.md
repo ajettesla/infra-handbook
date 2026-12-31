@@ -219,3 +219,5 @@ Undo only lab membership/firewall/GPO changes and restore original local NLA/RDP
 - [Remote Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/remote-credential-guard)
 
 [14.06 Windows OpenSSH →](windows-openssh.md)
+
+For a complete role deployment (broker, collection, licensing, Gateway and actual session), continue to [15.10 RDS deployment](../../server-roles/docs/rds-deployment.md).

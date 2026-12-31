@@ -67,7 +67,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [12 AD CS](../../certificates/docs/certificates-complete.md) | Certificate fields and ASN.1 concepts, CSR, CA database, standalone vs enterprise CAs, templates and issuance policy, permissions, revocation/CRL/AIA/OCSP, cert stores, `certutil`/`certreq` inspection/request flows, renewal and protected keys. | [11 Authentication](../../authentication/docs/authentication-complete.md) · [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Nine linked lessons; live validation pending |
 | [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Federation service and farm config, WID/SQL, endpoints, relying parties and claims provider trusts, SAML/WS-Fed/OIDC on-premises flows, claims rules, signing/decrypting/service certificates, metadata, token validation and auditing; PowerShell and safe rollover. | [12 Certificates](../../certificates/docs/certificates-complete.md) · [15 IIS](../../server-roles/docs/iis-implementation.md) | Nine linked lessons; live validation pending |
 | [14 Remote management](../../remote-management/docs/remote-management.md) | WMI architecture, namespace/classes/providers/repository, WQL and CIM sessions, DCOM vs WS-Man, WinRM listeners/auth/TLS and endpoints, RDP NLA/security/connection lifecycle, SSH config, remote evidence; defensive investigation of unexpected WMI subscriptions. | [03 PowerShell](../../powershell/docs/powershell-complete.md) · [04 Accounts](../../accounts/docs/accounts-complete.md) · [09 Networking](../../networking/docs/networking.md) | Nine linked lessons; live validation pending |
-| [15 Server roles](../../server-roles/docs/server-roles-complete.md) | Server Manager role and feature dependencies, DNS/DHCP/NPS/RRAS services, IIS HTTP.sys/request queues/app pool identities/configuration, Hyper-V switches/disks/VM lifecycle, clustering quorum/witness/resources/failover; command families by owner. | [Roles operations](../../server-roles/docs/roles-operations.md) · [IIS](../../server-roles/docs/iis-implementation.md) · [Hyper-V](../../server-roles/docs/hyper-v.md) · [Clustering](../../server-roles/docs/failover-clustering.md) | Queued |
+| [15 Server roles](../../server-roles/docs/server-roles-complete.md) | Server Manager role and feature dependencies, DNS/DHCP/NPS/RRAS services, IIS HTTP.sys/request queues/app pool identities/configuration, Hyper-V switches/disks/VM lifecycle, clustering quorum/witness/resources/failover; command families by owner. | [Roles operations](../../server-roles/docs/roles-operations.md) · [IIS](../../server-roles/docs/iis-implementation.md) · [Hyper-V](../../server-roles/docs/hyper-v.md) · [Clustering](../../server-roles/docs/failover-clustering.md) · [Numbered role projects](../../15-server-roles/README.md) | Thirteen linked lessons; live validation pending |
 | [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Teach each built-in utility individually, not as a catalog: netsh contexts, Resource Monitor tabs and TCP views, Task Manager, PerfMon counter types/instances/data collector sets (logman), Procmon filters, Process Explorer handles, Autoruns categories, pktmon and ETW. | [Netsh](../../tools/docs/netsh.md) · [Sysinternals](../../tools/docs/sysinternals.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) | Netsh written; others queued |
 | [17 Logging](../../logging/docs/logging.md) | Trace provider registration/manifests to channel/Event Log service/EVTX and ETW separately, event schema XML/rendered message, bookmarks, `wevtutil` and Get-WinEvent queries/XPath, auditpol and SACLs, retention/archive settings, missing-event troubleshooting with reproducible labs. | [Log lifecycle](../../logging/docs/log-lifecycle.md) · [Audit policy reference](../../logging/docs/audit-policy-reference.md) · [18 Collection](../../collection/docs/collection-complete.md) | Audit taxonomy mapped; broader depth pass queued; live test pending |
 | [18 Collection](../../collection/docs/collection-complete.md) | WEF subscriptions source/collector initiation, WinRM and authentication/permissions, XML filters and delivery modes, bookmarks, collector sizing, buffering/rotation, restart/offline behavior, Sysmon configuration/event generation, structured pipeline vs transport and timestamps, SIEM arrival validation. | [17 Logging](../../logging/docs/logging.md) · [09 Networking](../../networking/docs/networking.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 01–14 have received their writing-depth passes (below); 15 Windows Server roles is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 01–15 have received their writing-depth passes (below); 16 Diagnostic tools is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -305,6 +305,26 @@ The [numbered guide](../../13-ad-fs/README.md) links the eight in-depth companio
 
 The original repeated walkthrough was consolidated into the foundation and eight focused lessons. The [numbered guide](../../14-remote-management/README.md) links the read-only local health script and the existing JEA/PowerShell, logging and networking projects. Actual Windows, SSH, RDP and Ansible operation tests remain pending.
 
+### Server roles depth pass
+
+| Lesson | Learning goal |
+|---|---|
+| [15.01 Role operations](../../server-roles/docs/roles-operations.md) | Feature dependencies, Server Manager, DISM, lifecycle and verification. |
+| [15.02 IIS](../../server-roles/docs/iis-implementation.md) | HTTP.sys, pool lifecycle, apps versus virtual directories, configuration, HTTPS and authentication. |
+| [15.03 Hyper-V](../../server-roles/docs/hyper-v.md) | VM and network architecture, VHDX chains, metering, migration, replica and backup. |
+| [15.04 Failover Clustering](../../server-roles/docs/failover-clustering.md) | Quorum, witness, storage, dependency inspection, failover and maintenance. |
+| [15.05 NPS and RADIUS](../../server-roles/docs/nps-radius.md) | Network access protocol, policy evaluation, EAP-TLS, accounting and audit decisions. |
+| [15.06 RRAS VPN and routing](../../server-roles/docs/rras-vpn.md) | IKEv2/SSTP tunnels, address pools, NPS authorization, return routes and client evidence. |
+| [15.07 Print Services](../../server-roles/docs/print-services.md) | Queue, drivers, spool data, ports, remote printing and event evidence. |
+| [15.08 WSUS update management](../../server-roles/docs/wsus-update-management.md) | Metadata, content, approval, pilot policy, update installation, TLS and servicing logs. |
+| [15.09 WDS and PXE deployment](../../server-roles/docs/wds-pxe-deployment.md) | Firmware network boot, DHCP, custom WinPE and version-dependent support. |
+| [15.10 RDS deployment](../../server-roles/docs/rds-deployment.md) | Broker, Web Access, Session Host, collections, Gateway, CALs and client sessions. |
+| [15.11 Network Load Balancing](../../server-roles/docs/network-load-balancing.md) | Shared VIP/MAC, port rules, affinity, convergence, client test and drain. |
+| [15.12 Role audit and operations](../../server-roles/docs/role-audit-operations.md) | Local logs, audit policy, retention, event IDs, SIEM correlation and snapshot. |
+
+
+The main role book was consolidated; eight new focused lessons, three expanded implementation projects and a read-only local snapshot are linked in the [numbered guide](../../15-server-roles/README.md). Cloud content remains in the separate optional appendix. WSUS and WDS version support is explicitly bounded; actual licensing, role operation and recovery tests remain pending.
+
 ## 12. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
@@ -322,7 +342,8 @@ The original repeated walkthrough was consolidated into the foundation and eight
 - **12 — AD Certificate Services:** nine linked lessons; template and audit references, CA and application labs, read-only snapshot; live Windows validation pending.
 - **13 — AD FS:** nine linked lessons; architecture, protocols, policies, proxy, audit and operations, read-only snapshot; live Windows validation pending.
 - **14 — Remote management:** nine linked lessons; RPC, WMI/CIM, WinRM, sessions, RDP, SSH, JEA, audit and local snapshot; live Windows validation pending.
-- **15 — Windows Server roles:** next in reading order.
+- **15 — Windows Server roles:** thirteen linked lessons, implementation and role audit snapshot; live Windows validation pending.
+- **16 — Diagnostic tools:** next in reading order; Netsh already has a first depth pass.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

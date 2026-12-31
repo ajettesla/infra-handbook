@@ -2,7 +2,7 @@
 
 **Chapter 15 · Further study 15.04 — Windows Server roles**
 
-[Main lesson](server-roles-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](hyper-v.md)
+[Main lesson](server-roles-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](hyper-v.md) · [Next further study →](nps-radius.md)
 
 **Implementation project** · two dedicated Windows Server 2022/2025 nodes, domain lab, supported storage · live test pending
 
@@ -168,6 +168,30 @@ From client retest marker hash over same clustered UNC and create a second marke
 
 For clustered Hyper-V, validate compatible hosts, VM config/storage accessibility (CSV or supported SMB), network/switch configuration and migration authentication, then Add Virtual Machine Role using existing VM or wizard. Verify VM remains reachable across owner movement. Hyper-V live migration differs from unplanned role restart; failover may reboot guest. Replica differs from shared-storage clustering.
 
+### 7.1 Dependency and maintenance inspection
+
+```powershell
+Get-ClusterGroup | Select-Object Name,OwnerNode,State
+Get-ClusterResource | Select-Object Name,ResourceType,OwnerGroup,State
+Get-ClusterSharedVolume
+Get-ClusterNetwork | Select-Object Name,Address,Role,State
+Get-ClusterOwnerNode
+# Replace exact resource name with the lab resource from above.
+# Get-ClusterResourceDependency -Resource 'HBFileServer'
+# Get-ClusterResource -Name 'HBFileServer' | Get-ClusterParameter
+```
+
+A group moves together; individual resource dependencies determine startup order. Possible/ preferred owners and failback policy affect moves. Cluster-network roles distinguish disabled, cluster-only and cluster/client connectivity; validate heartbeat path (typically 3343 TCP/UDP), storage, DNS and workload traffic separately. CSV provides coordinated volume access, not an independent backup copy. Use only cluster-supported storage layouts.
+
+| Situation | What to verify |
+|---|---|
+| Two healthy nodes plus witness | current quorum configuration; actual dynamic votes |
+| One node unavailable | remaining voting members, witness availability and group ownership |
+| Witness unavailable | remaining votes and resilience to next failure |
+| Network partition | safe surviving side, witness decisions; do not force quorum casually |
+
+Dynamic quorum and witness behavior depend on membership history and vote state; don't calculate a universal fixed number from node count. For planned node maintenance, verify current health and a safe destination, record client hash/time, then drain only the known lab node via Failover Cluster Manager Pause → Drain Roles (or Suspend-ClusterNode -Name CLUS01 -Drain). Confirm group moved and client retry succeeded before maintenance. Resume with Resume-ClusterNode -Name CLUS01 -Failback NoFailback where supported; check intended failback behavior. Never pause both nodes or disconnect witness as an experiment on a real cluster.
+
 ## 8. Logs and troubleshooting
 
 ```powershell
@@ -179,7 +203,7 @@ Get-WinEvent -ListLog '*FailoverClustering*' | Select LogName,RecordCount
 Get-ClusterLog -UseLocalTime -TimeSpan 15 -Destination C:\LabClusterLogs
 ```
 
-Create C:\LabClusterLogs beforehand; protect logs. Cluster log uses time and node context; correlate with System, Application, FailoverClustering, SMB, iSCSI and AD DNS events. Examine resource dependencies and failed resource, not just group. Event IDs vary by scenario; query exact provider/log, preserve validation reports.
+Create C:\LabClusterLogs beforehand; protect logs. Cluster log uses time and node context; correlate with System, Application, FailoverClustering, SMB, iSCSI and AD DNS events. Examine resource dependencies and failed resource, not just group. System provider Microsoft-Windows-FailoverClustering commonly records 1069 resource failure, 1205 clustered role failure, 1135 node removed from active membership, 1177 quorum lost. Interpret exact provider/XML and time; not every move produces a failure event. Preserve validation reports. See [role auditing](role-audit-operations.md).
 
 | Symptom | Evidence |
 |---|---|

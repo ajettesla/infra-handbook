@@ -312,3 +312,5 @@ Proxy environment variables may contain sensitive credentials; inspect locally o
 **References:** [WFP architecture](https://learn.microsoft.com/en-us/windows/win32/fwp/windows-filtering-platform-start-page) · [Firewall rules](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules) · [NetSecurity](https://learn.microsoft.com/en-us/powershell/module/netsecurity/) · [NetNat](https://learn.microsoft.com/en-us/powershell/module/netnat/) · [Hyper-V NAT](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/user-guide/setup-nat-network) · [Network Policy Server](https://learn.microsoft.com/en-us/windows-server/networking/technologies/nps/nps-top) · [VpnClient](https://learn.microsoft.com/en-us/powershell/module/vpnclient/)
 
 [← 09.03 DNS and DHCP](dns-dhcp-implementation.md) · [10 Active Directory and Group Policy →](../../active-directory/docs/active-directory-complete.md)
+
+For server implementation and policy/accounting, continue to [15.05 NPS](../../server-roles/docs/nps-radius.md) and [15.06 RRAS VPN](../../server-roles/docs/rras-vpn.md).

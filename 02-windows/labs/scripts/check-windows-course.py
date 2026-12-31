@@ -201,6 +201,23 @@ def check_books():
              "powershell-remoting.md", "rdp-rds.md", "windows-openssh.md",
              "delegated-automation.md", "remote-management-audit.md"},
             "Expected nine remote management lessons")
+    roles = {p.name for p in (ROOT / "server-roles/docs").glob("*.md")}
+    require(roles == {"server-roles-complete.md", "roles-operations.md", "iis-implementation.md",
+                      "hyper-v.md", "failover-clustering.md", "nps-radius.md", "rras-vpn.md",
+                      "print-services.md", "wsus-update-management.md", "wds-pxe-deployment.md",
+                      "rds-deployment.md", "network-load-balancing.md", "role-audit-operations.md"},
+            "Expected thirteen server role lessons")
+    role_audit = read("server-roles/docs/role-audit-operations.md")
+    require(all(x in role_audit for x in ("6272", "6273", "6274", "6275", "307", "1069",
+                                          "1135", "1205", "1177", "Network Policy Server", "retention")),
+            "Server role audit map incomplete")
+    role_snapshot = read("server-roles/scripts/Get-ServerRoleSnapshot.ps1")
+    require(all(x in role_snapshot for x in ("MaxRows", "NoEvents", "QueryFailed", "PossiblyTruncated",
+                                             "ChannelDisabled", "NotPresent", "Get-NetUDPEndpoint")),
+            "Role snapshot needs bounded queries and explicit status")
+    require(not re.search(r"^\s*(?:Set|Add|Remove|Install|Restart|Stop|Clear|Enable|Disable|Export)-"
+                          r"(?:WindowsFeature|VM|Cluster|Service|Printer|WinEvent|EventLog|Nps|Web)", role_snapshot, re.M),
+            "Role snapshot must remain read-only")
     remote_audit = read("remote-management/docs/remote-management-audit.md")
     require(all(x in remote_audit for x in ("4624", "4825", "5145", "5157", "5858", "1149",
                                             "4104", "OpenSSH/Operational")), "Remote audit map incomplete")
