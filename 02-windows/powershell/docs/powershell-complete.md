@@ -4600,3 +4600,5 @@ Additional Microsoft references: [parsing](https://learn.microsoft.com/en-us/pow
 
 
 [← 02 Windows internals](../../internals/docs/internals-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [04 Accounts and permissions →](../../accounts/docs/accounts-complete.md)
+
+For native diagnostic tools, background performance counters, resource usage and authorizing deeper traces, see [16 Diagnostic tools](../../16-tools/README.md).

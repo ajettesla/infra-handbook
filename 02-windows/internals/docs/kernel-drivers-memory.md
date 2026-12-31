@@ -758,3 +758,5 @@ Cleanup: close memory test process, preserve approved ETL and notes, remove only
 - [Kernel-mode dump types](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/varieties-of-kernel-mode-dump-files)
 
 [← Main lesson](internals-complete.md) · [Chapter 02 guide](../../02-internals/README.md) · [Next: 03 PowerShell](../../03-powershell/README.md)
+
+For hands-on measurement, see [16.05 RAMMap and VMMap](../../tools/docs/resource-memory.md), [16.11 device diagnostics](../../tools/docs/system-device-diagnostics.md) and [16.12 crash analysis](../../tools/docs/crash-dump-debugging.md).

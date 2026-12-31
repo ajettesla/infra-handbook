@@ -201,6 +201,21 @@ def check_books():
              "powershell-remoting.md", "rdp-rds.md", "windows-openssh.md",
              "delegated-automation.md", "remote-management-audit.md"},
             "Expected nine remote management lessons")
+    tools = {p.name for p in (ROOT / "tools/docs").glob("*.md")}
+    require(tools == {"system-and-performance.md", "network-diagnostics.md", "sysinternals.md",
+                      "netsh.md", "process-and-handles.md", "resource-memory.md",
+                      "performance-counters.md", "procmon-file-registry.md", "socket-packet-tools.md",
+                      "etw-wpr-wpa.md", "autoruns-integrity.md", "system-device-diagnostics.md",
+                      "crash-dump-debugging.md", "diagnostic-operations.md"},
+            "Expected fourteen diagnostic tool lessons")
+    diag = read("tools/scripts/Get-DiagnosticSnapshot.ps1")
+    require(all(x in diag for x in ("MaxRows", "NoRows", "NoEvents", "QueryFailed",
+                                     "PossiblyTruncated", "ChannelDisabled", "Get-NetUDPEndpoint",
+                                     "Get-Counter", "MaxEvents")),
+            "Diagnostic snapshot must distinguish bounded query results")
+    require(not re.search(r"^\s*(?:Set|Add|Remove|Install|Restart|Stop|Clear|Enable|Disable|Export)-"
+                          r"(?:Net|Service|Process|EventLog|Volume|Item|WindowsFeature|Counter|WinEvent)",
+                          diag, re.M), "Diagnostic snapshot must remain read-only")
     roles = {p.name for p in (ROOT / "server-roles/docs").glob("*.md")}
     require(roles == {"server-roles-complete.md", "roles-operations.md", "iis-implementation.md",
                       "hyper-v.md", "failover-clustering.md", "nps-radius.md", "rras-vpn.md",

@@ -6,7 +6,7 @@
 
 For hands-on command practice, see [Chapter 03 — terminal process and service workflows](../../powershell/docs/powershell-complete.md#71-processes-services-and-background-work).
 
-**Further study:** [Network connections and packet diagnostics](network-diagnostics.md) · [Sysinternals and ETW traces](sysinternals.md) · [Netsh from first principles](netsh.md). See the course map for prerequisites; complete the main path first if these labs require later chapters.
+**Start the companion lessons in order:** [Numbered chapter index](../../16-tools/README.md). The following pages build from basic snapshots to deeper tracing: [16.01 Network diagnostics](network-diagnostics.md), [16.02 Sysinternals overview](sysinternals.md), [16.03 Netsh](netsh.md), [16.04 Processes and handles](process-and-handles.md), [16.05 Resource and memory analysis](resource-memory.md), [16.06 PerfMon](performance-counters.md), [16.07 Procmon](procmon-file-registry.md), [16.08 Socket and packet tools](socket-packet-tools.md), [16.09 ETW, WPR and WPA](etw-wpr-wpa.md), [16.10 Autoruns and signatures](autoruns-integrity.md), [16.11 Device diagnostics](system-device-diagnostics.md), [16.12 Crash dumps](crash-dump-debugging.md) and [16.13 Operations](diagnostic-operations.md).
 
 > Draft; Windows Server 2022/2025 and Windows 11; desktop tools may need Desktop Experience or remote management computer. Read-only unless explicitly stated. Live Windows lab pending.
 
@@ -59,6 +59,26 @@ A Windows administrative tool is a view into an operating-system subsystem. GUI,
 
 Use Windows+R on Desktop Experience or run corresponding command in PowerShell. Server Core may not contain the GUI; use commands or approved remote management. MMC snap-ins may require RSAT installed on the management computer. Do not assume visibility of a button means authorization to modify production systems.
 
+### 1.1 Native terminal equivalents for Linux learners
+
+| Linux question / utility | Windows native or approved tool |
+|---|---|
+| ps, top, htop | tasklist, Get-Process, Task Manager, PerfMon |
+| lsof, fuser | Process Explorer, Handle, Resource Monitor; do not force close |
+| free, vmstat | Get-Counter Memory, Task Manager, RAMMap/VMMap |
+| iostat, iotop | Get-Counter PhysicalDisk, Resource Monitor, WPR |
+| ss, netstat | Get-NetTCPConnection, Get-NetUDPEndpoint, netstat, TCPView |
+| ip, arp, route | NetTCPIP, Get-NetAdapter, Netsh |
+| tcpdump | Pktmon, approved Npcap/Wireshark |
+| strace (approximate) | Procmon file/registry/process operations; not all syscalls |
+| perf / ftrace (approximate) | ETW, WPR and WPA |
+| dmesg / journalctl | Event Viewer, Get-WinEvent, wevtutil (different architecture) |
+| systemctl | Get-Service, sc.exe, role-specific commands |
+| lspci, lsusb, lsmod | Device Manager, PnPUtil, driverquery, CIM (different device model) |
+| gdb / core dump | WinDbg / ProcDump, supported dump formats |
+
+These are equivalents by question, not identical kernel interfaces. Each dedicated lesson explains the observation point and command options.
+
 ## 2. Task Manager: first live work view
 
 Open taskmgr.exe (Ctrl+Shift+Esc). Processes groups applications and background/system tasks; Details exposes PID, executable and optional columns such as user, command line, CPU time, handles, threads, platform and elevated. Performance graphs show aggregate CPU, memory, storage, network and GPU where available. Users summarizes sessions; Services maps service names to PIDs (one PID can host multiple). Startup apps lists supported user startup mechanisms, not every auto-start location.
@@ -76,7 +96,7 @@ tasklist.exe /svc
 Get-CimInstance Win32_Service -Filter "Name='W32Time'" | Select Name,State,ProcessId,StartName
 ```
 
-CPU from Get-Process is cumulative processor-seconds, not instantaneous percentage. A process ID is reused; identify the instance by host, PID and start time.
+Read [16.04 process and handle tools](process-and-handles.md) for deeper command parameters, token/handle inspection and wait states. CPU from Get-Process is cumulative processor-seconds, not instantaneous percentage. A process ID is reused; identify the instance by host, PID and start time.
 
 ## 3. Resource Monitor — find what a process actually does
 
@@ -123,6 +143,8 @@ try {
 
 While running observe the PowerShell PID and file path. Resource Monitor may not show every tiny cached I/O; absence is not proof no file operation occurred. Use Procmon in a separately authorized bounded trace for detailed per-operation evidence.
 
+Read [16.05 memory and resources](resource-memory.md) for RAMMap, VMMap and a bounded allocation exercise.
+
 ## 4. Performance Monitor — samples over time
 
 Performance counters describe a category/object, counter and instance. \Processor(_Total)\% Processor Time, \Memory\Available MBytes, \PhysicalDisk(_Total)\Avg. Disk sec/Transfer, \System\Processor Queue Length and \Network Interface(*)\Bytes Total/sec measure different resources and units. An average disk second value of 0.020 is 20 ms, not 20 seconds. Some names vary by language, hardware and Windows version. Use Get-Counter -ListSet first.
@@ -165,6 +187,8 @@ Get-ChildItem -LiteralPath $dir -Filter '*.blg' | ForEach-Object {
 
 Requires supported collector permissions. BLG is counter data, not event log EVTX. Keep or remove private output per retention rules. For workload capture, use [WPR/WPA and Sysinternals](sysinternals.md) where aggregate metrics are insufficient.
 
+Read [16.06 counter architecture and background Data Collector Sets](performance-counters.md) for command flags, data conversion, retention and measured diagnosis.
+
 ## 5. System inventory, reliability and devices
 
 ```powershell
@@ -181,6 +205,8 @@ System Information can show UEFI, Secure Boot and virtualization-based security 
 
 SFC /verifyonly and DISM /Online /Cleanup-Image /CheckHealth are supported inspection operations but can consume resources. Repair options, reboot diagnostics, firmware, driver changes and boot configuration belong in approved recovery windows. See [basics](../../basics/docs/01-server-basics.md), [internals](../../internals/docs/internals-complete.md) and [recovery](../../recovery/docs/recovery-complete.md).
 
+Read [16.11 device diagnostics](system-device-diagnostics.md) and [16.12 crash debugging](crash-dump-debugging.md) for driver and dump evidence.
+
 ## 6. Administration consoles by role
 
 | Console | Run command | Linked book |
@@ -196,8 +222,11 @@ SFC /verifyonly and DISM /Online /Cleanup-Image /CheckHealth are supported inspe
 | Hyper-V, cluster | virtmgmt.msc, cluadmin.msc | [server roles](../../server-roles/docs/roles-operations.md) |
 | DFS, FSRM, print | dfsmgmt.msc, fsrm.msc, printmanagement.msc | [storage](../../storage/docs/storage-complete.md) |
 | Windows Server Backup | wbadmin.msc | [recovery](../../recovery/docs/recovery-complete.md) |
-| WSUS | wsus.msc (where installed) | [server roles](../../server-roles/docs/roles-operations.md) |
+| WSUS | wsus.msc (where installed) | [WSUS](../../server-roles/docs/wsus-update-management.md) |
+| RRAS, WDS, Network Load Balancing | rrasmgmt.msc, wdsmgmt.msc, nlbmgr.exe | [15 Server roles](../../15-server-roles/README.md) |
 
 Install only required role management tools with approved ServerManager/RSAT features. A DC does not have the same normal local user management as a member. For each tool record actual scope, current user, provider/role and proof. MMC can connect to remote nodes; verify the target before a change.
+
+Next: [16.01 network diagnostic workflow](network-diagnostics.md), then [16.13 complete diagnostic workflow](diagnostic-operations.md) after all companions.
 
 References: [Performance Monitor troubleshooting](https://learn.microsoft.com/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows), [Get-Counter](https://learn.microsoft.com/powershell/module/microsoft.powershell.diagnostics/get-counter), [logman](https://learn.microsoft.com/windows-server/administration/windows-commands/logman), [Windows commands](https://learn.microsoft.com/windows-server/administration/windows-commands/windows-commands).

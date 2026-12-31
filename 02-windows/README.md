@@ -22,7 +22,7 @@ The 67-module lab worksheet keeps its own original exercise IDs. See the [comple
 | [13-ad-fs](13-ad-fs/README.md) | [13 Active Directory Federation Services](ad-fs/docs/ad-fs-complete.md) — nine linked lessons |
 | [14-remote-management](14-remote-management/README.md) | [14 Remote management](remote-management/docs/remote-management.md) — nine linked lessons |
 | [15-server-roles](15-server-roles/README.md) | [15 Windows Server roles](server-roles/docs/server-roles-complete.md) — 13 linked lessons |
-| [16-tools](16-tools/README.md) | [16 Diagnostic tools](tools/docs/system-and-performance.md) |
+| [16-tools](16-tools/README.md) | [16 Diagnostic tools](tools/docs/system-and-performance.md) — 14 linked lessons |
 | [17-logging](17-logging/README.md) | [17 Windows logging and auditing](logging/docs/logging.md) · [17.02 Audit policy reference](logging/docs/audit-policy-reference.md) |
 | [18-collection](18-collection/README.md) | [18 Log collection](collection/docs/collection-complete.md) |
 | [19-security](19-security/README.md) | [19 Host and domain protection](security/docs/security-complete.md) |

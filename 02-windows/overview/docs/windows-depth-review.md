@@ -68,7 +68,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [13 AD FS](../../ad-fs/docs/ad-fs-complete.md) | Federation service and farm config, WID/SQL, endpoints, relying parties and claims provider trusts, SAML/WS-Fed/OIDC on-premises flows, claims rules, signing/decrypting/service certificates, metadata, token validation and auditing; PowerShell and safe rollover. | [12 Certificates](../../certificates/docs/certificates-complete.md) · [15 IIS](../../server-roles/docs/iis-implementation.md) | Nine linked lessons; live validation pending |
 | [14 Remote management](../../remote-management/docs/remote-management.md) | WMI architecture, namespace/classes/providers/repository, WQL and CIM sessions, DCOM vs WS-Man, WinRM listeners/auth/TLS and endpoints, RDP NLA/security/connection lifecycle, SSH config, remote evidence; defensive investigation of unexpected WMI subscriptions. | [03 PowerShell](../../powershell/docs/powershell-complete.md) · [04 Accounts](../../accounts/docs/accounts-complete.md) · [09 Networking](../../networking/docs/networking.md) | Nine linked lessons; live validation pending |
 | [15 Server roles](../../server-roles/docs/server-roles-complete.md) | Server Manager role and feature dependencies, DNS/DHCP/NPS/RRAS services, IIS HTTP.sys/request queues/app pool identities/configuration, Hyper-V switches/disks/VM lifecycle, clustering quorum/witness/resources/failover; command families by owner. | [Roles operations](../../server-roles/docs/roles-operations.md) · [IIS](../../server-roles/docs/iis-implementation.md) · [Hyper-V](../../server-roles/docs/hyper-v.md) · [Clustering](../../server-roles/docs/failover-clustering.md) · [Numbered role projects](../../15-server-roles/README.md) | Thirteen linked lessons; live validation pending |
-| [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Teach each built-in utility individually, not as a catalog: netsh contexts, Resource Monitor tabs and TCP views, Task Manager, PerfMon counter types/instances/data collector sets (logman), Procmon filters, Process Explorer handles, Autoruns categories, pktmon and ETW. | [Netsh](../../tools/docs/netsh.md) · [Sysinternals](../../tools/docs/sysinternals.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) | Netsh written; others queued |
+| [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Teach each built-in utility individually, not as a catalog: netsh contexts, Resource Monitor tabs and TCP views, Task Manager, PerfMon counter types/instances/data collector sets (logman), Procmon filters, Process Explorer handles, Autoruns categories, pktmon and ETW. | [Netsh](../../tools/docs/netsh.md) · [Sysinternals](../../tools/docs/sysinternals.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) | Fourteen linked lessons; live validation pending |
 | [17 Logging](../../logging/docs/logging.md) | Trace provider registration/manifests to channel/Event Log service/EVTX and ETW separately, event schema XML/rendered message, bookmarks, `wevtutil` and Get-WinEvent queries/XPath, auditpol and SACLs, retention/archive settings, missing-event troubleshooting with reproducible labs. | [Log lifecycle](../../logging/docs/log-lifecycle.md) · [Audit policy reference](../../logging/docs/audit-policy-reference.md) · [18 Collection](../../collection/docs/collection-complete.md) | Audit taxonomy mapped; broader depth pass queued; live test pending |
 | [18 Collection](../../collection/docs/collection-complete.md) | WEF subscriptions source/collector initiation, WinRM and authentication/permissions, XML filters and delivery modes, bookmarks, collector sizing, buffering/rotation, restart/offline behavior, Sysmon configuration/event generation, structured pipeline vs transport and timestamps, SIEM arrival validation. | [17 Logging](../../logging/docs/logging.md) · [09 Networking](../../networking/docs/networking.md) | Queued |
 | [19 Security](../../security/docs/security-complete.md) | Policy stores and effective controls, firewall/WFP, Defender Antivirus and ASR, AppLocker/WDAC, Credential Guard/LSA protection, BitLocker key/recovery, LAPS, secure administrative access and policy verification; demonstrate authorized benign test evidence, avoid protective-control weakening. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 GPO](../../active-directory/docs/group-policy.md) · [12 PKI](../../certificates/docs/certificates-complete.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 01–15 have received their writing-depth passes (below); 16 Diagnostic tools is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 01–16 have received their writing-depth passes (below); 17 Windows logging and auditing is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -325,6 +325,26 @@ The original repeated walkthrough was consolidated into the foundation and eight
 
 The main role book was consolidated; eight new focused lessons, three expanded implementation projects and a read-only local snapshot are linked in the [numbered guide](../../15-server-roles/README.md). Cloud content remains in the separate optional appendix. WSUS and WDS version support is explicitly bounded; actual licensing, role operation and recovery tests remain pending.
 
+### Diagnostic tools depth pass
+
+| Lesson | Learning goal |
+|---|---|
+| [16.01 Network diagnostics](../../tools/docs/network-diagnostics.md) | Native CLI and GUI connection workflow, separate socket and packet evidence. |
+| [16.02 Sysinternals overview](../../tools/docs/sysinternals.md) | Select appropriate tool and understand evidence boundaries. |
+| [16.03 Netsh](../../tools/docs/netsh.md) | Context and parameter grammar, Wi-Fi, IP, filtering, proxy and tracing. |
+| [16.04 Processes, Task Manager, Process Explorer and Handle](../../tools/docs/process-and-handles.md) | Process/thread lifetime, native CLI flags, tokens, PID reuse, open file handle lab. |
+| [16.05 Resource Monitor, RAMMap and VMMap](../../tools/docs/resource-memory.md) | Memory accounting, all Resource Monitor tabs, physical versus virtual memory, bounded allocation lab. |
+| [16.06 PerfMon, PDH and background counter collection](../../tools/docs/performance-counters.md) | Counter types, instances, sampling, logman, typeperf, BLG, rotation, relog and collector diagnosis. |
+| [16.07 Process Monitor file and registry tracing](../../tools/docs/procmon-file-registry.md) | Capture components, filter logic, operation status, PML, CLI and audit correlation. |
+| [16.08 Socket and packet capture tools](../../tools/docs/socket-packet-tools.md) | TCP state, netstat flags, TCPView, Pktmon, filters, ETL/PCAPNG, Wireshark and tshark. |
+| [16.09 ETW, WPR and WPA](../../tools/docs/etw-wpr-wpa.md) | Providers, sessions, buffers, keywords, event loss, recording profile and timeline analysis. |
+| [16.10 Autoruns, Sigcheck and inventory tools](../../tools/docs/autoruns-integrity.md) | Autostart categories, launch versus configuration, hashes/signatures and Sysinternals inventory. |
+| [16.11 System, device and driver diagnostics](../../tools/docs/system-device-diagnostics.md) | PnP, Driver Store, device status, SetupAPI, Reliability Monitor and repair boundaries. |
+| [16.12 Crash dumps, ProcDump and WinDbg](../../tools/docs/crash-dump-debugging.md) | Mini dump, WER, debugger symbols, stacks and evidence handling. |
+| [16.13 Diagnostic operations and automation](../../tools/docs/diagnostic-operations.md) | End-to-end troubleshooting, bounded read-only script, SIEM gaps, artifacts and rollback. |
+
+The [numbered guide](../../16-tools/README.md) includes ten focused new lessons linked to the earlier four. The read-only snapshot, packet and performance examples are bounded; crash dumps require explicit authorization. All live Windows tests remain pending.
+
 ## 12. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
@@ -343,7 +363,8 @@ The main role book was consolidated; eight new focused lessons, three expanded i
 - **13 — AD FS:** nine linked lessons; architecture, protocols, policies, proxy, audit and operations, read-only snapshot; live Windows validation pending.
 - **14 — Remote management:** nine linked lessons; RPC, WMI/CIM, WinRM, sessions, RDP, SSH, JEA, audit and local snapshot; live Windows validation pending.
 - **15 — Windows Server roles:** thirteen linked lessons, implementation and role audit snapshot; live Windows validation pending.
-- **16 — Diagnostic tools:** next in reading order; Netsh already has a first depth pass.
+- **16 — Diagnostic tools:** fourteen linked lessons; native CLI, resource and network evidence, ETW, Sysinternals, debugger and local snapshot; live validation pending.
+- **17 — Windows logging and auditing:** next in reading order; preserve the existing audit catalogue and deepen remaining areas.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

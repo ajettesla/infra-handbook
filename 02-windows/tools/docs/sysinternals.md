@@ -34,6 +34,18 @@ Sysinternals tools are Microsoft's additional utilities, not necessarily built-i
 
 Do not upload unknown binaries, logs, hashes or dump files to public reputation services by default; follow organization policy. Use read-only tools first. Sysmon configuration and audit belong in [collection](../../collection/docs/collection-complete.md).
 
+### 1.1 Choose the dedicated guide
+
+- [16.04 Process Explorer, Handle and native process control](process-and-handles.md)
+- [16.05 Resource Monitor, RAMMap and VMMap](resource-memory.md)
+- [16.07 Procmon](procmon-file-registry.md)
+- [16.08 TCPView and native packet capture](socket-packet-tools.md)
+- [16.09 ETW, WPR and WPA](etw-wpr-wpa.md)
+- [16.10 Autoruns, Sigcheck and supporting Sysinternals utilities](autoruns-integrity.md)
+- [16.12 ProcDump and WinDbg](crash-dump-debugging.md)
+
+This overview introduces the distinction between tools. Use the corresponding dedicated lesson for the complete controlled lab; there is no need to repeat a capture.
+
 ## 2. Process Explorer and Process Monitor guided labs
 
 **Process Explorer:** launch approved tool, View > Show Process Tree, locate current PowerShell by PID from $PID, double-click Properties to inspect image path, command line, parent, start time, user and applicable Security tab. Toggle lower pane (Handles or DLLs) to inspect known process. Compare Get-Process and Task Manager. Parent may have exited or PID reused; do not terminate, suspend or close handles. Avoid inspecting protected/security processes in a way that exposes credential material.

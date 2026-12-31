@@ -2,7 +2,7 @@
 
 **Chapter 16 · Further study 16.03 — Diagnostic tools**
 
-[Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](sysinternals.md) · [Networking foundation](../../networking/docs/networking.md)
+[Main lesson](system-and-performance.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [← Previous further study](sysinternals.md) · [Next further study →](process-and-handles.md) · [Networking foundation](../../networking/docs/networking.md)
 
 > 28 December 2026 · Draft / live test pending. Windows 11 and Windows Server 2022/2025 on-premises. Use a disposable VM with console access; wireless exercises require an actual Wi-Fi adapter and a personally controlled test access point (a virtual Ethernet adapter does not expose the host's Wi-Fi profiles). Commands are read-only unless marked otherwise. Run elevated only when necessary. Never change a production network or remote management interface for practice.
 
@@ -580,4 +580,4 @@ Microsoft Learn: [Netsh command and context syntax](https://learn.microsoft.com/
 
 **Validation status:** written against published documentation; output examples are illustrative, not measured captures. Test all syntax and exercises on the target Windows build with local context help; verify output, policy precedence, permissions and restoration. This chapter teaches the principal networking contexts and discovery method, not every role-specific or historical helper option. Expand role-specific commands within their owning lessons rather than duplicating configuration in this chapter.
 
-[Chapter 16](../../16-tools/README.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [17 Windows logging and auditing →](../../logging/docs/logging.md)
+[Chapter 16](../../16-tools/README.md) · [16.08 socket and packet tools](socket-packet-tools.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [17 Windows logging and auditing →](../../logging/docs/logging.md)

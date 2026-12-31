@@ -107,6 +107,16 @@ nav:
   - Network connections and packet diagnostics: tools/docs/network-diagnostics.md
   - Sysinternals and ETW traces: tools/docs/sysinternals.md
   - Netsh from first principles: tools/docs/netsh.md
+  - 16.04 Processes, Task Manager, Process Explorer and Handle: tools/docs/process-and-handles.md
+  - 16.05 Resource Monitor, RAMMap and VMMap: tools/docs/resource-memory.md
+  - 16.06 PerfMon, PDH and background counter collection: tools/docs/performance-counters.md
+  - 16.07 Process Monitor file and registry tracing: tools/docs/procmon-file-registry.md
+  - 16.08 Socket and packet capture tools: tools/docs/socket-packet-tools.md
+  - 16.09 ETW, WPR and WPA: tools/docs/etw-wpr-wpa.md
+  - 16.10 Autoruns, Sigcheck and inventory tools: tools/docs/autoruns-integrity.md
+  - 16.11 System, device and driver diagnostics: tools/docs/system-device-diagnostics.md
+  - 16.12 Crash dumps, ProcDump and WinDbg: tools/docs/crash-dump-debugging.md
+  - 16.13 Diagnostic operations and automation: tools/docs/diagnostic-operations.md
 - 17 Windows logging and auditing:
   - Windows logging book: logging/docs/logging.md
   - Log lifecycle, rotation and automation: logging/docs/log-lifecycle.md

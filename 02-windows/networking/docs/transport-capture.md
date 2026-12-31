@@ -258,3 +258,5 @@ Use [Audit Policy](../../logging/docs/audit-policy-reference.md) to enable the c
 **References:** [TCP/IP port exhaustion](https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcp-ip-port-exhaustion-troubleshooting) · [NetTCPIP](https://learn.microsoft.com/en-us/powershell/module/nettcpip/) · [Pktmon](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pktmon) · [Capture options](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pktmon-start) · [TCP standard RFC 9293](https://www.rfc-editor.org/rfc/rfc9293)
 
 [← 09.01 Interfaces and routing](interfaces-routing.md) · [09.03 DNS and DHCP →](dns-dhcp-implementation.md)
+
+For Windows native socket and packet-capture flags, see [16.08 Pktmon and TCPView](../../tools/docs/socket-packet-tools.md).
