@@ -136,4 +136,6 @@ This is a scoped exploratory statistic, not distinct source coverage or exact fr
 
 Build stale-source alert per expected host/channel, not only EPS chart; quiet endpoints require appropriate heartbeat or synthetic marker, avoid confusing inactivity with failure. Compare filtered source rate and delivered distinct keys in equivalent UTC interval. Health snapshot in [17.10](../../logging/docs/logging-investigation.md) reads current source metadata/audit policy. Use [16.13 diagnostic operations](../../tools/docs/diagnostic-operations.md) to correlate resource spikes and service health. Before any larger rollout get data handling, privacy, service owners and retention approvals. No collection is proven comprehensive simply because an agent is running.
 
+Continue to [19.01 Protection architecture](../../security/docs/protection-architecture.md) to test how a security control generates the evidence this collection pipeline receives.
+
 References: [Windows Event XML](https://learn.microsoft.com/en-us/windows/win32/wes/eventschema-eventtype-complextype) · [Windows Event Forwarding](https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection) · [OpenTelemetry log data model](https://opentelemetry.io/docs/specs/otel/logs/data-model/).

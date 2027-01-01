@@ -25,7 +25,7 @@ The 67-module lab worksheet keeps its own original exercise IDs. See the [comple
 | [16-tools](16-tools/README.md) | [16 Diagnostic tools](tools/docs/system-and-performance.md) — 14 linked lessons |
 | [17-logging](17-logging/README.md) | [17 Windows logging and auditing](logging/docs/logging.md) — 11 linked lessons · [17.02 Audit policy reference](logging/docs/audit-policy-reference.md) |
 | [18-collection](18-collection/README.md) | [18 Log collection](collection/docs/collection-complete.md) — 10 linked lessons |
-| [19-security](19-security/README.md) | [19 Host and domain protection](security/docs/security-complete.md) |
+| [19-security](19-security/README.md) | [19 Host and domain protection](security/docs/security-complete.md) — 13 linked lessons |
 | [20-detections](20-detections/README.md) | [20 Detection engineering](detections/docs/detections-complete.md) |
 | [21-forensics](21-forensics/README.md) | [21 Investigation and forensics](forensics/docs/forensics-complete.md) |
 | [22-recovery](22-recovery/README.md) | [22 Backup and recovery](recovery/docs/recovery-complete.md) |

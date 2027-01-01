@@ -8,6 +8,23 @@
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
+## Numbered implementation lessons
+
+Start with the architecture, then follow each control in order. Use the original overview below as an orientation and recovery checklist. See [chapter index](../../19-security/README.md).
+
+- [19.01 Protection architecture and effective policy](protection-architecture.md)
+- [19.02 Defender Antivirus: engine, command line, scans and logs](defender-antivirus.md)
+- [19.03 ASR, Controlled Folder Access and Exploit Protection](attack-surface-protection.md)
+- [19.04 Windows Firewall, WFP and IPsec](firewall-wfp.md)
+- [19.05 AppLocker application policy](applocker.md)
+- [19.06 App Control for Business and Code Integrity](app-control-code-integrity.md)
+- [19.07 Credential Guard, LSA protection, VBS and HVCI](credential-kernel-protection.md)
+- [19.08 Secure Boot, TPM, BitLocker and EFS](boot-disk-encryption.md)
+- [19.09 Windows LAPS and delegated password recovery](windows-laps.md)
+- [19.10 Active Directory and domain hardening](domain-hardening.md)
+- [19.11 Servicing, updates and patch verification](patch-management.md)
+- [19.12 Security baseline and verification automation](baseline-validation.md)
+
 ## Goal
 
 Pilot endpoint controls, preserve investigation evidence and test an independent restore.
@@ -38,7 +55,7 @@ Feature availability varies. Missing Defender cmdlets can reflect an absent role
 #### Credentials and local administration
 
 - Use separate ordinary and administration accounts. Do routine work as an ordinary user. Keep directory and CA administrators off general workstations. A privileged access workstation limits where powerful credentials are exposed.
-- Windows LAPS [Local Administrator Password Solution] gives managed devices different rotating local recovery passwords. Choose an AD or Entra destination consistent with device join and policy. Do not allow broad password read access.
+- Windows LAPS [Local Administrator Password Solution] gives managed devices different rotating local recovery passwords. Use the AD destination in this on-premises lab; other backup destinations are outside this lesson. Do not allow broad password read access.
 - For an AD-backed lab, patch supported machines, confirm the Windows LAPS tools, review the forest-wide schema extension `Update-LapsADSchema` with a recovery plan, and grant computer self-permission on the test OU with `Set-LapsADComputerSelfPermission`. Delegate password read and reset rights separately to named recovery groups. Inspect `Find-LapsADExtendedRights` for unintended access.
 - In Computer Configuration → Administrative Templates → System → LAPS configure backup directory, managed account, rotation policy and supported encryption. For AD password encryption confirm at least 2016 domain functional level and chosen decryptor. Older client builds may require a custom local account to exist beforehand. Target one workstation. Run `Invoke-LapsPolicyProcessing` and review LAPS/Operational. Confirm directory backup success such as 10018 for AD and verify authorized retrieval without putting the password into a log, transcript or screenshot. Test an unauthorized reader as well.
 - LSA protection restricts untrusted code loading into LSASS. Credential Guard isolates supported secrets with virtualization-based security. Memory Integrity applies virtualization-backed code integrity to kernel code. These controls solve different problems. Test driver and authentication compatibility before enforcement. Do not disable protections merely to make an old lab tool run.
@@ -60,7 +77,7 @@ AppLocker organizes rules into executable, installer, script, packaged applicati
 
 Before enabling BitLocker confirm supported edition, TPM or alternative protector, boot compatibility, backup and recovery-key storage. In Manage BitLocker select the test volume, configure an approved unlock method, store recovery material outside the guest and verify an authorized operator can locate it. Check `manage-bde.exe -status` for encryption percentage and protection state. A disk can be encrypted while protection is temporarily suspended. Do not include protector secrets in screenshots or report files. EFS uses per-user keys inside an unlocked volume and has separate recovery requirements.
 
-Patch in rings [successive groups of machines]. Record current build, pending restarts, update source, maintenance window and post-restart checks. Update a disposable client, then a member, then one redundant server at a time. Check WindowsUpdateClient, Setup, CBS and application tests after restart. `Get-HotFix` does not inventory every update. WSUS remains relevant to existing deployments but is deprecated [no longer receiving new feature development]. Include current cloud or enterprise management alternatives in a new design.
+Patch in rings [successive groups of machines]. Record current build, pending restarts, update source, maintenance window and post-restart checks. Update a disposable client, then a member, then one redundant server at a time. Check WindowsUpdateClient, Setup, CBS and application tests after restart. `Get-HotFix` does not inventory every update. WSUS remains relevant to existing deployments but is deprecated [no longer receiving new feature development]. Select supported on-premises servicing and management methods for the role.
 
 ### 2. Investigate a suspicious process without overclaiming
 
@@ -108,7 +125,7 @@ Compare configured and running controls, then restore a sample file and test con
 
 ## References
 
-- Related lesson: [Additional server roles and cloud identity](../../server-roles/docs/server-roles-complete.md).
+- Related lesson: [Additional server roles](../../server-roles/docs/server-roles-complete.md).
 - [Configure Policy Settings for Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings) · Microsoft
 - [Microsoft Defender Antivirus event IDs and error codes - Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus?view=o365-worldwide) · Microsoft
 - [Understanding App Control event IDs](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations) · Microsoft
@@ -126,25 +143,25 @@ Compare configured and running controls, then restore a sample file and test con
 - [AD Forest Recovery - Backing up the System State data](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-backing-up-system-state) · Microsoft
 - [wbadmin get versions](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wbadmin-get-versions) · Microsoft
 - [Attack surface reduction events in Windows Event Viewer - Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events) · Microsoft
-# Defender, firewall and security baselines
+## Defender, firewall and security baselines
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 
-## Goal
+### Goal
 
 Pilot endpoint controls, preserve investigation evidence and test an independent restore. Record expected state, observed value, owner, risk, correction, exception expiry and a repeated functional test.
 
-## Prerequisites
+### Prerequisites
 
 - One Windows member server or workstation with console access.
 - [Windows lab overview](../../overview/docs/overview-complete.md) and [Server editions and first lab](../../basics/docs/01-server-basics.md).
 - [Host protection and recovery](#host-protection-and-recovery) for baseline context.
 
-## Steps
+### Steps
 
 A baseline is an approved set of settings for a role and version. A kiosk, file server, domain controller and administrative workstation need different exceptions. Start on an isolated member with console access. Record the responsible policy owner and one business operation that must continue to work.
 
-### 1. Prepare an evidence set
+#### 1. Prepare an evidence set
 
 Create a restricted folder using [the initial state procedure](../../logging/docs/logging.md#32-save-settings-before-a-change). Protect the reports because they can reveal exclusions and account names.
 
@@ -166,11 +183,11 @@ Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_D
 
 Check product mode, platform and antivirus provider first. A missing cmdlet on a machine without the role is different from a disabled feature. A policy may appear configured while the feature is unavailable or a different management system owns it.
 
-### 2. Pilot a protection decision
+#### 2. Pilot a protection decision
 
 1. In a dedicated test policy use **Computer Configuration → Administrative Templates → Windows Components → Microsoft Defender Antivirus**. Review real-time monitoring, behavior monitoring, cloud-delivered protection, sample submission privacy, potentially unwanted applications, scheduled scans and exclusion ownership. Tamper Protection can reject changes made outside the authorized system.
 
-2. Under Microsoft Defender Exploit Guard → Attack Surface Reduction, pick one supported rule for a defined business application. Record the rule GUID [unique identifier] and existing mode. Pilot Audit mode through the owning policy, preserve all existing rules and assign only to the pilot. Avoid replacing a full rule array with a single entry.
+2. Under Microsoft Defender Exploit Guard → Attack Surface Reduction, pick one supported rule for a defined business application. Record the rule GUID [unique identifier] and existing mode. Pilot Audit mode for a new rule through the owning policy, never lower an enforced rule, preserve all existing rules and assign only to the pilot. Avoid replacing a full rule array with a single entry.
 
 3. Test an authorized workflow, review Defender Operational 1122 audit versus 1121 blocked decisions. Controlled Folder Access uses 1124 audit and 1123 block. Network Protection can report 1125 audit and 1126 block. Check rule ID, path, process, time and actual result. No event is expected if the workflow never meets the rule conditions.
 
@@ -178,11 +195,11 @@ Check product mode, platform and antivirus provider first. A missing cmdlet on a
 
 5. Compare expected business behavior, false positives and user impact. Record a narrow exception, responsible owner and expiration only where justified. Revert the lab assignment and verify effective settings. Leave centrally required protection in place.
 
-### 3. Understand additional controls
+#### 3. Understand additional controls
 
 Exploit Protection configures system or application mitigations [protections against unsafe program behavior]. SmartScreen assesses reputation. AppLocker and App Control determine application authorization. Windows Sandbox is a disposable environment subject to edition and virtualization requirements. Each has different evidence. Use [application control event tests](../../logging/docs/logging.md#624-applocker-and-app-control-decisions).
 
-### 4. Diagnose a firewall decision
+#### 4. Diagnose a firewall decision
 
 Windows Filtering Platform (WFP) supplies filtering mechanisms. Firewall profiles depend on the active network. Check direction, full application or service, protocol, source and destination, interface and active profile. Explicit blocks normally override conflicting allows, and explicit allows override default blocking. Check authenticated exceptions and local policy merging. Rules do not behave as a simple top-to-bottom list.
 
@@ -197,7 +214,7 @@ Get-NetIPsecMainModeSA
 
 Display names vary by language. Inspect the relevant rule object's application, service and address filters. A connection security rule can require IPsec authentication independently of a firewall allow rule. In Windows Defender Firewall with Advanced Security → Properties inspect each profile's Logging settings. Follow [the WFP and file lab](../../logging/docs/logging.md#613-firewall-decisions-and-changes). Compare 5156/5157 decisions, 5152 drops, rule changes and effective settings. A change in default action can be as important as a new rule. Check 4950 and applicable service events if supported. Never switch off a profile simply to test connectivity.
 
-### 5. Review sign-in protection separately
+#### 5. Review sign-in protection separately
 
 | Control | Scope and verification |
 |---|---|
@@ -208,7 +225,7 @@ Display names vary by language. Inspect the relevant rule object's application, 
 | LAPS, Hello and authentication silos | Managed local passwords, device-bound sign-in and restrictions on where accounts may authenticate. Check policy and actual sign-in/backup evidence |
 | Privileged access workstations and administration tiers | Separate routine productivity, endpoint management and directory control. Restrict where each administrator signs in and review approvals. Evaluate device, identity and resource for each request |
 
-### 6. Report drift and recovery
+#### 6. Report drift and recovery
 
 Use the Microsoft Security Compliance Toolkit and a baseline matching the OS. Compare applicable CIS Benchmarks or DISA STIGs [prescriptive security configuration guides] only when selected by the organization. Record conflicting guidance, business exceptions, expiration dates and post-change checks. Server 2025 OSConfig instructions do not automatically apply to Server 2022.
 
@@ -224,7 +241,7 @@ Compare-Object $before $after -Property Name, Enabled, DefaultInboundAction, Def
 
 No difference covers only those fields. Separately record password and lockout policy, rights, audit settings, protocol restrictions, installed and pending updates, application control status and vulnerability remediation evidence. For each deviation keep expected state, observed value, owner, risk, correction, exception expiry and a repeated functional test.
 
-## Verify
+### Verify
 
 - The evidence folder is restricted and reports are protected.
 - Defender product mode, platform and antivirus provider are checked first.
@@ -234,18 +251,18 @@ No difference covers only those fields. Separately record password and lockout p
 - Sign-in protection controls are reviewed separately.
 - Baseline drift is reported with expected state, observed value, owner, risk, correction, exception expiry and a repeated functional test.
 
-## Troubleshooting
+### Troubleshooting
 
 | Symptom | Likely cause | First check |
 |---|---|---|
 | Defender cmdlet missing | Feature not available on this edition or role | Check `Get-MpComputerStatus`, product mode, and installed features |
 | ASR rule audit shows no events | Workflow never meets the rule conditions | Verify rule GUID, path, process, and actual workflow behavior |
-| Firewall blocks expected traffic | Explicit block, wrong profile, or IPsec rule | Check rule order, active profile, and connection security rules |
+| Firewall blocks expected traffic | Explicit block, wrong profile, or IPsec rule | Check effective matching rules, profile, and connection security rules |
 | Tamper Protection rejects changes | Change made outside the authorized system | Verify the change was made through the owning policy or management system |
 | Baseline comparison shows no difference | Only compared a subset of fields | Separately record password, rights, audit, protocol, updates, and application control |
 | Sign-in protection not effective | Hardware support, driver compatibility, or policy not applied | Check `Win32_DeviceGuard`, Wininit events, and effective GPO report |
 
-## References
+### References
 
 - [Defender rule and folder events](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-windows-events) · Microsoft
 - [Deploy attack surface reduction rules](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-deployment-test) · Microsoft

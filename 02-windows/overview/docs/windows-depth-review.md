@@ -71,7 +71,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Teach each built-in utility individually, not as a catalog: netsh contexts, Resource Monitor tabs and TCP views, Task Manager, PerfMon counter types/instances/data collector sets (logman), Procmon filters, Process Explorer handles, Autoruns categories, pktmon and ETW. | [Netsh](../../tools/docs/netsh.md) · [Sysinternals](../../tools/docs/sysinternals.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) | Fourteen linked lessons; live validation pending |
 | [17 Logging](../../logging/docs/logging.md) | Trace provider registration/manifests to channel/Event Log service/EVTX and ETW separately, event schema XML/rendered message, bookmarks, `wevtutil` and Get-WinEvent queries/XPath, auditpol and SACLs, retention/archive settings, missing-event troubleshooting with reproducible labs. | [Log lifecycle](../../logging/docs/log-lifecycle.md) · [Audit policy reference](../../logging/docs/audit-policy-reference.md) · [18 Collection](../../collection/docs/collection-complete.md) | Eleven linked lessons; depth pass written; live validation pending |
 | [18 Collection](../../collection/docs/collection-complete.md) | WEF subscriptions source/collector initiation, WinRM and authentication/permissions, XML filters and delivery modes, bookmarks, collector sizing, buffering/rotation, restart/offline behavior, Sysmon configuration/event generation, structured pipeline vs transport and timestamps, SIEM arrival validation. | [17 Logging](../../logging/docs/logging.md) · [09 Networking](../../networking/docs/networking.md) | Ten linked lessons; depth pass written; live validation pending |
-| [19 Security](../../security/docs/security-complete.md) | Policy stores and effective controls, firewall/WFP, Defender Antivirus and ASR, AppLocker/WDAC, Credential Guard/LSA protection, BitLocker key/recovery, LAPS, secure administrative access and policy verification; demonstrate authorized benign test evidence, avoid protective-control weakening. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 GPO](../../active-directory/docs/group-policy.md) · [12 PKI](../../certificates/docs/certificates-complete.md) | Queued |
+| [19 Security](../../security/docs/security-complete.md) | Policy stores and effective controls, firewall/WFP, Defender Antivirus and ASR, AppLocker/WDAC, Credential Guard/LSA protection, BitLocker key/recovery, LAPS, secure administrative access and policy verification; demonstrate authorized benign test evidence, avoid protective-control weakening. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 GPO](../../active-directory/docs/group-policy.md) · [12 PKI](../../certificates/docs/certificates-complete.md) | Thirteen linked lessons; depth pass written; live validation pending |
 | [20 Detections](../../detections/docs/detections-complete.md) | Event provenance and preconditions by technique, field-level XML interpretation, correlation keys, parent/child process and network context, false positives, baseline and detection tests, rules independent of SIEM vendor, missing telemetry and rule validation. | [17 Logging](../../logging/docs/logging.md) · [18 Collection](../../collection/docs/collection-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
 | [21 Forensics](../../forensics/docs/forensics-complete.md) | Evidence preservation, EVTX and registry artifacts, Prefetch/Amcache/Shimcache limitations, USN/MFT, scheduled tasks/services, WMI, timestamps and process/identity/network correlation; distinguish artifact from proof and live response from offline acquisition. | [02 Internals](../../internals/docs/internals-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [08 Storage](../../storage/docs/storage-complete.md) | Queued |
 | [22 Recovery](../../recovery/docs/recovery-complete.md) | Backup types and retention, VSS and application consistency, Windows Server Backup/wbadmin options, file/volume/system state/bare-metal restoration, AD authoritative vs nonauthoritative restore and forest recovery, protected recovery credentials, measured RTO/RPO. | [Backup and forest recovery](../../recovery/docs/backup-bare-metal-forest.md) · [08 VSS](../../storage/docs/vss-dfsr.md) · [10 AD](../../active-directory/docs/active-directory-complete.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 01–18 have received their writing-depth passes (below); 19 Host and domain protection is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 01–19 have received their writing-depth passes (below); 20 Detection engineering is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -380,6 +380,27 @@ The [numbered guide](../../18-collection/README.md) retains the original collect
 
 Existing cloud-product references remain boundary links; the new implementation lessons stay on-premises. YAML/XML examples and script guards have static checks; executable Windows and collector-version validation still pending.
 
+## Chapter 19: Host and domain protection depth expansion
+
+The [numbered guide](../../19-security/README.md) links the original book, twelve implementation lessons, a machine-readable ASR catalogue and a read-only local posture snapshot. Scope remains on-premises.
+
+| Lesson | Added depth |
+|---|---|
+| [19.01 Protection architecture and effective policy](../../security/docs/protection-architecture.md) | Follow boot, identity, code, file and network decisions; establish policy ownership and runtime checks. |
+| [19.02 Defender Antivirus: engine, command line, scans and logs](../../security/docs/defender-antivirus.md) | Service, drivers, AMSI, intelligence updates, MpCmdRun and safe scan evidence. |
+| [19.03 ASR, Controlled Folder Access and Exploit Protection](../../security/docs/attack-surface-protection.md) | 19-rule GUID catalogue, configuration modes, benign audit pilot and mitigation events. |
+| [19.04 Windows Firewall, WFP and IPsec](../../security/docs/firewall-wfp.md) | Filtering layers, profile and rule stores, PowerShell conditions, named connection test and event IDs. |
+| [19.05 AppLocker application policy](../../security/docs/applocker.md) | Rule collections, publisher/path/hash, audit-only policy and test results. |
+| [19.06 App Control for Business and Code Integrity](../../security/docs/app-control-code-integrity.md) | Base and supplemental policies, ConfigCI, CiTool, audit policy compilation and Code Integrity evidence. |
+| [19.07 Credential Guard, LSA protection, VBS and HVCI](../../security/docs/credential-kernel-protection.md) | Runtime CIM, protected processes, hardware requirements and safe policy pilot. |
+| [19.08 Secure Boot, TPM, BitLocker and EFS](../../security/docs/boot-disk-encryption.md) | Trust and measurement, key hierarchy, volume lab and recovery custody. |
+| [19.09 Windows LAPS and delegated password recovery](../../security/docs/windows-laps.md) | Schema, OU rights, backup, encryption, policy and rotation evidence without password export. |
+| [19.10 Active Directory and domain hardening](../../security/docs/domain-hardening.md) | Admin roles, protocols, scoped GPO, SMB signing lab and directory evidence. |
+| [19.11 Servicing, updates and patch verification](../../security/docs/patch-management.md) | WUA and CBS internals, WSUS scope, package and history commands, validation after reboot. |
+| [19.12 Security baseline and verification automation](../../security/docs/baseline-validation.md) | Policy stores, read-only inventory and local-to-SIEM evidence acceptance. |
+
+Live Windows functionality, role compatibility and event generation remain pending lab validation.
+
 ## 12. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
@@ -401,7 +422,8 @@ Existing cloud-product references remain boundary links; the new implementation 
 - **16 — Diagnostic tools:** fourteen linked lessons; native CLI, resource and network evidence, ETW, Sysinternals, debugger and local snapshot; live validation pending.
 - **17 — Windows logging and auditing:** eleven linked lessons; architecture, queries, policy, SACL, field analysis, full audit exercise map, retention and missing-event snapshot; live validation pending.
 - **18 — Log collection:** ten linked lessons; WEF and Sysmon implementation, agents/gateway, file readers, reliability and acceptance; live validation pending.
-- **19 — Host and domain protection:** next in reading order.
+- **19 — Host and domain protection:** thirteen linked lessons; prevention architecture, Defender/ASR, firewall/IPsec, code and credential protection, encryption, LAPS, directory and servicing, and baseline verification; live validation pending.
+- **20 — Detection engineering:** next in reading order.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

@@ -8,6 +8,8 @@
 
 This chapter provides a complete guide to Windows detection engineering, from understanding the detection catalogue to testing event sequences offline. Learn how to follow one event to the collector, then test three related event sequences offline. A SIEM [system that collects and searches security events] can only check the fields it receives.
 
+Before writing rules, complete [19.12 baseline and verification](../../security/docs/baseline-validation.md) to distinguish configured policy, running controls, actual events and collector receipt.
+
 ## 1. Detection Catalogue
 
 ### 53. Accounts and Authentication
