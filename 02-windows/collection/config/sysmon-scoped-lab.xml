@@ -1,0 +1,25 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <EventFiltering>
+    <RuleGroup groupRelation="and">
+      <ProcessCreate onmatch="include">
+        <Image condition="end with">\cmd.exe</Image>
+        <CommandLine condition="contains">HB-SYSMON-</CommandLine>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="begin with">C:\HB-SysmonLab\</TargetFilename>
+      </FileCreate>
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\Software\HB-SysmonLab</TargetObject>
+      </RegistryEvent>
+      <NetworkConnect onmatch="include">
+        <DestinationPort condition="is">5985</DestinationPort>
+      </NetworkConnect>
+      <DNSQuery onmatch="include">
+        <QueryName condition="is">wec01.lab.example</QueryName>
+      </DNSQuery>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

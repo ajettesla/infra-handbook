@@ -4,7 +4,7 @@
 
 [← 18 Log collection](../../collection/docs/collection-complete.md) · [Course map](../../overview/docs/overview-complete.md#reading-order) · [20 Detection engineering →](../../detections/docs/detections-complete.md)
 
-[Security controls](#defender-firewall-and-security-baselines) · [Restore exercises](../../recovery/docs/recovery-complete.md)
+[Security controls](#defender-firewall-and-security-baselines) · [Restore exercises](../../recovery/docs/recovery-complete.md) · [18.09 Verify collection before testing protection](../../collection/docs/collection-validation.md)
 
 > **Status:** draft · **Last tested:** pending Windows lab · **Applies to:** Windows Server 2022 and Windows 11
 

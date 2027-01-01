@@ -1,0 +1,18 @@
+# Run as a second foreground collector only on isolated lab host.
+# No remote listener/no production events. Detailed debug output includes test payload.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+exporters:
+  debug:
+    verbosity: detailed
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    logs:
+      receivers: [otlp]
+      exporters: [debug]

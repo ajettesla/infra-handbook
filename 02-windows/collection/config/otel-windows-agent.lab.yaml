@@ -1,0 +1,49 @@
+# Standalone Windows otelcol-contrib; test only, loopback OTLP.
+# Create restricted state directories before start; check installed component schema.
+extensions:
+  file_storage/bookmarks:
+    directory: 'C:\HB-Collection\bookmarks'
+  file_storage/queue:
+    directory: 'C:\HB-Collection\queue'
+receivers:
+  windowseventlog/application:
+    channel: Application
+    start_at: end
+    raw: true
+    storage: file_storage/bookmarks
+    query: |
+      <QueryList>
+        <Query Id="0" Path="Application">
+          <Select Path="Application">*[System[EventID=901 and Provider[@Name='HB-WEF-Lab']]]</Select>
+        </Query>
+      </QueryList>
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 10m
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 128
+    spike_limit_mib: 32
+  batch:
+    timeout: 2s
+    send_batch_size: 64
+exporters:
+  otlp/local:
+    endpoint: 127.0.0.1:4317
+    tls:
+      insecure: true
+    sending_queue:
+      enabled: true
+      queue_size: 256
+      storage: file_storage/queue
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 10m
+service:
+  extensions: [file_storage/bookmarks, file_storage/queue]
+  pipelines:
+    logs:
+      receivers: [windowseventlog/application]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/local]

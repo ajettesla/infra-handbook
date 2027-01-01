@@ -70,7 +70,7 @@ The items below are specific **next expansion targets**. Some appear already in 
 | [15 Server roles](../../server-roles/docs/server-roles-complete.md) | Server Manager role and feature dependencies, DNS/DHCP/NPS/RRAS services, IIS HTTP.sys/request queues/app pool identities/configuration, Hyper-V switches/disks/VM lifecycle, clustering quorum/witness/resources/failover; command families by owner. | [Roles operations](../../server-roles/docs/roles-operations.md) · [IIS](../../server-roles/docs/iis-implementation.md) · [Hyper-V](../../server-roles/docs/hyper-v.md) · [Clustering](../../server-roles/docs/failover-clustering.md) · [Numbered role projects](../../15-server-roles/README.md) | Thirteen linked lessons; live validation pending |
 | [16 Diagnostic tools](../../tools/docs/system-and-performance.md) | Teach each built-in utility individually, not as a catalog: netsh contexts, Resource Monitor tabs and TCP views, Task Manager, PerfMon counter types/instances/data collector sets (logman), Procmon filters, Process Explorer handles, Autoruns categories, pktmon and ETW. | [Netsh](../../tools/docs/netsh.md) · [Sysinternals](../../tools/docs/sysinternals.md) · [Network diagnostics](../../tools/docs/network-diagnostics.md) | Fourteen linked lessons; live validation pending |
 | [17 Logging](../../logging/docs/logging.md) | Trace provider registration/manifests to channel/Event Log service/EVTX and ETW separately, event schema XML/rendered message, bookmarks, `wevtutil` and Get-WinEvent queries/XPath, auditpol and SACLs, retention/archive settings, missing-event troubleshooting with reproducible labs. | [Log lifecycle](../../logging/docs/log-lifecycle.md) · [Audit policy reference](../../logging/docs/audit-policy-reference.md) · [18 Collection](../../collection/docs/collection-complete.md) | Eleven linked lessons; depth pass written; live validation pending |
-| [18 Collection](../../collection/docs/collection-complete.md) | WEF subscriptions source/collector initiation, WinRM and authentication/permissions, XML filters and delivery modes, bookmarks, collector sizing, buffering/rotation, restart/offline behavior, Sysmon configuration/event generation, structured pipeline vs transport and timestamps, SIEM arrival validation. | [17 Logging](../../logging/docs/logging.md) · [09 Networking](../../networking/docs/networking.md) | Queued |
+| [18 Collection](../../collection/docs/collection-complete.md) | WEF subscriptions source/collector initiation, WinRM and authentication/permissions, XML filters and delivery modes, bookmarks, collector sizing, buffering/rotation, restart/offline behavior, Sysmon configuration/event generation, structured pipeline vs transport and timestamps, SIEM arrival validation. | [17 Logging](../../logging/docs/logging.md) · [09 Networking](../../networking/docs/networking.md) | Ten linked lessons; depth pass written; live validation pending |
 | [19 Security](../../security/docs/security-complete.md) | Policy stores and effective controls, firewall/WFP, Defender Antivirus and ASR, AppLocker/WDAC, Credential Guard/LSA protection, BitLocker key/recovery, LAPS, secure administrative access and policy verification; demonstrate authorized benign test evidence, avoid protective-control weakening. | [04 Accounts](../../accounts/docs/accounts-complete.md) · [10 GPO](../../active-directory/docs/group-policy.md) · [12 PKI](../../certificates/docs/certificates-complete.md) | Queued |
 | [20 Detections](../../detections/docs/detections-complete.md) | Event provenance and preconditions by technique, field-level XML interpretation, correlation keys, parent/child process and network context, false positives, baseline and detection tests, rules independent of SIEM vendor, missing telemetry and rule validation. | [17 Logging](../../logging/docs/logging.md) · [18 Collection](../../collection/docs/collection-complete.md) · [21 Forensics](../../forensics/docs/forensics-complete.md) | Queued |
 | [21 Forensics](../../forensics/docs/forensics-complete.md) | Evidence preservation, EVTX and registry artifacts, Prefetch/Amcache/Shimcache limitations, USN/MFT, scheduled tasks/services, WMI, timestamps and process/identity/network correlation; distinguish artifact from proof and live response from offline acquisition. | [02 Internals](../../internals/docs/internals-complete.md) · [07 Registry](../../registry/docs/registry-complete.md) · [08 Storage](../../storage/docs/storage-complete.md) | Queued |
@@ -107,7 +107,7 @@ The first main folder has been reviewed in reading order as requested. Its three
 
 Still to validate in an actual Windows lab: command output on supported builds, exact media/index selections, UEFI boot and recovery after apply, approved package compatibility and restoration. This pass covers the principal commands and operations for Chapter 01; it does not certify every historic switch or hardware/edition/installer scenario. Role-specific command families remain in their own chapters. No cloud chapter is added.
 
-**Follow-on:** Chapters 01–17 have received their writing-depth passes (below); 18 Log collection is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
+**Follow-on:** Chapters 01–18 have received their writing-depth passes (below); 19 Host and domain protection is next. For each chapter, review all existing pages, teach one concept or tool at a time and complete navigation/validation before advancing.
 
 ## 6. Chapter 02 depth review, completed writing pass
 
@@ -362,6 +362,24 @@ The existing eight-part book, 60-subcategory / 425-row audit reference and lifec
 
 All Windows examples remain draft/live-validation pending. The static checks protect navigation and existing catalogue coverage; they do not establish that every event is generated on every Windows build.
 
+## Chapter 18: Windows log collection depth expansion
+
+The [numbered guide](../../18-collection/README.md) retains the original collection book and 30 Sysmon definitions. Nine implementation lessons teach on-premises collection from the local source to a validated receipt.
+
+| Lesson | Added depth |
+|---|---|
+| [18.01 Collection architecture: source, reader, transport and receiver](../../collection/docs/collection-architecture.md) | Event Log versus application file path, selection, permissions, transport, receiver and source identity. |
+| [18.02 WinRM, WS-Man, Kerberos and HTTPS identity](../../collection/docs/wef-transport-security.md) | WS-Man/WinRM, actual machine account authorization, Kerberos and HTTPS certificate boundaries. |
+| [18.03 WEF implementation: source and collector initiated subscriptions](../../collection/docs/wef-subscriptions.md) | Domain three-machine lab, scoped group/GPO, full subscription XML template, positive and negative markers, collector-initiated alternative. |
+| [18.04 WEF subscription XML, filters, delivery and runtime](../../collection/docs/wef-subscription-operations.md) | QueryList, wecutil lifecycle, active source runtime, delivery settings and distinct heartbeat, refresh and batch intervals. |
+| [18.05 Sysmon internals, configuration and event generation](../../collection/docs/sysmon-implementation.md) | Sensor driver/service, version and schema, include/exclude, targeted lab rules and all event families. |
+| [18.06 Agent and gateway pipelines: OpenTelemetry, Bindplane and Splunk](../../collection/docs/agent-pipeline.md) | Separate endpoint and gateway configs, receiver/processors/exporter/storage, secure transport and managed agent context. |
+| [18.07 Windows file input, rotation, parsers and syslog relay](../../collection/docs/file-log-collection.md) | Role files, byte offsets, file rotation, multiline and encoding, JSON-lines lab and explicitly framed syslog. |
+| [18.08 Collection reliability, queues, capacity and high availability](../../collection/docs/collection-reliability.md) | Source versus queue durability, throughput/catch-up, sizing, duplicates, outage and HA test boundaries. |
+| [18.09 End-to-end validation, parser fields and troubleshooting automation](../../collection/docs/collection-validation.md) | Bounded read-only marker evidence script, field mapping and latency, source-to-receiver acceptance. |
+
+Existing cloud-product references remain boundary links; the new implementation lessons stay on-premises. YAML/XML examples and script guards have static checks; executable Windows and collector-version validation still pending.
+
 ## 12. Current progress
 
 - **16.03 — [Netsh from first principles](../../tools/docs/netsh.md):** documented; live Windows lab pending. Includes command hierarchy, architecture diagrams, configuration stores, interface settings, authorized single-profile Wi-Fi key inspection, firewall, proxy, HTTP.sys, Winsock, bounded tracing and automation. The chapter includes Microsoft references. It is a principle-based guide to major installed contexts rather than an exhaustive historical syntax index.
@@ -382,7 +400,8 @@ All Windows examples remain draft/live-validation pending. The static checks pro
 - **15 — Windows Server roles:** thirteen linked lessons, implementation and role audit snapshot; live Windows validation pending.
 - **16 — Diagnostic tools:** fourteen linked lessons; native CLI, resource and network evidence, ETW, Sysinternals, debugger and local snapshot; live validation pending.
 - **17 — Windows logging and auditing:** eleven linked lessons; architecture, queries, policy, SACL, field analysis, full audit exercise map, retention and missing-event snapshot; live validation pending.
-- **18 — Log collection:** next in reading order.
+- **18 — Log collection:** ten linked lessons; WEF and Sysmon implementation, agents/gateway, file readers, reliability and acceptance; live validation pending.
+- **19 — Host and domain protection:** next in reading order.
 - The prior [coverage review](windows-coverage-review.md) remains a record of earlier breadth improvements. This document tracks depth and should be updated after each additional subsection.
 - All lab-validation claims must be supported by actual captured results. The 67-module workbook remains separate from this expansion queue.
 

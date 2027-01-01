@@ -1,0 +1,22 @@
+# Standalone synthetic file lab only. No production files.
+extensions:
+  file_storage/fileoffsets:
+    directory: 'C:\HB-Collection\fileoffsets'
+receivers:
+  filelog/lab:
+    include: ['C:\HB-Collection\logs\marker*.jsonl']
+    start_at: beginning
+    include_file_path: true
+    storage: file_storage/fileoffsets
+    operators:
+      - type: json_parser
+        parse_from: body
+exporters:
+  debug:
+    verbosity: detailed
+service:
+  extensions: [file_storage/fileoffsets]
+  pipelines:
+    logs:
+      receivers: [filelog/lab]
+      exporters: [debug]

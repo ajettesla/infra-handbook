@@ -2,7 +2,7 @@
 
 **Chapter 17 · Further study 17.10**
 
-[Main book](logging.md) · [← Retention lab](channel-retention-lab.md) · [Next → 18 Collection](../../collection/docs/collection-complete.md)
+[Main book](logging.md) · [← Retention lab](channel-retention-lab.md) · [Next → 18 Collection](../../collection/docs/collection-complete.md) · [18.01 Source-to-collector architecture](../../collection/docs/collection-architecture.md)
 
 > Read-only first, live validation pending. Use restricted evidence storage. Never disable protections, clear logs or enable wide high-volume tracing as a first response.
 
